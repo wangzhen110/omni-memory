@@ -61,7 +61,7 @@
 
 `tapSha256` = `377f78120a5890eee5a36912672f80b93a98b486b29050b8ad4d1082f67481a5`（136,841 B），`commitSha` = `ea89422a854295f7c961509aa38b4f01a25be3e1`。答题原始报告 `docs/evidence/locomo-qa-4.7.3-llm.json`（13,652 B）。
 
-云主机 `reset --hard 1bfa7626` 复跑：609 条 / 604 pass / 0 fail / 5 skip / `duration_ms 99102.557051`（node v22.23.4），跳过项与 4.7.1、4.7.2 同因（3 条 Windows-only + 2 条 LoCoMo 语料缺失）。TAP `docs/evidence/4.7.3-vm.tap`（sha256 `ab8b621b…`，64,205 B）。
+云主机 `reset --hard 1bfa7626` 复跑：609 条 / 604 pass / 0 fail / 5 skip / `duration_ms 99102.557051`（node v22.23.4），跳过项与 4.7.1、4.7.2 同因（3 条 Windows-only + 2 条 LoCoMo 语料缺失）。TAP `docs/evidence/4.7.3-vm.tap`（sha256 `ab8b621b…`，64,205 B）。收尾时再对齐最终 main `5777bf1c` 复跑：609 / 604 pass / 0 fail / 5 skip / `duration_ms 98204.102607`。
 
 包体：282 files / 20,640,587 B / unpacked 44,866,409 B。
 
