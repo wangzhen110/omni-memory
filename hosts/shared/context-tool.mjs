@@ -61,8 +61,8 @@ export function makeContextTool(host) {
         properties: {
           text: { type: 'string' },
           hits: { type: 'number' },
-          project: { type: ['object', 'null'], additionalProperties: true },
-          update: { type: ['object', 'null'], additionalProperties: true },
+          project: { oneOf: [{ type: 'object', additionalProperties: true }, { type: 'null' }] },
+          update: { oneOf: [{ type: 'object', additionalProperties: true }, { type: 'null' }] },
         },
       },
       render: (_args, value) => [{ type: 'text', text: value.text }],

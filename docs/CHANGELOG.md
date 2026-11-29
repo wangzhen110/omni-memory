@@ -2,6 +2,19 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.8.1] — 2026-11-29
+
+### 修复
+- **DeepSeek Harness 上整个插件挂载失败**：三处工具 schema 用了 JSON Schema 的 `type: [...]` 数组（`project_status` 的 `indexedAt`、`memory_context` 的 `project` / `update`）。DSH 的工具 schema 走自己的子集，`type` 必须是单一类型字符串，遇到数组直接抛 `unsupported JSON schema: schema.properties.indexedAt.type must be a single type string`，`apply()` 之前就中止，`memory_*` 一个都不注册——表现为“插件装了但完全没反应”。三处改为 `oneOf: [{ type: X }, { type: 'null' }]`（`additionalProperties` 放进 object 分支）。
+- **防复发**：新增 `lib/schema-guard.mjs`（`findTypeArrays` / `assertSingleTypes` / `inspectToolDefinitions`），并在 `registerLocalTool` 注册前检查 `parameters` 与 `output.schema`，命中即以工具名 + 字段路径告警，不连带拖垮插件；新增 `test/schema-types.test.mjs` 5 条用例，含全仓源码扫描（`type: [` 必须为 0 处）。
+
+### 说明
+- 只改 schema 表达，不改任何工具行为、参数与返回值：旧宿主（豆包 / CLI / MCP）收到的仍是等价的可空语义。
+- 4.7.0～4.8.0 均受此问题影响，DSH 用户升级到 4.8.1 后 `memory_*` 恢复注册（23 个）。
+
+### 测试
+- 测试 **621/621**（4.8.0 的 616 条 + schema 守卫 5 条）。
+
 ## [4.8.0] — 2026-11-29
 
 ### 变更
