@@ -1,0 +1,11 @@
+# VM rerun 4.7.1 (clean checkout, dataset absent by design)
+HEAD=e02df2fe87d69e506094038b2197ebc1c2ff9cb1
+LOG=e02df2fe87d69e506094038b2197ebc1c2ff9cb1 feat(bench): LLM QA baseline 0.4419 and retry/checkpoint hardening for 4.7.1
+STATUS=(clean before evidence files were written)
+ℹ tests 606
+ℹ pass 601
+ℹ fail 0
+ℹ skipped 5
+ℹ duration_ms 91828.01833
+TAP sha256=24319ac8898fa57d8067398501def97e09752f827314e32f16b854b65164dde2 bytes=63960
+sessions=5 (3 Windows-only launcher/path-key skips + 2 LoCoMo corpus-absent skips)
