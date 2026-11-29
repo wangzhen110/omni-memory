@@ -1,0 +1,12 @@
+# VM rerun 4.7.2 (clean checkout, dataset absent by design)
+HEAD=181a799c798f51aeaaeacc32d0e2380bdd722a20
+LOG=181a799c798f51aeaaeacc32d0e2380bdd722a20 docs: update per-commit update log through 831246e1
+STATUS=(clean before evidence files were written)
+ℹ tests 607
+ℹ pass 602
+ℹ fail 0
+ℹ skipped 5
+ℹ duration_ms 91959.253544
+TAP sha256=31baa8ebd1d8f77481db8eb5a15731ee6e67dcaa54aec6f148478f2bd70bee19 bytes=63824
+skips=5 (3 Windows-only launcher/path-key skips + 2 LoCoMo corpus-absent skips)
+node=v22.23.4

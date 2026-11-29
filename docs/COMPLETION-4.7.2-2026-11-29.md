@@ -73,7 +73,11 @@ accuracy 涨了 0.22，token F1 基本没动（0.4103 → 0.4063）：这正是 
 # 1000-file cold 194ms · warm 149ms · budget 2000ms
 ```
 
-`tapSha256` = `adec917017ea973ecaf37bc46bad97e4b98b847ce302e56703e60adf236bd4fe`（136,340 B），`commitSha` = `6bf3874bc48828896451b9eb051edda536463b08`（`flag (remote sha after push)`）。答题原始报告 `docs/evidence/locomo-qa-4.7.2-llm.json`（12,729 B）。包体：277 files / 20,617,610 B / unpacked 44,774,585 B（文件数比 4.7.1 的 269 多 8，来自 4.7.1 与 4.7.2 两轮新增的证据与报告，非代码膨胀）。
+`tapSha256` = `adec917017ea973ecaf37bc46bad97e4b98b847ce302e56703e60adf236bd4fe`（136,340 B），`commitSha` = `6bf3874bc48828896451b9eb051edda536463b08`（`flag (remote sha after push)`）。答题原始报告 `docs/evidence/locomo-qa-4.7.2-llm.json`（12,729 B）。
+
+云主机 `reset --hard 181a799c` 后复跑同一条命令：607 条、602 pass / 0 fail / 5 skip、`duration_ms 91959.253544`（node v22.23.4），跳过项与 4.7.1 同因（3 条 Windows-only launcher/path-key + 2 条 LoCoMo 语料缺失）。TAP 在 `docs/evidence/4.7.2-vm.tap`（sha256 `31baa8eb…`，63,824 B），落证文本 `docs/evidence/4.7.2-vm.txt`。
+
+包体：277 files / 20,617,610 B / unpacked 44,774,585 B（文件数比 4.7.1 的 269 多 8，全部是证据与完成报告归档，非代码膨胀）。
 
 ## 7 发布链
 
