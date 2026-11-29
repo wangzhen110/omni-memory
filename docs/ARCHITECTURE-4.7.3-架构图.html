@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全息记忆 4.7.3 · 架构与运行逻辑</title>
+<style>
+  :root{
+    --ink:#0f172a; --ink2:#334155; --ink3:#64748b; --line:#e2e8f0; --bg:#ffffff; --soft:#f8fafc;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--soft);color:var(--ink);
+    font:15px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;}
+  .wrap{max-width:1180px;margin:0 auto;padding:40px 28px 80px}
+  header{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:12px}
+  h1{font-size:27px;margin:0 0 8px;letter-spacing:.3px}
+  .sub{color:var(--ink3);font-size:13.5px}
+  .lede{background:#fff;border:1px solid var(--line);border-left:4px solid #2563eb;border-radius:10px;
+    padding:16px 20px;margin:22px 0 34px;font-size:14.5px;color:var(--ink2)}
+  section{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:24px 26px 26px;margin:26px 0;
+    box-shadow:0 1px 2px rgba(15,23,42,.04)}
+  h2{font-size:19px;margin:0 0 6px;display:flex;align-items:baseline;gap:10px}
+  h2 .n{font:600 12px/1 ui-monospace,Consolas,monospace;color:#fff;background:#0f172a;border-radius:6px;padding:4px 7px}
+  .note{color:var(--ink3);font-size:13px;margin:0 0 16px}
+  svg{display:block;width:100%;height:auto;margin:6px 0 10px}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:12.5px}
+  table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:13.5px}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{color:var(--ink3);font-weight:600;background:var(--soft)}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .bar{margin:8px 0 2px}
+  .bar .row{display:flex;align-items:center;gap:10px;margin:7px 0}
+  .bar .lb{width:210px;font-size:13px;color:var(--ink2)}
+  .bar .tk{flex:1;height:18px;background:#eef2f7;border-radius:5px;overflow:hidden}
+  .bar .fl{height:100%;border-radius:5px}
+  .bar .vv{width:64px;text-align:right;font:600 13px/1 ui-monospace,Consolas,monospace;color:var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+  .card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+  .card b{display:block;font-size:13.5px;margin-bottom:4px}
+  .card p{margin:0;font-size:13px;color:var(--ink2)}
+  .tag{display:inline-block;font:600 11.5px/1 ui-monospace,Consolas,monospace;padding:3px 6px;border-radius:5px;
+    background:#eef4ff;color:#1d4ed8;margin-right:6px}
+  .tag.r{background:#ffefef;color:#b91c1c}
+  .tag.g{background:#e9f9f0;color:#047857}
+  footer{color:var(--ink3);font-size:12.5px;margin-top:36px;border-top:1px solid var(--line);padding-top:14px}
+  a{color:#1d4ed8;text-decoration:none;border-bottom:1px dotted #93c5fd}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>全息记忆 4.7.3 · 架构与运行逻辑</h1>
+  <div class="sub">版本 4.7.3 · schema 20 · 30 个 MCP 工具 / 26 个 HTTP 路由 / 18 个 CLI 子命令 · 609 条测试 · 代码依据：<span class="mono">lib/ index.js hosts/cli.mjs bench/</span></div>
+</header>
+
+<div class="lede">
+  <b>先说结论：0.6848 这个分数不是“模型笨”，是“资料没找全”。</b><br>
+  4.7.3 的证据召回率是 <b>0.7309</b>，准确率 0.6848，两者相除 ≈ <b>0.94</b> —— 意味着<b>凡是找到了资料的问题，九成以上都答对了</b>；分数主要被“压根没找到”吃掉。
+  所以要往上走，得改检索能看见什么，而不是继续调提示词（下面第 5 张图给了证据：三条“更聪明”的提示词/拆解路线全部实测失败）。
+</div>
+
+<section>
+  <h2><span class="n">图 1</span>全景：从你的一句话，到磁盘上的一个字节</h2>
+  <p class="note">六层。左边是人的位置，右边（下一行）是机器实际干活的模块。文件路径就是代码里真实的名字。</p>
+  <svg id="d1"></svg>
+  <table>
+    <tr><th style="width:26%">层</th><th>这一层真正负责什么</th><th style="width:22%">代码位置</th></tr>
+    <tr><td>入口层</td><td>把外部请求翻译成同一套内部调用：MCP 给模型用、HTTP 给网页/其他进程用、CLI 给人用、插件给 DSH 宿主用</td><td class="mono">hosts/cli.mjs · index.js · client.js</td></tr>
+    <tr><td>服务层</td><td>路由分发、Host/方法校验（防跨站读写）、工具注册、审计日志、读写作用域判定</td><td class="mono">index.js · lib/read-routes.mjs</td></tr>
+    <tr><td>能力层</td><td>五件事分开：存、搜、画像、代码索引、工具契约。互不 import，靠 <span class="mono">bindStoreRuntime / bindSearchRuntime</span> 注入依赖，避免循环依赖</td><td class="mono">lib/store.mjs 等 5 个</td></tr>
+    <tr><td>数据层</td><td>一个 SQLite 文件（WAL 模式）+ 一排索引表；索引不是“另一套库”，都在同一个事务域里</td><td class="mono">~/.dsh/memory/omni.db</td></tr>
+    <tr><td>外部</td><td>本地语义模型（离线）、可选重排接口、签名更新链、备份目录</td><td class="mono">models/ · scripts/</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">图 2</span>写入链路：一条记忆是怎么落地并长出索引的</h2>
+  <p class="note">写入只做一次，但会扇出四套索引 + 实体图 + 画像失效。这就是“写慢一点、搜快一点”的取舍。</p>
+  <svg id="d2"></svg>
+</section>
+
+<section>
+  <h2><span class="n">图 3</span>检索链路（核心）：一个问题的 8 个步骤</h2>
+  <p class="note">这一步决定上限。四条召回路线并列跑，用 RRF 按“名次”融合（不是按分数相加，避免某一路分数尺度大就霸屏），然后才做扩上下文和重排。</p>
+  <svg id="d3"></svg>
+  <div class="grid">
+    <div class="card"><b>为什么是 RRF 而不是加权求和</b><p>四路的分数尺度完全不同（余弦 0~1、FTS 命中数、图扩散衰减）。按名次融合只关心“第几名”，天然可比。权重只调话语权：语义 2、词法 1、哈希兜底 1、图 0.5。</p></div>
+    <div class="card"><b>为什么 60 是硬天花板</b><p>工具契约里 <span class="mono">poolLimit = min(60, max(limit+offset, limit*3, 24))</span>，且单次 <span class="mono">limit ≤ 30</span>。要更深只能分页（4.7.3 的 30+30 就是从这里来的），再往上必须改契约。</p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">图 4</span>数据模型：17 张表，三类职责</h2>
+  <p class="note">左=记忆本体，中=索引，右=关系与治理。字段名与 <span class="mono">lib/schema.mjs</span> 一致。</p>
+  <svg id="d4"></svg>
+</section>
+
+<section>
+  <h2><span class="n">图 5</span>评测链路：0.6848 是在哪一步丢掉的</h2>
+  <p class="note">LoCoMo 500 题。红色那一步是唯一的主要失分点——不是判等太严，而是证据没进上下文。</p>
+  <svg id="d5"></svg>
+</section>
+
+<section>
+  <h2><span class="n">图 6</span>从改代码到发版：九道闸门</h2>
+  <p class="note">每一版都走同一条链。任何一道不过就不发。</p>
+  <svg id="d6"></svg>
+</section>
+
+<section>
+  <h2><span class="n">对照</span>0.68 大概是什么水平</h2>
+  <p class="note">同一 benchmark（LoCoMo），不同实现/口径。口径差异很大，不能直接当排名看，但能说明“0.68 是原版论文水平，离先进水平还有一档”。</p>
+  <div class="bar" id="bars"></div>
+  <table>
+    <tr><th>系统</th><th style="width:14%">LoCoMo</th><th>口径备注</th></tr>
+    <tr><td>全息记忆 4.7.3</td><td class="num">68.5%</td><td>500 题、seed 42、单次检索（k=60）、gpt-6.2-sol 生成与判等、对抗题排除</td></tr>
+    <tr><td>Mem0（论文原版）</td><td class="num">66.9%</td><td>arXiv 2504.19413；其多跳 J 分 51.2</td></tr>
+    <tr><td>Mem0ᵍ（带图记忆）</td><td class="num">68.4%</td><td>同论文；图记忆对多跳反而无增益</td></tr>
+    <tr><td>Memvid</td><td class="num">85.7%</td><td>自测，指标来源同一批基线</td></tr>
+    <tr><td>Mem0 官方平台</td><td class="num">92.5%</td><td>top_200 检索预算 + 专有优化，非开源默认</td></tr>
+  </table>
+  <p class="note">来源：<a href="https://arxiv.org/pdf/2504.19413v1.pdf">arXiv:2504.19413</a> · <a href="https://memvid.com/benchmarks">memvid.com/benchmarks</a> · <a href="https://docs.mem0.ai/core-concepts/memory-evaluation">docs.mem0.ai</a></p>
+  <p class="note"><b>能看出的规律：</b>0.85 那一档的共同点是<b>检索预算远大于我们</b>（top_200 对 top_60）、<b>记忆单元是抽取出的事实而不是原话</b>、以及专门的时间推理模块。我们三样都还差着。</p>
+</section>
+
+<section>
+  <h2><span class="n">诊断</span>要把 0.68 干到 0.80，只有三条路</h2>
+  <table>
+    <tr><th style="width:16%">路线</th><th>做什么</th><th style="width:16%">预期</th><th style="width:22%">代价 / 风险</th></tr>
+    <tr><td><b>A 加深检索</b></td><td>改工具契约把候选池从 60 提到 200，答题侧一次取满；先零 token 扫一遍看召回曲线</td><td>召回可能到 0.82~0.85；按 Mem0 经验是同一档实现里最便宜的一步</td><td>token ×3 左右；契约破坏性变更；宿主上下文压力</td></tr>
+    <tr><td><b>B 事实抽取式记忆</b></td><td>写入时用模型把原话压成原子事实（谁·做了什么·何时），检索事实而不是检索对话块</td><td>多跳最受益，理论上能补“清单题”的分</td><td>写入成本上升、需要重跑全量对齐；改变“记忆”的语义</td></tr>
+    <tr><td><b>C 换更强的向量 + 时间推理</b></td><td>换 bge-m3 / 商用 embedding，并显式解析“去年/上周/之后”这类相对时间</td><td>时间题（0.75）和多跳都能抬</td><td>依赖体积/联网；离线承诺被打破</td></tr>
+  </table>
+  <p class="note">我的建议顺序：<b>先 A 做零 token 扫描</b>（半天，纯测不投入），拿到曲线再决定要不要做 B。B 是真正的结构改动，值得单开一版并全量重跑；C 会动“零配置离线”这个卖点，最后再说。</p>
+</section>
+
+<section>
+  <h2><span class="n">附录</span>关键文件地图</h2>
+  <table>
+    <tr><th style="width:30%">文件</th><th>职责</th><th style="width:14%">规模</th></tr>
+    <tr><td class="mono">lib/store.mjs</td><td>SQLite 生命周期：打开→租约→迁移→回填；写入、去重、备份、候选导入</td><td class="num">152 KB</td></tr>
+    <tr><td class="mono">lib/search.mjs</td><td>四路召回 + RRF 融合 + 图扩展 + 扩上下文 + 矛盾标记</td><td class="num">72 KB</td></tr>
+    <tr><td class="mono">lib/tool-definitions.mjs</td><td>工具契约：参数、limit/offset 边界、poolLimit、返回结构</td><td class="num">89 KB</td></tr>
+    <tr><td class="mono">lib/read-routes.mjs</td><td>26 个 HTTP 读路由：search / packet / overview / graph / persona …</td><td class="num">63 KB</td></tr>
+    <tr><td class="mono">lib/profile.mjs</td><td>常驻画像：1200 字符预算、证据、失效与刷新</td><td class="num">44 KB</td></tr>
+    <tr><td class="mono">lib/project-index.mjs</td><td>代码索引：项目文件/符号/依赖的增量索引</td><td class="num">44 KB</td></tr>
+    <tr><td class="mono">lib/schema.mjs</td><td>基础 schema + FTS5（trigram）引导</td><td class="num">3 KB</td></tr>
+    <tr><td class="mono">hosts/cli.mjs</td><td>18 个子命令：context / search / write / serve / mcp / project …</td><td class="num">33 KB</td></tr>
+    <tr><td class="mono">bench/locomo-qa.mjs</td><td>答题评测：检索→生成→判等→指标，支持分页/分类型/断点</td><td class="num">18 KB</td></tr>
+    <tr><td class="mono">bench/public-retrieval.mjs</td><td>零 token 检索评测：只算召回，不花一分钱</td><td class="num">5 KB</td></tr>
+  </table>
+</section>
+
+<footer>
+  全息记忆 4.7.3 · 架构文档由代码逐层核对生成（本页不依赖网络资源，双击即可离线打开）。<br>
+  数字出处：<span class="mono">docs/evidence/locomo-qa-4.7.3-llm.json</span>、<span class="mono">docs/BENCHMARKS.md</span>、<span class="mono">docs/evidence/4.7.3.json</span>。
+</footer>
+</div>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+const KIND={entry:['#eef4ff','#a9c4ef'],core:['#e9f7ef','#8fcfae'],cap:['#fff7e8','#e2c88a'],
+            store:['#f4ebff','#c3a6e8'],ext:['#f1f5f9','#c3cdd9'],warn:['#ffefef','#eaa5a5'],ok:['#e9f9f0','#8fd3ae']};
+function el(n,a){const e=document.createElementNS(NS,n);for(const k in a){e.setAttribute(k,a[k]);}return e;}
+function pt(b,side){
+  const cx=b.x+b.w/2, cy=b.y+b.h/2;
+  if(side==='left')return{x:b.x,y:cy,o:'h'};
+  if(side==='right')return{x:b.x+b.w,y:cy,o:'h'};
+  if(side==='top')return{x:cx,y:b.y,o:'v'};
+  return{x:cx,y:b.y+b.h,o:'v'};
+}
+function autoPt(b,o){
+  const cx=b.x+b.w/2, cy=b.y+b.h/2, dx=(o.x+o.w/2)-cx, dy=(o.y+o.h/2)-cy;
+  if(Math.abs(dx)>=Math.abs(dy))return dx>0?pt(b,'right'):pt(b,'left');
+  return dy>0?pt(b,'bottom'):pt(b,'top');
+}
+function render(id,spec){
+  const svg=document.getElementById(id);
+  svg.setAttribute('viewBox',`0 0 ${spec.w} ${spec.h}`);
+  const defs=el('defs');
+  defs.innerHTML=`<marker id="a-${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c8899"/></marker>`;
+  svg.appendChild(defs);
+  const by={}; spec.boxes.forEach(b=>by[b.id]=b);
+  const gE=el('g'); svg.appendChild(gE);
+  (spec.edges||[]).forEach(e=>{
+    const A=by[e.from],B=by[e.to]; if(!A||!B)return;
+    if(e.route){
+      const left=e.route==='left', pad=e.pad||16;
+      const q1=pt(A,left?'left':'right'), q2=pt(B,left?'left':'right');
+      const x=left?Math.min(q1.x,q2.x)-pad:Math.max(q1.x,q2.x)+pad;
+      gE.appendChild(el('path',{d:`M${q1.x},${q1.y} L${x},${q1.y} L${x},${q2.y} L${q2.x},${q2.y}`,
+        fill:'none',stroke:'#7c8899','stroke-width':e.w||1.3,'stroke-linejoin':'round',
+        'marker-end':`url(#a-${id})`}));
+      return;
+    }
+    const p1=e.fs?pt(A,e.fs):autoPt(A,B);
+    const p2=e.ts?pt(B,e.ts):autoPt(B,A);
+    let d;
+    if(p1.o==='h'&&p2.o==='h'){
+      if(Math.abs(p1.y-p2.y)<1)d=`M${p1.x},${p1.y} L${p2.x},${p2.y}`;
+      else{const mx=(p1.x+p2.x)/2;d=`M${p1.x},${p1.y} L${mx},${p1.y} L${mx},${p2.y} L${p2.x},${p2.y}`;}
+    }else if(p1.o==='v'&&p2.o==='v'){
+      if(Math.abs(p1.x-p2.x)<1)d=`M${p1.x},${p1.y} L${p2.x},${p2.y}`;
+      else{const my=(p1.y+p2.y)/2;d=`M${p1.x},${p1.y} L${p1.x},${my} L${p2.x},${my} L${p2.x},${p2.y}`;}
+    }else if(p1.o==='v'){d=`M${p1.x},${p1.y} L${p1.x},${p2.y} L${p2.x},${p2.y}`;}
+    else{d=`M${p1.x},${p1.y} L${p2.x},${p1.y} L${p2.x},${p2.y}`;}
+    gE.appendChild(el('path',{d,fill:'none',stroke:'#7c8899','stroke-width':e.w||1.3,
+      'stroke-dasharray':e.dash?'5 4':'none','marker-end':`url(#a-${id})`,'stroke-linejoin':'round'}));
+  });
+  const gB=el('g'); svg.appendChild(gB);
+  spec.boxes.forEach(b=>{
+    const c=KIND[b.kind]||KIND.ext;
+    gB.appendChild(el('rect',{x:b.x,y:b.y,width:b.w,height:b.h,rx:10,fill:c[0],stroke:c[1],'stroke-width':1.1}));
+    const left=b.align==='left';
+    const tx=left?b.x+12:b.x+b.w/2, anchor=left?'start':'middle';
+    const t=el('text',{x:tx,y:b.y+22,'text-anchor':anchor,'font-size':b.fs||13.5,'font-weight':600,fill:'#0f172a'});
+    t.textContent=b.t; gB.appendChild(t);
+    (b.lines||[]).forEach((ln,i)=>{
+      const l=el('text',{x:tx,y:b.y+(b.ly||42)+i*17,'text-anchor':anchor,'font-size':b.lfs||12,fill:'#334155'});
+      if(b.mono)l.setAttribute('font-family','ui-monospace,SFMono-Regular,Consolas,monospace');
+      l.textContent=ln; gB.appendChild(l);
+    });
+  });
+  (spec.labels||[]).forEach(L=>{
+    const t=el('text',{x:L.x,y:L.y,'text-anchor':L.anchor||'middle','font-size':L.fs||12,
+      fill:L.fill||'#94a3b8','font-weight':600,'letter-spacing':'1px'});
+    if(L.rotate)t.setAttribute('transform',`rotate(${L.rotate} ${L.x} ${L.y})`);
+    t.textContent=L.text; svg.appendChild(t);
+  });
+}
+
+/* ---------- 图 1 全景 ---------- */
+const bandLabels=[
+  {x:70,y:52,text:'使用者'},{x:70,y:143,text:'入口'},{x:70,y:236,text:'服务'},
+  {x:70,y:336,text:'能力'},{x:70,y:455,text:'数据'},{x:70,y:577,text:'外部'}
+];
+render('d1',{
+  w:1120,h:636,
+  labels:bandLabels,
+  boxes:[
+    {id:'you',x:132,y:18,w:972,h:54,kind:'entry',t:'你 / 宿主 Agent',
+      lines:['Claude Code · Codex · DSH · 豆包 · 终端 · 浏览器'],ly:44},
+    {id:'e1',x:132,y:100,w:231,h:72,kind:'entry',t:'MCP stdio',lines:['30 个工具,模型直接调用'],ly:45},
+    {id:'e2',x:379,y:100,w:231,h:72,kind:'entry',t:'HTTP :7788',lines:['26 个路由,本机优先'],ly:45},
+    {id:'e3',x:626,y:100,w:231,h:72,kind:'entry',t:'CLI hosts/cli.mjs',lines:['18 个命令,人用'],ly:45},
+    {id:'e4',x:873,y:100,w:231,h:72,kind:'entry',t:'插件 client.js',lines:['宿主侧钩子/注入'],ly:45},
+    {id:'core',x:132,y:200,w:972,h:58,kind:'core',t:'index.js 服务核心',
+      lines:['路由分发 · Host/方法校验 · 工具注册 · 审计 · 读写作用域判定'],ly:45},
+    {id:'c1',x:132,y:286,w:183,h:86,kind:'cap',t:'store.mjs',lines:['生命周期 / 迁移','schema 20 · 租约'],ly:44},
+    {id:'c2',x:329,y:286,w:183,h:86,kind:'cap',t:'search.mjs',lines:['四路召回','RRF 融合'],ly:44},
+    {id:'c3',x:526,y:286,w:183,h:86,kind:'cap',t:'profile.mjs',lines:['常驻画像','1200 字符预算'],ly:44},
+    {id:'c4',x:723,y:286,w:183,h:86,kind:'cap',t:'project-index',lines:['代码索引','增量扫描'],ly:44},
+    {id:'c5',x:920,y:286,w:183,h:86,kind:'cap',t:'tools',lines:['工具契约','limit/offset 边界'],ly:44},
+    {id:'a',x:132,y:400,w:450,h:96,kind:'store',t:'SQLite omni.db（WAL）',
+      lines:['notes · chunks · facts','entities · edges · persona','一切读写同一个事务域'],ly:44},
+    {id:'b',x:600,y:400,w:252,h:96,kind:'store',t:'索引族',
+      lines:['FTS5 trigram ×3','bigrams · vectors'],ly:44},
+    {id:'c',x:868,y:400,w:236,h:96,kind:'store',t:'semantic_vectors',
+      lines:['512 维 float','后台队列增量补'],ly:44},
+    {id:'x1',x:132,y:524,w:300,h:92,kind:'ext',t:'备份 / 导出',
+      lines:['固定目录 · ≤64MiB','唯一允许模型碰磁盘的出口'],ly:44},
+    {id:'x2',x:452,y:524,w:300,h:92,kind:'ext',t:'签名更新链',
+      lines:['Ed25519 + 包哈希 + 谱系','GitHub Release'],ly:44},
+    {id:'x3',x:772,y:524,w:332,h:92,kind:'ext',t:'本地语义模型',
+      lines:['bge-small-zh-v1.5 · int8 ONNX · 512 维','37.4 MiB,零配置离线'],ly:44}
+  ],
+  edges:[
+    {from:'you',to:'e1',fs:'bottom',ts:'top'},{from:'you',to:'e2',fs:'bottom',ts:'top'},
+    {from:'you',to:'e3',fs:'bottom',ts:'top'},{from:'you',to:'e4',fs:'bottom',ts:'top'},
+    {from:'e1',to:'core',fs:'bottom',ts:'top'},{from:'e2',to:'core',fs:'bottom',ts:'top'},
+    {from:'e3',to:'core',fs:'bottom',ts:'top'},{from:'e4',to:'core',fs:'bottom',ts:'top'},
+    {from:'core',to:'c1',fs:'bottom',ts:'top'},{from:'core',to:'c2',fs:'bottom',ts:'top'},
+    {from:'core',to:'c3',fs:'bottom',ts:'top'},{from:'core',to:'c4',fs:'bottom',ts:'top'},
+    {from:'core',to:'c5',fs:'bottom',ts:'top'},
+    {from:'c1',to:'a',fs:'bottom',ts:'top'},{from:'c2',to:'b',fs:'bottom',ts:'top'},
+    {from:'c3',to:'a',fs:'bottom',ts:'top',dash:1},
+    {from:'a',to:'x1',fs:'bottom',ts:'top'},{from:'a',to:'x2',fs:'bottom',ts:'top',dash:1},
+    {from:'c',to:'x3',fs:'bottom',ts:'top'}
+  ]
+});
+
+/* ---------- 图 2 写入链路 ---------- */
+render('d2',{
+  w:1120,h:566,
+  labels:[{x:70,y:58,text:'来源'},{x:70,y:157,text:'校验'},{x:70,y:265,text:'落行'},
+          {x:70,y:381,text:'衍生'},{x:70,y:497,text:'索引副本'}],
+  boxes:[
+    {id:'w1',x:132,y:18,w:312,h:74,kind:'entry',t:'memory_write',lines:['工具 / CLI / HTTP 三处同一实现'],ly:46},
+    {id:'w2',x:462,y:18,w:312,h:74,kind:'entry',t:'memory_ingest',lines:['会话、文档批量导入'],ly:46},
+    {id:'w3',x:792,y:18,w:312,h:74,kind:'entry',t:'capture-rules',lines:['自动捕获：命令、报错、决策'],ly:46},
+    {id:'v',x:132,y:118,w:972,h:70,kind:'core',t:'校验与归一',
+      lines:['有效字符 ≥2（去空白/标点/emoji）· 作用域解析（global / proj:名#hash）· 正文 sha256 去重'],ly:46},
+    {id:'p1',x:132,y:218,w:312,h:86,kind:'store',t:'notes',
+      lines:['结论 / 规则 / 复盘','problem_key · solution_status','reuse_count · superseded_by'],ly:44},
+    {id:'p2',x:462,y:218,w:312,h:86,kind:'store',t:'chunks',
+      lines:['对话轮原文','hash · session_id · role','deleted_at 软删'],ly:44},
+    {id:'p3',x:792,y:218,w:312,h:86,kind:'store',t:'facts',
+      lines:['subject · relation · object','valid_from / valid_to','同三元组新值自动让旧值失效'],ly:44},
+    {id:'q1',x:132,y:334,w:312,h:86,kind:'cap',t:'entities / edges',
+      lines:['实体链接 + 关系','边带时间效力 valid_to'],ly:44},
+    {id:'q2',x:462,y:334,w:312,h:86,kind:'cap',t:'persona 画像',
+      lines:['1200 字符预算,30s 缓存','写入即失效,读时重建'],ly:44},
+    {id:'q3',x:792,y:334,w:312,h:86,kind:'cap',t:'note_candidates',
+      lines:['待审候选','复核后转正或丢弃'],ly:44},
+    {id:'i1',x:132,y:450,w:232,h:86,kind:'store',t:'*_fts（三张）',
+      lines:['FTS5 trigram','外部内容表,触发器跟随','CJK 子串可搜'],ly:44},
+    {id:'i2',x:378,y:450,w:232,h:86,kind:'store',t:'bigrams',
+      lines:['CJK 双字倒排','字面兜底,不依赖分词'],ly:44},
+    {id:'i3',x:624,y:450,w:232,h:86,kind:'store',t:'vectors（hashed）',
+      lines:['零配置哈希向量','仅在语义零命中时启用'],ly:44},
+    {id:'i4',x:870,y:450,w:234,h:86,kind:'store',t:'semantic_vectors',
+      lines:['512 维本地模型','后台队列补齐,不阻塞写入'],ly:44}
+  ],
+  edges:[
+    {from:'w1',to:'v',fs:'bottom',ts:'top'},{from:'w2',to:'v',fs:'bottom',ts:'top'},
+    {from:'w3',to:'v',fs:'bottom',ts:'top'},
+    {from:'v',to:'p1',fs:'bottom',ts:'top'},{from:'v',to:'p2',fs:'bottom',ts:'top'},
+    {from:'v',to:'p3',fs:'bottom',ts:'top'},
+    {from:'p1',to:'q1',fs:'bottom',ts:'top'},{from:'p1',to:'q2',fs:'bottom',ts:'top'},
+    {from:'p1',to:'q3',fs:'bottom',ts:'top'},
+    {from:'p1',to:'i1',route:'left'},
+    {from:'i1',to:'i2',fs:'right',ts:'left'},{from:'i2',to:'i3',fs:'right',ts:'left'},
+    {from:'i3',to:'i4',fs:'right',ts:'left'}
+  ]
+});
+
+/* ---------- 图 3 检索链路 ---------- */
+render('d3',{
+  w:1120,h:726,
+  boxes:[
+    {id:'q',x:132,y:18,w:972,h:56,kind:'entry',t:'问题 query + 作用域 scope',
+      lines:['可选 kind（note/fact/chunk）与 status 过滤'],ly:44},
+    {id:'t',x:132,y:98,w:972,h:60,kind:'core',t:'queryTerms：切词 + CJK 双字切分',
+      lines:['生成 FTS 匹配串；无 FTS 时退化为 LIKE'],ly:46},
+    {id:'r1',x:132,y:182,w:231,h:96,kind:'cap',t:'① 词法 lexical',lines:['FTS5 trigram：notes/chunks/facts','bigram 覆盖率补分','权重 1'],ly:44},
+    {id:'r2',x:379,y:182,w:231,h:96,kind:'ok',t:'② 语义 semantic（主路由）',lines:['bge-small-zh 512 维','余弦 ≥ 0.2','权重 2'],ly:44},
+    {id:'r3',x:626,y:182,w:231,h:96,kind:'cap',t:'③ hashed vector（兜底）',lines:['仅当语义零命中才启用','防止二次噪声','权重 1'],ly:44},
+    {id:'r4',x:873,y:182,w:231,h:96,kind:'cap',t:'④ 图扩展 graph',lines:['实体关系扩散','≤6 个种子,衰减 0.5','权重 0.5'],ly:44},
+    {id:'rrf',x:132,y:312,w:972,h:86,kind:'core',t:'RRF 融合（k=60,按名次不按分数）',
+      lines:['score = Σ 权重 /（60 + 名次）  +  solution 加成  +  精确 problemKey 命中 +0.5'],ly:46},
+    {id:'ex1',x:132,y:432,w:470,h:64,kind:'cap',t:'expandContext（可选）',lines:['把前后相邻轮/块补进来,补“上下文”不补“新事实”'],ly:44},
+    {id:'ex2',x:618,y:432,w:486,h:64,kind:'ext',t:'rerank（可选,默认关）',lines:['外部模型重排,候选上限受预算约束'],ly:44},
+    {id:'fin',x:132,y:528,w:972,h:76,kind:'warn',t:'finalizeHits：裁剪 + 分页',
+      lines:['poolLimit = min(60, max(limit+offset, limit×3, 24))   ← 天花板就在这里','单次 limit ≤ 30；要更深只能分页（4.7.3 的 30+30）'],ly:44},
+    {id:'out',x:132,y:638,w:972,h:56,kind:'ok',t:'hits',
+      lines:['kind · 分数分解（lexical/semantic/vector/graph）· via · 来源标注'],ly:44}
+  ],
+  edges:[
+    {from:'q',to:'t',fs:'bottom',ts:'top'},
+    {from:'t',to:'r1',fs:'bottom',ts:'top'},{from:'t',to:'r2',fs:'bottom',ts:'top'},
+    {from:'t',to:'r3',fs:'bottom',ts:'top'},{from:'t',to:'r4',fs:'bottom',ts:'top'},
+    {from:'r1',to:'rrf',fs:'bottom',ts:'top'},{from:'r2',to:'rrf',fs:'bottom',ts:'top'},
+    {from:'r3',to:'rrf',fs:'bottom',ts:'top',dash:1},{from:'r4',to:'rrf',fs:'bottom',ts:'top'},
+    {from:'rrf',to:'ex1',fs:'bottom',ts:'top'},{from:'rrf',to:'ex2',fs:'bottom',ts:'top'},
+    {from:'ex1',to:'fin',fs:'bottom',ts:'top'},{from:'ex2',to:'fin',fs:'bottom',ts:'top'},
+    {from:'fin',to:'out',fs:'bottom',ts:'top'}
+  ]
+});
+
+/* ---------- 图 4 数据模型 ---------- */
+render('d4',{
+  w:1120,h:566,
+  labels:[{x:282,y:52,text:'记忆本体'},{x:630,y:52,text:'索引'},{x:967,y:52,text:'关系与治理'}],
+  boxes:[
+    {id:'n',x:132,y:66,w:300,h:128,kind:'store',t:'notes',align:'left',mono:1,ly:46,
+      lines:['id · ts · scope · text','importance · source · revision','problem_key · solution_status','reuse_count · superseded_by']},
+    {id:'c',x:132,y:206,w:300,h:110,kind:'store',t:'chunks',align:'left',mono:1,ly:46,
+      lines:['id · ts · session_id · role','text · hash · importance','deleted_at（软删,可恢复）']},
+    {id:'f',x:132,y:328,w:300,h:110,kind:'store',t:'facts',align:'left',mono:1,ly:46,
+      lines:['subject · relation · object','valid_from · valid_to','confidence · contested']},
+    {id:'i1',x:470,y:66,w:320,h:96,kind:'ext',t:'notes_fts / chunks_fts / facts_fts',align:'left',mono:1,ly:46,
+      lines:['FTS5 trigram（CJK 子串可搜）','content=notes,由触发器同步']},
+    {id:'i2',x:470,y:178,w:320,h:96,kind:'ext',t:'bigrams',align:'left',mono:1,ly:46,
+      lines:['layer · owner_id · gram','WITHOUT ROWID,紧凑表']},
+    {id:'i3',x:470,y:290,w:320,h:96,kind:'ext',t:'vectors（hashed）',align:'left',mono:1,ly:46,
+      lines:['layer · owner_id · 向量','零配置兜底,语义缺失时启用']},
+    {id:'i4',x:470,y:402,w:320,h:96,kind:'ext',t:'semantic_vectors',align:'left',mono:1,ly:46,
+      lines:['512 维 float · 模型签名','按 hash 增量补齐']},
+    {id:'g1',x:830,y:66,w:274,h:110,kind:'cap',t:'entities / edges',align:'left',mono:1,ly:46,
+      lines:['src · rel · dst','valid_from / valid_to','scope · source']},
+    {id:'g2',x:830,y:192,w:274,h:96,kind:'cap',t:'persona',align:'left',mono:1,ly:46,
+      lines:['画像条目 + 证据','1200 字符,注入系统提示']},
+    {id:'g3',x:830,y:304,w:274,h:96,kind:'cap',t:'note_candidates',align:'left',mono:1,ly:46,
+      lines:['待审候选 + 归属','转正 / 丢弃']},
+    {id:'g4',x:830,y:416,w:274,h:96,kind:'cap',t:'meta / scope_aliases',align:'left',mono:1,ly:46,
+      lines:['schema 版本 · 租约 · 别名','项目键：proj:名#hash']}
+  ],
+  edges:[
+    {from:'n',to:'i1'},{from:'n',to:'i2'},{from:'n',to:'i3',dash:1},
+    {from:'c',to:'i4',dash:1},{from:'n',to:'g1'},{from:'n',to:'g2',dash:1},
+    {from:'f',to:'g1'}
+  ]
+});
+
+/* ---------- 图 5 评测链路 ---------- */
+render('d5',{
+  w:1120,h:672,
+  boxes:[
+    {id:'d1',x:132,y:18,w:600,h:64,kind:'entry',t:'LoCoMo 数据集 · 500 题（seed 42）',
+      lines:['387 道计入判分 · 113 道对抗题排除（与 4.7.1/4.7.2 同口径）'],ly:44},
+    {id:'d2',x:132,y:102,w:600,h:70,kind:'core',t:'每题检索：memory_search 分页',
+      lines:['30 + 30 两页取到 60 条,按 source|text前60字符 去重'],ly:44},
+    {id:'d3',x:132,y:192,w:600,h:76,kind:'warn',t:'证据召回 evidenceRecall = 0.7309',
+      lines:['多跳只有 0.3990；71 道多跳里 23 道一条证据都没捞到'],ly:44},
+    {id:'d4',x:132,y:288,w:600,h:64,kind:'cap',t:'组 prompt（v2：禁止答“未知”）',
+      lines:['先写两句推理,最后一行给具体答案,取行逻辑单测过'],ly:44},
+    {id:'d5',x:132,y:372,w:600,h:56,kind:'cap',t:'LLM 生成（gpt-6.2-sol）',lines:[],ly:44},
+    {id:'d6',x:132,y:448,w:600,h:64,kind:'cap',t:'LLM 判等（全对全错）',
+      lines:['LoCoMo 官方对多跳是部分得分,这里更严'],ly:44},
+    {id:'d7',x:132,y:532,w:600,h:76,kind:'ok',t:'accuracy 0.6848 · tokenF1 0.4269',
+      lines:['单跳 0.8019 · 时间 0.7531 · 开放域 0.5217 · 多跳 0.3099'],ly:44},
+    {id:'a1',x:772,y:102,w:332,h:70,kind:'ext',t:'口径',
+      lines:['同批题目、同 seed','同判等模型,数字可比'],ly:44},
+    {id:'a2',x:772,y:192,w:332,h:76,kind:'ok',t:'0.6848 ÷ 0.7309 ≈ 0.94',
+      lines:['捞到的几乎都答对了','失分主要来自“没捞到”'],ly:44},
+    {id:'a3',x:772,y:448,w:332,h:64,kind:'ext',t:'为什么不去怪判等',
+      lines:['实测：让答案更全反而掉分（v3）'],ly:44}
+  ],
+  edges:[
+    {from:'d1',to:'d2',fs:'bottom',ts:'top'},{from:'d2',to:'d3',fs:'bottom',ts:'top'},
+    {from:'d3',to:'d4',fs:'bottom',ts:'top'},{from:'d4',to:'d5',fs:'bottom',ts:'top'},
+    {from:'d5',to:'d6',fs:'bottom',ts:'top'},{from:'d6',to:'d7',fs:'bottom',ts:'top'},
+    {from:'d1',to:'a1',dash:1},{from:'d3',to:'a2',dash:1},{from:'d6',to:'a3',dash:1}
+  ]
+});
+
+/* ---------- 图 6 发版链路 ---------- */
+render('d6',{
+  w:1120,h:392,
+  boxes:[
+    {id:'s1',x:132,y:40,w:183,h:90,kind:'cap',t:'1 npm test',lines:['609 / 609','约 111 秒'],ly:44},
+    {id:'s2',x:329,y:40,w:183,h:90,kind:'cap',t:'2 npm run check',lines:['文档一致','用例数/证据引用'],ly:44},
+    {id:'s3',x:526,y:40,w:183,h:90,kind:'cap',t:'3 commit',lines:['显式文件清单','不用 git add -A'],ly:44},
+    {id:'s4',x:723,y:40,w:183,h:90,kind:'cap',t:'4 tag + 签名',lines:['Ed25519','manifest v1/v2'],ly:44},
+    {id:'s5',x:920,y:40,w:184,h:90,kind:'cap',t:'5 Release',lines:['两个资产','签名可验'],ly:44},
+    {id:'s6',x:920,y:196,w:184,h:90,kind:'ok',t:'6 verify:release',lines:['签名 / 包哈希','launcher 一致'],ly:44},
+    {id:'s7',x:723,y:196,w:183,h:90,kind:'ok',t:'7 npm run setup',lines:['install + doctor','起 7788 并自检'],ly:44},
+    {id:'s8',x:526,y:196,w:183,h:90,kind:'ok',t:'8 云主机复跑',lines:['reset --hard','604 pass / 5 skip'],ly:44},
+    {id:'s9',x:132,y:196,w:376,h:90,kind:'ok',t:'9 记忆回写 + 发版汇总',
+      lines:['note / fact 落库','docs/ 单文件汇总（报告+证据+契约+取舍）'],ly:44}
+  ],
+  edges:[
+    {from:'s1',to:'s2'},{from:'s2',to:'s3'},{from:'s3',to:'s4'},{from:'s4',to:'s5'},
+    {from:'s5',to:'s6',fs:'bottom',ts:'top'},{from:'s6',to:'s7'},{from:'s7',to:'s8'},
+    {from:'s8',to:'s9'}
+  ],
+  labels:[{x:646,y:330,text:'下一版从第 1 步重新开始（同一个循环）',fs:12.5}]
+});
+
+/* ---------- 对照条形图 ---------- */
+const data=[
+  ['全息记忆 4.7.3（本次）',68.5,'#2563eb'],
+  ['Mem0 论文原版',66.9,'#94a3b8'],
+  ['Mem0ᵍ 图记忆',68.4,'#94a3b8'],
+  ['Memvid',85.7,'#059669'],
+  ['Mem0 官方平台 top_200',92.5,'#059669']
+];
+document.getElementById('bars').innerHTML=data.map(([n,v,c])=>`
+  <div class="row"><div class="lb">${n}</div>
+  <div class="tk"><div class="fl" style="width:${v}%;background:${c}"></div></div>
+  <div class="vv">${v.toFixed(1)}</div></div>`).join('');
+</script>
+</body>
+</html>
