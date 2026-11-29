@@ -24,7 +24,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { boot } from '../test/helpers.mjs';
-import { DEFAULT_DATA, allQuestions, datasetSha256, extractiveAnswer, isRetryableStatus, readDataset, ruleJudge, subsetQuestions, tokenF1, withRetry, writeCorpus } from './locomo-lib.mjs';
+import { DEFAULT_DATA, allQuestions, datasetSha256, extractiveAnswer, isRetryableStatus, pickFinalAnswer, readDataset, ruleJudge, subsetQuestions, tokenF1, withRetry, writeCorpus } from './locomo-lib.mjs';
 
 function option(name, fallback) {
   const index = process.argv.indexOf(name);
@@ -41,6 +41,9 @@ const outPath = option('--out', '');
 const resume = process.argv.includes('--resume');
 const checkpoint = Math.max(1, Number(option('--checkpoint', 50)));
 const contextWindow = Math.max(0, Math.min(2, Number(option('--ctx', 2))));
+const promptVersion = String(option('--prompt', 'v1'));
+
+if (!['v1', 'v2'].includes(promptVersion)) throw new Error(`unknown --prompt ${promptVersion}`);
 
 if (!['extractive', 'llm'].includes(generator)) throw new Error(`unknown --generator ${generator}`);
 if (!['rule', 'llm'].includes(judge)) throw new Error(`unknown --judge ${judge}`);
@@ -90,6 +93,34 @@ async function llmAnswer(question, hits) {
     { role: 'user', content: `Memories:\n${memories}\n\nQuestion: ${question}\nAnswer:` },
   ]);
   return reply.split('\n')[0].trim();
+}
+
+/**
+ * v2 answer prompt: the v1 prompt lets the model answer "未知", which is never a
+ * correct answer on LoCoMo and silently converts an uncertain guess into a wrong
+ * one. v2 forces a best guess, allows one short reasoning line, and keeps the
+ * answer on its own final line so extraction stays deterministic.
+ */
+async function llmAnswerV2(question, hits) {
+  const memories = hits.slice(0, K).map((hit, index) => {
+    const source = hit.source ? `[${hit.source}]` : '';
+    return `${index + 1}. ${source} ${String(hit.text ?? hit.snippet ?? '').replace(/\s+/g, ' ').slice(0, 420)}`;
+  }).join('\n');
+  const reply = await llmComplete(QA_MODEL, [
+    {
+      role: 'system',
+      content: [
+        'You answer a question about a long personal conversation, using the retrieved memories plus ordinary world knowledge.',
+        'Rules:',
+        '- Always give your single best concrete answer. Never reply 未知, "unknown", "not mentioned" or "cannot determine".',
+        '- If the memories only partly cover the question, answer from the part they do cover and from the most plausible reading of it.',
+        '- For counting questions answer with a number; for time questions answer with the date or relative time the memories imply.',
+        '- Think at most two short sentences, then write the final answer alone on the last line.',
+      ].join('\n'),
+    },
+    { role: 'user', content: `Memories:\n${memories}\n\nQuestion: ${question}` },
+  ]);
+  return pickFinalAnswer(reply);
 }
 
 async function llmJudge(candidate, gold) {
@@ -146,7 +177,7 @@ for (const [index, item] of questions.entries()) {
   const hits = (result.value?.hits ?? []).filter(hit => hit.kind === 'note' && String(hit.source ?? '').startsWith('locomo:'));
   const hitSources = hits.map(hit => String(hit.source));
   const evidenceFound = new Set(hitSources.filter(source => item.sources.includes(source)));
-  const answer = generator === 'llm' ? await llmAnswer(item.question, hits) : extractiveAnswer(item.question, hits, K);
+  const answer = generator === 'llm' ? await (promptVersion === 'v2' ? llmAnswerV2 : llmAnswer)(item.question, hits) : extractiveAnswer(item.question, hits, K);
   const scored = !item.adversarial;
   let verdict = { correct: false, contained: false, f1: 0 };
   if (scored) verdict = judge === 'llm' ? await llmJudge(answer, item.answer) : ruleJudge(answer, item.answer);
@@ -202,8 +233,9 @@ const report = {
   contextWindow,
   expand: true,
   k: K,
+  prompt: promptVersion,
   subset: { size: questions.length, seed, sampling: 'stratified-by-category' },
-  generator: { type: generator, model: generator === 'llm' ? QA_MODEL : 'deterministic-span-extraction' },
+  generator: { type: generator, model: generator === 'llm' ? QA_MODEL : 'deterministic-span-extraction', prompt: promptVersion },
   judge: { type: judge, model: judge === 'llm' ? QA_JUDGE_MODEL : 'rule:verbatim+containment+f1>=0.6' },
   metrics: {
     accuracy: mean('correct'),

@@ -281,6 +281,22 @@ export function tokenF1(candidate, gold) {
   return precision + recall ? (2 * precision * recall) / (precision + recall) : 0;
 }
 
+/**
+ * Pull the answer out of a free-form LLM reply.
+ *
+ * `--prompt v2` lets the model think for a line or two before answering, so the
+ * answer is the last non-empty line, or the line after an explicit
+ * `Answer:` / `答案：` tag when the model wrote one. Keeping this in one place
+ * means the harness never silently grades a reasoning sentence.
+ */
+export function pickFinalAnswer(reply) {
+  const lines = String(reply ?? '').split('\n').map(line => line.trim()).filter(Boolean);
+  if (!lines.length) return '';
+  const tagged = [...lines].reverse().find(line => /^(answer|final answer|答案)\s*[:：]/i.test(line));
+  if (tagged) return tagged.replace(/^(answer|final answer|答案)\s*[:：]\s*/i, '').trim();
+  return lines[lines.length - 1];
+}
+
 /** Rule judge: verbatim containment first, then token containment, then F1,
  * so short gold spans ("7 May 2023") can pass inside a longer sentence. */
 export function ruleJudge(candidate, gold) {

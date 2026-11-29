@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { DEFAULT_DATA, allQuestions, extractiveAnswer, isRetryableStatus, readDataset, ruleJudge, subsetQuestions, tokenF1, withRetry } from '../bench/locomo-lib.mjs';
+import { DEFAULT_DATA, allQuestions, extractiveAnswer, isRetryableStatus, pickFinalAnswer, readDataset, ruleJudge, subsetQuestions, tokenF1, withRetry } from '../bench/locomo-lib.mjs';
 
 // The corpus is gitignored (2.8 MB, fetched with `node bench/fetch-public.mjs`),
 // so a fresh clone must skip the sampling tests instead of failing to load.
@@ -72,4 +72,11 @@ test('withRetry backs off and gives up after the attempt budget', async () => {
   let attempts = 0;
   await assert.rejects(withRetry(async () => { attempts += 1; throw fatal; }, { attempts: 3, baseDelayMs: 10, sleep }), /no balance/);
   assert.equal(attempts, 1);
+});
+
+test('pickFinalAnswer prefers the tagged answer line, then the last line', () => {
+  assert.equal(pickFinalAnswer('She moved twice.\nAnswer: 2022'), '2022');
+  assert.equal(pickFinalAnswer('reasoning\n2022'), '2022');
+  assert.equal(pickFinalAnswer('答案：巴黎'), '巴黎');
+  assert.equal(pickFinalAnswer('   '), '');
 });
