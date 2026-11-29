@@ -297,6 +297,41 @@ export function pickFinalAnswer(reply) {
   return lines[lines.length - 1];
 }
 
+/** memory_search caps a single call at limit<=30 and at a 60-candidate pool, but
+ * supports offset. Benchmarks that want a deeper cut must page (30 + 30) instead
+ * of asking for limit>30, which the tool rejects. */
+export async function searchPaged(app, { query, scope, expand = true, k, kindPrefix = 'locomo:' }) {
+  const pageSize = 30;
+  const target = Math.max(1, Number(k));
+  const hits = [];
+  const seen = new Set();
+  for (let offset = 0; offset < target; offset += pageSize) {
+    const limit = Math.min(pageSize, target - offset);
+    const result = await app.call('memory_search', { query, limit, offset, scope, ...(expand ? { expand: true } : {}) });
+    const batch = (result.value?.hits ?? []).filter(hit => hit.kind === 'note' && String(hit.source ?? '').startsWith(kindPrefix));
+    if (!batch.length) break;
+    for (const hit of batch) {
+      const key = `${String(hit.source)}|${String(hit.text ?? hit.snippet ?? '').slice(0, 60)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      hits.push(hit);
+    }
+    if (batch.length < limit) break;
+  }
+  return hits.slice(0, target);
+}
+
+/** Parse the extra look-ups a decomposition call returns: strip bullets and
+ * numbering, drop empty/filler lines, keep at most `max` short phrases. */
+export function parseSubQueries(reply, max = 2) {
+  return String(reply ?? '')
+    .split('\n')
+    .map(line => line.replace(/^\s*[-*\d.、)]+\s*/, '').replace(/^["'“”]+|["'“”]+$/g, '').trim())
+    .filter(line => line.length >= 2 && line.length <= 60)
+    .filter(line => !/^(none|n\/a|unknown|未知|无)$/i.test(line))
+    .slice(0, Math.max(0, max));
+}
+
 /** Rule judge: verbatim containment first, then token containment, then F1,
  * so short gold spans ("7 May 2023") can pass inside a longer sentence. */
 export function ruleJudge(candidate, gold) {

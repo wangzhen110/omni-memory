@@ -1,0 +1,414 @@
+{
+  "dataset": "LoCoMo",
+  "mode": "llm-qa",
+  "dataPath": "D:\\xiangmu\\全息记忆\\bench\\data\\locomo10.json",
+  "dataSha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+  "samples": 10,
+  "turns": 5882,
+  "notes": 5882,
+  "granularity": "turn",
+  "contextWindow": 2,
+  "expand": true,
+  "k": 60,
+  "prompt": "v2",
+  "decompose": {
+    "enabled": false
+  },
+  "onlyCategories": [],
+  "subset": {
+    "size": 500,
+    "seed": 42,
+    "sampling": "stratified-by-category",
+    "filteredFrom": 500
+  },
+  "generator": {
+    "type": "llm",
+    "model": "gpt-6.2-sol",
+    "prompt": "v2"
+  },
+  "judge": {
+    "type": "llm",
+    "model": "gpt-6.2-sol"
+  },
+  "metrics": {
+    "accuracy": 0.6848,
+    "contained": 0,
+    "tokenF1": 0.4269,
+    "evidenceRecall": 0.7309
+  },
+  "excluded": {
+    "adversarial": 113,
+    "reason": "LoCoMo category 5 is scored against adversarial_answer; a rule judge cannot decide refusal, so it stays out of accuracy and is reported separately."
+  },
+  "byCategory": {
+    "1": {
+      "questions": 71,
+      "accuracy": 0.3099,
+      "tokenF1": 0.2672
+    },
+    "2": {
+      "questions": 81,
+      "accuracy": 0.7531,
+      "tokenF1": 0.4994
+    },
+    "3": {
+      "questions": 23,
+      "accuracy": 0.5217,
+      "tokenF1": 0.374
+    },
+    "4": {
+      "questions": 212,
+      "accuracy": 0.8019,
+      "tokenF1": 0.4584
+    }
+  },
+  "tokenAccounting": {
+    "prompt": 6144347,
+    "completion": 16760,
+    "total": 6161107,
+    "calls": 887,
+    "resumedFrom": {
+      "records": 0,
+      "tokens": {
+        "prompt": 0,
+        "completion": 0,
+        "total": 0,
+        "calls": 0
+      }
+    }
+  },
+  "failures": [
+    {
+      "question": "What fields would Caroline be likely to pursue in her educaton?",
+      "gold": "Psychology, counseling certification",
+      "answer": "Caroline would likely study counseling or psychology, with a focus on mental health and supporting LGBTQ people.",
+      "category": "3",
+      "hits": [
+        "locomo:conv-26:D14:23",
+        "locomo:conv-26:D14:25",
+        "locomo:conv-26:D14:24"
+      ]
+    },
+    {
+      "question": "What activities does Melanie partake in?",
+      "gold": "pottery, camping, painting, swimming",
+      "answer": "Melanie paints, takes pottery classes, and goes swimming and visits museums with her kids.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-26:D15:9",
+        "locomo:conv-26:D6:10",
+        "locomo:conv-26:D6:8"
+      ]
+    },
+    {
+      "question": "What do Melanie's kids like?",
+      "gold": "dinosaurs, nature",
+      "answer": "Melanie’s kids enjoy making pottery and painting, going to the beach, and spending time outdoors camping, hiking, and exploring forests.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-26:D19:1",
+        "locomo:conv-26:D19:3",
+        "locomo:conv-26:D19:4"
+      ]
+    },
+    {
+      "question": "What types of pottery have Melanie and her kids made?",
+      "gold": "bowls, cup",
+      "answer": "Melanie made bowls, including a black-and-white one and a colorful patterned one. She and her kids each made their own clay pot at a pottery workshop.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-26:D19:1",
+        "locomo:conv-26:D19:4",
+        "locomo:conv-26:D19:2"
+      ]
+    },
+    {
+      "question": "What has Melanie painted?",
+      "gold": "Horse, sunset, sunrise",
+      "answer": "Melanie has painted a sunrise over a lake, a sunset-inspired piece, and an abstract painting with blue streaks meant to convey tranquility. She also enjoys painting landscapes and still lifes and has painted with her kids.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-26:D17:16",
+        "locomo:conv-26:D17:13",
+        "locomo:conv-26:D14:8"
+      ]
+    },
+    {
+      "question": "How many children does Melanie have?",
+      "gold": "3",
+      "answer": "2",
+      "category": "1",
+      "hits": [
+        "locomo:conv-26:D6:12",
+        "locomo:conv-26:D6:9",
+        "locomo:conv-26:D6:11"
+      ]
+    },
+    {
+      "question": "Would Melanie go on another roadtrip soon?",
+      "gold": "Likely no; since this one went badly",
+      "answer": "Probably not soon. Her son was okay, but his accident on their last road trip gave the whole family a scare.",
+      "category": "3",
+      "hits": [
+        "locomo:conv-26:D8:30",
+        "locomo:conv-26:D8:32",
+        "locomo:conv-26:D8:33"
+      ]
+    },
+    {
+      "question": "What items has Melanie bought?",
+      "gold": "Figurines, shoes",
+      "answer": "Melanie bought figurines that reminded her of family love.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-26:D7:5",
+        "locomo:conv-26:D6:6",
+        "locomo:conv-26:D7:4"
+      ]
+    },
+    {
+      "question": "How does Melanie prioritize self-care?",
+      "gold": "by carving out some me-time each day for activities like running, reading, or playing the violin",
+      "answer": "Melanie makes time for creative activities that help her unwind and express herself. She finds pottery calming and therapeutic, and she plays the clarinet to relax.",
+      "category": "4",
+      "hits": [
+        "locomo:conv-26:D6:9",
+        "locomo:conv-26:D6:12",
+        "locomo:conv-26:D6:8"
+      ]
+    },
+    {
+      "question": "What setback did Melanie face in October 2023?",
+      "gold": "She got hurt and had to take a break from pottery.",
+      "answer": "Melanie’s son was injured in an accident in October 2023.",
+      "category": "4",
+      "hits": [
+        "locomo:conv-26:D19:6",
+        "locomo:conv-26:D18:7",
+        "locomo:conv-26:D18:9"
+      ]
+    },
+    {
+      "question": "What did the posters at the poetry reading say?",
+      "gold": "\"Trans Lives Matter\"",
+      "answer": "Caroline described the posters as expressing transgender pride, strength, and support.",
+      "category": "4",
+      "hits": [
+        "locomo:conv-26:D17:20",
+        "locomo:conv-26:D17:21",
+        "locomo:conv-26:D17:18"
+      ]
+    },
+    {
+      "question": "How did Melanie's son handle the accident?",
+      "gold": "He was scared but reassured by his family",
+      "answer": "He was shaken by the accident, but he came through it okay.",
+      "category": "4",
+      "hits": [
+        "locomo:conv-26:D18:5",
+        "locomo:conv-26:D18:6",
+        "locomo:conv-26:D18:7"
+      ]
+    },
+    {
+      "question": "What Jon thinks the ideal dance studio should look like?",
+      "gold": "By the water, with natural light and Marley flooring",
+      "answer": "Jon dreams of a spacious dance studio by the water with an inspiring view, plenty of natural light, and a dance floor with enough bounce for students to move safely.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-30:D1:21",
+        "locomo:conv-30:D11:9",
+        "locomo:conv-30:D11:7"
+      ]
+    },
+    {
+      "question": "Which city have both Jean and John visited?",
+      "gold": "Rome",
+      "answer": "My best guess is New York City.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-30:D10:3",
+        "locomo:conv-30:D10:2",
+        "locomo:conv-30:D10:1"
+      ]
+    },
+    {
+      "question": "What does Gina say to Jon about the grand opening?",
+      "gold": "Let's live it up and make some great memories",
+      "answer": "Gina says she can’t wait for the grand opening tomorrow and that she’ll be right by Jon’s side to celebrate.",
+      "category": "4",
+      "hits": [
+        "locomo:conv-30:D15:17",
+        "locomo:conv-30:D15:18",
+        "locomo:conv-30:D15:16"
+      ]
+    },
+    {
+      "question": "What martial arts has John done?",
+      "gold": "Kickboxing, Taekwondo",
+      "answer": "Kickboxing.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-41:D25:16",
+        "locomo:conv-41:D27:16",
+        "locomo:conv-41:D27:14"
+      ]
+    },
+    {
+      "question": "Where has Maria made friends?",
+      "gold": "homeless shelter, gym, church",
+      "answer": "Maria has made friends at church.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-41:D20:2",
+        "locomo:conv-41:D20:3",
+        "locomo:conv-41:D6:16"
+      ]
+    },
+    {
+      "question": "What items des John mention having as a child?",
+      "gold": "A doll, a film camera",
+      "answer": "John mentioned having a pet dog as a child.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-41:D26:2",
+        "locomo:conv-41:D26:4",
+        "locomo:conv-41:D26:1"
+      ]
+    },
+    {
+      "question": "Who did John go to yoga with?",
+      "gold": "Rob",
+      "answer": "He likely went with his family.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-41:D25:13",
+        "locomo:conv-41:D25:16",
+        "locomo:conv-41:D25:19"
+      ]
+    },
+    {
+      "question": "What damages have happened to John's car?",
+      "gold": "Broken windshield, Car broke down",
+      "answer": "John’s car broke down on his way to work and needed repairs that put a strain on his budget.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-41:D21:6",
+        "locomo:conv-41:D21:4",
+        "locomo:conv-41:D21:3"
+      ]
+    },
+    {
+      "question": "What attributes describe John?",
+      "gold": "Selfless, family-oriented, passionate, rational",
+      "answer": "John is community-minded, politically engaged, compassionate, and dedicated to helping others. He is optimistic, family-oriented, and values teamwork and community service.",
+      "category": "3",
+      "hits": [
+        "locomo:conv-41:D4:15",
+        "locomo:conv-41:D4:17",
+        "locomo:conv-41:D4:14"
+      ]
+    },
+    {
+      "question": "What causes has John done events for?",
+      "gold": "Toy drive, Community food drive, veterans, domestic violence",
+      "answer": "John has organized events supporting veterans and their families, and worked with a local organization to raise awareness and funds for victims of domestic abuse.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-41:D29:10",
+        "locomo:conv-41:D29:1",
+        "locomo:conv-41:D29:11"
+      ]
+    },
+    {
+      "question": "What are Maria's dogs' names?",
+      "gold": "Coco, Shadow",
+      "answer": "My best guess is Bella and Max.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-41:D9:6",
+        "locomo:conv-41:D21:3",
+        "locomo:conv-41:D21:2"
+      ]
+    },
+    {
+      "question": "What job might Maria pursue in the future?",
+      "gold": "Shelter coordinator, Counselor",
+      "answer": "Maria might pursue a career as a social worker supporting people experiencing homelessness.",
+      "category": "3",
+      "hits": [
+        "locomo:conv-41:D7:7",
+        "locomo:conv-41:D7:6",
+        "locomo:conv-41:D7:8"
+      ]
+    },
+    {
+      "question": "How does John plan to honor the memories of his beloved pet?",
+      "gold": "By considering adopting a rescue dog",
+      "answer": "John plans to cherish photos and happy memories of Max and pass on the lessons Max taught his family about unconditional love and loyalty to his children.",
+      "category": "4",
+      "hits": [
+        "locomo:conv-41:D17:6",
+        "locomo:conv-41:D17:3",
+        "locomo:conv-41:D17:8"
+      ]
+    },
+    {
+      "question": "What pets wouldn't cause any discomfort to Joanna?",
+      "gold": "Hairless cats or pigs,since they don't have fur, which is one of the main causes of Joanna's allergy.",
+      "answer": "Aquarium fish, such as goldfish, would likely be the most comfortable pets for Joanna, since she’s allergic to furry animals and most reptiles.",
+      "category": "3",
+      "hits": [
+        "locomo:conv-42:D19:10",
+        "locomo:conv-42:D19:9",
+        "locomo:conv-42:D24:4"
+      ]
+    },
+    {
+      "question": "When did Joanna start writing her third screenplay?",
+      "gold": "May 2022",
+      "answer": "Joanna started writing her third screenplay in early July 2022.",
+      "category": "2",
+      "hits": [
+        "locomo:conv-42:D28:28",
+        "locomo:conv-42:D28:27",
+        "locomo:conv-42:D28:26"
+      ]
+    },
+    {
+      "question": "What book recommendations has Joanna given to Nate?",
+      "gold": "\"Little Women\",'A Court of Thorns andRoses'.",
+      "answer": "Joanna recommended that Nate read a fantasy book series to relax, and she also recommended *Little Women*.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-42:D17:15",
+        "locomo:conv-42:D17:17",
+        "locomo:conv-42:D17:14"
+      ]
+    },
+    {
+      "question": "When did Joanna make a chocolate tart with raspberries?",
+      "gold": "5 October, 2022",
+      "answer": "Joanna mentioned making her chocolate raspberry tart on September 14, 2022.",
+      "category": "2",
+      "hits": [
+        "locomo:conv-42:D21:12",
+        "locomo:conv-42:D21:10",
+        "locomo:conv-42:D21:9"
+      ]
+    },
+    {
+      "question": "What things has Nate reccomended to Joanna?",
+      "gold": "A pet,\"The Lord of the Rings\" movies,a dragon book series,coconut flavoring,\"Project Hail Mary\" book,Xenoblade Chronicles, dairy-free margarine, coconut oil",
+      "answer": "Nate recommended the fantasy RPG *Xenoblade Chronicles*, suggested Joanna consider pets other than turtles because of her allergy, and offered ideas for her dessert recipe. He also encouraged her to keep working on her screenplay and suggested watching a movie together or going to the park.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-42:D3:21",
+        "locomo:conv-42:D5:6",
+        "locomo:conv-42:D5:3"
+      ]
+    }
+  ],
+  "elapsedMs": 3109892.2,
+  "capturedAt": "2026-11-29T12:59:20.022Z"
+}

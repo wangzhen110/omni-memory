@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { DEFAULT_DATA, allQuestions, extractiveAnswer, isRetryableStatus, pickFinalAnswer, readDataset, ruleJudge, subsetQuestions, tokenF1, withRetry } from '../bench/locomo-lib.mjs';
+import { DEFAULT_DATA, allQuestions, extractiveAnswer, isRetryableStatus, parseSubQueries, pickFinalAnswer, readDataset, searchPaged, ruleJudge, subsetQuestions, tokenF1, withRetry } from '../bench/locomo-lib.mjs';
 
 // The corpus is gitignored (2.8 MB, fetched with `node bench/fetch-public.mjs`),
 // so a fresh clone must skip the sampling tests instead of failing to load.
@@ -79,4 +79,29 @@ test('pickFinalAnswer prefers the tagged answer line, then the last line', () =>
   assert.equal(pickFinalAnswer('reasoning\n2022'), '2022');
   assert.equal(pickFinalAnswer('答案：巴黎'), '巴黎');
   assert.equal(pickFinalAnswer('   '), '');
+});
+
+test('parseSubQueries strips numbering and filler and caps the count', () => {
+  assert.deepEqual(parseSubQueries('1. Melanie pottery\n2. "camping photos"\n3. third one', 2), ['Melanie pottery', 'camping photos']);
+  assert.deepEqual(parseSubQueries('- none\n- n/a'), []);
+  assert.deepEqual(parseSubQueries(''), []);
+});
+
+test('searchPaged pages past the 30-hit cap and drops repeats', async () => {
+  const calls = [];
+  const fake = {
+    call: async (name, args) => {
+      calls.push({ name, limit: args.limit, offset: args.offset });
+      const rows = Math.max(0, Math.min(args.limit, 60 - args.offset));
+      return {
+        value: {
+          hits: Array.from({ length: rows }, (_, i) => ({ kind: 'note', source: `locomo:s:${args.offset + i}`, text: `t${args.offset + i}` })),
+        },
+      };
+    },
+  };
+  const hits = await searchPaged(fake, { query: 'q', scope: 's', k: 60 });
+  assert.equal(hits.length, 60);
+  assert.deepEqual(calls.map(call => call.offset), [0, 30]);
+  assert.equal(new Set(hits.map(hit => hit.source)).size, 60);
 });

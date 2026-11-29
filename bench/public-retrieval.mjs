@@ -21,7 +21,7 @@
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { boot } from '../test/helpers.mjs';
-import { DEFAULT_DATA, allQuestions, datasetSha256, readDataset, subsetQuestions, writeCorpus } from './locomo-lib.mjs';
+import { DEFAULT_DATA, allQuestions, datasetSha256, readDataset, searchPaged, subsetQuestions, writeCorpus } from './locomo-lib.mjs';
 
 function option(name, fallback) {
   const index = process.argv.indexOf(name);
@@ -62,8 +62,8 @@ function ncdgAtK(hits, relevant, k) {
 
 const started = performance.now();
 for (const item of questions) {
-  const result = await app.call('memory_search', { query: item.question, limit: K, scope: item.scope, ...(expand ? { expand: true } : {}) });
-  const hitSources = (result.value?.hits ?? [])
+  const page = await searchPaged(app, { query: item.question, scope: item.scope, expand, k: K });
+  const hitSources = (page ?? [])
     .filter(hit => hit.kind === 'note' && String(hit.source ?? '').startsWith('locomo:'))
     .map(hit => granularity === 'session'
       ? String(hit.source).replace(/:part\d+$/, '')

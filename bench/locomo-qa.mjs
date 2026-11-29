@@ -24,7 +24,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { boot } from '../test/helpers.mjs';
-import { DEFAULT_DATA, allQuestions, datasetSha256, extractiveAnswer, isRetryableStatus, pickFinalAnswer, readDataset, ruleJudge, subsetQuestions, tokenF1, withRetry, writeCorpus } from './locomo-lib.mjs';
+import { DEFAULT_DATA, allQuestions, datasetSha256, extractiveAnswer, isRetryableStatus, parseSubQueries, pickFinalAnswer, readDataset, ruleJudge, searchPaged, subsetQuestions, tokenF1, withRetry, writeCorpus } from './locomo-lib.mjs';
 
 function option(name, fallback) {
   const index = process.argv.indexOf(name);
@@ -42,8 +42,19 @@ const resume = process.argv.includes('--resume');
 const checkpoint = Math.max(1, Number(option('--checkpoint', 50)));
 const contextWindow = Math.max(0, Math.min(2, Number(option('--ctx', 2))));
 const promptVersion = String(option('--prompt', 'v1'));
+const decompose = process.argv.includes('--decompose');
+const granularity = String(option('--granularity', 'turn'));
+const snippetChars = Math.max(120, Number(option('--snippet', 420)));
+const subK = Math.max(0, Number(option('--subk', 0)));
+const onlyCategories = String(option('--only-categories', ''))
+  .split(',')
+  .map(value => value.trim())
+  .filter(Boolean)
+  .map(Number);
 
-if (!['v1', 'v2'].includes(promptVersion)) throw new Error(`unknown --prompt ${promptVersion}`);
+if (!['v1', 'v2', 'v3'].includes(promptVersion)) throw new Error(`unknown --prompt ${promptVersion}`);
+if (!['turn', 'session'].includes(granularity)) throw new Error(`unknown --granularity ${granularity}`);
+if (onlyCategories.some(value => !Number.isFinite(value))) throw new Error(`unknown --only-categories ${option('--only-categories', '')}`);
 
 if (!['extractive', 'llm'].includes(generator)) throw new Error(`unknown --generator ${generator}`);
 if (!['rule', 'llm'].includes(judge)) throw new Error(`unknown --judge ${judge}`);
@@ -86,7 +97,7 @@ async function llmComplete(model, messages, { temperature = 0 } = {}) {
 async function llmAnswer(question, hits) {
   const memories = hits.slice(0, K).map((hit, index) => {
     const source = hit.source ? `[${hit.source}]` : '';
-    return `${index + 1}. ${source} ${String(hit.text ?? hit.snippet ?? '').replace(/\s+/g, ' ').slice(0, 420)}`;
+    return `${index + 1}. ${source} ${String(hit.text ?? hit.snippet ?? '').replace(/\s+/g, ' ').slice(0, snippetChars)}`;
   }).join('\n');
   const reply = await llmComplete(QA_MODEL, [
     { role: 'system', content: 'You answer questions from retrieved memories only. Reply with a short answer (a few words), or 未知 if the memories do not contain it. Do not explain.' },
@@ -104,7 +115,7 @@ async function llmAnswer(question, hits) {
 async function llmAnswerV2(question, hits) {
   const memories = hits.slice(0, K).map((hit, index) => {
     const source = hit.source ? `[${hit.source}]` : '';
-    return `${index + 1}. ${source} ${String(hit.text ?? hit.snippet ?? '').replace(/\s+/g, ' ').slice(0, 420)}`;
+    return `${index + 1}. ${source} ${String(hit.text ?? hit.snippet ?? '').replace(/\s+/g, ' ').slice(0, snippetChars)}`;
   }).join('\n');
   const reply = await llmComplete(QA_MODEL, [
     {
@@ -115,6 +126,64 @@ async function llmAnswerV2(question, hits) {
         '- Always give your single best concrete answer. Never reply 未知, "unknown", "not mentioned" or "cannot determine".',
         '- If the memories only partly cover the question, answer from the part they do cover and from the most plausible reading of it.',
         '- For counting questions answer with a number; for time questions answer with the date or relative time the memories imply.',
+        '- Think at most two short sentences, then write the final answer alone on the last line.',
+      ].join('\n'),
+    },
+    { role: 'user', content: `Memories:\n${memories}\n\nQuestion: ${question}` },
+  ]);
+  return pickFinalAnswer(reply);
+}
+
+/**
+ * Multi-hop retrieval aid: ask the model for the 1-2 extra look-ups a
+ * multi-hop question needs ("who did X travel with" -> "X travel", "companion").
+ * The original question always keeps the first slot, so a bad decomposition can
+ * only cost budget, never the baseline query. Returns [] when the reply yields
+ * nothing usable, and the caller falls back to single-query retrieval.
+ */
+async function llmDecompose(question) {
+  let reply = '';
+  try {
+    reply = await llmComplete(QA_MODEL, [
+      {
+        role: 'system',
+        content: [
+          'You write extra search queries for a memory retrieval system that stores short turns of a long personal conversation.',
+          'Given a question, write at most 2 additional queries that would help find the supporting turns.',
+          'Each query must be a short literal phrase (2-6 words) likely to appear in the conversation text, e.g. a person name, a place, an event, a month.',
+          'Write one query per line, no numbering, no explanation, no quotes. If the question needs no extra look-up, output nothing.',
+        ].join('\n'),
+      },
+      { role: 'user', content: `Question: ${question}` },
+    ]);
+  } catch {
+    return [];
+  }
+  return parseSubQueries(reply, 2);
+}
+
+/**
+ * v3 = v2 + "the answer is often a union of facts spread over several memories".
+ * Inspecting the 4.7.2 multi-hop failures shows they are not chaining failures but
+ * coverage failures: gold is a list ("pottery, camping, painting, swimming") and the
+ * model returns only the subset it happened to read. v3 makes the union explicit.
+ */
+async function llmAnswerV3(question, hits) {
+  const memories = hits.slice(0, K).map((hit, index) => {
+    const source = hit.source ? `[${hit.source}]` : '';
+    return `${index + 1}. ${source} ${String(hit.text ?? hit.snippet ?? '').replace(/\s+/g, ' ').slice(0, snippetChars)}`;
+  }).join('\n');
+  const reply = await llmComplete(QA_MODEL, [
+    {
+      role: 'system',
+      content: [
+        'You answer a question about a long personal conversation, using the retrieved memories plus ordinary world knowledge.',
+        'Rules:',
+        '- Always give your single best concrete answer. Never reply 未知, "unknown", "not mentioned" or "cannot determine".',
+        '- If the memories only partly cover the question, answer from the part they do cover and from the most plausible reading of it.',
+        '- The expected answer is often a LIST of items mentioned in different memories. Read every memory, collect all items that the question asks about, and answer with their union as one comma-separated list.',
+        '- Never stop at the first item you find; a second memory often adds another one.',
+        '- For counting questions count every distinct instance across all memories and answer with a number; for time questions answer with the date or relative time the memories imply.',
         '- Think at most two short sentences, then write the final answer alone on the last line.',
       ].join('\n'),
     },
@@ -134,9 +203,12 @@ async function llmJudge(candidate, gold) {
 const data = readDataset(dataPath);
 const app = await boot({ semantic: false });
 await app.call('memory_profile');
-const { turns, notes } = await writeCorpus(app, data, { granularity: 'turn', contextWindow });
+const { turns, notes } = await writeCorpus(app, data, { granularity, contextWindow: granularity === 'turn' ? contextWindow : 0 });
 
-const questions = subsetQuestions(allQuestions(data, { granularity: 'turn' }), { size: limit, seed });
+const questionsAll = subsetQuestions(allQuestions(data, { granularity }), { size: limit, seed });
+const questions = onlyCategories.length > 0
+  ? questionsAll.filter(item => onlyCategories.includes(Number(item.category)))
+  : questionsAll;
 const records = [];
 const resumedFrom = { records: 0, tokens: { prompt: 0, completion: 0, total: 0, calls: 0 } };
 if (resume && outPath && existsSync(path.resolve(outPath))) {
@@ -171,13 +243,44 @@ function writeCheckpoint() {
   }, null, 2)}\n`);
 }
 
+function usableHits(result) {
+  return (result.value?.hits ?? []).filter(hit => hit.kind === 'note' && String(hit.source ?? '').startsWith('locomo:'));
+}
+
+/**
+ * One search per question, unless --decompose, where the question is split into
+ * sub-queries and each gets an equal slice of the same total K budget. Evidence
+ * recall is measured on the merged list, so the comparison stays budget-neutral.
+ */
+async function retrieve(item) {
+  if (!decompose) {
+    const hits = await searchPaged(app, { query: item.question, scope: item.scope, k: K });
+    return { hits, subQueries: [] };
+  }
+  const extra = await llmDecompose(item.question);
+  const subQueries = [item.question, ...extra];
+  const auto = Math.max(4, Math.floor(K / subQueries.length));
+  const perQuery = Math.min(K, subK > 0 ? subK : auto);
+  const merged = [];
+  const seen = new Set();
+  for (const query of subQueries) {
+    const batch = await searchPaged(app, { query, scope: item.scope, k: perQuery });
+    for (const hit of batch) {
+      const key = `${String(hit.source)}|${String(hit.text ?? hit.snippet ?? '').slice(0, 60)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(hit);
+    }
+  }
+  return { hits: merged.slice(0, K), subQueries };
+}
+
 for (const [index, item] of questions.entries()) {
   if (done.has(index)) continue;
-  const result = await app.call('memory_search', { query: item.question, limit: K, scope: item.scope, expand: true });
-  const hits = (result.value?.hits ?? []).filter(hit => hit.kind === 'note' && String(hit.source ?? '').startsWith('locomo:'));
+  const { hits, subQueries } = await retrieve(item);
   const hitSources = hits.map(hit => String(hit.source));
   const evidenceFound = new Set(hitSources.filter(source => item.sources.includes(source)));
-  const answer = generator === 'llm' ? await (promptVersion === 'v2' ? llmAnswerV2 : llmAnswer)(item.question, hits) : extractiveAnswer(item.question, hits, K);
+  const answer = generator === 'llm' ? await (promptVersion === 'v3' ? llmAnswerV3 : promptVersion === 'v2' ? llmAnswerV2 : llmAnswer)(item.question, hits) : extractiveAnswer(item.question, hits, K);
   const scored = !item.adversarial;
   let verdict = { correct: false, contained: false, f1: 0 };
   if (scored) verdict = judge === 'llm' ? await llmJudge(answer, item.answer) : ruleJudge(answer, item.answer);
@@ -195,6 +298,7 @@ for (const [index, item] of questions.entries()) {
     evidence: item.sources,
     hits: hitSources,
     evidenceRecall: Number((evidenceFound.size / item.sources.length).toFixed(4)),
+    subQueries,
   });
   if (records.length % checkpoint === 0) {
     writeCheckpoint();
@@ -229,12 +333,14 @@ const report = {
   samples: data.length,
   turns,
   notes,
-  granularity: 'turn',
+  granularity,
   contextWindow,
   expand: true,
   k: K,
   prompt: promptVersion,
-  subset: { size: questions.length, seed, sampling: 'stratified-by-category' },
+  decompose: decompose ? { enabled: true, subK: subK > 0 ? subK : 'auto', extraQueries: 2 } : { enabled: false },
+  onlyCategories,
+  subset: { size: questions.length, seed, sampling: 'stratified-by-category', filteredFrom: questionsAll.length },
   generator: { type: generator, model: generator === 'llm' ? QA_MODEL : 'deterministic-span-extraction', prompt: promptVersion },
   judge: { type: judge, model: judge === 'llm' ? QA_JUDGE_MODEL : 'rule:verbatim+containment+f1>=0.6' },
   metrics: {
