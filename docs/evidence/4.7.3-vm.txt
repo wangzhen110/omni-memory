@@ -1,0 +1,12 @@
+# VM rerun 4.7.3 (clean checkout, dataset absent by design)
+HEAD=1bfa762610a78c15844284ec281773d617791743
+LOG=1bfa762610a78c15844284ec281773d617791743 docs: record 4.7.3 test evidence
+STATUS=(clean before evidence files were written)
+ℹ tests 609
+ℹ pass 604
+ℹ fail 0
+ℹ skipped 5
+ℹ duration_ms 99102.557051
+TAP-file sha256=72d3d65c8d5b39ee1fbb9d18fcaf95dce204ae2bcbf36b31756a5d0c7b26d2bf bytes=$(stat -c%s .test-results.tap)
+skips=5 (3 Windows-only launcher/path-key skips + 2 LoCoMo corpus-absent skips)
+node=v22.23.4
