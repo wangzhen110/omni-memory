@@ -355,6 +355,7 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 - `source` string，可选，如 `session:xxx#3` 或文件路径
 - fact 专用：`subject`（必填且至少 1 个内容字符）、`relation`（必填且至少 1 个内容字符，默认 `is`）、`object`（必填且至少 1 个内容字符，或由非空 `text` 派生）、`cardinality`（`single|multi`）。报错文案按代码分支逐字列：`subject` 为空报 `subject is required for kind=fact`，`subject` 有值但没有内容字符（如 `★★`）报 `subject is required for kind=fact (it must contain a letter or digit)`；`relation` 为空或无内容字符报 `relation is required for kind=fact`；`object` 为空或无内容字符报 `object is required for kind=fact (pass object or a non-empty text)`。不会落一条渲染成 `- 实体 · is：` 的空事实（4.6.18 起；subject 的内容字符校验与文案 4.6.19 对齐）
 - note 专用：`contradicts`（number[]，旧笔记 id；无法解析的 id 会出现在 `contradictsIgnored`）、`problemKey`、`solutionStatus`（`verified|unverified|failed|expired`）、`evidence`
+- `eventAt` string，可选（4.8.0 起）：**这事发生的日期**，不是写入日期。接受 `2023-05-08`、`8 May, 2023`、`May 8, 2023`、`1970`、epoch ms；无法解析的值直接报错，不静默丢弃。不传时从正文里的日期头推断（`… on 8 May, 2023 …`），推断不出就留空。`kind=fact` 时同时作为 `valid_from`。导入旧会话必须传，否则整批记忆会被当成“今天刚发生”，recency 加分会把它们排到前面。
 
 返回：`id`、`kind`、`scope`、`scopeReason`、`deduped`、`contradictsIgnored`（如有）、`scopeNew`（如有）。
 
@@ -364,13 +365,16 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 - `problemKey` string，精确问题指纹
 - `status` string，`all|verified|unverified|failed|expired`，默认 all
 - `kind` string，`all|note|fact|chunk`，默认 all
-- `limit` number，默认 8，1..30；非数字或越界直接报错，不再静默返回空结果
-- `offset` number，默认 0，0..100；跳过前面已排序的候选，用于分页
+- `limit` number，默认 8，1..30；非数字或越界直接报错，不再静默返回空结果。`enumerate` 模式下它是**每组条数上限**
+- `offset` number，默认 0，0..100；`ranked` 模式下跳过前面已排序的候选，`enumerate` 模式下跳过前面的分组
 - `cwd` string，可选；按工作目录解析项目层，CLI `--dir` 用它
 - `scope` string，可选；`all` 表示跨所有项目
+- `timeRange` object，可选（4.8.0 起）：事件时间闭区间 `{from, to}`，两端可省；日期写法同 `eventAt`，只写日期时 `to` 覆盖当天整天。行的 `event_at` 为空时回退到写入时间 `ts`（并在语义上说清是回退）。给了 `timeRange` 默认走 `enumerate`
+- `mode` string，可选（4.8.0 起）：`ranked`（默认，按相关度）|`enumerate`（按事件时间，不做相关度截断，用于“那段时间我做过什么”这类列表题）。`enumerate` 缺 `timeRange` 直接报错
+- `groupBy` string，可选（4.8.0 起，`enumerate` 专用）：`source`（默认，按会话/文档分段）|`day`|`month`；超过 `limit` 的会话拆成 `…:D1 (2/3)` 分段而不是丢尾巴
 - `expand` boolean，可选，默认 false；开启后对同一 `source` 家族的已命中行做加分重排（对话/章节类语料在 4.7.0 实测 turn recall@10 0.4575 → 0.5218），只重排、不新增行，强度可用 `OMNI_SEARCH_EXPAND_BOOST` 调整（默认 0.3）
 
-返回：`total`、`returned`、`offset`、`truncated`、`scope`、`problemKey`、`hits[]`（含完整的 `text`、`snippet`、`matchedTerms`、`score`、`why`、`recencyBoost`、可选 `staleVersion`，以及 kind/id/scope/contested/solutionStatus）。文本不再按 400 字硬截；分页用 `offset`，`truncated` 表示当前页之后还有候选。命中排序会给近期笔记很小的时间加权，并把带旧产品版本号的结论标记为 `staleVersion`、轻微降权；旧结论仍可检索，但不会盖过当前版本。
+返回：`total`、`returned`、`offset`、`truncated`、`scope`、`problemKey`、`mode`、`hits[]`（含完整的 `text`、`snippet`、`matchedTerms`、`score`、`why`、`recencyBoost`、可选 `staleVersion`，以及 kind/id/scope/contested/solutionStatus）。`enumerate` 模式返回 `mode:'enumerate'`、`timeRange`、`groupCount` 与 `groups[]`（每组 `key`/`label`/`count`/`hits[]`），`limit` 是每组条数上限，`offset` 翻分组。文本不再按 400 字硬截；`ranked` 分页用 `offset`，`truncated` 表示当前页之后还有候选。命中排序会给近期笔记很小的时间加权，并把带旧产品版本号的结论标记为 `staleVersion`、轻微降权；旧结论仍可检索，但不会盖过当前版本。时间加权依据的是 `event_at`（未知时才看 `ts`），所以三年前的旧事不会被当成陈旧的今天。
 
 ### 5.5 memory_solution_report
 参数：

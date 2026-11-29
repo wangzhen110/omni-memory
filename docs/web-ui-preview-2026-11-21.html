@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全息记忆 · 记忆概览（版式预览）</title>
+<style>
+  :root{
+    --bg:#080b10; --bg2:#0b1118; --panel:#0e151d; --panel2:#111a24;
+    --ink:#edf3fa; --muted:#8d9bab; --dim:#5d6b7c;
+    --line:rgba(180,205,230,.12); --line2:rgba(180,205,230,.07);
+    --cyan:#8de1ff; --cyan2:#4fb9e8; --gold:#f6c177; --mint:#7ee2b8;
+    --rose:#ff7a86; --violet:#b9a6ff;
+    --shadow:0 24px 80px rgba(0,0,0,.45);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{
+    margin:0; color:var(--ink); background:      radial-gradient(900px 500px at 18% -8%, rgba(79,185,232,.12), transparent 60%),
+      radial-gradient(800px 500px at 90% 8%, rgba(246,193,119,.08), transparent 60%),
+      linear-gradient(180deg,#070a0f 0%,#080b10 42%,#070a0f 100%);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.32;
+    background-image:radial-gradient(rgba(255,255,255,.22) .5px, transparent .6px);
+    background-size:42px 42px; mask-image:linear-gradient(to bottom, black, transparent 70%);
+  }
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit}
+  .shell{max-width:1480px;margin:0 auto;padding:22px 34px 54px;position:relative}
+  .topbar{display:flex;align-items:center;gap:26px;min-height:58px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:220px}
+  .brand-mark{width:32px;height:32px;border:1px solid rgba(141,225,255,.45);border-radius:50%;position:relative;display:grid;place-items:center;box-shadow:0 0 26px rgba(141,225,255,.15) inset}
+  .brand-mark::before,.brand-mark::after{content:"";position:absolute;border:1px solid rgba(141,225,255,.28);border-radius:50%}
+  .brand-mark::before{inset:6px;transform:rotate(26deg) scaleX(.58)}
+  .brand-mark::after{inset:11px;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+  .brand-name{font-size:15px;letter-spacing:.1em;font-weight:650}
+  .brand-sub{font-size:10px;letter-spacing:.18em;color:var(--dim);margin-top:3px}
+  .nav{display:flex;align-items:center;gap:4px;flex:1}
+  .nav a{padding:9px 13px;border-radius:999px;color:var(--muted);font-size:13px;transition:.2s}
+  .nav a:hover{color:var(--ink);background:rgba(255,255,255,.04)}
+  .nav a.active{color:var(--ink);background:rgba(141,225,255,.09);box-shadow:0 0 0 1px rgba(141,225,255,.16) inset}
+  .top-right{display:flex;align-items:center;gap:10px}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;font-size:11px;color:var(--muted);white-space:nowrap}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint)}
+  .demo-pill{border-color:rgba(246,193,119,.35);color:var(--gold);background:rgba(246,193,119,.06)}
+  .avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#d6ecff,#8de1ff 40%,#568bb3);color:#071018;font-weight:800;font-size:12px}
+  .hero{display:grid;grid-template-columns:1.55fr .8fr;gap:38px;align-items:end;padding:34px 0 30px}
+  .eyebrow{font-size:10px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;margin:0 0 14px}
+  .eyebrow b{color:var(--cyan);font-weight:600}
+  h1{font-size:clamp(32px,4.2vw,60px);line-height:1.08;letter-spacing:-.045em;margin:0;font-weight:650;max-width:820px;overflow-wrap:anywhere;word-break:break-word}
+  h1 em{font-style:normal;color:var(--cyan)}
+  .hero-copy p{color:var(--muted);font-size:14px;line-height:1.8;margin:17px 0 0;max-width:720px;overflow-wrap:anywhere}
+  .hero-side{border-left:1px solid var(--line);padding-left:28px;display:flex;flex-direction:column;gap:14px}
+  .signal{display:flex;align-items:baseline;gap:10px}
+  .signal strong{font-size:22px;letter-spacing:-.03em}
+  .signal span{font-size:11px;color:var(--muted)}
+  .signal.cyan strong{color:var(--cyan)} .signal.gold strong{color:var(--gold)} .signal.rose strong{color:var(--rose)}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:4px 0 18px}
+  .kpi{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));border:1px solid var(--line);border-radius:14px;padding:16px 16px 15px;position:relative;overflow:hidden}
+  .kpi::after{content:"";position:absolute;right:-30px;top:-50px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(141,225,255,.12),transparent 65%)}
+  .kpi-label{font-size:11px;color:var(--muted);letter-spacing:.04em}
+  .kpi-value{font-size:30px;font-weight:650;letter-spacing:-.04em;margin:6px 0 6px;line-height:1}
+  .kpi-note{font-size:11px;color:var(--dim)}
+  .kpi-note.positive{color:var(--mint)} .kpi-note.warn{color:var(--gold)}
+  .dashboard{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+  .panel{background:linear-gradient(180deg,rgba(17,26,36,.92),rgba(11,17,24,.92));border:1px solid var(--line);border-radius:var(--radius);padding:20px 20px 18px;position:relative;overflow:hidden;box-shadow:var(--shadow);min-width:0}
+  .panel::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(120deg,rgba(255,255,255,.045),transparent 36%)}
+  .panel-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:12px}
+  .panel-title{font-size:16px;font-weight:600;letter-spacing:-.01em;margin:0}
+  .panel-sub{color:var(--dim);font-size:11px;line-height:1.6;margin:5px 0 0}
+  .panel-link{font-size:11px;color:var(--cyan);white-space:nowrap;padding-top:3px}
+  .panel-link:hover{text-decoration:underline}
+  .segment{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.18)}
+  .segment button{border:0;background:transparent;color:var(--dim);font-size:10px;padding:5px 9px;border-radius:999px;cursor:pointer}
+  .segment button.on{background:rgba(141,225,255,.12);color:var(--cyan)}
+  .span-8{grid-column:span 8}.span-4{grid-column:span 4}.span-6{grid-column:span 6}.span-12{grid-column:span 12}
+  .chart-wrap{height:268px;position:relative;margin-top:4px}
+  .chart-legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:6px;color:var(--muted);font-size:10px}
+  .legend-key{display:inline-flex;align-items:center;gap:6px}
+  .legend-key i{width:8px;height:8px;border-radius:2px;display:block}
+  .chart-foot{display:flex;gap:20px;border-top:1px solid var(--line2);margin-top:12px;padding-top:12px;color:var(--dim);font-size:10px}
+  .chart-foot b{color:var(--ink);font-size:13px;font-weight:600;margin-left:5px}
+  #growthSvg{width:100%;height:100%;display:block}
+  .chart-tip{position:absolute;pointer-events:none;opacity:0;transform:translate(-50%,-110%);background:#0a1017;border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.5);border-radius:10px;padding:8px 10px;font-size:10px;line-height:1.5;color:var(--muted);transition:opacity .12s;min-width:118px;z-index:2}
+  .chart-tip b{display:block;color:var(--ink);font-size:11px;margin-bottom:2px}
+  .health-top{display:grid;grid-template-columns:112px 1fr;gap:16px;align-items:center}
+  .ring{width:112px;height:112px;border-radius:50%;background:conic-gradient(var(--mint) 0 79.7%,var(--gold) 79.7% 91.7%,var(--rose) 91.7% 97.6%,#536272 97.6% 100%);padding:8px;position:relative}
+  .ring::after{content:"";position:absolute;inset:5px;border-radius:50%;border:1px solid rgba(0,0,0,.45)}
+  .ring-inner{position:relative;z-index:1;width:100%;height:100%;border-radius:50%;background:#0b1219;display:grid;place-items:center;text-align:center}
+  .ring-score{font-size:31px;line-height:1;font-weight:650;letter-spacing:-.04em}
+  .ring-score small{font-size:11px;color:var(--dim);font-weight:400;margin-left:1px}
+  .ring-label{font-size:9px;letter-spacing:.12em;color:var(--dim);margin-top:6px}
+  .health-copy{display:flex;flex-direction:column;gap:9px}
+  .health-line{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:11px;color:var(--muted);align-items:center}
+  .health-line b{font-size:11px;color:var(--ink);font-weight:500}
+  .health-bar{grid-column:1/-1;height:5px;border-radius:99px;background:rgba(255,255,255,.05);overflow:hidden;margin-top:-2px}
+  .health-bar i{display:block;height:100%;border-radius:99px}
+  .issues{margin-top:17px;border-top:1px solid var(--line2);padding-top:14px;display:flex;flex-direction:column;gap:9px}
+  .issue{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--muted)}
+  .issue b{margin-left:auto;color:var(--ink);font-weight:500;font-size:11px}
+  .issue-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px rgba(246,193,119,.35)}
+  .issue-dot.rose{background:var(--rose);box-shadow:0 0 10px rgba(255,122,134,.35)}
+  .issue-dot.cyan{background:var(--cyan);box-shadow:0 0 10px rgba(141,225,255,.35)}
+  .projects{margin-top:8px;display:flex;flex-direction:column;gap:13px}
+  .project-row{display:grid;grid-template-columns:118px 1fr 48px;gap:10px;align-items:center}
+  .project-name{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .project-track{height:9px;border-radius:999px;background:rgba(255,255,255,.055);overflow:hidden;position:relative}
+  .project-bar{height:100%;border-radius:999px;background:linear-gradient(90deg,#294d63,var(--cyan));box-shadow:0 0 16px rgba(141,225,255,.12);position:relative}
+  .project-bar::after{content:"";position:absolute;inset:0 0 50%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.35),transparent);opacity:.55}
+  .project-row.watch .project-bar{background:linear-gradient(90deg,#594324,var(--gold));box-shadow:0 0 16px rgba(246,193,119,.1)}
+  .project-row.quiet .project-bar{background:linear-gradient(90deg,#384350,#798896);box-shadow:none}
+  .project-count{font-size:11px;color:var(--muted);text-align:right}
+  .project-meta{grid-column:2/-1;display:flex;gap:10px;color:var(--dim);font-size:9px;margin-top:-7px}
+  .project-meta .status{color:var(--mint)} .project-meta .watch{color:var(--gold)} .project-meta .quiet{color:var(--dim)}
+  .heat-grid{display:grid;grid-template-rows:repeat(7,23px);grid-auto-flow:column;grid-auto-columns:23px;gap:6px;margin:20px 0 14px;align-content:start;justify-content:center}
+  .heat-cell{border-radius:4px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.03);position:relative}
+  .heat-cell[data-level="1"]{background:rgba(79,185,232,.16);border-color:rgba(79,185,232,.15)}
+  .heat-cell[data-level="2"]{background:rgba(79,185,232,.32);border-color:rgba(79,185,232,.22)}
+  .heat-cell[data-level="3"]{background:rgba(141,225,255,.52);border-color:rgba(141,225,255,.35);box-shadow:0 0 8px rgba(141,225,255,.12)}
+  .heat-cell[data-level="4"]{background:rgba(246,193,119,.62);border-color:rgba(246,193,119,.45);box-shadow:0 0 10px rgba(246,193,119,.15)}
+  .heat-scale{display:flex;align-items:center;justify-content:flex-end;gap:5px;color:var(--dim);font-size:9px}
+  .heat-scale span{width:9px;height:9px;border-radius:3px;display:block}
+  .heat-note{display:flex;justify-content:space-between;color:var(--dim);font-size:10px;border-top:1px solid var(--line2);padding-top:10px;margin-top:8px}
+  .persona{display:flex;flex-direction:column;gap:14px}
+  .persona-block{border-top:1px solid var(--line2);padding-top:12px}
+  .persona-block:first-child{border-top:0;padding-top:0}
+  .persona-label{font-size:9px;letter-spacing:.14em;color:var(--dim);margin-bottom:7px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:10px;color:#cfdae7;border:1px solid var(--line);border-radius:999px;padding:5px 8px;background:rgba(255,255,255,.03)}
+  .chip.gold{color:var(--gold);border-color:rgba(246,193,119,.24);background:rgba(246,193,119,.05)}
+  .persona-text{font-size:11px;line-height:1.7;color:var(--muted);margin:0}
+  .evidence{display:flex;justify-content:space-between;gap:10px;font-size:9px;color:var(--dim);margin-top:4px}
+  .evidence b{color:var(--cyan);font-weight:500}
+  .gantt{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+  .gantt-scale{display:grid;grid-template-columns:126px 1fr;gap:10px;color:var(--dim);font-size:9px;margin-bottom:-4px}
+  .gantt-scale-track{display:flex;justify-content:space-between;border-bottom:1px solid var(--line2);padding-bottom:7px}
+  .gantt-row{display:grid;grid-template-columns:126px 1fr;gap:10px;align-items:center}
+  .gantt-label{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gantt-track{height:22px;position:relative;border-radius:6px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.025);overflow:hidden}
+  .gantt-track::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(14.285% - 1px),rgba(255,255,255,.08) calc(14.285% - 1px),rgba(255,255,255,.08) 14.285%);opacity:.5}
+  .gantt-bar{position:absolute;top:4px;bottom:4px;border-radius:5px;display:flex;align-items:center;padding:0 7px;font-size:9px;white-space:nowrap;overflow:hidden;border:1px solid transparent}
+  .gantt-bar.done{background:linear-gradient(90deg,rgba(126,226,184,.22),rgba(126,226,184,.38));border-color:rgba(126,226,184,.25);color:#bff3dc}
+  .gantt-bar.active{background:linear-gradient(90deg,rgba(141,225,255,.26),rgba(141,225,255,.52));border-color:rgba(141,225,255,.32);color:#d8f6ff;box-shadow:0 0 18px rgba(141,225,255,.12)}
+  .gantt-bar.planned{background:rgba(246,193,119,.12);border:1px dashed rgba(246,193,119,.45);color:var(--gold)}
+  .now-line{position:absolute;top:0;bottom:0;width:1px;background:linear-gradient(var(--cyan),transparent);opacity:.75}
+  .gantt-legend{display:flex;gap:14px;font-size:9px;color:var(--dim);margin-top:12px;border-top:1px solid var(--line2);padding-top:11px}
+  .gantt-legend span{display:flex;align-items:center;gap:5px}
+  .gantt-legend i{width:9px;height:5px;border-radius:2px;display:block}
+  .graph-box{height:216px;position:relative;margin:2px -4px 0}
+  .graph-box svg{width:100%;height:100%}
+  .graph-node{transition:.25s;cursor:pointer}
+  .graph-node:hover circle{filter:brightness(1.35)}
+  .graph-label{font-size:9px;fill:#c8d6e4}
+  .graph-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line2);padding-top:11px;margin-top:2px;font-size:10px;color:var(--dim)}
+  .graph-foot b{color:var(--cyan);font-weight:500}
+  .activity{display:flex;flex-direction:column;margin-top:2px}
+  .activity-item{display:grid;grid-template-columns:58px 1fr auto;gap:12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line2);font-size:11px;color:var(--muted)}
+  .activity-item:first-child{border-top:0;padding-top:0}
+  .activity-time{color:var(--dim);font-variant-numeric:tabular-nums;font-size:10px}
+  .activity-text b{color:var(--ink);font-weight:500}
+  .activity-type{font-size:9px;padding:3px 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+  .activity-type.note{color:var(--cyan);border-color:rgba(141,225,255,.22)}
+  .activity-type.fact{color:var(--gold);border-color:rgba(246,193,119,.22)}
+  .activity-type.review{color:var(--mint);border-color:rgba(126,226,184,.22)}
+  .footer{margin-top:18px;display:flex;justify-content:space-between;gap:20px;color:var(--dim);font-size:10px;line-height:1.7;border-top:1px solid var(--line2);padding-top:16px}
+  .footer b{color:var(--muted);font-weight:500}
+  .toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,16px);background:#101923;border:1px solid rgba(141,225,255,.24);border-radius:12px;padding:11px 16px;font-size:11px;color:var(--muted);box-shadow:0 18px 50px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.22s;z-index:10}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast b{color:var(--cyan);font-weight:500}
+  @media(max-width:1100px){
+    .hero{grid-template-columns:1fr;gap:22px}.hero-side{border-left:0;border-top:1px solid var(--line);padding:18px 0 0;flex-direction:row;flex-wrap:wrap;gap:24px}
+    .span-8,.span-4,.span-6{grid-column:span 12}
+    .shell{padding:18px 18px 40px}.topbar{gap:12px}
+  }
+  @media(max-width:860px){
+    .nav{display:none}.top-right .pill:not(.demo-pill){display:none}
+  }
+  @media(max-width:620px){
+    .kpis{grid-template-columns:repeat(2,1fr)}h1{font-size:clamp(25px,7.4vw,32px);line-height:1.12}.hero{padding-top:24px}.panel{padding:16px}.chart-wrap{height:230px}
+    .panel-head{flex-wrap:wrap}.project-row{grid-template-columns:90px 1fr 40px}.gantt-row,.gantt-scale{grid-template-columns:82px 1fr}.footer{flex-direction:column}
+    .heat-grid{grid-auto-columns:14px;grid-template-rows:repeat(7,14px);gap:4px}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div><div class="brand-name">全息记忆</div><div class="brand-sub">OMNI MEMORY</div></div>
+    </div>
+    <nav class="nav">
+      <a class="active" href="#overview">概览</a>
+      <a href="#memory">记忆</a>
+      <a href="#projects">项目</a>
+      <a href="#graph">星图</a>
+      <a href="#persona">画像</a>
+    </nav>
+    <div class="top-right">
+      <span class="pill"><span class="dot"></span>本地运行</span>
+      <span class="pill demo-pill">版式预览 · 示例数据</span>
+      <span class="avatar">王</span>
+    </div>
+  </header>
+
+  <main id="overview">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><b>MEMORY OVERVIEW</b> · 2026.11.21 · 快照 16:42</p>
+        <h1>你不是在存笔记，<br>你是在积累一套<em>可调用的经验</em>。</h1>
+        <p>把 1,240 条记忆、6 个项目和 73 个待澄清点，压缩成一眼能判断的状态。这里先回答“记得怎么样”，再让你下钻到每一条证据。</p>
+      </div>
+      <div class="hero-side">
+        <div class="signal cyan"><strong>+38</strong><span>本周新增记忆<br>比上周 +22%</span></div>
+        <div class="signal gold"><strong>12</strong><span>需要你处理的<br>冲突 / 待审 / 过期</span></div>
+        <div class="signal rose"><strong>82%</strong><span>召回后被标记<br>“有用”的比例</span></div>
+      </div>
+    </section>
+
+    <section class="kpis" aria-label="关键指标">
+      <div class="kpi"><div class="kpi-label">活跃记忆</div><div class="kpi-value">1,240</div><div class="kpi-note positive">↑ 512 / 近 12 周</div></div>
+      <div class="kpi"><div class="kpi-label">活跃项目</div><div class="kpi-value">6</div><div class="kpi-note">2 个本周有写入</div></div>
+      <div class="kpi"><div class="kpi-label">待处理</div><div class="kpi-value">12</div><div class="kpi-note warn">3 冲突 · 6 待审 · 3 过期</div></div>
+      <div class="kpi"><div class="kpi-label">召回有用率</div><div class="kpi-value">82%</div><div class="kpi-note positive">↑ 4.2% / 30 天</div></div>
+      <div class="kpi"><div class="kpi-label">知识连接</div><div class="kpi-value">428</div><div class="kpi-note">实体 96 · 关系 332</div></div>
+    </section>
+
+    <section class="dashboard" aria-label="记忆概览">
+      <article class="panel span-8" id="memory">
+        <div class="panel-head">
+          <div><h2 class="panel-title">记忆增长</h2><p class="panel-sub">每周新增构成 + 累积曲线；面积代表“在变厚”，曲线代表“总量”。</p></div>
+          <div class="segment" id="rangeSwitch" aria-label="时间范围">
+            <button data-range="12w" class="on">12 周</button><button data-range="6w">6 周</button><button data-range="4w">4 周</button>
+          </div>
+        </div>
+        <div class="chart-wrap" id="growthWrap">
+          <svg id="growthSvg" viewBox="0 0 840 300" role="img" aria-label="记忆增长图"></svg>
+          <div class="chart-tip" id="growthTip"></div>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-key"><i style="background:#8de1ff"></i>笔记</span>
+          <span class="legend-key"><i style="background:#f6c177"></i>事实</span>
+          <span class="legend-key"><i style="background:#b9a6ff"></i>会话</span>
+          <span class="legend-key"><i style="background:#e9f6ff;border-radius:50%"></i>累积总量</span>
+        </div>
+        <div class="chart-foot"><span>本周新增<b>38</b></span><span>近 12 周<b>512</b></span><span>峰值周<b>72</b></span><span>平均每周<b>42.7</b></span></div>
+      </article>
+
+      <aside class="panel span-4" aria-label="记忆健康">
+        <div class="panel-head"><div><h2 class="panel-title">记忆健康</h2><p class="panel-sub">不是看总量，是看能不能信任。</p></div><a class="panel-link" href="#issues" data-toast="待处理队列：3 条冲突、6 条候选、3 条过期。">查看待处理 →</a></div>
+        <div class="health-top">
+          <div class="ring"><div class="ring-inner"><div><div class="ring-score">87<small>/100</small></div><div class="ring-label">HEALTH SCORE</div></div></div></div>
+          <div class="health-copy">
+            <div class="health-line"><span>有效</span><b>988</b><div class="health-bar" style="grid-column:1/-1"><i style="width:79.7%;background:var(--mint)"></i></div></div>
+            <div class="health-line"><span>待验证</span><b>149</b><div class="health-bar" style="grid-column:1/-1"><i style="width:12%;background:var(--gold)"></i></div></div>
+            <div class="health-line"><span>有争议</span><b>73</b><div class="health-bar" style="grid-column:1/-1"><i style="width:5.9%;background:var(--rose)"></i></div></div>
+            <div class="health-line"><span>已失效</span><b>30</b><div class="health-bar" style="grid-column:1/-1"><i style="width:2.4%;background:#536272"></i></div></div>
+          </div>
+        </div>
+        <div class="issues" id="issues">
+          <div class="issue"><span class="issue-dot rose"></span>事实互相冲突<b>3</b></div>
+          <div class="issue"><span class="issue-dot"></span>候选待确认<b>6</b></div>
+          <div class="issue"><span class="issue-dot cyan"></span>结论超过 90 天未验证<b>3</b></div>
+        </div>
+      </aside>
+
+      <article class="panel span-6" id="projects">
+        <div class="panel-head"><div><h2 class="panel-title">项目分布</h2><p class="panel-sub">按项目活跃度排序；颜色是健康状态，不是类别。</p></div><a class="panel-link" href="#gantt">项目节奏 →</a></div>
+        <div class="projects" id="projectBars"></div>
+      </article>
+
+      <article class="panel span-6" aria-label="活跃日历">
+        <div class="panel-head"><div><h2 class="panel-title">活跃日历</h2><p class="panel-sub">最近 12 周，每天写入了多少条记忆。</p></div><span class="pill" style="font-size:9px;padding:4px 8px">连续 7 天</span></div>
+        <div class="heat-grid" id="heatGrid" aria-label="活跃日历热力图"></div>
+        <div class="heat-scale">少 <span style="background:rgba(255,255,255,.045)"></span><span style="background:rgba(79,185,232,.16)"></span><span style="background:rgba(79,185,232,.32)"></span><span style="background:rgba(141,225,255,.52)"></span><span style="background:rgba(246,193,119,.62)"></span> 多</div>
+        <div class="heat-note"><span>峰值：11/18 · 18 条</span><span>空白天数：9 / 84</span></div>
+      </article>
+
+      <article class="panel span-4" id="persona">
+        <div class="panel-head"><div><h2 class="panel-title">关于你</h2><p class="panel-sub">画像不是标签墙，每条都能回到证据。</p></div><span class="panel-link" data-toast="画像校准：可以逐条确认、纠正或遗忘。">可纠正</span></div>
+        <div class="persona">
+          <div class="persona-block"><div class="persona-label">确认过的偏好</div><div class="chips"><span class="chip gold">中文</span><span class="chip gold">一步到位</span><span class="chip gold">少表格</span><span class="chip gold">先查证据</span></div></div>
+          <div class="persona-block"><div class="persona-label">长期项目</div><div class="chips"><span class="chip">全息记忆</span><span class="chip">硬核修仙</span><span class="chip">CAD 工具链</span></div></div>
+          <div class="persona-block"><div class="persona-label">系统推断</div><p class="persona-text">你在复杂系统里更看重“可复核的结论”，而不是一次性答案；对新工具会先做最小验证，再决定是否长期投入。</p><div class="evidence"><span>来自 18 条事实 · 6 条画像</span><b>置信度 0.84</b></div></div>
+        </div>
+      </article>
+
+      <article class="panel span-8" aria-label="项目节奏">
+        <div class="panel-head"><div><h2 class="panel-title">项目节奏 <span style="color:var(--gold);font-size:10px;font-weight:400">阶段示意</span></h2><p class="panel-sub">这是按项目阶段画的活跃带，不是任务甘特；真甘特需要任务起止与依赖字段。</p></div><a class="panel-link" href="#graph">看知识连接 →</a></div>
+        <div class="gantt" id="gantt"></div>
+        <div class="gantt-legend"><span><i style="background:rgba(126,226,184,.45)"></i>已结束</span><span><i style="background:rgba(141,225,255,.5)"></i>进行中</span><span><i style="background:rgba(246,193,119,.35);border:1px dashed rgba(246,193,119,.5)"></i>计划</span><span style="margin-left:auto;color:var(--dim)">今天 11/21</span></div>
+      </article>
+
+      <article class="panel span-4" id="graph" aria-label="知识星图">
+        <div class="panel-head"><div><h2 class="panel-title">知识连接</h2><p class="panel-sub">节点是记忆与实体，线是它们之间的关系。</p></div><a class="panel-link" data-toast="完整星图：按项目、时间和状态筛选，点击节点回到原文。">打开星图 →</a></div>
+        <div class="graph-box">
+          <svg viewBox="0 0 360 220" id="miniGraph" role="img" aria-label="知识连接预览"></svg>
+        </div>
+        <div class="graph-foot"><span><b>428</b> 条连接 · 96 个实体</span><span>最近更新 16:32</span></div>
+      </article>
+
+      <article class="panel span-8" aria-label="最近动态">
+        <div class="panel-head"><div><h2 class="panel-title">最近动态</h2><p class="panel-sub">记忆不是静态库存；这里记录写入、验证与纠正。</p></div><span class="panel-link" data-toast="完整动态：可按项目、类型、时间筛选。">全部动态 →</span></div>
+        <div class="activity" id="activityList"></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div><b>统计口径</b>：有效 = 未失效且未被替代；待验证 = 存在但尚未验证；有争议 = contested；已失效 = 已过期或被新版本替代。甘特为阶段示意，真实甘特需新增任务起止 / 状态 / 依赖字段。</div>
+    <div style="text-align:right"><b>数据源</b>：notes / facts / chunks / persona / graph<br>全部本地存储 · 不上传</div>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const fmt = n => Number(n).toLocaleString('zh-CN');
+const $ = (s, root = document) => root.querySelector(s);
+
+const DATA = {
+  projects: [
+    {name:'全息记忆', count:560, last:'今天 16:32', status:'active', trend:'+18'},
+    {name:'硬核修仙', count:286, last:'今天 15:58', status:'active', trend:'+9'},
+    {name:'专业知识', count:172, last:'昨天 11:20', status:'watch', trend:'+2'},
+    {name:'CAD 工具链', count:96, last:'11/18', status:'active', trend:'+4'},
+    {name:'个人成长', count:48, last:'11/15', status:'quiet', trend:'0'},
+    {name:'星图实验', count:56, last:'11/12', status:'quiet', trend:'+1'},
+  ],
+  growth: {
+    '12w': {
+      labels:['09/01','09/08','09/15','09/22','09/29','10/06','10/13','10/20','10/27','11/03','11/10','11/17'],
+      notes:[18,24,16,31,27,42,38,55,48,63,57,72],
+      facts:[2,3,1,4,3,5,4,6,5,7,6,8],
+      chunks:[4,6,3,8,5,9,7,12,10,14,12,16],
+      base:603
+    },
+    '6w': {
+      labels:['10/13','10/20','10/27','11/03','11/10','11/17'],
+      notes:[38,55,48,63,57,72], facts:[4,6,5,7,6,8], chunks:[7,12,10,14,12,16], base:901
+    },
+    '4w': {
+      labels:['10/27','11/03','11/10','11/17'],
+      notes:[48,63,57,72], facts:[5,7,6,8], chunks:[10,14,12,16], base:922
+    }
+  },
+  gantt: [
+    {label:'3.9.4 跨平台 scope', start:0, end:2, state:'done', text:'11/10–11/12'},
+    {label:'3.9.5 语义可靠性', start:2, end:5, state:'done', text:'11/12–11/15'},
+    {label:'测试加固 348→352', start:5, end:11, state:'active', text:'11/15–11/21'},
+    {label:'网页端改版', start:11, end:20, state:'active', text:'11/21–11/30'},
+    {label:'Windows 服务常驻', start:20, end:28, state:'planned', text:'12/01–12/08'},
+  ],
+  activity: [
+    {time:'16:32', type:'note', tag:'笔记', text:'把「网页端改版」拆成概览、项目、星图、画像四个视图。'},
+    {time:'15:58', type:'fact', tag:'事实', text:'确认 3.9.5 的测试基线为 352 用例，351 通过、1 按需跳过。'},
+    {time:'15:21', type:'review', tag:'验证', text:'将「测试加固」标记为已验证：完整 npm test 与 check 均通过。'},
+    {time:'14:06', type:'note', tag:'笔记', text:'记录：真正的甘特图必须依赖任务起止、状态和依赖字段。'},
+    {time:'11:18', type:'review', tag:'纠正', text:'合并两条重复的项目 scope 记忆，保留最新版本并标记旧版本已失效。'},
+  ]
+};
+
+function toast(text){
+  const el = $('#toast'); el.innerHTML = text; el.classList.add('show');
+  clearTimeout(el._timer); el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+document.querySelectorAll('[data-toast]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); toast(el.dataset.toast); }));
+
+/* ---------- growth chart ---------- */
+function svgEl(tag, attrs = {}, text = '') {
+  const el = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  if (text) el.textContent = text;
+  return el;
+}
+function drawGrowth(range) {
+  const d = DATA.growth[range];
+  const svg = $('#growthSvg'); svg.replaceChildren();
+  const W = 840, H = 300, L = 44, R = 44, T = 24, B = 38;
+  const plotW = W - L - R, plotH = H - T - B;
+  const maxWeekly = Math.max(...d.notes.map((v,i) => v + d.facts[i] + d.chunks[i]));
+  const weeklyMax = Math.max(20, Math.ceil(maxWeekly / 10) * 10);
+  const cumulative = [];
+  let acc = d.base;
+  for (let i = 0; i < d.labels.length; i++) { acc += d.notes[i] + d.facts[i] + d.chunks[i]; cumulative.push(acc); }
+  const cMin = Math.floor((d.base - 40) / 100) * 100;
+  const cMax = Math.ceil(cumulative.at(-1) / 100) * 100;
+  const yBar = v => T + plotH - (v / weeklyMax) * plotH;
+  const yLine = v => T + plotH - ((v - cMin) / (cMax - cMin)) * plotH;
+  const x = i => L + plotW * (i + .5) / d.labels.length;
+  const gap = plotW / d.labels.length;
+
+  for (let k = 0; k <= 4; k++) {
+    const yy = T + plotH * k / 4;
+    svg.append(svgEl('line', {x1:L, x2:W-R, y1:yy, y2:yy, stroke:'rgba(180,205,230,.10)', 'stroke-width':1}));
+  }
+
+  d.labels.forEach((label, i) => {
+    const bx = x(i) - Math.min(22, gap * .36);
+    const bw = Math.min(44, gap * .72);
+    const hNotes = (d.notes[i] / weeklyMax) * plotH;
+    const hFacts = (d.facts[i] / weeklyMax) * plotH;
+    const hChunks = (d.chunks[i] / weeklyMax) * plotH;
+    let yy = T + plotH;
+    svg.append(svgEl('rect', {x:bx, y:yy-hNotes, width:bw, height:hNotes, rx:4, fill:'rgba(141,225,255,.48)', stroke:'rgba(141,225,255,.12)'}));
+    yy -= hNotes;
+    svg.append(svgEl('rect', {x:bx, y:yy-hFacts, width:bw, height:hFacts, rx:3, fill:'rgba(246,193,119,.52)'}));
+    yy -= hFacts;
+    svg.append(svgEl('rect', {x:bx, y:yy-hChunks, width:bw, height:hChunks, rx:3, fill:'rgba(185,166,255,.45)'}));
+    svg.append(svgEl('text', {x:x(i), y:H-15, 'text-anchor':'middle', fill:'#6e7d8f', 'font-size':9}, label));
+  });
+
+  const linePts = cumulative.map((v,i) => `${x(i)},${yLine(v)}`).join(' ');
+  svg.append(svgEl('polyline', {points:linePts, fill:'none', stroke:'rgba(233,246,255,.88)', 'stroke-width':2, 'stroke-linecap':'round'}));
+  cumulative.forEach((v,i) => {
+    svg.append(svgEl('circle', {cx:x(i), cy:yLine(v), r:3.5, fill:'#0e151d', stroke:'#e9f6ff', 'stroke-width':1.5}));
+  });
+
+  for (let k = 0; k <= 4; k++) {
+    const val = Math.round(cMin + (cMax - cMin) * k / 4);
+    svg.append(svgEl('text', {x:W-R+8, y:T + plotH - plotH*k/4 + 3, fill:'#5d6b7c', 'font-size':9, 'text-anchor':'start'}, fmt(val)));
+  }
+  svg.append(svgEl('text', {x:L, y:16, fill:'#5d6b7c', 'font-size':9}, '每周新增'));
+  for (let k = 0; k <= 2; k++) {
+    const val = Math.round(weeklyMax * k / 2);
+    svg.append(svgEl('text', {x:L-8, y:yBar(val)+3, fill:'#5d6b7c', 'font-size':9, 'text-anchor':'end'}, val));
+  }
+
+  const tip = $('#growthTip');
+  const hitW = gap;
+  d.labels.forEach((label, i) => {
+    const hit = svgEl('rect', {x:L + gap*i, y:T, width:hitW, height:plotH, fill:'transparent'});
+    hit.addEventListener('mouseenter', () => {
+      const total = d.notes[i] + d.facts[i] + d.chunks[i];
+      tip.innerHTML = `<b>${label} 当周</b>新增 ${total} 条 · 累计 ${fmt(cumulative[i])}<br>笔记 ${d.notes[i]} / 事实 ${d.facts[i]} / 会话 ${d.chunks[i]}`;
+      tip.style.opacity = '1';
+      tip.style.left = `${(x(i) / W) * 100}%`;
+      tip.style.top = `${(yLine(cumulative[i]) / H) * 100}%`;
+    });
+    hit.addEventListener('mouseleave', () => { tip.style.opacity = '0'; });
+    svg.append(hit);
+  });
+}
+
+document.querySelectorAll('#rangeSwitch button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#rangeSwitch button').forEach(b => b.classList.toggle('on', b === btn));
+    drawGrowth(btn.dataset.range);
+  });
+});
+drawGrowth('12w');
+
+/* ---------- project bars ---------- */
+const maxProject = Math.max(...DATA.projects.map(p => p.count));
+$('#projectBars').innerHTML = DATA.projects.map(p => `
+  <div class="project-row ${p.status}">
+    <div class="project-name" title="${p.name}">${p.name}</div>
+    <div class="project-track"><div class="project-bar" style="width:${Math.max(8, p.count / maxProject * 100)}%"></div></div>
+    <div class="project-count">${fmt(p.count)}</div>
+    <div class="project-meta"><span class="status ${p.status}">${p.status === 'active' ? '活跃' : p.status === 'watch' ? '需关注' : '安静'}</span><span>最近 ${p.last}</span><span>本周 ${p.trend}</span></div>
+  </div>
+`).join('');
+
+/* ---------- heatmap ---------- */
+const heatGrid = $('#heatGrid');
+const heatStart = new Date(2026, 7, 30);
+for (let i = 0; i < 84; i++) {
+  const dt = new Date(heatStart); dt.setDate(dt.getDate() + i);
+  const seed = Math.abs(Math.sin((i + 3) * 12.9898) * 43758.5453) % 1;
+  const level = seed > .86 ? 4 : seed > .62 ? 3 : seed > .38 ? 2 : seed > .2 ? 1 : 0;
+  const cell = document.createElement('div');
+  cell.className = 'heat-cell'; cell.dataset.level = level;
+  cell.title = `${dt.getMonth()+1}/${dt.getDate()} · ${level ? level * 4 + 1 : 0} 条`;
+  heatGrid.append(cell);
+}
+
+/* ---------- gantt ---------- */
+const gantt = $('#gantt');
+const totalDays = 28;
+const scale = document.createElement('div'); scale.className = 'gantt-scale';
+scale.innerHTML = `<span>项目 / 阶段</span><div class="gantt-scale-track"><span>11/10</span><span>11/17</span><span>11/24</span><span>12/01</span></div>`;
+gantt.append(scale);
+DATA.gantt.forEach(row => {
+  const el = document.createElement('div'); el.className = 'gantt-row';
+  const left = row.start / totalDays * 100, width = (row.end - row.start) / totalDays * 100;
+  el.innerHTML = `<div class="gantt-label" title="${row.label}">${row.label}</div>
+    <div class="gantt-track"><div class="gantt-bar ${row.state}" style="left:${left}%;width:${Math.max(7,width)}%" title="${row.text}">${row.text}</div>
+    <div class="now-line" style="left:${11/28*100}%"></div></div>`;
+  gantt.append(el);
+});
+
+/* ---------- mini graph ---------- */
+const graphNodes = [
+  {id:'omni', label:'全息记忆', x:178, y:100, r:17, kind:'project'},
+  {id:'semantic', label:'语义检索', x:96, y:70, r:11, kind:'concept'},
+  {id:'test', label:'测试加固', x:278, y:70, r:13, kind:'concept'},
+  {id:'web', label:'网页改版', x:284, y:154, r:12, kind:'project'},
+  {id:'cad', label:'CAD 工具链', x:76, y:162, r:10, kind:'project'},
+  {id:'persona', label:'用户画像', x:160, y:28, r:8, kind:'concept'},
+  {id:'graph', label:'知识星图', x:180, y:188, r:9, kind:'concept'},
+];
+const graphLinks = [['omni','semantic'],['omni','test'],['omni','web'],['omni','cad'],['omni','persona'],['omni','graph'],['semantic','graph'],['test','web']];
+const gsvg = $('#miniGraph');
+graphLinks.forEach(([a,b]) => {
+  const A = graphNodes.find(n => n.id === a), B = graphNodes.find(n => n.id === b);
+  gsvg.append(svgEl('line', {x1:A.x,y1:A.y,x2:B.x,y2:B.y, stroke:'rgba(141,225,255,.18)', 'stroke-width':1}));
+});
+graphNodes.forEach(n => {
+  const g = svgEl('g', {class:'graph-node'});
+  const color = n.kind === 'project' ? '#8de1ff' : '#f6c177';
+  g.append(svgEl('circle', {cx:n.x, cy:n.y, r:n.r+7, fill:color, opacity:.08}));
+  g.append(svgEl('circle', {cx:n.x, cy:n.y, r:n.r, fill:'rgba(10,16,23,.92)', stroke:color, 'stroke-width':1}));
+  g.append(svgEl('circle', {cx:n.x, cy:n.y, r:2.5, fill:color, opacity:.9}));
+  g.append(svgEl('text', {x:n.x, y:n.y+n.r+14, 'text-anchor':'middle', class:'graph-label'}, n.label));
+  g.addEventListener('click', () => toast(`节点：<b>${n.label}</b> · 点击可回到关联记忆。`));
+  gsvg.append(g);
+});
+
+/* ---------- activity ---------- */
+$('#activityList').innerHTML = DATA.activity.map(a => `
+  <div class="activity-item"><span class="activity-time">${a.time}</span><span class="activity-text"><b>${a.tag}</b> · ${a.text}</span><span class="activity-type ${a.type}">${a.type}</span></div>
+`).join('');
+
+/* ---------- nav anchors ---------- */
+document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => {
+  document.querySelectorAll('.nav a').forEach(x => x.classList.remove('active'));
+  a.classList.add('active');
+}));
+</script>
+</body>
+</html>

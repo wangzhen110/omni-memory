@@ -1,0 +1,14 @@
+{
+  "commit": "ea89422a854295f7c961509aa38b4f01a25be3e1",
+  "issuedAt": "2026-11-29T13:06:08.420Z",
+  "keyId": "omni-ed25519-2026-01",
+  "packageJsonSha256": "76c4689cb1cad5c9f19ac9163d0e8aea54d21ba350618d5411ea26083da55413",
+  "packageName": "@local/omni-memory",
+  "packageVersion": "4.7.3",
+  "schema": "omni-update-manifest-v2",
+  "tag": "v4.7.3",
+  "version": "4.7.3",
+  "launcherPath": "scripts/launchers/omni-serve-7788.exe",
+  "launcherSha256": "d7ba3e7696b2113c24c2f22f8f535b27ae38e7dd5e6cf5f7df237d0d4bb6dce4",
+  "signature": "Ua6tqmWMO7Jm7IKnQu0jjPpCbO0672qBM/48WYTYS9A6ceO3QsHv5fH9OLG+nSDJuFcwaMMkrD06hl7uaywHDA=="
+}

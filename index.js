@@ -31,6 +31,7 @@ import { createBaseSchema, createFtsTables } from './lib/schema.mjs';
 import { checkForUpdate, formatUpdateNotice, readLocalVersion } from './lib/version-check.mjs';
 import { bindRouteRuntime, registerRoutes } from './lib/read-routes.mjs';
 import { bindToolRuntime, defineTools } from './lib/tool-definitions.mjs';
+import { parseEventAt, inferEventAt, normalizeTimeRange } from './lib/time-range.mjs';
 import { hostHeaderAllowed, isLoopback, mutationAllowed } from './hosts/shared/http-guard.mjs';
 
 import { currentPackageVersion, DB_FILE, PROFILE_BUDGET, PROFILE_CACHE_MS, MIN_WRITE_CONTENT_CHARS, contentCharCount, MAX_CAPTURE_CHARS, store, localToolDefinitions, HTTP_TOOL_ALLOWLIST, prepareCached, SCOPE_GLOBAL, cwdBySession, projectByAgent, projectKeyFromCwd, normalizeWorkspaceLabel, discoverWorkspaces, normalizeScopeInput, httpScope, decideScope, newScopeFlag, resolveProjectKey, ensureProjectAlias, lastJudge, pickJudgeRoute, enqueueJudge, currentProject, AUTO_RECALL_TTL_MS, lastUserByAgent, recallByAgent, lastInjection, autoRecallEnabled, now, hash, findNoteByTextIndex, openStore, hostCtx, CJK_BIGRAM, reindexBigrams, pendingVectors, vectorDropped, vectorLastDropAt, metaGet, metaSet, ensureRemoteDim, upsertVector, backfillRemoteBatch, flushPendingVectors, activeVectorDim, SEMANTIC_BATCH, SEMANTIC_MIN_COSINE, semanticState, noteSemanticFailure, clearSemanticFailure, releaseSemanticLease, dropDerivedIndexes, reindexRow, flushSemanticPending, semanticStatus, reindexSemantic, backfillVectors, transaction, acquireLease, releaseLease, forgetMemory, snapshotStore, exportBackup, importBackup, restoreMemory, insertChunk, ingestTranscript, listNoteCandidates, consolidateProblemNotes, reviewNoteCandidate, bindStoreRuntime, configureStore, setHostCtx, setLastInjection, closeStore, entityCache } from './lib/store.mjs';
@@ -38,7 +39,7 @@ export * from './lib/store.mjs';
 
 configureStore(process.env.OMNI_HOME || process.env.DSH_HOME || path.join(homedir(), '.dsh'));
 
-import { queryTerms, scopeClause, writeScopeForTool, auditCrossScope, rank, canonicalEntity, linkEntity, relationCardinality, setRelationCardinality, SOLUTION_STATUSES, normalizeProblemKey, solutionStatusOf, solutionFields, feedbackFields, searchProblemKey, textBlock, dreamRun, dreamProposals, dreamReplace, dreamRollback, buildSearchResult, markContradictions, lastSearchProfile, runSearch } from './lib/search.mjs';
+import { queryTerms, scopeClause, writeScopeForTool, auditCrossScope, rank, canonicalEntity, linkEntity, relationCardinality, setRelationCardinality, SOLUTION_STATUSES, normalizeProblemKey, solutionStatusOf, solutionFields, feedbackFields, searchProblemKey, textBlock, dreamRun, dreamProposals, dreamReplace, dreamRollback, buildSearchResult, markContradictions, lastSearchProfile, runSearch, enumerateByTime } from './lib/search.mjs';
 export * from './lib/search.mjs';
 import { bindSearchRuntime } from './lib/search.mjs';
 import { personaGet, personaSet, personaRefresh, maybeRefreshPersona, personaLines, buildProfileText, PACKET_BUDGET, buildMemoryPacket, HOST_OPENAPI, cachedProfile, invalidateProfile, resetProfileCache } from './lib/profile.mjs';
@@ -484,7 +485,7 @@ bindToolRuntime({
   personaGet, personaRefresh, personaSet, prepareCached, queryTerms, rank, reindexBigrams, reindexRow,
   reindexSemantic, relationCardinality, resolveProjectKey, restoreMemory, runSearch, scopeClause,
   searchProblemKey, setRelationCardinality, solutionFields, solutionStatusOf, textBlock, transaction,
-  writeScopeForTool,
+  writeScopeForTool, parseEventAt, inferEventAt, normalizeTimeRange, enumerateByTime,
   getHostCtx: () => hostCtx,
 });
 

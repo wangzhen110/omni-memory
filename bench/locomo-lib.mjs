@@ -12,8 +12,19 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { inferEventAt } from '../lib/time-range.mjs';
 
 export const DEFAULT_DATA = path.resolve(import.meta.dirname, 'data', 'locomo10.json');
+
+/**
+ * The session header ("1:56 pm on 8 May, 2023") is the event time. Passing it
+ * explicitly makes the corpus honest about *when* it happened: without it every
+ * imported turn looks written today and recency ranking buries the old half.
+ */
+function eventOf(dateText) {
+  const ms = inferEventAt(dateText);
+  return ms == null ? undefined : ms;
+}
 
 export function readDataset(dataPath = DEFAULT_DATA) {
   const data = JSON.parse(readFileSync(dataPath, 'utf8'));
@@ -65,6 +76,7 @@ export async function writeCorpus(app, data, { granularity = 'session', contextW
             scope,
             text: `[${sessionKey}]${date ? ` ${date}` : ''} ${chunk}`,
             source: `${baseSource}:part${Math.floor(offset / chunkSize) + 1}`,
+            eventAt: eventOf(date),
           });
           notes += 1;
         }
@@ -93,6 +105,7 @@ export async function writeCorpus(app, data, { granularity = 'session', contextW
           scope,
           text: `[${dia}]${date ? ` ${date}` : ''} ${body}`,
           source: `locomo:${sampleId}:${dia}`,
+          eventAt: eventOf(date),
         });
         notes += 1;
         turns += 1;
