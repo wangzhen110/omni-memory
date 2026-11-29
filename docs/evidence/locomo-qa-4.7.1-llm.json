@@ -1,0 +1,407 @@
+{
+  "dataset": "LoCoMo",
+  "mode": "llm-qa",
+  "dataPath": "D:\\xiangmu\\全息记忆\\bench\\data\\locomo10.json",
+  "dataSha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+  "samples": 10,
+  "turns": 5882,
+  "notes": 5882,
+  "granularity": "turn",
+  "contextWindow": 2,
+  "expand": true,
+  "k": 10,
+  "subset": {
+    "size": 500,
+    "seed": 42,
+    "sampling": "stratified-by-category"
+  },
+  "generator": {
+    "type": "llm",
+    "model": "gpt-6.2-sol"
+  },
+  "judge": {
+    "type": "llm",
+    "model": "gpt-6.2-sol"
+  },
+  "metrics": {
+    "accuracy": 0.4419,
+    "contained": 0,
+    "tokenF1": 0.4103,
+    "evidenceRecall": 0.492
+  },
+  "excluded": {
+    "adversarial": 113,
+    "reason": "LoCoMo category 5 is scored against adversarial_answer; a rule judge cannot decide refusal, so it stays out of accuracy and is reported separately."
+  },
+  "byCategory": {
+    "1": {
+      "questions": 71,
+      "accuracy": 0.169,
+      "tokenF1": 0.2564
+    },
+    "2": {
+      "questions": 81,
+      "accuracy": 0.4691,
+      "tokenF1": 0.4515
+    },
+    "3": {
+      "questions": 23,
+      "accuracy": 0.1739,
+      "tokenF1": 0.1357
+    },
+    "4": {
+      "questions": 212,
+      "accuracy": 0.5519,
+      "tokenF1": 0.476
+    }
+  },
+  "tokenAccounting": {
+    "prompt": 3155432,
+    "completion": 9367,
+    "total": 3164799,
+    "calls": 887,
+    "resumedFrom": {
+      "records": 0,
+      "tokens": {
+        "prompt": 0,
+        "completion": 0,
+        "total": 0,
+        "calls": 0
+      }
+    }
+  },
+  "failures": [
+    {
+      "question": "What fields would Caroline be likely to pursue in her educaton?",
+      "gold": "Psychology, counseling certification",
+      "answer": "Advocacy and LGBTQ rights.",
+      "category": "3",
+      "hits": [
+        "locomo:conv-26:D14:23",
+        "locomo:conv-26:D14:25",
+        "locomo:conv-26:D14:22"
+      ]
+    },
+    {
+      "question": "When is Melanie planning on going camping?",
+      "gold": "June 2023",
+      "answer": "未知",
+      "category": "2",
+      "hits": [
+        "locomo:conv-26:D14:2",
+        "locomo:conv-26:D9:2",
+        "locomo:conv-26:D12:11"
+      ]
+    },
+    {
+      "question": "What activities does Melanie partake in?",
+      "gold": "pottery, camping, painting, swimming",
+      "answer": "Taking her kids to museums.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-26:D15:9",
+        "locomo:conv-26:D6:10",
+        "locomo:conv-26:D6:9"
+      ]
+    },
+    {
+      "question": "What do Melanie's kids like?",
+      "gold": "dinosaurs, nature",
+      "answer": "Making pottery with clay.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-26:D19:1",
+        "locomo:conv-26:D19:3",
+        "locomo:conv-26:D19:2"
+      ]
+    },
+    {
+      "question": "When did Caroline have a picnic?",
+      "gold": "The week before 6 July 2023",
+      "answer": "未知",
+      "category": "2",
+      "hits": [
+        "locomo:conv-26:D5:15",
+        "locomo:conv-26:D5:14",
+        "locomo:conv-26:D5:16"
+      ]
+    },
+    {
+      "question": "When did Caroline go to the LGBTQ conference?",
+      "gold": "10 July 2023",
+      "answer": "未知",
+      "category": "2",
+      "hits": [
+        "locomo:conv-26:D14:32",
+        "locomo:conv-26:D9:11",
+        "locomo:conv-26:D14:34"
+      ]
+    },
+    {
+      "question": "What types of pottery have Melanie and her kids made?",
+      "gold": "bowls, cup",
+      "answer": "Bowls with different colors and patterns.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-26:D19:1",
+        "locomo:conv-26:D19:4",
+        "locomo:conv-26:D19:2"
+      ]
+    },
+    {
+      "question": "What has Melanie painted?",
+      "gold": "Horse, sunset, sunrise",
+      "answer": "A sunset-inspired painting and an abstract painting with blue streaks.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-26:D17:16",
+        "locomo:conv-26:D17:13",
+        "locomo:conv-26:D17:12"
+      ]
+    },
+    {
+      "question": "When did Caroline draw a self-portrait?",
+      "gold": "The week before 23 August 2023",
+      "answer": "未知",
+      "category": "2",
+      "hits": [
+        "locomo:conv-26:D14:31",
+        "locomo:conv-26:D13:10",
+        "locomo:conv-26:D14:30"
+      ]
+    },
+    {
+      "question": "When did Melanie's friend adopt a child?",
+      "gold": "2022",
+      "answer": "未知",
+      "category": "2",
+      "hits": [
+        "locomo:conv-26:D6:9",
+        "locomo:conv-26:D19:10",
+        "locomo:conv-26:D19:9"
+      ]
+    },
+    {
+      "question": "How many children does Melanie have?",
+      "gold": "3",
+      "answer": "未知",
+      "category": "1",
+      "hits": [
+        "locomo:conv-26:D6:12",
+        "locomo:conv-26:D6:9",
+        "locomo:conv-26:D6:11"
+      ]
+    },
+    {
+      "question": "Would Melanie go on another roadtrip soon?",
+      "gold": "Likely no; since this one went badly",
+      "answer": "未知",
+      "category": "3",
+      "hits": [
+        "locomo:conv-26:D8:30",
+        "locomo:conv-26:D8:32",
+        "locomo:conv-26:D8:33"
+      ]
+    },
+    {
+      "question": "What items has Melanie bought?",
+      "gold": "Figurines, shoes",
+      "answer": "未知",
+      "category": "1",
+      "hits": [
+        "locomo:conv-26:D7:5",
+        "locomo:conv-26:D7:4",
+        "locomo:conv-26:D6:6"
+      ]
+    },
+    {
+      "question": "When did Melanie buy the figurines?",
+      "gold": "21 October 2023",
+      "answer": "未知",
+      "category": "2",
+      "hits": [
+        "locomo:conv-26:D6:6",
+        "locomo:conv-26:D5:6",
+        "locomo:conv-26:D6:5"
+      ]
+    },
+    {
+      "question": "How does Melanie prioritize self-care?",
+      "gold": "by carving out some me-time each day for activities like running, reading, or playing the violin",
+      "answer": "By playing clarinet to relax.",
+      "category": "4",
+      "hits": [
+        "locomo:conv-26:D6:9",
+        "locomo:conv-26:D6:12",
+        "locomo:conv-26:D6:8"
+      ]
+    },
+    {
+      "question": "What type of individuals does the adoption agency Caroline is considering support?",
+      "gold": "LGBTQ+ individuals",
+      "answer": "未知",
+      "category": "4",
+      "hits": [
+        "locomo:conv-26:D19:2",
+        "locomo:conv-26:D14:27",
+        "locomo:conv-26:D14:31"
+      ]
+    },
+    {
+      "question": "What is Caroline excited about in the adoption process?",
+      "gold": "creating a family for kids who need one",
+      "answer": "Passing the adoption agency interviews.",
+      "category": "4",
+      "hits": [
+        "locomo:conv-26:D2:12",
+        "locomo:conv-26:D19:2",
+        "locomo:conv-26:D19:3"
+      ]
+    },
+    {
+      "question": "What motivated Caroline to pursue counseling?",
+      "gold": "her own journey and the support she received, and how counseling improved her life",
+      "answer": "Her own mental health struggles and the support she received.",
+      "category": "4",
+      "hits": [
+        "locomo:conv-26:D4:12",
+        "locomo:conv-26:D4:13",
+        "locomo:conv-26:D4:14"
+      ]
+    },
+    {
+      "question": "What did Caroline see at the council meeting for adoption?",
+      "gold": "many people wanting to create loving homes for children in need",
+      "answer": "People eager to create loving homes for children in need.",
+      "category": "4",
+      "hits": [
+        "locomo:conv-26:D19:2",
+        "locomo:conv-26:D19:3",
+        "locomo:conv-26:D19:1"
+      ]
+    },
+    {
+      "question": "What pet does Caroline have?",
+      "gold": "guinea pig",
+      "answer": "未知",
+      "category": "4",
+      "hits": [
+        "locomo:conv-26:D7:15",
+        "locomo:conv-26:D7:16",
+        "locomo:conv-26:D7:13"
+      ]
+    },
+    {
+      "question": "What pets does Melanie have?",
+      "gold": "Two cats and a dog",
+      "answer": "A dog and a cat.",
+      "category": "4",
+      "hits": [
+        "locomo:conv-26:D13:3",
+        "locomo:conv-26:D7:15",
+        "locomo:conv-26:D7:14"
+      ]
+    },
+    {
+      "question": "What setback did Melanie face in October 2023?",
+      "gold": "She got hurt and had to take a break from pottery.",
+      "answer": "Her son was injured in an accident.",
+      "category": "4",
+      "hits": [
+        "locomo:conv-26:D18:7",
+        "locomo:conv-26:D18:9",
+        "locomo:conv-26:D17:4"
+      ]
+    },
+    {
+      "question": "What did the posters at the poetry reading say?",
+      "gold": "\"Trans Lives Matter\"",
+      "answer": "未知",
+      "category": "4",
+      "hits": [
+        "locomo:conv-26:D17:20",
+        "locomo:conv-26:D17:21",
+        "locomo:conv-26:D17:18"
+      ]
+    },
+    {
+      "question": "How do Melanie and Caroline describe their journey through life together?",
+      "gold": "An ongoing adventure of learning and growing.",
+      "answer": "They encourage each other and face life’s challenges together.",
+      "category": "4",
+      "hits": [
+        "locomo:conv-26:D3:9",
+        "locomo:conv-26:D3:8",
+        "locomo:conv-26:D3:10"
+      ]
+    },
+    {
+      "question": "How did Melanie's son handle the accident?",
+      "gold": "He was scared but reassured by his family",
+      "answer": "He was okay; the memories don’t say how he handled it.",
+      "category": "4",
+      "hits": [
+        "locomo:conv-26:D18:5",
+        "locomo:conv-26:D18:6",
+        "locomo:conv-26:D18:7"
+      ]
+    },
+    {
+      "question": "What do Melanie's family give her?",
+      "gold": "Strength and motivation",
+      "answer": "Lots of love and support.",
+      "category": "4",
+      "hits": [
+        "locomo:conv-26:D8:31",
+        "locomo:conv-26:D19:1",
+        "locomo:conv-26:D10:14"
+      ]
+    },
+    {
+      "question": "How did Melanie feel about her family supporting her?",
+      "gold": "She appreciated them a lot",
+      "answer": "未知",
+      "category": "4",
+      "hits": [
+        "locomo:conv-26:D15:6",
+        "locomo:conv-26:D15:4",
+        "locomo:conv-26:D15:3"
+      ]
+    },
+    {
+      "question": "What do Jon and Gina both have in common?",
+      "gold": "They lost their jobs and decided to start their own businesses.",
+      "answer": "Both are starting their own businesses.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-30:D4:16",
+        "locomo:conv-30:D4:10",
+        "locomo:conv-30:D4:13"
+      ]
+    },
+    {
+      "question": "What Jon thinks the ideal dance studio should look like?",
+      "gold": "By the water, with natural light and Marley flooring",
+      "answer": "A dance studio by the water with an inspiring view.",
+      "category": "1",
+      "hits": [
+        "locomo:conv-30:D1:21",
+        "locomo:conv-30:D11:9",
+        "locomo:conv-30:D11:7"
+      ]
+    },
+    {
+      "question": "Which city have both Jean and John visited?",
+      "gold": "Rome",
+      "answer": "未知",
+      "category": "1",
+      "hits": [
+        "locomo:conv-30:D10:3",
+        "locomo:conv-30:D10:2",
+        "locomo:conv-30:D10:1"
+      ]
+    }
+  ],
+  "elapsedMs": 2445050.3,
+  "capturedAt": "2026-11-29T07:36:39.645Z"
+}

@@ -21,10 +21,10 @@
  *   node bench/locomo-qa.mjs --limit 500 --seed 42 --out docs/evidence/locomo-qa-4.7.0.json
  *   node bench/locomo-qa.mjs --limit 500 --generator llm --judge llm   # needs a key
  */
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { boot } from '../test/helpers.mjs';
-import { DEFAULT_DATA, allQuestions, datasetSha256, extractiveAnswer, readDataset, ruleJudge, subsetQuestions, tokenF1, writeCorpus } from './locomo-lib.mjs';
+import { DEFAULT_DATA, allQuestions, datasetSha256, extractiveAnswer, isRetryableStatus, readDataset, ruleJudge, subsetQuestions, tokenF1, withRetry, writeCorpus } from './locomo-lib.mjs';
 
 function option(name, fallback) {
   const index = process.argv.indexOf(name);
@@ -38,6 +38,8 @@ const K = Math.max(1, Number(option('--k', 10)));
 const generator = option('--generator', 'extractive');
 const judge = option('--judge', 'rule');
 const outPath = option('--out', '');
+const resume = process.argv.includes('--resume');
+const checkpoint = Math.max(1, Number(option('--checkpoint', 50)));
 const contextWindow = Math.max(0, Math.min(2, Number(option('--ctx', 2))));
 
 if (!['extractive', 'llm'].includes(generator)) throw new Error(`unknown --generator ${generator}`);
@@ -52,22 +54,30 @@ const QA_JUDGE_MODEL = String(process.env.OMNI_QA_JUDGE_MODEL ?? QA_MODEL);
 const tokenAccounting = { prompt: 0, completion: 0, total: 0, calls: 0 };
 
 async function llmComplete(model, messages, { temperature = 0 } = {}) {
-  const response = await fetch(`${QA_BASE_URL}/chat/completions`, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      authorization: `Bearer ${process.env.OMNI_QA_API_KEY}`,
-    },
-    body: JSON.stringify({ model, messages, temperature }),
-  });
-  if (!response.ok) throw new Error(`LLM ${response.status}: ${(await response.text()).slice(0, 300)}`);
-  const payload = await response.json();
-  const usage = payload.usage ?? {};
-  tokenAccounting.prompt += Number(usage.prompt_tokens ?? 0);
-  tokenAccounting.completion += Number(usage.completion_tokens ?? 0);
-  tokenAccounting.total += Number(usage.total_tokens ?? 0);
-  tokenAccounting.calls += 1;
-  return String(payload.choices?.[0]?.message?.content ?? '').trim();
+  return withRetry(async () => {
+    const response = await fetch(`${QA_BASE_URL}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${process.env.OMNI_QA_API_KEY}`,
+      },
+      body: JSON.stringify({ model, messages, temperature }),
+    });
+    if (!response.ok) {
+      const body = (await response.text()).slice(0, 300);
+      const error = new Error(`LLM ${response.status}: ${body}`);
+      error.status = response.status;
+      error.retryable = isRetryableStatus(response.status);
+      throw error;
+    }
+    const payload = await response.json();
+    const usage = payload.usage ?? {};
+    tokenAccounting.prompt += Number(usage.prompt_tokens ?? 0);
+    tokenAccounting.completion += Number(usage.completion_tokens ?? 0);
+    tokenAccounting.total += Number(usage.total_tokens ?? 0);
+    tokenAccounting.calls += 1;
+    return String(payload.choices?.[0]?.message?.content ?? '').trim();
+  }, { attempts: 3, baseDelayMs: 1000, onRetry: ({ attempt, error }) => console.error(`retry ${attempt}: ${error.message}`) });
 }
 
 async function llmAnswer(question, hits) {
@@ -97,9 +107,41 @@ const { turns, notes } = await writeCorpus(app, data, { granularity: 'turn', con
 
 const questions = subsetQuestions(allQuestions(data, { granularity: 'turn' }), { size: limit, seed });
 const records = [];
+const resumedFrom = { records: 0, tokens: { prompt: 0, completion: 0, total: 0, calls: 0 } };
+if (resume && outPath && existsSync(path.resolve(outPath))) {
+  const saved = JSON.parse(readFileSync(path.resolve(outPath), 'utf8'));
+  if (Array.isArray(saved.records) && saved.subset?.size === questions.length && saved.subset?.seed === seed) {
+    for (const row of saved.records) {
+      const index = Number(row.index);
+      if (Number.isFinite(index) && questions[index]?.question === row.question) records.push(row);
+    }
+    if (records.length > 0) {
+      Object.assign(tokenAccounting, saved.tokenAccounting ?? {});
+      resumedFrom.records = records.length;
+      resumedFrom.tokens = { prompt: tokenAccounting.prompt, completion: tokenAccounting.completion, total: tokenAccounting.total, calls: tokenAccounting.calls };
+    }
+  }
+}
+const done = new Set(records.map(row => row.index));
 const started = performance.now();
 
-for (const item of questions) {
+function writeCheckpoint() {
+  if (!outPath) return;
+  writeFileSync(path.resolve(outPath), `${JSON.stringify({
+    partial: true,
+    dataset: 'LoCoMo',
+    mode: generator === 'llm' || judge === 'llm' ? 'llm-qa' : 'local-qa',
+    subset: { size: questions.length, seed, sampling: 'stratified-by-category' },
+    generator: { type: generator, model: generator === 'llm' ? QA_MODEL : 'deterministic-span-extraction' },
+    judge: { type: judge, model: judge === 'llm' ? QA_JUDGE_MODEL : 'rule:verbatim+containment+f1>=0.6' },
+    tokenAccounting,
+    records,
+    capturedAt: new Date().toISOString(),
+  }, null, 2)}\n`);
+}
+
+for (const [index, item] of questions.entries()) {
+  if (done.has(index)) continue;
   const result = await app.call('memory_search', { query: item.question, limit: K, scope: item.scope, expand: true });
   const hits = (result.value?.hits ?? []).filter(hit => hit.kind === 'note' && String(hit.source ?? '').startsWith('locomo:'));
   const hitSources = hits.map(hit => String(hit.source));
@@ -109,6 +151,7 @@ for (const item of questions) {
   let verdict = { correct: false, contained: false, f1: 0 };
   if (scored) verdict = judge === 'llm' ? await llmJudge(answer, item.answer) : ruleJudge(answer, item.answer);
   records.push({
+    index,
     question: item.question,
     category: item.category,
     adversarial: item.adversarial,
@@ -122,8 +165,13 @@ for (const item of questions) {
     hits: hitSources,
     evidenceRecall: Number((evidenceFound.size / item.sources.length).toFixed(4)),
   });
+  if (records.length % checkpoint === 0) {
+    writeCheckpoint();
+    console.error(`checkpoint: ${records.length}/${questions.length} (tokens ${tokenAccounting.total})`);
+  }
 }
 
+records.sort((a, b) => a.index - b.index);
 const scored = records.filter(row => row.scored);
 const mean = key => Number((scored.reduce((sum, row) => sum + Number(row[key] ?? 0), 0) / Math.max(1, scored.length)).toFixed(4));
 const perCategory = new Map();
@@ -175,7 +223,7 @@ const report = {
       tokenF1: Number((bucket.f1 / bucket.count).toFixed(4)),
     },
   ])),
-  tokenAccounting: generator === 'llm' || judge === 'llm' ? tokenAccounting : { ...tokenAccounting, note: 'no LLM call: deterministic path' },
+  tokenAccounting: generator === 'llm' || judge === 'llm' ? { ...tokenAccounting, resumedFrom } : { ...tokenAccounting, note: 'no LLM call: deterministic path' },
   failures,
   elapsedMs: Number((performance.now() - started).toFixed(1)),
   capturedAt: new Date().toISOString(),

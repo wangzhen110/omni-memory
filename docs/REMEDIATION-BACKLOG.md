@@ -161,13 +161,22 @@
 - **画像侧**：`profileEligibleNote` 与 `personaEvidenceEligible` 要求 ≥4 个内容字符，既有库里的垃圾也无法花预算；不过滤搜索，`memory_search` 仍能取回。
 - **验收**：新增 `test/min-content-gate-4.6.17.test.mjs` 3 条；生产库同一调用复验，`- x` 消失、槽位回到项目规则。
 
+## 4.7.1 本轮处理
+
+> 状态：已完成（2026-11-29）。4.7.0 的补测版：不改检索/存储路径，只加固 bench 答题层并补 LLM 数字。
+
+- **答题层 LLM（做）**：500 题 seed 42、`--ctx 2`、top-10，`gpt-6.2-sol` 生成 + 判等，accuracy 0.4419 / token F1 0.4103 / evidence recall 0.4920，token 3,164,799，证据 `docs/evidence/locomo-qa-4.7.1-llm.json`。多跳 0.1690 仍最低，与同批 evidence recall 0.492 同源，属检索瓶颈。
+- **LLM 跑测加固（做）**：`isRetryableStatus` + `withRetry`（3 次退避，仅网络/408/425/429/5xx）、`--checkpoint` 中间档、`--resume` 续跑；起因是 4.7.0 那次 500 题在余额耗尽处整轮崩、已花 token 全丢（note#2162）。
+- **文档更正（做）**：turn 0.5124 → 0.5114、token F1 0.1138 → 0.1126；删掉“本环境没有 LLM key”的过时断言。
+- **仍缓**：多跳跨 session 证据聚合（turn category 1）、keyset 分页 + 只读事务、门禁三处收拢、TAP→evidence 密码学绑定；LLM judge 与官方 judge 的偏差不做人工抽检。
+
 ## 4.7.0 本轮处理
 
 > 状态：已完成（2026-11-28）。4.6.22 定稿后第一次功能型迭代，结构/算法改动按规则进次版本。
 
-- **turn 检索（做）**：0.3179 → 0.5124（全量 1,982 题，`--ctx 2 --expand`）。归因：功能词剔除单独就给到 0.4081，上下文拼接 + 家族重排再补约 0.10。查询侧“并新行”的两版实测都更差（±1 邻句 0.3215、session 家族 0.0336），故只保留重排，不保留加行代码。
+- **turn 检索（做）**：0.3179 → 0.5114（全量 1,982 题，`--ctx 2 --expand`）。归因：功能词剔除单独就给到 0.4081，上下文拼接 + 家族重排再补约 0.10。查询侧“并新行”的两版实测都更差（±1 邻句 0.3215、session 家族 0.0336），故只保留重排，不保留加行代码。
 - **检索硬门进 check（做）**：`scripts/check-retrieval-gate.mjs` + `scripts/retrieval-gate-lib.mjs`，session 0.70 / nDCG 0.55、turn 0.40；数据集缺失时 `SKIP` 放行。
-- **答题层（做，仅确定性路径）**：`bench/locomo-qa.mjs`，固定 seed 500 题 accuracy 0.1189 / token F1 0.1138，证据 `docs/evidence/locomo-qa-4.7.0.json`。LLM 生成 + LLM judge 路径已接好（OpenAI 兼容），但本机没有任何 `OMNI_QA_API_KEY`，**本轮没有 LLM 数字**，因此不与 mem0 92.5 做任何比较。
+- **答题层（做，仅确定性路径）**：`bench/locomo-qa.mjs`，固定 seed 500 题 accuracy 0.1189 / token F1 0.1126，证据 `docs/evidence/locomo-qa-4.7.0.json`。LLM 生成 + LLM judge 路径已接好（OpenAI 兼容），但本机没有任何 `OMNI_QA_API_KEY`，**本轮没有 LLM 数字**，因此不与 mem0 92.5 做任何比较。
 - **缓存项：unresolved 分支补测（做）**：4.6.22 复核 P2-2 的触发条件（测试数要变）在本轮成立，新增 1 条 `tap-evidence` 用例，把 `commitShaSource='unresolved'` 与 `commitSha=null` 锁住；测试数 589 → 604。
 - **仍缓**：多跳（category 1）turn 召回 0.1388，需要跨 session 证据聚合，排 4.7.x；三档语义分档记录（关 / 本地 / 远端）排到有远端端点时；`update(tapBytes)` 等价、vm.txt 未跟踪清单两项按 4.6.22 结论继续不修/随模板收口。
 

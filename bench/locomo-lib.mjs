@@ -293,3 +293,30 @@ export function ruleJudge(candidate, gold) {
   const score = tokenF1(candidate, gold);
   return { correct: verbatim || contained || score >= 0.6, contained: verbatim || contained, f1: Number(score.toFixed(4)) };
 }
+
+/** Retry policy for OpenAI-compatible calls: network errors and 429/5xx are
+ * transient, 4xx (bad key, no balance) are not — retrying those only burns
+ * the caller's quota. */
+export function isRetryableStatus(status) {
+  const code = Number(status);
+  if (!Number.isFinite(code) || code === 0) return true;
+  return code === 408 || code === 425 || code === 429 || code >= 500;
+}
+
+/** Run `fn` with exponential backoff. `sleep` is injectable so tests do not wait. */
+export async function withRetry(fn, { attempts = 3, baseDelayMs = 1000, sleep, onRetry } = {}) {
+  const wait = sleep ?? (ms => new Promise(resolve => setTimeout(resolve, ms)));
+  let lastError;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      return await fn(attempt);
+    } catch (error) {
+      lastError = error;
+      const retryable = error?.retryable !== false;
+      if (!retryable || attempt === attempts) throw error;
+      if (onRetry) onRetry({ attempt, error, delayMs: baseDelayMs * 2 ** (attempt - 1) });
+      await wait(baseDelayMs * 2 ** (attempt - 1));
+    }
+  }
+  throw lastError;
+}

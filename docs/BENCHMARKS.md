@@ -139,9 +139,9 @@ turn 从 0.3179 提到 0.5114（+0.1935，相对 +61%），跨过 0.40 的门槛
 
 **这不是官方 LoCoMo QA 分数。** 官方分数需要答案生成器和 judge；本仓库只测“证据能否被检索到”。session 粒度把同一 session 的对话拼成块，turn 粒度严格到单条 dialogue；两者不能互相替代。
 
-### 3.1 答题层（LoCoMo QA，4.7.0 首次落数）
+### 3.1 答题层（LoCoMo QA，4.7.0 首次落数 / 4.7.1 补 LLM 数字）
 
-`bench/locomo-qa.mjs` 在同一份 LoCoMo 语料上做“检索 + 生成 + 判分”。生成与判分都是可插拔的：本仓库当前跑的是**确定性路径**（`--generator extractive` 取检索片段里最贴题的一段，`--judge rule` 用逐字包含 / 词元包含 / 词元 F1 ≥ 0.6 判分），不调任何模型；LLM 路径（`--generator llm --judge llm`，OpenAI 兼容端点，`OMNI_QA_API_KEY`）已接好但本环境没有 key，本轮没有 LLM 数字。
+`bench/locomo-qa.mjs` 在同一份 LoCoMo 语料上做“检索 + 生成 + 判分”。生成与判分都是可插拔的：确定性路径（`--generator extractive` 取检索片段里最贴题的一段，`--judge rule` 用逐字包含 / 词元包含 / 词元 F1 ≥ 0.6 判分）不调任何模型；LLM 路径（`--generator llm --judge llm`，OpenAI 兼容端点，`OMNI_QA_API_KEY`）在 4.7.1 实跑，模型 `gpt-6.2-sol`（生成与判分同一个模型，temperature 0）。
 
 固定 seed 500 题（`--seed 42`，按 category 分层抽样，`docs/evidence/locomo-qa-4.7.0.json` 可复现）：
 
@@ -155,7 +155,22 @@ turn 从 0.3179 提到 0.5114（+0.1935，相对 +61%），跨过 0.40 的门槛
 
 分类型（accuracy / token F1）：category 1 多跳 71 题 0 / 0.0314；category 2 时间 81 题 0.1975 / 0.3082；category 3 开放域 23 题 0.0435 / 0.0200；category 4 单跳 212 题 0.1368 / 0.0750。
 
-**这不是可与 mem0 92.5 同桌的分数。** 它是“本地、离线、零 API”路径的下限：答案必须能从检索片段里逐字取出才可能判对，而 LoCoMo 的答案经常需要跨轮聚合或简单推理。要拿到可比数字，必须走 LLM 生成 + LLM judge 路径；按 §6.2 的预算，500 题约 350 万 token（每题约 6–7k），1,982 题约 1,300–1,400 万 token。脚本会把实际 `prompt/completion/total` 写进 `tokenAccounting`，没有调用时明确写 `no LLM call`。
+同一 500 题子集（同 seed、同 top-10、同 `--ctx 2` 语料）的 LLM 路径（`docs/evidence/locomo-qa-4.7.1-llm.json`，2026-11-29）：
+
+| 指标 | 确定性路径（rule） | LLM 路径（gpt-6.2-sol 生成 + gpt-6.2-sol 判等） |
+|---|---:|---:|
+| accuracy | 0.1189 | **0.4419** |
+| token F1 | 0.1126 | **0.4103** |
+| 同批检索 evidence recall@10 | 0.4945 | 0.4920 |
+| 计分题数 / 对抗排除 | 387 / 113 | 387 / 113 |
+| token 消耗 | 0 | 3,164,799（prompt 3,155,432 + completion 9,367，887 次调用） |
+| 墙钟 | 约 72s | 40.8 分钟 |
+
+LLM 路径分类型（accuracy / token F1）：多跳 71 题 0.1690 / 0.2564；时间 81 题 0.4691 / 0.4515；开放域 23 题 0.1739 / 0.1357；单跳 212 题 0.5519 / 0.4760。单跳与时间两类抬得最明显，多跳仍然最差——瓶颈在检索（category 1 的 evidence recall 一直低），不是生成。
+
+**这份 LLM 分数也不能和 mem0 的 92.5 同桌。** 理由三条：①检索层是本地 BM25 + hashed 向量 + 家族重排，不是同一套检索；②判分器是本仓库的“YES/NO 判等”提示词，不是官方 LoCoMo judge，也不做人工抽检；③子集是我们自己的 500 题分层抽样，不是官方评测切分。它的用途是内部可比：同一模型、同一 judge、同一子集下前后版本对比。
+
+确定性那列是“本地、离线、零 API”路径的下限：答案必须能从检索片段里逐字取出才可能判对，而 LoCoMo 的答案经常需要跨轮聚合或简单推理——所以 0.1189 只能当回归基线，不能当水平。LLM 那列才是这条流水线的真实答题能力，但它同样不是公开榜单口径（见上）。成本按实测重算：500 题 3.16M token（6,330/题，含判分），1,982 题约 1,250 万 token；脚本把实际 `prompt/completion/total/calls` 写进 `tokenAccounting`，确定性路径明确写 `no LLM call`。
 
 ## 4. 金标检索
 

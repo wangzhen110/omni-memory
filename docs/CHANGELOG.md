@@ -2,6 +2,23 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.7.1] — 2026-11-29
+
+### 变更
+- **答题层 LLM 路径加固**：`bench/locomo-lib.mjs` 新增 `isRetryableStatus` / `withRetry`（3 次指数退避，只重试网络错误与 408/425/429/5xx，401/403 不重试），`bench/locomo-qa.mjs` 的 `llmComplete` 走重试；新增 `--checkpoint N`（默认 50）落中间 JSON 与 `--resume` 续跑，断点前的题不重复计费。
+
+### 新增
+- **答题层 LLM 数字（首次）**：500 题 seed 42、`--ctx 2`、top-10，`gpt-6.2-sol` 生成 + `gpt-6.2-sol` 判等，**accuracy 0.4419 / token F1 0.4103 / evidence recall 0.4920**，387 判分题 + 113 对抗排除，token 3,164,799（prompt 3,155,432 / completion 9,367，887 次调用），40.8 分钟；证据 `docs/evidence/locomo-qa-4.7.1-llm.json`。分类型：多跳 0.1690、时间 0.4691、开放域 0.1739、单跳 0.5519。
+- `bench/README.md` 补重试/断点/预算与“不可与 mem0 92.5 比较”的完整理由。
+
+### 说明
+- 撤掉 4.7.0 文档里“本环境没有 LLM key、预算 500 题约 350 万 token”的旧断言，改为实测 3.16M / 500 题（6,330 每题）。
+- 顺手更正两处 4.7.0 笔误：`docs/REMEDIATION-BACKLOG.md` 的 turn 0.5124 → 0.5114；`CHANGELOG` 与 BACKLOG 的 token F1 0.1138 → 0.1126（与 evidence 一致）。
+- 多跳仍是短板（0.169），但 evidence recall 同批只有 0.492，说明瓶颈在前面的检索而不是生成——下一步按 4.7.0 §6.3 的顺序做跨 session 证据聚合。
+
+### 测试
+- 测试 **606/606**（4.7.0 的 604 条 + 新增 2 条：重试策略与退避次数）。
+
 ## [4.7.0] — 2026-11-28
 
 ### 变更
@@ -10,7 +27,7 @@
 
 ### 新增
 - **检索硬阈值进 `npm run check`**：`scripts/check-retrieval-gate.mjs` 跑固定 seed 500 题分层子集，阈值（session recall ≥0.70 / session nDCG ≥0.55 / turn recall ≥0.40）在 `scripts/retrieval-gate-lib.mjs`；实测 session 0.7434 / nDCG 0.5699、turn 0.5218。数据集未下载时打印 `SKIP` 放行，不伪装绿灯。
-- **答题层首次落数**：`bench/locomo-qa.mjs`（生成 / 判分可插拔，确定性基线 + 可选 OpenAI 兼容 LLM 路径），固定 seed 500 题 accuracy 0.1189 / token F1 0.1138，token 账随报告落盘；`bench/locomo-lib.mjs` 收拢两份 harness 的语料写入与子集抽样；`bench/README.md` 写清复现步骤与成本。
+- **答题层首次落数**：`bench/locomo-qa.mjs`（生成 / 判分可插拔，确定性基线 + 可选 OpenAI 兼容 LLM 路径），固定 seed 500 题 accuracy 0.1189 / token F1 0.1126，token 账随报告落盘；`bench/locomo-lib.mjs` 收拢两份 harness 的语料写入与子集抽样；`bench/README.md` 写清复现步骤与成本。
 - **证据**：`docs/evidence/locomo-retrieval-4.7.0-{session,turn}.json`、`docs/evidence/locomo-qa-4.7.0.json`。
 
 ### 说明

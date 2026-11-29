@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { DEFAULT_DATA, allQuestions, extractiveAnswer, readDataset, ruleJudge, subsetQuestions, tokenF1 } from '../bench/locomo-lib.mjs';
+import { DEFAULT_DATA, allQuestions, extractiveAnswer, isRetryableStatus, readDataset, ruleJudge, subsetQuestions, tokenF1, withRetry } from '../bench/locomo-lib.mjs';
 
 // The corpus is gitignored (2.8 MB, fetched with `node bench/fetch-public.mjs`),
 // so a fresh clone must skip the sampling tests instead of failing to load.
@@ -48,4 +48,28 @@ test('ruleJudge accepts verbatim containment but rejects a different answer', ()
   assert.equal(ruleJudge('Alice', '7 May 2023').correct, false);
   assert.equal(ruleJudge('Alice', 'alice').correct, true);
   assert.equal(tokenF1('Alice bought a piano', 'Alice bought a piano'), 1);
+});
+
+test('isRetryableStatus retries transient failures but not auth or balance errors', () => {
+  for (const status of [0, 408, 429, 500, 502, 503]) assert.equal(isRetryableStatus(status), true, String(status));
+  for (const status of [400, 401, 403, 404, 422]) assert.equal(isRetryableStatus(status), false, String(status));
+});
+
+test('withRetry backs off and gives up after the attempt budget', async () => {
+  const delays = [];
+  const sleep = async ms => { delays.push(ms); };
+  let calls = 0;
+  const value = await withRetry(async () => {
+    calls += 1;
+    if (calls < 3) throw new Error('transient');
+    return 'ok';
+  }, { attempts: 3, baseDelayMs: 100, sleep });
+  assert.equal(value, 'ok');
+  assert.equal(calls, 3);
+  assert.deepEqual(delays, [100, 200]);
+
+  const fatal = Object.assign(new Error('no balance'), { retryable: false });
+  let attempts = 0;
+  await assert.rejects(withRetry(async () => { attempts += 1; throw fatal; }, { attempts: 3, baseDelayMs: 10, sleep }), /no balance/);
+  assert.equal(attempts, 1);
 });
