@@ -1,0 +1,14 @@
+version: 4.8.0
+head: 3647b74a97c192526b93fc758e8704cb06cd93aa
+date: 2026-11-29T14:58:18Z
+host: Linux 6.6.95.bck.4-rc5-amd64
+node: v22.23.4
+command: node --test test/*.test.mjs
+summary: 616 tests / 611 pass / 5 skipped / 0 fail
+duration_ms: 96364.359419
+tap_bytes: 135640
+tap_sha256: ddcf4f735ecfa1114d76a40e980962dcd088afedf529bb7ab88b426f61931e50
+skipped_reason:
+  - launcher installation is Windows-only (2)
+  - bench/data/locomo10.json not fetched (2)
+  - case-insensitive path keys only split on Windows/macOS (1)

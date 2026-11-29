@@ -74,3 +74,15 @@
 ## 7. 下一步
 
 把 LoCoMo cat2（时间类 0.7531）与“列表型”问题接到 `enumerate` 上重跑答题层，量的是“覆盖率提升能否转成 accuracy”。若成立，再考虑把抽取器接进写入链路（`valid_from` 自动落 facts），那是 4.9 的事。
+
+## 8. 发布与部署时点
+
+- 远端 main `3647b74a97c192526b93fc758e8704cb06cd93aa`；签名提交 `132195fa08eefde5d8340d241a34d1d8652dd7aa`
+- Release `v4.8.0` id 462426542，tag object `bd77ab5c41993b9b1c987c9244acd1a24e09c45d`
+- 资产 `omni-update-manifest-v2.json` id 808741831（629 B）、`omni-update-manifest.json` id 808741905（482 B）
+- `verify:release` OK：schema v2、key `omni-ed25519-2026-01`、package.json `3c66d8c1…`、launcher `d7ba3e76…` 15360 B
+- 本机生产升级完成：`omni doctor` 通过，http v4.8.0 / 30 tools / schema 21（2174 notes / 49 facts）
+- 云主机 `/home/user/omni-memory-vm` 对齐 `3647b74a`：616 tests / 611 pass / 5 skipped / 0 fail，`# duration_ms 96364.359419`
+- 原始记录：`docs/evidence/4.8.0-release-api.txt`、`docs/evidence/4.8.0-vm.txt`
+
+5 条 skip 均为平台条件不满足：Windows 专属启动器安装 2 条、VM 未取 `bench/data/locomo10.json` 2 条、大小写不敏感路径键仅 Windows/macOS 1 条。
