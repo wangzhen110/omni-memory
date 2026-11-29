@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 198 次提交；更新记录自身的提交不计入列表。
+> 共 200 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -12,6 +12,11 @@
 - [3.9.3 完成报告](./COMPLETION-3.9.3-2026-11-21.md)
 - [3.9.4 完成报告](./COMPLETION-3.9.4-2026-11-21.md)
 - [3.9.5 完成报告](./COMPLETION-3.9.5-2026-11-21.md)
+
+## 2026-11-29
+
+- 15:46:59 `5d20fa6b` — docs: add 4.7.1 evidence, pack footprint, VM rerun and completion report — [提交](https://github.com/wangzhen110/omni-memory/commit/5d20fa6b2597e8e5919a97e862b8317f25f99fd4)
+- 15:41:25 `e02df2fe` — feat(bench): LLM QA baseline 0.4419 and retry/checkpoint hardening for 4.7.1 — [提交](https://github.com/wangzhen110/omni-memory/commit/e02df2fe87d69e506094038b2197ebc1c2ff9cb1)
 
 ## 2026-11-28
 
