@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 211 次提交；更新记录自身的提交不计入列表。
+> 共 212 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -15,6 +15,7 @@
 
 ## 2026-11-29
 
+- 22:53:58 `f188f756` — docs: archive 4.8.0 release evidence and pack metadata — [提交](https://github.com/wangzhen110/omni-memory/commit/f188f7563fdb3c16a975ce7b482c9f8165e650d8)
 - 22:48:34 `132195fa` — feat: event time and time-range enumeration (4.8.0) — [提交](https://github.com/wangzhen110/omni-memory/commit/132195fa08eefde5d8340d241a34d1d8652dd7aa)
 - 21:45:53 `9f56f9b8` — docs: add 4.7.3 architecture and runtime diagrams — [提交](https://github.com/wangzhen110/omni-memory/commit/9f56f9b8ad44b9f2c9df921e0a351b4d2865d1e3)
 - 21:18:39 `a8de7c93` — docs: record final main 5777bf1c VM rerun in 4.7.3 report — [提交](https://github.com/wangzhen110/omni-memory/commit/a8de7c9394d444e44b5f30d5da40d3f560316194)
