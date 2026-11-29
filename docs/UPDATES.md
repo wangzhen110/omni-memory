@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 204 次提交；更新记录自身的提交不计入列表。
+> 共 207 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -15,6 +15,9 @@
 
 ## 2026-11-29
 
+- 21:09:44 `f4612c7d` — docs: add 4.7.3 VM rerun evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/f4612c7d582d08a79760b3a005680083ebcb1eed)
+- 21:06:50 `1bfa7626` — docs: record 4.7.3 test evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/1bfa762610a78c15844284ec281773d617791743)
+- 21:05:36 `ea89422a` — feat(bench): deepen QA candidates to 60 via offset paging (0.6615 -> 0.6848) — [提交](https://github.com/wangzhen110/omni-memory/commit/ea89422a854295f7c961509aa38b4f01a25be3e1)
 - 18:03:41 `367ae588` — docs: add 4.7.2 VM rerun evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/367ae5884ecc6451790c1b963cf90bd11fb37356)
 - 18:00:03 `831246e1` — docs: record 4.7.2 test evidence and completion report — [提交](https://github.com/wangzhen110/omni-memory/commit/831246e127d4b6c543cdda66ae967fb1e0299dd7)
 - 17:57:48 `6bf3874b` — feat(bench): raise LoCoMo QA accuracy to 0.6615 with k=30 and prompt v2 — [提交](https://github.com/wangzhen110/omni-memory/commit/6bf3874bc48828896451b9eb051edda536463b08)
