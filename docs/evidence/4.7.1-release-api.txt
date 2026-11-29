@@ -1,0 +1,145 @@
+## GET /releases/tags/v4.7.1
+{
+  "url": "https://api.github.com/repos/wangzhen110/omni-memory/releases/462158146",
+  "assets_url": "https://api.github.com/repos/wangzhen110/omni-memory/releases/462158146/assets",
+  "upload_url": "https://uploads.github.com/repos/wangzhen110/omni-memory/releases/462158146/assets{?name,label}",
+  "html_url": "https://github.com/wangzhen110/omni-memory/releases/tag/v4.7.1",
+  "id": 462158146,
+  "author": {
+    "login": "wangzhen110",
+    "id": 256335272,
+    "node_id": "U_kgDOD0ddqA",
+    "avatar_url": "https://avatars.githubusercontent.com/u/256335272?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/wangzhen110",
+    "html_url": "https://github.com/wangzhen110",
+    "followers_url": "https://api.github.com/users/wangzhen110/followers",
+    "following_url": "https://api.github.com/users/wangzhen110/following{/other_user}",
+    "gists_url": "https://api.github.com/users/wangzhen110/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/wangzhen110/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/wangzhen110/subscriptions",
+    "organizations_url": "https://api.github.com/users/wangzhen110/orgs",
+    "repos_url": "https://api.github.com/users/wangzhen110/repos",
+    "events_url": "https://api.github.com/users/wangzhen110/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/wangzhen110/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "node_id": "RE_kwDOVvRz1M4bi_lC",
+  "tag_name": "v4.7.1",
+  "target_commitish": "main",
+  "name": "v4.7.1",
+  "draft": false,
+  "immutable": false,
+  "prerelease": false,
+  "created_at": "2026-11-29T07:47:47Z",
+  "updated_at": "2026-11-29T07:48:11Z",
+  "published_at": "2026-11-29T07:48:04Z",
+  "assets": [
+    {
+      "url": "https://api.github.com/repos/wangzhen110/omni-memory/releases/assets/807550760",
+      "id": 807550760,
+      "node_id": "RA_kwDOVvRz1M4wIj8o",
+      "name": "omni-update-manifest-v2.json",
+      "label": "",
+      "uploader": {
+        "login": "wangzhen110",
+        "id": 256335272,
+        "node_id": "U_kgDOD0ddqA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/256335272?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/wangzhen110",
+        "html_url": "https://github.com/wangzhen110",
+        "followers_url": "https://api.github.com/users/wangzhen110/followers",
+        "following_url": "https://api.github.com/users/wangzhen110/following{/other_user}",
+        "gists_url": "https://api.github.com/users/wangzhen110/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/wangzhen110/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/wangzhen110/subscriptions",
+        "organizations_url": "https://api.github.com/users/wangzhen110/orgs",
+        "repos_url": "https://api.github.com/users/wangzhen110/repos",
+        "events_url": "https://api.github.com/users/wangzhen110/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/wangzhen110/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "content_type": "application/json",
+      "state": "uploaded",
+      "size": 629,
+      "digest": "sha256:8d166e218b6b21d2bd7970490c6d14d6178b88c3edf3cba6ffe8387acdba5bc5",
+      "download_count": 0,
+      "created_at": "2026-11-29T07:48:10Z",
+      "updated_at": "2026-11-29T07:48:10Z",
+      "browser_download_url": "https://github.com/wangzhen110/omni-memory/releases/download/v4.7.1/omni-update-manifest-v2.json"
+    },
+    {
+      "url": "https://api.github.com/repos/wangzhen110/omni-memory/releases/assets/807550840",
+      "id": 807550840,
+      "node_id": "RA_kwDOVvRz1M4wIj94",
+      "name": "omni-update-manifest.json",
+      "label": "",
+      "uploader": {
+        "login": "wangzhen110",
+        "id": 256335272,
+        "node_id": "U_kgDOD0ddqA",
+        "avatar_url": "https://avatars.githubusercontent.com/u/256335272?v=4",
+        "gravatar_id": "",
+        "url": "https://api.github.com/users/wangzhen110",
+        "html_url": "https://github.com/wangzhen110",
+        "followers_url": "https://api.github.com/users/wangzhen110/followers",
+        "following_url": "https://api.github.com/users/wangzhen110/following{/other_user}",
+        "gists_url": "https://api.github.com/users/wangzhen110/gists{/gist_id}",
+        "starred_url": "https://api.github.com/users/wangzhen110/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/wangzhen110/subscriptions",
+        "organizations_url": "https://api.github.com/users/wangzhen110/orgs",
+        "repos_url": "https://api.github.com/users/wangzhen110/repos",
+        "events_url": "https://api.github.com/users/wangzhen110/events{/privacy}",
+        "received_events_url": "https://api.github.com/users/wangzhen110/received_events",
+        "type": "User",
+        "user_view_type": "public",
+        "site_admin": false
+      },
+      "content_type": "application/json",
+      "state": "uploaded",
+      "size": 482,
+      "digest": "sha256:b926f8edf8cb8d6e138069220a5598ae536d93a7278069a8d14cbb53cc351865",
+      "download_count": 0,
+      "created_at": "2026-11-29T07:48:11Z",
+      "updated_at": "2026-11-29T07:48:11Z",
+      "browser_download_url": "https://github.com/wangzhen110/omni-memory/releases/download/v4.7.1/omni-update-manifest.json"
+    }
+  ],
+  "tarball_url": "https://api.github.com/repos/wangzhen110/omni-memory/tarball/v4.7.1",
+  "zipball_url": "https://api.github.com/repos/wangzhen110/omni-memory/zipball/v4.7.1",
+  "body": "## 4.7.1 — 答题层 LLM 基线（补测版）\n\n### 答题层（LoCoMo，500 题 seed 42，gpt-6.2-sol 生成 + 判等）\n- accuracy 0.1189 → **0.4419**；token F1 **0.4103**；同批 evidence recall@10 0.4920\n- 387 判分题 + 113 题 category 5 对抗排除\n- 分类型：单跳 0.5519、时间 0.4691、多跳 0.1690、开放域 0.1739\n- 成本实测 3,164,799 token（6,330/题，887 次调用），40.8 分钟\n- 结论：多跳仍是短板，同批 evidence recall 只有 0.492 → 瓶颈在检索不在生成\n\n### 跑测加固\n- `isRetryableStatus` + `withRetry`：3 次指数退避，仅网络/408/425/429/5xx 重试，401/403 不重试\n- `--checkpoint`（默认 50）与 `--resume`：余额中断不再作废整轮\n\n### 其它\n- 更正 4.7.0 两处笔误：turn 0.5124 → 0.5114，token F1 0.1138 → 0.1126\n- 测试 604 → 606；云主机复跑 606 / 601 pass / 5 skip / 0 fail"
+}
+
+## GET /git/ref/tags/v4.7.1
+{
+  "ref": "refs/tags/v4.7.1",
+  "node_id": "REF_kwDOVvRz1LByZWZzL3RhZ3MvdjQuNy4x",
+  "url": "https://api.github.com/repos/wangzhen110/omni-memory/git/refs/tags/v4.7.1",
+  "object": {
+    "sha": "a7b86fee9c61a472936b573fea82d892a1f971f0",
+    "type": "tag",
+    "url": "https://api.github.com/repos/wangzhen110/omni-memory/git/tags/a7b86fee9c61a472936b573fea82d892a1f971f0"
+  }
+}
+
+## POST /releases/462158146/assets?name=omni-update-manifest-v2.json -> id 807550760, 629 B, sha256 sha256:8d166e218b6b21d2bd7970490c6d14d6178b88c3edf3cba6ffe8387acdba5bc5
+## POST /releases/462158146/assets?name=omni-update-manifest.json -> id 807550840, 482 B, sha256 sha256:b926f8edf8cb8d6e138069220a5598ae536d93a7278069a8d14cbb53cc351865
+## verify:release
+
+> @local/omni-memory@4.7.1 verify:release
+> node scripts/verify-release.mjs --tag v4.7.1
+
+Release v4.7.1  https://github.com/wangzhen110/omni-memory/releases/tag/v4.7.1
+  schema       omni-update-manifest-v2
+  version      4.7.1
+  commit       e02df2fe87d69e506094038b2197ebc1c2ff9cb1
+  key          omni-ed25519-2026-01  76:f3:5c:2d:c5:d6:f7:7e:a8:4d:9b:03:26:c0:7f:fc:d5:94:70:50:8c:bf:c4:41:75:a5:59:c1:67:a9:10:f1
+  package.json 188fff5339ea4b0c8328654b5b01ff10eba086f5a976b0e7a21e162b9b057b4a
+  launcher     d7ba3e7696b2113c24c2f22f8f535b27ae38e7dd5e6cf5f7df237d0d4bb6dce4  15360 bytes
+OK: signature, package hash, and launcher hash are consistent
+
