@@ -3,8 +3,8 @@
   "tap": ".test-results.tap",
   "tapSha256": "68735fdb9d605391fde804d0745838c311a5fdfdd5d263ead8d49f8eae3493f9",
   "tapBytes": 139564,
-  "commitSha": "486654f9df5ccadbde664e6f5ca4a8c6f3b28a33",
-  "commitShaSource": "git rev-parse HEAD",
+  "commitSha": "19ebfeb6587abb14de971164ee3df41c1f53235e",
+  "commitShaSource": "flag (remote sha after push)",
   "capturedAt": "2026-11-29T15:11:48.505Z",
   "summary": {
     "tests": 621,
