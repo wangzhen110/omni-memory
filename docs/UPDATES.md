@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 215 次提交；更新记录自身的提交不计入列表。
+> 共 216 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -15,6 +15,7 @@
 
 ## 2026-11-29
 
+- 23:17:19 `88b6dba1` — docs: archive 4.8.1 release api evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/88b6dba144cf6db38b5a6c76bd91fba0f9b92166)
 - 23:14:41 `b00bc865` — docs: point 4.8.1 evidence at the pushed commit — [提交](https://github.com/wangzhen110/omni-memory/commit/b00bc865d965d326d63e67275ac0a9ca2ff95647)
 - 23:14:13 `19ebfeb6` — fix(schema): express nullable tool schemas with oneOf instead of type arrays — [提交](https://github.com/wangzhen110/omni-memory/commit/19ebfeb6587abb14de971164ee3df41c1f53235e)
 - 23:01:53 `6fa50b37` — docs: archive release api and vm test evidence for 4.8.0 — [提交](https://github.com/wangzhen110/omni-memory/commit/6fa50b37ec8fe368a47cdb9ccb8352ddc764766a)
