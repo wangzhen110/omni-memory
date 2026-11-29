@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 209 次提交；更新记录自身的提交不计入列表。
+> 共 210 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -15,6 +15,7 @@
 
 ## 2026-11-29
 
+- 21:45:53 `9f56f9b8` — docs: add 4.7.3 architecture and runtime diagrams — [提交](https://github.com/wangzhen110/omni-memory/commit/9f56f9b8ad44b9f2c9df921e0a351b4d2865d1e3)
 - 21:18:39 `a8de7c93` — docs: record final main 5777bf1c VM rerun in 4.7.3 report — [提交](https://github.com/wangzhen110/omni-memory/commit/a8de7c9394d444e44b5f30d5da40d3f560316194)
 - 21:12:34 `ba4d9f57` — docs: 4.7.3 completion report and merged release summary — [提交](https://github.com/wangzhen110/omni-memory/commit/ba4d9f57383950bc93648e306aed9e7703033f4c)
 - 21:09:44 `f4612c7d` — docs: add 4.7.3 VM rerun evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/f4612c7d582d08a79760b3a005680083ebcb1eed)
