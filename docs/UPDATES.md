@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 216 次提交；更新记录自身的提交不计入列表。
+> 共 217 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -12,6 +12,10 @@
 - [3.9.3 完成报告](./COMPLETION-3.9.3-2026-11-21.md)
 - [3.9.4 完成报告](./COMPLETION-3.9.4-2026-11-21.md)
 - [3.9.5 完成报告](./COMPLETION-3.9.5-2026-11-21.md)
+
+## 2026-11-30
+
+- 08:15:20 `925361b6` — bench: measure session expansion for time questions (recall up, accuracy flat) — [提交](https://github.com/wangzhen110/omni-memory/commit/925361b604d1e783d3a4a917f3142845ef66e12f)
 
 ## 2026-11-29
 
