@@ -54,6 +54,7 @@ const anchorSource = String(option('--anchor-source', 'event'));
 const eventArm = String(option('--event-arm', 'off'));
 const eventK = Math.max(4, Number(option('--event-k', 24)));
 const entityFilter = process.argv.includes('--entity-filter');
+const concurrency = Math.max(1, Math.min(16, Number(option('--concurrency', 1)) || 1));
 
 /** Capitalised names in the question: the facet a conversation search should honour. */
 function questionEntities(question) {
@@ -98,6 +99,7 @@ async function llmComplete(model, messages, { temperature = 0 } = {}) {
         authorization: `Bearer ${process.env.OMNI_QA_API_KEY}`,
       },
       body: JSON.stringify({ model, messages, temperature }),
+      signal: AbortSignal.timeout(120000),
     });
     if (!response.ok) {
       const body = (await response.text()).slice(0, 300);
@@ -433,8 +435,8 @@ async function retrieve(item, sessionDates) {
   return { hits: merged.slice(0, K), subQueries };
 }
 
-for (const [index, item] of questions.entries()) {
-  if (done.has(index)) continue;
+async function answerQuestion(index, item) {
+  if (done.has(index)) return;
   const { hits, subQueries, time } = await retrieve(item, sessionDates);
   if (anchorDate) {
     for (const hit of hits) {
@@ -477,6 +479,23 @@ for (const [index, item] of questions.entries()) {
   }
 }
 
+// Sequential by default. `--concurrency N` only overlaps network waits; every
+// question keeps its own retrieval, prompt and verdict, and records are sorted
+// by index before scoring, so the reported metrics do not depend on scheduling.
+const pendingQuestions = questions
+  .map((item, index) => ({ item, index }))
+  .filter(({ index }) => !done.has(index));
+let nextQuestion = 0;
+const workerCount = Math.min(concurrency, pendingQuestions.length || 1);
+await Promise.all(Array.from({ length: workerCount }, async () => {
+  while (true) {
+    const slot = nextQuestion++;
+    if (slot >= pendingQuestions.length) return;
+    const { item, index } = pendingQuestions[slot];
+    await answerQuestion(index, item);
+  }
+}));
+
 records.sort((a, b) => a.index - b.index);
 const scored = records.filter(row => row.scored);
 const mean = key => Number((scored.reduce((sum, row) => sum + Number(row[key] ?? 0), 0) / Math.max(1, scored.length)).toFixed(4));
@@ -508,6 +527,12 @@ const report = {
   contextWindow,
   expand: true,
   k: K,
+  concurrency,
+  eventArm,
+  eventK,
+  anchorDate,
+  anchorSource,
+  entityFilter,
   prompt: promptVersion,
   decompose: decompose ? { enabled: true, subK: subK > 0 ? subK : 'auto', extraQueries: 2 } : { enabled: false },
   onlyCategories,
@@ -534,6 +559,7 @@ const report = {
   ])),
   tokenAccounting: generator === 'llm' || judge === 'llm' ? { ...tokenAccounting, resumedFrom } : { ...tokenAccounting, note: 'no LLM call: deterministic path' },
   failures,
+  records,
   elapsedMs: Number((performance.now() - started).toFixed(1)),
   capturedAt: new Date().toISOString(),
 };

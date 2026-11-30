@@ -1,0 +1,111 @@
+{
+  "prefix": "qa-cat2-321",
+  "generatedAt": "2026-11-30T04:45:33.309Z",
+  "summary": {
+    "questions": 321,
+    "runs": 3,
+    "arms": {
+      "a": {
+        "model": "gpt-6.2-sol",
+        "k": 10,
+        "eventArm": "off",
+        "perRunCorrect": [
+          144,
+          150,
+          149
+        ],
+        "perRunAccuracy": [
+          0.4486,
+          0.4673,
+          0.4642
+        ],
+        "meanAccuracy": 0.46,
+        "majorityCorrect": 146,
+        "majorityAccuracy": 0.4548,
+        "majorityCI95": [
+          0.4012,
+          0.5095
+        ],
+        "meanTokenF1": 0.4293,
+        "whenQuestions": 246,
+        "whenMajorityCorrect": 128,
+        "whenMajorityAccuracy": 0.5203,
+        "tokens": 9729514,
+        "minutes": 12.3
+      },
+      "b": {
+        "model": "gpt-6.2-sol",
+        "k": 22,
+        "eventArm": "off",
+        "perRunCorrect": [
+          189,
+          187,
+          186
+        ],
+        "perRunAccuracy": [
+          0.5888,
+          0.5826,
+          0.5794
+        ],
+        "meanAccuracy": 0.5836,
+        "majorityCorrect": 191,
+        "majorityAccuracy": 0.595,
+        "majorityCI95": [
+          0.5405,
+          0.6473
+        ],
+        "meanTokenF1": 0.5418,
+        "whenQuestions": 246,
+        "whenMajorityCorrect": 167,
+        "whenMajorityAccuracy": 0.6789,
+        "tokens": 11114245,
+        "minutes": 12
+      },
+      "c": {
+        "model": "gpt-6.2-sol",
+        "k": 10,
+        "eventArm": "events+ranked",
+        "perRunCorrect": [
+          182,
+          184,
+          180
+        ],
+        "perRunAccuracy": [
+          0.567,
+          0.5732,
+          0.5607
+        ],
+        "meanAccuracy": 0.567,
+        "majorityCorrect": 182,
+        "majorityAccuracy": 0.567,
+        "majorityCI95": [
+          0.5123,
+          0.6201
+        ],
+        "meanTokenF1": 0.5611,
+        "whenQuestions": 246,
+        "whenMajorityCorrect": 160,
+        "whenMajorityAccuracy": 0.6504,
+        "tokens": 5615160,
+        "minutes": 14.5
+      }
+    },
+    "comparisons": {
+      "a vs b": {
+        "onlyA": 3,
+        "onlyB": 48,
+        "p": 0
+      },
+      "a vs c": {
+        "onlyA": 31,
+        "onlyB": 67,
+        "p": 0.0004
+      },
+      "b vs c": {
+        "onlyA": 40,
+        "onlyB": 31,
+        "p": 0.3425
+      }
+    }
+  }
+}

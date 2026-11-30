@@ -72,3 +72,9 @@ node bench/locomo-qa.mjs --only-categories 2 --limit 200 --seed 42 --generator l
 ```
 
 证据：`docs/evidence/qa-cat2-events-local30.json`、`qa-cat2-events-hybrid-local.json`、`qa-cat2-baseline-recheck-2026-11-30.json`、`qa-cat2-anchor-session-recheck-2026-11-30.json`、`qa-cat2-events-anchor-2026-11-30.json`、`qa-cat2-date-protocol-2026-11-30.json`。
+
+## 追加（2026-11-30 晚）：32 题答案层数字已被全量样本推翻
+
+同配置扩到 cat2 全量 321 题 ×3 次多数票后，基线是 0.4548，不是本页 32 题里的 0.53；k=10→22 才是最大提升（+14.0pt，p<0.0001）。事件+原文 22 条为 0.5670，与 k=22 原文无统计差异（p=0.34），但 token 只要一半。
+
+本页的确定性检索数字（0.6042/0.5677/0.5573）仍可复现；**本页的 LLM 准确率不再作为验收依据**。全文见 `docs/experiment-cat2-321-2026-11-30.md`。
