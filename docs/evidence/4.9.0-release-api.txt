@@ -1,0 +1,22 @@
+# 4.9.0 GitHub Release API 记录
+
+- 时间：2026-11-30T09:25+08:00
+- 仓库：wangzhen110/omni-memory
+- tag：v4.9.0
+- 发布提交：3b142efd16f412a1fa14785d80b46c7c5ed7f4ca
+- tag object：630f9eb55f2d8ecb44f3a8f3eba11193b7a1ac2f
+- Release id：462808994
+- Release URL：https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.0
+
+## 资产
+
+| id | 名称 | 字节 |
+|---|---|---:|
+| 810599820 | omni-update-manifest-v2.json | 629 |
+| 810599891 | omni-update-manifest.json | 482 |
+
+## 本机安装验证
+
+- `npm run setup`：发布验签 v4.9.0 · key omni-ed25519-2026-01 · 提交谱系一致 · 启动器 SHA 绑定通过
+- `omni doctor`：schema 22 · 2183 notes / 55 facts · http up · v4.9.0 · 30 tools · 0 错误 0 警告
+- 事件回填：2134 events（dated 403 / withParticipants 131）
