@@ -24,6 +24,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { boot } from '../test/helpers.mjs';
+import { inferEventAt } from '../lib/time-range.mjs';
 import { DEFAULT_DATA, allQuestions, datasetSha256, extractiveAnswer, isRetryableStatus, parseSubQueries, pickFinalAnswer, readDataset, ruleJudge, searchPaged, subsetQuestions, tokenF1, withRetry, writeCorpus } from './locomo-lib.mjs';
 
 function option(name, fallback) {
@@ -45,6 +46,9 @@ const promptVersion = String(option('--prompt', 'v1'));
 const decompose = process.argv.includes('--decompose');
 const granularity = String(option('--granularity', 'turn'));
 const snippetChars = Math.max(120, Number(option('--snippet', 420)));
+const timeMode = String(option('--time-mode', 'off'));
+const timeCap = Math.max(K, Number(option('--time-cap', 60)));
+const timePages = Math.max(1, Number(option('--time-pages', 4)));
 const subK = Math.max(0, Number(option('--subk', 0)));
 const onlyCategories = String(option('--only-categories', ''))
   .split(',')
@@ -54,6 +58,7 @@ const onlyCategories = String(option('--only-categories', ''))
 
 if (!['v1', 'v2', 'v3'].includes(promptVersion)) throw new Error(`unknown --prompt ${promptVersion}`);
 if (!['turn', 'session'].includes(granularity)) throw new Error(`unknown --granularity ${granularity}`);
+if (!['off', 'expand'].includes(timeMode)) throw new Error(`unknown --time-mode ${timeMode}`);
 if (onlyCategories.some(value => !Number.isFinite(value))) throw new Error(`unknown --only-categories ${option('--only-categories', '')}`);
 
 if (!['extractive', 'llm'].includes(generator)) throw new Error(`unknown --generator ${generator}`);
@@ -205,6 +210,20 @@ const app = await boot({ semantic: false });
 await app.call('memory_profile');
 const { turns, notes } = await writeCorpus(app, data, { granularity, contextWindow: granularity === 'turn' ? contextWindow : 0 });
 
+// Ranked hits do not expose `event_at`, so session expansion reads the dates
+// straight from the dataset: `locomo:conv-26:D1` is `session_1` of `conv-26`.
+const sessionDates = new Map();
+for (const sample of data) {
+  const sampleId = String(sample.sample_id ?? 'unknown');
+  const conversation = sample.conversation ?? {};
+  for (const key of Object.keys(conversation)) {
+    if (!/^session_\d+$/.test(key)) continue;
+    const ms = inferEventAt(String(conversation[`${key}_date_time`] ?? ''));
+    if (ms == null) continue;
+    sessionDates.set(`locomo:${sampleId}:D${key.slice(8)}`, new Date(ms).toISOString().slice(0, 10));
+  }
+}
+
 const questionsAll = subsetQuestions(allQuestions(data, { granularity }), { size: limit, seed });
 const questions = onlyCategories.length > 0
   ? questionsAll.filter(item => onlyCategories.includes(Number(item.category)))
@@ -248,13 +267,65 @@ function usableHits(result) {
 }
 
 /**
+ * Session expansion: a ranked hit only carries the few turns that matched the
+ * question, but personal-conversation answers usually need the neighbours of
+ * that turn. For every distinct session the top-K hits came from, ask the store
+ * to enumerate that session's day in full (`mode=enumerate`, `groupBy=source`)
+ * and merge the turns back in. Costs no LLM tokens, so the recall delta is
+ * measured without any model in the loop.
+ *
+ * Ranked hits do not carry `event_at`, so the session → date map is built from
+ * the dataset itself (source `locomo:conv-26:D1:3` belongs to `…:D1`, which is
+ * `session_1` and has its own `_date_time`).
+ */
+async function expandBySession(item, hits, sessionDates) {
+  const sessions = [...new Set(hits
+    .map(hit => String(hit.source ?? ''))
+    .filter(source => source.startsWith('locomo:'))
+    .map(source => source.replace(/:\d+$/, '')))];
+  const days = [...new Set(sessions.map(session => sessionDates.get(session)).filter(Boolean))];
+  const merged = [...hits];
+  const seen = new Set(hits.map(hit => `${String(hit.source)}|${String(hit.text ?? '').slice(0, 60)}`));
+  let pages = 0;
+  for (const day of days) {
+    for (let page = 0; page < timePages; page += 1) {
+      const result = await app.call('memory_search', {
+        query: item.question,
+        scope: item.scope,
+        mode: 'enumerate',
+        timeRange: { from: day, to: day },
+        groupBy: 'source',
+        limit: 30,
+        offset: page * 12,
+      });
+      pages += 1;
+      const value = result?.value ?? result;
+      for (const group of value?.groups ?? []) {
+        for (const hit of group.hits ?? []) {
+          const key = `${String(hit.source)}|${String(hit.text ?? '').slice(0, 60)}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          merged.push(hit);
+        }
+      }
+      if (!value?.truncated) break;
+    }
+  }
+  return { hits: merged.slice(0, timeCap), ranked: hits.length, sessions: sessions.length, days: days.length, pages };
+}
+
+/**
  * One search per question, unless --decompose, where the question is split into
  * sub-queries and each gets an equal slice of the same total K budget. Evidence
  * recall is measured on the merged list, so the comparison stays budget-neutral.
  */
-async function retrieve(item) {
+async function retrieve(item, sessionDates) {
   if (!decompose) {
     const hits = await searchPaged(app, { query: item.question, scope: item.scope, k: K });
+    if (timeMode === 'expand') {
+      const expanded = await expandBySession(item, hits, sessionDates);
+      return { hits: expanded.hits, subQueries: [], time: expanded };
+    }
     return { hits, subQueries: [] };
   }
   const extra = await llmDecompose(item.question);
@@ -277,7 +348,7 @@ async function retrieve(item) {
 
 for (const [index, item] of questions.entries()) {
   if (done.has(index)) continue;
-  const { hits, subQueries } = await retrieve(item);
+  const { hits, subQueries, time } = await retrieve(item, sessionDates);
   const hitSources = hits.map(hit => String(hit.source));
   const evidenceFound = new Set(hitSources.filter(source => item.sources.includes(source)));
   const answer = generator === 'llm' ? await (promptVersion === 'v3' ? llmAnswerV3 : promptVersion === 'v2' ? llmAnswerV2 : llmAnswer)(item.question, hits) : extractiveAnswer(item.question, hits, K);
@@ -298,6 +369,8 @@ for (const [index, item] of questions.entries()) {
     evidence: item.sources,
     hits: hitSources,
     evidenceRecall: Number((evidenceFound.size / item.sources.length).toFixed(4)),
+    hitCount: hits.length,
+    ...(time ? { time } : {}),
     subQueries,
   });
   if (records.length % checkpoint === 0) {

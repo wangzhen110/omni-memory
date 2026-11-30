@@ -1,0 +1,236 @@
+{
+  "dataset": "LoCoMo",
+  "mode": "llm-qa",
+  "dataPath": "D:\\xiangmu\\全息记忆\\bench\\data\\locomo10.json",
+  "dataSha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+  "samples": 10,
+  "turns": 5882,
+  "notes": 5882,
+  "granularity": "turn",
+  "contextWindow": 2,
+  "expand": true,
+  "k": 10,
+  "prompt": "v1",
+  "decompose": {
+    "enabled": false
+  },
+  "onlyCategories": [
+    2
+  ],
+  "subset": {
+    "size": 32,
+    "seed": 42,
+    "sampling": "stratified-by-category",
+    "filteredFrom": 200
+  },
+  "generator": {
+    "type": "llm",
+    "model": "gpt-6.2-sol",
+    "prompt": "v1"
+  },
+  "judge": {
+    "type": "llm",
+    "model": "gpt-6.2-sol"
+  },
+  "metrics": {
+    "accuracy": 0.5313,
+    "contained": 0,
+    "tokenF1": 0.4851,
+    "evidenceRecall": 0.6979
+  },
+  "excluded": {
+    "adversarial": 0,
+    "reason": "LoCoMo category 5 is scored against adversarial_answer; a rule judge cannot decide refusal, so it stays out of accuracy and is reported separately."
+  },
+  "byCategory": {
+    "2": {
+      "questions": 32,
+      "accuracy": 0.5313,
+      "tokenF1": 0.4851
+    }
+  },
+  "tokenAccounting": {
+    "prompt": 257153,
+    "completion": 465,
+    "total": 257618,
+    "calls": 64,
+    "resumedFrom": {
+      "records": 0,
+      "tokens": {
+        "prompt": 0,
+        "completion": 0,
+        "total": 0,
+        "calls": 0
+      }
+    }
+  },
+  "failures": [
+    {
+      "question": "When did Melanie buy the figurines?",
+      "gold": "21 October 2023",
+      "answer": "未知",
+      "category": "2",
+      "hits": [
+        "locomo:conv-26:D6:6",
+        "locomo:conv-26:D5:6",
+        "locomo:conv-26:D6:5"
+      ]
+    },
+    {
+      "question": "When did Joanna first watch \"Eternal Sunshine of the Spotless Mind?",
+      "gold": "2019",
+      "answer": "未知",
+      "category": "2",
+      "hits": [
+        "locomo:conv-42:D28:20",
+        "locomo:conv-42:D28:16",
+        "locomo:conv-42:D28:17"
+      ]
+    },
+    {
+      "question": "When did Joanna finish up the writing for her book?",
+      "gold": "The week before 6October, 2022",
+      "answer": "未知",
+      "category": "2",
+      "hits": [
+        "locomo:conv-42:D22:17",
+        "locomo:conv-42:D23:13",
+        "locomo:conv-42:D23:15"
+      ]
+    },
+    {
+      "question": "When did John start playing professionally?",
+      "gold": "May, 2023",
+      "answer": "Around late December 2022.",
+      "category": "2",
+      "hits": [
+        "locomo:conv-43:D21:4",
+        "locomo:conv-43:D21:2",
+        "locomo:conv-43:D21:3"
+      ]
+    },
+    {
+      "question": "What day did Tim get into his study abroad program?",
+      "gold": "Januarty 5, 2024",
+      "answer": "Friday.",
+      "category": "2",
+      "hits": [
+        "locomo:conv-43:D28:13",
+        "locomo:conv-43:D28:14",
+        "locomo:conv-43:D28:12"
+      ]
+    },
+    {
+      "question": "Which year did Audrey adopt the first three of her dogs?",
+      "gold": "2020",
+      "answer": "未知",
+      "category": "2",
+      "hits": [
+        "locomo:conv-44:D11:11",
+        "locomo:conv-44:D11:10",
+        "locomo:conv-44:D11:13"
+      ]
+    },
+    {
+      "question": "When is Andrew planning to go to the beach with his girlfriend?",
+      "gold": "November 2023",
+      "answer": "Next month.",
+      "category": "2",
+      "hits": [
+        "locomo:conv-44:D21:1",
+        "locomo:conv-44:D20:1",
+        "locomo:conv-44:D21:4"
+      ]
+    },
+    {
+      "question": "When did James volunteer at an organization?",
+      "gold": "May 2022",
+      "answer": "Last month.",
+      "category": "2",
+      "hits": [
+        "locomo:conv-47:D15:12",
+        "locomo:conv-47:D15:11",
+        "locomo:conv-47:D15:10"
+      ]
+    },
+    {
+      "question": "Which year did Jolene start practicing yoga?",
+      "gold": "2020",
+      "answer": "未知",
+      "category": "2",
+      "hits": [
+        "locomo:conv-48:D7:3",
+        "locomo:conv-48:D8:6",
+        "locomo:conv-48:D7:6"
+      ]
+    },
+    {
+      "question": "What significant event happened in Sam's life towards the end of summer 2023?",
+      "gold": "He fell in love with a Canadian woman",
+      "answer": "未知",
+      "category": "2",
+      "hits": [
+        "locomo:conv-49:D21:9",
+        "locomo:conv-49:D21:12",
+        "locomo:conv-49:D21:10"
+      ]
+    },
+    {
+      "question": "Which new activity does Sam take up in October 2023?",
+      "gold": "kayaking",
+      "answer": "未知",
+      "category": "2",
+      "hits": [
+        "locomo:conv-49:D10:14",
+        "locomo:conv-49:D17:17",
+        "locomo:conv-49:D10:12"
+      ]
+    },
+    {
+      "question": "When was Sam in the ER?",
+      "gold": "weekend before 17 October, 2023.",
+      "answer": "未知",
+      "category": "2",
+      "hits": [
+        "locomo:conv-49:D25:5",
+        "locomo:conv-49:D25:6",
+        "locomo:conv-49:D25:2"
+      ]
+    },
+    {
+      "question": "When did a mishap occur with Calvin's musical gear and favorite mic?",
+      "gold": "On a week before 16 May, 2023",
+      "answer": "未知",
+      "category": "2",
+      "hits": [
+        "locomo:conv-50:D2:12",
+        "locomo:conv-50:D2:15",
+        "locomo:conv-50:D3:17"
+      ]
+    },
+    {
+      "question": "How long did Dave's work on the Ford Mustang take?",
+      "gold": "nearly two months",
+      "answer": "It took ages.",
+      "category": "2",
+      "hits": [
+        "locomo:conv-50:D20:1",
+        "locomo:conv-50:D28:20",
+        "locomo:conv-50:D28:24"
+      ]
+    },
+    {
+      "question": "When did Dave find the car he repaired and started sharing in his blog?",
+      "gold": "last week of October 2023",
+      "answer": "未知",
+      "category": "2",
+      "hits": [
+        "locomo:conv-50:D28:14",
+        "locomo:conv-50:D28:15",
+        "locomo:conv-50:D28:12"
+      ]
+    }
+  ],
+  "elapsedMs": 177018.4,
+  "capturedAt": "2026-11-30T00:12:35.593Z"
+}
