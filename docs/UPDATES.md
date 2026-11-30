@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 218 次提交；更新记录自身的提交不计入列表。
+> 共 219 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -15,6 +15,7 @@
 
 ## 2026-11-30
 
+- 08:36:06 `a2ae20fa` — docs: event index plan mapped from the user's recall model — [提交](https://github.com/wangzhen110/omni-memory/commit/a2ae20fa29392953eab3ef712f426f96be1cdfcc)
 - 08:30:34 `b548b3e4` — bench: date-anchored context lifts time questions; add temporal memory v2 design — [提交](https://github.com/wangzhen110/omni-memory/commit/b548b3e438cd861421e7f3af7dafeed18bf58d53)
 - 08:15:20 `925361b6` — bench: measure session expansion for time questions (recall up, accuracy flat) — [提交](https://github.com/wangzhen110/omni-memory/commit/925361b604d1e783d3a4a917f3142845ef66e12f)
 
