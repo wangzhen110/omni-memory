@@ -33,10 +33,10 @@
 ## 五、验证证据（`docs/evidence/4.9.0.json` 原文）
 
 - 汇总：627 tests / 627 pass / 0 fail / 0 cancelled / 0 skipped
-- 耗时：# duration_ms 120157.8708
-- ADR 压测：# 10k rows: seed=483ms p95=51.9ms max=57.2ms hitTotal=200 total=1608ms
-- ADR 压测：# 100k rows: seed=5387ms p95=61.4ms max=61.4ms hitTotal=200 total=6816ms
-- 项目索引：# 1000-file cold 215ms · warm 191ms · budget 2000ms
+- 耗时：# duration_ms 116112.1164
+- ADR 压测：# 10k rows: seed=487ms p95=39.9ms max=40.4ms hitTotal=200 total=1405ms
+- ADR 压测：# 100k rows: seed=5196ms p95=52.2ms max=54.9ms hitTotal=200 total=6466ms
+- 项目索引：# 1000-file cold 241ms · warm 180ms · budget 2000ms
 
 TAP 原始字节哈希与 commit 记录在 `docs/evidence/4.9.0.json`；包体清单在 `docs/evidence/4.9.0-pack.json`。
 
