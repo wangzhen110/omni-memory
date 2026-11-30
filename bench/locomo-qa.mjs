@@ -54,6 +54,7 @@ const anchorSource = String(option('--anchor-source', 'event'));
 const eventArm = String(option('--event-arm', 'off'));
 const eventK = Math.max(4, Number(option('--event-k', 24)));
 const entityFilter = process.argv.includes('--entity-filter');
+const hydrateEvents = process.argv.includes('--hydrate-events');
 const concurrency = Math.max(1, Math.min(16, Number(option('--concurrency', 1)) || 1));
 
 /** Capitalised names in the question: the facet a conversation search should honour. */
@@ -374,15 +375,22 @@ async function retrieveEvents(item) {
     scope: item.scope,
     mode: 'events',
     limit: eventK,
+    ...(hydrateEvents ? { hydrate: true } : {}),
   });
   const value = result?.value ?? result;
   return (value?.hits ?? []).map(hit => ({
     kind: 'event',
     id: hit.id,
     source: hit.source,
-    text: `${hit.participants?.length ? `${hit.participants.join(', ')}: ` : ''}${hit.what}`,
+    text: hydrateEvents && hit.text
+      ? hit.text
+      : `${hit.participants?.length ? `${hit.participants.join(', ')}: ` : ''}${hit.what}`,
     _date: hit.date ?? '',
     eventAt: hit.eventAt,
+    eventWhat: hit.what,
+    ownerKind: hit.ownerKind,
+    ownerId: hit.ownerId,
+    hydrated: Boolean(hit.hydrated),
   }));
 }
 
@@ -396,17 +404,19 @@ async function retrieve(item, sessionDates) {
     return { hits: await retrieveEvents(item), subQueries: [] };
   }
   if (eventArm === 'events+ranked') {
+    const budget = K + Math.max(K, eventK);
     const events = await retrieveEvents(item);
-    const ranked = await searchPaged(app, { query: item.question, scope: item.scope, k: K });
-    const seen = new Set(events.map(hit => `${hit.source}|${String(hit.text).slice(0, 40)}`));
+    const ranked = await searchPaged(app, { query: item.question, scope: item.scope, k: hydrateEvents ? budget : K });
+    const identity = hit => (hit.ownerKind ? `${hit.ownerKind}#${hit.ownerId}` : `${hit.kind}#${hit.id}`);
+    const seen = new Set(events.map(hit => (hydrateEvents ? identity(hit) : `${hit.source}|${String(hit.text).slice(0, 40)}`)));
     const merged = [...events];
     for (const hit of ranked) {
-      const key = `${hit.source}|${String(hit.text ?? '').slice(0, 40)}`;
+      const key = hydrateEvents ? identity(hit) : `${hit.source}|${String(hit.text ?? '').slice(0, 40)}`;
       if (seen.has(key)) continue;
       seen.add(key);
       merged.push(hit);
     }
-    return { hits: merged.slice(0, K + Math.max(K, 12)), subQueries: [] };
+    return { hits: merged.slice(0, budget), subQueries: [] };
   }
   if (!decompose) {
     const entities = entityFilter ? questionEntities(item.question) : [];
@@ -470,6 +480,8 @@ async function answerQuestion(index, item) {
     hits: hitSources,
     evidenceRecall: Number((evidenceFound.size / item.sources.length).toFixed(4)),
     hitCount: hits.length,
+    eventHits: hits.filter(hit => hit.kind === 'event').length,
+    hydratedEventHits: hits.filter(hit => hit.kind === 'event' && hit.hydrated).length,
     ...(time ? { time } : {}),
     subQueries,
   });
@@ -530,6 +542,7 @@ const report = {
   concurrency,
   eventArm,
   eventK,
+  hydrateEvents,
   anchorDate,
   anchorSource,
   entityFilter,
@@ -544,6 +557,9 @@ const report = {
     contained: mean('contained'),
     tokenF1: mean('f1'),
     evidenceRecall: mean('evidenceRecall'),
+    hitCount: mean('hitCount'),
+    eventHits: mean('eventHits'),
+    hydratedEventHits: mean('hydratedEventHits'),
   },
   excluded: {
     adversarial: records.length - scored.length,

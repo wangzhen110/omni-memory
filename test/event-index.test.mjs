@@ -105,6 +105,24 @@ test('participant facet also narrows ranked hits, and eventAt rides along', asyn
   }
 });
 
+test('hydrate returns the original wording behind an event hit', async () => {
+  const app = await boot({ semantic: false });
+  try {
+    const original = '[D2:1] 9 May, 2023 Melanie: I moved to Berlin in April with Caroline.';
+    await call(app, 'memory_write', { kind: 'note', scope: 'global', text: original, source: 'locomo:conv-26:D2:1' });
+    const summary = await call(app, 'memory_search', { mode: 'events', participants: ['Melanie'], scope: 'global' });
+    assert.equal(summary.hits[0].text, undefined);
+    const hydrated = await call(app, 'memory_search', {
+      mode: 'events', participants: ['Melanie'], scope: 'global', hydrate: true,
+    });
+    assert.equal(hydrated.hits[0].text, original);
+    assert.equal(hydrated.hits[0].hydrated, true);
+    assert.equal(hydrated.hits[0].ownerKind, 'note');
+  } finally {
+    await app.close?.();
+  }
+});
+
 test('backfill rebuilds dropped tuples from the source rows', async () => {
   const app = await boot({ semantic: false });
   try {

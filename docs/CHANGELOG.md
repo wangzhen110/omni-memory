@@ -2,6 +2,15 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [未发布]
+
+### 新增
+- **事件命中回填原文**：`memory_search(mode="events", hydrate=true)` 在事件元组之外带回 owner note/chunk 的原始 `text`，并标记 `hydrated: true`；不开启时行为不变。事件层只负责定位，答案需要的原话、顺序和数量仍从原文读。
+- **基准 `--hydrate-events`**：`bench/locomo-qa.mjs` 在 `events+ranked` 臂上回填事件原文，并按 owner 身份与 ranked 命中去重后用 ranked 补足预算；报告新增 `hydrateEvents`、`eventHits`、`hydratedEventHits`。
+
+### 测试
+- 测试 **628/628**；新增 1 条事件回填用例（`test/event-index.test.mjs`）。
+
 ## [4.9.0] — 2026-11-30
 
 ### 新增
