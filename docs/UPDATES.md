@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 224 次提交；更新记录自身的提交不计入列表。
+> 共 225 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -15,6 +15,7 @@
 
 ## 2026-11-30
 
+- 13:41:50 `cd7b9287` — feat(bench): hydrate event hits with owner text for D arm — [提交](https://github.com/wangzhen110/omni-memory/commit/cd7b9287b2bd26b3e01937e9acbc9cddd2f71549)
 - 12:50:02 `75cfcc53` — bench: full cat2 x3 majority; candidate budget beats event layer — [提交](https://github.com/wangzhen110/omni-memory/commit/75cfcc53d71d7925dba4de2e4925eb54592cc18a)
 - 09:29:29 `f69668d4` — docs: 4.9.0 release summary — [提交](https://github.com/wangzhen110/omni-memory/commit/f69668d4ae83674c631895593427ae23ee12a846)
 - 09:23:10 `3b142efd` — docs: point 4.9.0 evidence at pushed commit — [提交](https://github.com/wangzhen110/omni-memory/commit/3b142efd16f412a1fa14785d80b46c7c5ed7f4ca)
