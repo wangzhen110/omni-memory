@@ -49,6 +49,7 @@ const snippetChars = Math.max(120, Number(option('--snippet', 420)));
 const timeMode = String(option('--time-mode', 'off'));
 const timeCap = Math.max(K, Number(option('--time-cap', 60)));
 const timePages = Math.max(1, Number(option('--time-pages', 4)));
+const anchorDate = process.argv.includes('--anchor-date');
 const subK = Math.max(0, Number(option('--subk', 0)));
 const onlyCategories = String(option('--only-categories', ''))
   .split(',')
@@ -102,7 +103,7 @@ async function llmComplete(model, messages, { temperature = 0 } = {}) {
 async function llmAnswer(question, hits) {
   const memories = hits.slice(0, K).map((hit, index) => {
     const source = hit.source ? `[${hit.source}]` : '';
-    return `${index + 1}. ${source} ${String(hit.text ?? hit.snippet ?? '').replace(/\s+/g, ' ').slice(0, snippetChars)}`;
+    return `${index + 1}. ${hit._date ? `<t:${hit._date}> ` : ''}${source} ${String(hit.text ?? hit.snippet ?? '').replace(/\s+/g, ' ').slice(0, snippetChars)}`;
   }).join('\n');
   const reply = await llmComplete(QA_MODEL, [
     { role: 'system', content: 'You answer questions from retrieved memories only. Reply with a short answer (a few words), or 未知 if the memories do not contain it. Do not explain.' },
@@ -120,7 +121,7 @@ async function llmAnswer(question, hits) {
 async function llmAnswerV2(question, hits) {
   const memories = hits.slice(0, K).map((hit, index) => {
     const source = hit.source ? `[${hit.source}]` : '';
-    return `${index + 1}. ${source} ${String(hit.text ?? hit.snippet ?? '').replace(/\s+/g, ' ').slice(0, snippetChars)}`;
+    return `${index + 1}. ${hit._date ? `<t:${hit._date}> ` : ''}${source} ${String(hit.text ?? hit.snippet ?? '').replace(/\s+/g, ' ').slice(0, snippetChars)}`;
   }).join('\n');
   const reply = await llmComplete(QA_MODEL, [
     {
@@ -176,7 +177,7 @@ async function llmDecompose(question) {
 async function llmAnswerV3(question, hits) {
   const memories = hits.slice(0, K).map((hit, index) => {
     const source = hit.source ? `[${hit.source}]` : '';
-    return `${index + 1}. ${source} ${String(hit.text ?? hit.snippet ?? '').replace(/\s+/g, ' ').slice(0, snippetChars)}`;
+    return `${index + 1}. ${hit._date ? `<t:${hit._date}> ` : ''}${source} ${String(hit.text ?? hit.snippet ?? '').replace(/\s+/g, ' ').slice(0, snippetChars)}`;
   }).join('\n');
   const reply = await llmComplete(QA_MODEL, [
     {
@@ -349,6 +350,12 @@ async function retrieve(item, sessionDates) {
 for (const [index, item] of questions.entries()) {
   if (done.has(index)) continue;
   const { hits, subQueries, time } = await retrieve(item, sessionDates);
+  if (anchorDate) {
+    for (const hit of hits) {
+      const session = String(hit.source ?? '').replace(/:\d+$/, '');
+      hit._date = sessionDates.get(session) ?? '';
+    }
+  }
   const hitSources = hits.map(hit => String(hit.source));
   const evidenceFound = new Set(hitSources.filter(source => item.sources.includes(source)));
   const answer = generator === 'llm' ? await (promptVersion === 'v3' ? llmAnswerV3 : promptVersion === 'v2' ? llmAnswerV2 : llmAnswer)(item.question, hits) : extractiveAnswer(item.question, hits, K);
