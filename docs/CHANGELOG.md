@@ -2,6 +2,21 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.0] — 2026-11-30
+
+### 新增
+- **事件层（schema 22）**：`events` 派生表，每条 note/chunk 写入时抽一条事件元组：参与人、被提及人、`what`、`when_at`、`when_text`、`when_kind`、`where_text`、`event_type`、`confidence`。抽取器 `lib/event-extract.mjs` 不调模型；事件表可删可重建。
+- **`memory_search(mode="events")`**：按 `participants` / `eventTypes` / `timeRange` 过滤，每条命中返回 `date`、`eventAt`、`participants`、`what`、`source`；`limit` 仍 1..30。
+- **`ranked` 命中附事件字段**：`eventAt`、`participants`、`eventWhat`、`eventType`，回答“什么时候”可直接读字段而不必从散文猜日期。
+- **`npm run memory:events`**：`scripts/backfill-events.mjs` 回填存量，可反复执行、只处理缺失行。
+
+### 设计取舍
+- **相对时间保留原话，不覆盖锚点**：`when_at` 记录事件发生的已知日期，`when_text` 保存 `"yesterday"` / `"last week"` 原文；需要位移时用 `resolveRelativeDate(anchor, phrase)` 显式求值。把 `yesterday` 直接在写入时减一天会让所有月度/年度答案系统性偏移（实测见 `docs/experiment-event-index-2026-11-30.md`）。
+- **事件是索引，不是检索器**：32 道 LoCoMo cat2 确定性指标显示，纯事件检索 evidenceRecall 0.5677（k=30）低于原文 ranked 0.6042；事件与 ranked 混合 0.5573。事件层用于过滤与结构化，不替换语义召回。
+
+### 测试
+- 测试 **627/627**（4.8.1 的 621 条 + 事件层 6 条）。
+
 ## [4.8.1] — 2026-11-29
 
 ### 修复

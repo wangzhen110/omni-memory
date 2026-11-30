@@ -1,0 +1,393 @@
+{
+  "dataset": "LoCoMo",
+  "mode": "local-qa",
+  "dataPath": "D:\\xiangmu\\全息记忆\\bench\\data\\locomo10.json",
+  "dataSha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+  "samples": 10,
+  "turns": 5882,
+  "notes": 5882,
+  "granularity": "turn",
+  "contextWindow": 2,
+  "expand": true,
+  "k": 10,
+  "prompt": "v1",
+  "decompose": {
+    "enabled": false
+  },
+  "onlyCategories": [
+    2
+  ],
+  "subset": {
+    "size": 32,
+    "seed": 42,
+    "sampling": "stratified-by-category",
+    "filteredFrom": 200
+  },
+  "generator": {
+    "type": "extractive",
+    "model": "deterministic-span-extraction",
+    "prompt": "v1"
+  },
+  "judge": {
+    "type": "rule",
+    "model": "rule:verbatim+containment+f1>=0.6"
+  },
+  "metrics": {
+    "accuracy": 0.0625,
+    "contained": 0.0313,
+    "tokenF1": 0.0751,
+    "evidenceRecall": 0.5677
+  },
+  "excluded": {
+    "adversarial": 0,
+    "reason": "LoCoMo category 5 is scored against adversarial_answer; a rule judge cannot decide refusal, so it stays out of accuracy and is reported separately."
+  },
+  "byCategory": {
+    "2": {
+      "questions": 32,
+      "accuracy": 0.0625,
+      "tokenF1": 0.0751
+    }
+  },
+  "tokenAccounting": {
+    "prompt": 0,
+    "completion": 0,
+    "total": 0,
+    "calls": 0,
+    "note": "no LLM call: deterministic path"
+  },
+  "failures": [
+    {
+      "question": "When did Melanie get hurt?",
+      "gold": "September 2023",
+      "answer": "Thanks, Melanie.",
+      "category": "2",
+      "hits": [
+        "locomo:conv-26:D19:13",
+        "locomo:conv-26:D19:12",
+        "locomo:conv-26:D18:24"
+      ]
+    },
+    {
+      "question": "When did Melanie buy the figurines?",
+      "gold": "21 October 2023",
+      "answer": "Thanks, Melanie.",
+      "category": "2",
+      "hits": [
+        "locomo:conv-26:D19:4",
+        "locomo:conv-26:D19:3",
+        "locomo:conv-26:D19:2"
+      ]
+    },
+    {
+      "question": "When did Gina open her online clothing store?",
+      "gold": "16 March, 2023",
+      "answer": "Gina, Jon: Hey Jon, my online clothing store has been a roller coaster but rewarding.",
+      "category": "2",
+      "hits": [
+        "locomo:conv-30:D14:10",
+        "locomo:conv-30:D14:9",
+        "locomo:conv-30:D14:8"
+      ]
+    },
+    {
+      "question": "When did Jon start learning marketing and analytics tools?",
+      "gold": "July, 2023",
+      "answer": "marketing",
+      "category": "2",
+      "hits": [
+        "locomo:conv-30:D17:6",
+        "locomo:conv-30:D14:6",
+        "locomo:conv-30:D19:9"
+      ]
+    },
+    {
+      "question": "When did Gina mention Shia Labeouf?",
+      "gold": " 23 July, 2023",
+      "answer": "Gina, Jon: It's Shia Labeouf!",
+      "category": "2",
+      "hits": [
+        "locomo:conv-30:D19:5",
+        "locomo:conv-30:D19:6",
+        "locomo:conv-30:D19:4"
+      ]
+    },
+    {
+      "question": "When did John go to a convention with colleagues?",
+      "gold": "March 2023",
+      "answer": "Maria",
+      "category": "2",
+      "hits": [
+        "locomo:conv-41:D12:11",
+        "locomo:conv-41:D12:10",
+        "locomo:conv-41:D32:16"
+      ]
+    },
+    {
+      "question": "When did Maria go hiking with her church friends?",
+      "gold": "The weekend before 22 July 2023",
+      "answer": "Maria",
+      "category": "2",
+      "hits": [
+        "locomo:conv-41:D25:4",
+        "locomo:conv-41:D18:3",
+        "locomo:conv-41:D18:2"
+      ]
+    },
+    {
+      "question": "When did Joanna first watch \"Eternal Sunshine of the Spotless Mind?",
+      "gold": "2019",
+      "answer": "Joanna, Nate: Make sure you watch other peoples videos first so you get a handle on what your audience likes!",
+      "category": "2",
+      "hits": [
+        "locomo:conv-42:D28:19",
+        "locomo:conv-42:D28:18",
+        "locomo:conv-42:D28:20"
+      ]
+    },
+    {
+      "question": "When did Joanna finish up the writing for her book?",
+      "gold": "The week before 6October, 2022",
+      "answer": "By the way, I finished up my writing for my book last week",
+      "category": "2",
+      "hits": [
+        "locomo:conv-42:D22:21",
+        "locomo:conv-42:D22:11",
+        "locomo:conv-42:D28:12"
+      ]
+    },
+    {
+      "question": "What year did John start surfing?",
+      "gold": "2018",
+      "answer": "marketing.",
+      "category": "2",
+      "hits": [
+        "locomo:conv-43:D3:29",
+        "locomo:conv-43:D3:28",
+        "locomo:conv-43:D3:27"
+      ]
+    },
+    {
+      "question": "What year did Tim go to the Smoky Mountains?",
+      "gold": "2022",
+      "answer": "Tim, John: I snapped that pic on my trip to the Smoky Mountains last year.",
+      "category": "2",
+      "hits": [
+        "locomo:conv-43:D14:18",
+        "locomo:conv-43:D14:17",
+        "locomo:conv-43:D14:16"
+      ]
+    },
+    {
+      "question": "When did John start playing professionally?",
+      "gold": "May, 2023",
+      "answer": "marketing.",
+      "category": "2",
+      "hits": [
+        "locomo:conv-43:D21:6",
+        "locomo:conv-43:D21:5",
+        "locomo:conv-43:D21:4"
+      ]
+    },
+    {
+      "question": "When did Tim start playing the violin?",
+      "gold": "August 2023",
+      "answer": "marketing.",
+      "category": "2",
+      "hits": [
+        "locomo:conv-43:D21:14",
+        "locomo:conv-43:D21:12",
+        "locomo:conv-43:D7:13"
+      ]
+    },
+    {
+      "question": "When did John organize a basketball camp for kids?",
+      "gold": "summer 2023",
+      "answer": "John, Tim: Organizing a basketball camp for kids in my hometown last summer was an awesome experience!",
+      "category": "2",
+      "hits": [
+        "locomo:conv-43:D26:25",
+        "locomo:conv-43:D26:24",
+        "locomo:conv-43:D23:10"
+      ]
+    },
+    {
+      "question": "What day did Tim get into his study abroad program?",
+      "gold": "Januarty 5, 2024",
+      "answer": "On Friday, I got great news - I'm finally in the study abroad program I applied for!",
+      "category": "2",
+      "hits": [
+        "locomo:conv-43:D28:3",
+        "locomo:conv-43:D28:2",
+        "locomo:conv-43:D28:1"
+      ]
+    },
+    {
+      "question": "Which year did Audrey adopt the first three of her dogs?",
+      "gold": "2020",
+      "answer": "Maybe",
+      "category": "2",
+      "hits": [
+        "locomo:conv-44:D27:9",
+        "locomo:conv-44:D27:8",
+        "locomo:conv-44:D26:4"
+      ]
+    },
+    {
+      "question": "When is Andrew planning to go to the beach with his girlfriend?",
+      "gold": "November 2023",
+      "answer": "Hey Andrew!",
+      "category": "2",
+      "hits": [
+        "locomo:conv-44:D20:3",
+        "locomo:conv-44:D20:2",
+        "locomo:conv-44:D20:1"
+      ]
+    },
+    {
+      "question": "When did James volunteer at an organization?",
+      "gold": "May 2022",
+      "answer": "John, James: Hey James!",
+      "category": "2",
+      "hits": [
+        "locomo:conv-47:D15:12",
+        "locomo:conv-47:D15:13",
+        "locomo:conv-47:D26:3"
+      ]
+    },
+    {
+      "question": "When did James, Samantha and John go to the baseball game together?",
+      "gold": "September 11, 2022",
+      "answer": "decided",
+      "category": "2",
+      "hits": [
+        "locomo:conv-47:D23:7",
+        "locomo:conv-47:D23:6",
+        "locomo:conv-47:D29:4"
+      ]
+    },
+    {
+      "question": "When was the last photo of Deborah and Karlie taken?",
+      "gold": "in summer 2022",
+      "answer": "Maybe",
+      "category": "2",
+      "hits": [
+        "locomo:conv-48:D6:10",
+        "locomo:conv-48:D6:9",
+        "locomo:conv-48:D6:8"
+      ]
+    },
+    {
+      "question": "Which year did Jolene start practicing yoga?",
+      "gold": "2020",
+      "answer": "Deborah, Jolene: I'd recommend practicing mindful breathing for yoga.",
+      "category": "2",
+      "hits": [
+        "locomo:conv-48:D20:22",
+        "locomo:conv-48:D20:21",
+        "locomo:conv-48:D13:18"
+      ]
+    },
+    {
+      "question": "What significant event happened in Sam's life towards the end of summer 2023?",
+      "gold": "He fell in love with a Canadian woman",
+      "answer": "What happened?",
+      "category": "2",
+      "hits": [
+        "locomo:conv-49:D25:10",
+        "locomo:conv-49:D24:4",
+        "locomo:conv-49:D24:3"
+      ]
+    },
+    {
+      "question": "Which new activity does Sam take up in October 2023?",
+      "gold": "kayaking",
+      "answer": "Have you picked up any yummy new meals?",
+      "category": "2",
+      "hits": [
+        "locomo:conv-49:D17:6",
+        "locomo:conv-49:D7:5",
+        "locomo:conv-49:D1:22"
+      ]
+    },
+    {
+      "question": "What kind of stress was Sam dealing with in October 2023?",
+      "gold": "work-related stress",
+      "answer": "Hey Sam, work stress can really get to you.",
+      "category": "2",
+      "hits": [
+        "locomo:conv-49:D13:6",
+        "locomo:conv-49:D18:3",
+        "locomo:conv-49:D18:2"
+      ]
+    },
+    {
+      "question": "When was Sam in the ER?",
+      "gold": "weekend before 17 October, 2023.",
+      "answer": "You too, Sam.",
+      "category": "2",
+      "hits": [
+        "locomo:conv-49:D25:20",
+        "locomo:conv-49:D25:18",
+        "locomo:conv-49:D25:17"
+      ]
+    },
+    {
+      "question": "When did Dave start his car maintenance shop?",
+      "gold": "May 1, 2023",
+      "answer": "Congrats on opening your own car maintenance shop!",
+      "category": "2",
+      "hits": [
+        "locomo:conv-50:D4:21",
+        "locomo:conv-50:D4:4",
+        "locomo:conv-50:D23:3"
+      ]
+    },
+    {
+      "question": "When did a mishap occur with Calvin's musical gear and favorite mic?",
+      "gold": "On a week before 16 May, 2023",
+      "answer": "octopus",
+      "category": "2",
+      "hits": [
+        "locomo:conv-50:D6:5",
+        "locomo:conv-50:D6:6",
+        "locomo:conv-50:D30:22"
+      ]
+    },
+    {
+      "question": "When was Calvin's album released?",
+      "gold": "September 11, 2023",
+      "answer": "Congrats on your album release - that's awesome!",
+      "category": "2",
+      "hits": [
+        "locomo:conv-50:D28:4",
+        "locomo:conv-50:D28:3",
+        "locomo:conv-50:D28:2"
+      ]
+    },
+    {
+      "question": "How long did Dave's work on the Ford Mustang take?",
+      "gold": "nearly two months",
+      "answer": "junkyard",
+      "category": "2",
+      "hits": [
+        "locomo:conv-50:D21:6",
+        "locomo:conv-50:D20:3",
+        "locomo:conv-50:D20:2"
+      ]
+    },
+    {
+      "question": "When did Dave find the car he repaired and started sharing in his blog?",
+      "gold": "last week of October 2023",
+      "answer": "By the way, I recently started a blog on car mods.",
+      "category": "2",
+      "hits": [
+        "locomo:conv-50:D28:15",
+        "locomo:conv-50:D28:14",
+        "locomo:conv-50:D28:10"
+      ]
+    }
+  ],
+  "elapsedMs": 96.8,
+  "capturedAt": "2026-11-30T00:49:53.683Z"
+}

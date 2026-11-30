@@ -50,6 +50,21 @@ const timeMode = String(option('--time-mode', 'off'));
 const timeCap = Math.max(K, Number(option('--time-cap', 60)));
 const timePages = Math.max(1, Number(option('--time-pages', 4)));
 const anchorDate = process.argv.includes('--anchor-date');
+const anchorSource = String(option('--anchor-source', 'event'));
+const eventArm = String(option('--event-arm', 'off'));
+const eventK = Math.max(4, Number(option('--event-k', 24)));
+const entityFilter = process.argv.includes('--entity-filter');
+
+/** Capitalised names in the question: the facet a conversation search should honour. */
+function questionEntities(question) {
+  const stop = new Set(['when', 'what', 'where', 'who', 'why', 'how', 'which', 'did', 'does', 'was', 'were', 'has', 'have', 'the', 'and', 'for', 'with', 'from', 'that', 'this']);
+  const names = [];
+  for (const match of String(question).matchAll(/(^|[^\p{L}])([A-Z][a-z]{2,15}(?:\s+[A-Z][a-z]{2,15})?)(?=$|[^\p{L}])/gu)) {
+    const name = match[2];
+    if (!stop.has(name.toLowerCase())) names.push(name);
+  }
+  return [...new Set(names)].slice(0, 3);
+}
 const subK = Math.max(0, Number(option('--subk', 0)));
 const onlyCategories = String(option('--only-categories', ''))
   .split(',')
@@ -57,9 +72,10 @@ const onlyCategories = String(option('--only-categories', ''))
   .filter(Boolean)
   .map(Number);
 
-if (!['v1', 'v2', 'v3'].includes(promptVersion)) throw new Error(`unknown --prompt ${promptVersion}`);
+if (!['v1', 'v2', 'v3', 'v4'].includes(promptVersion)) throw new Error(`unknown --prompt ${promptVersion}`);
 if (!['turn', 'session'].includes(granularity)) throw new Error(`unknown --granularity ${granularity}`);
 if (!['off', 'expand'].includes(timeMode)) throw new Error(`unknown --time-mode ${timeMode}`);
+if (!['off', 'events', 'events+ranked'].includes(eventArm)) throw new Error(`unknown --event-arm ${eventArm}`);
 if (onlyCategories.some(value => !Number.isFinite(value))) throw new Error(`unknown --only-categories ${option('--only-categories', '')}`);
 
 if (!['extractive', 'llm'].includes(generator)) throw new Error(`unknown --generator ${generator}`);
@@ -198,6 +214,36 @@ async function llmAnswerV3(question, hits) {
   return pickFinalAnswer(reply);
 }
 
+/**
+ * v4 = v2 + a date protocol. The `<t:...>` tag is a structured field, not prose;
+ * a when-question should copy it instead of re-deriving a date from "yesterday"
+ * or "last week". This is the cheapest form of neuro-symbolic time handling:
+ * the model selects evidence, the tag supplies the value.
+ */
+async function llmAnswerV4(question, hits) {
+  const memories = hits.slice(0, K).map((hit, index) => {
+    const source = hit.source ? `[${hit.source}]` : '';
+    return `${index + 1}. ${hit._date ? `<t:${hit._date}> ` : ''}${source} ${String(hit.text ?? hit.snippet ?? '').replace(/\s+/g, ' ').slice(0, snippetChars)}`;
+  }).join('\n');
+  const reply = await llmComplete(QA_MODEL, [
+    {
+      role: 'system',
+      content: [
+        'You answer a question about a long personal conversation, using the retrieved memories plus ordinary world knowledge.',
+        'Rules:',
+        '- Always give your single best concrete answer. Never reply 未知, "unknown", "not mentioned" or "cannot determine".',
+        '- Each memory line begins with <t:YYYY-MM-DD>, the day that memory was recorded. It is authoritative.',
+        '- If the question asks when something happened, find the memory that states it and answer with its <t:...> date, written as "D Month YYYY" (for example "9 July 2023"). Do not convert words like yesterday or last week yourself; the tag already anchors them.',
+        '- If the memory states an explicit different date in its text (for example "on 5 May"), prefer that stated date.',
+        '- For non-time questions answer the fact itself; for lists answer the union of all memories.',
+        '- Think at most two short sentences, then write the final answer alone on the last line.',
+      ].join('\n'),
+    },
+    { role: 'user', content: `Memories:\n${memories}\n\nQuestion: ${question}` },
+  ]);
+  return pickFinalAnswer(reply);
+}
+
 async function llmJudge(candidate, gold) {
   const reply = await llmComplete(QA_JUDGE_MODEL, [
     { role: 'system', content: 'Compare a candidate answer with the gold answer. They match if they state the same fact, even with different wording. Reply exactly YES or NO.' },
@@ -316,13 +362,53 @@ async function expandBySession(item, hits, sessionDates) {
 }
 
 /**
+ * Event-index retrieval: ask the derived event layer directly for "who did
+ * what, when". Each hit already carries a date, so the answer path never has to
+ * infer one from prose.
+ */
+async function retrieveEvents(item) {
+  const result = await app.call('memory_search', {
+    query: item.question,
+    scope: item.scope,
+    mode: 'events',
+    limit: eventK,
+  });
+  const value = result?.value ?? result;
+  return (value?.hits ?? []).map(hit => ({
+    kind: 'event',
+    id: hit.id,
+    source: hit.source,
+    text: `${hit.participants?.length ? `${hit.participants.join(', ')}: ` : ''}${hit.what}`,
+    _date: hit.date ?? '',
+    eventAt: hit.eventAt,
+  }));
+}
+
+/**
  * One search per question, unless --decompose, where the question is split into
  * sub-queries and each gets an equal slice of the same total K budget. Evidence
  * recall is measured on the merged list, so the comparison stays budget-neutral.
  */
 async function retrieve(item, sessionDates) {
+  if (eventArm === 'events') {
+    return { hits: await retrieveEvents(item), subQueries: [] };
+  }
+  if (eventArm === 'events+ranked') {
+    const events = await retrieveEvents(item);
+    const ranked = await searchPaged(app, { query: item.question, scope: item.scope, k: K });
+    const seen = new Set(events.map(hit => `${hit.source}|${String(hit.text).slice(0, 40)}`));
+    const merged = [...events];
+    for (const hit of ranked) {
+      const key = `${hit.source}|${String(hit.text ?? '').slice(0, 40)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(hit);
+    }
+    return { hits: merged.slice(0, K + Math.max(K, 12)), subQueries: [] };
+  }
   if (!decompose) {
-    const hits = await searchPaged(app, { query: item.question, scope: item.scope, k: K });
+    const entities = entityFilter ? questionEntities(item.question) : [];
+    const hits = await searchPaged(app, { query: item.question, scope: item.scope, k: K, participants: entities });
     if (timeMode === 'expand') {
       const expanded = await expandBySession(item, hits, sessionDates);
       return { hits: expanded.hits, subQueries: [], time: expanded };
@@ -352,13 +438,18 @@ for (const [index, item] of questions.entries()) {
   const { hits, subQueries, time } = await retrieve(item, sessionDates);
   if (anchorDate) {
     for (const hit of hits) {
+      if (hit._date) continue;
+      if (anchorSource === 'event' && hit.eventAt) {
+        hit._date = new Date(Number(hit.eventAt)).toISOString().slice(0, 10);
+        continue;
+      }
       const session = String(hit.source ?? '').replace(/:\d+$/, '');
       hit._date = sessionDates.get(session) ?? '';
     }
   }
   const hitSources = hits.map(hit => String(hit.source));
   const evidenceFound = new Set(hitSources.filter(source => item.sources.includes(source)));
-  const answer = generator === 'llm' ? await (promptVersion === 'v3' ? llmAnswerV3 : promptVersion === 'v2' ? llmAnswerV2 : llmAnswer)(item.question, hits) : extractiveAnswer(item.question, hits, K);
+  const answer = generator === 'llm' ? await (promptVersion === 'v4' ? llmAnswerV4 : promptVersion === 'v3' ? llmAnswerV3 : promptVersion === 'v2' ? llmAnswerV2 : llmAnswer)(item.question, hits) : extractiveAnswer(item.question, hits, K);
   const scored = !item.adversarial;
   let verdict = { correct: false, contained: false, f1: 0 };
   if (scored) verdict = judge === 'llm' ? await llmJudge(answer, item.answer) : ruleJudge(answer, item.answer);

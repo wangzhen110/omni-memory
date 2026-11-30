@@ -313,14 +313,14 @@ export function pickFinalAnswer(reply) {
 /** memory_search caps a single call at limit<=30 and at a 60-candidate pool, but
  * supports offset. Benchmarks that want a deeper cut must page (30 + 30) instead
  * of asking for limit>30, which the tool rejects. */
-export async function searchPaged(app, { query, scope, expand = true, k, kindPrefix = 'locomo:' }) {
+export async function searchPaged(app, { query, scope, expand = true, k, kindPrefix = 'locomo:', participants = [] }) {
   const pageSize = 30;
   const target = Math.max(1, Number(k));
   const hits = [];
   const seen = new Set();
   for (let offset = 0; offset < target; offset += pageSize) {
     const limit = Math.min(pageSize, target - offset);
-    const result = await app.call('memory_search', { query, limit, offset, scope, ...(expand ? { expand: true } : {}) });
+    const result = await app.call('memory_search', { query, limit, offset, scope, ...(expand ? { expand: true } : {}), ...(participants.length ? { participants } : {}) });
     const batch = (result.value?.hits ?? []).filter(hit => hit.kind === 'note' && String(hit.source ?? '').startsWith(kindPrefix));
     if (!batch.length) break;
     for (const hit of batch) {
