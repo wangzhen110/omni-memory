@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 222 次提交；更新记录自身的提交不计入列表。
+> 共 223 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -15,6 +15,7 @@
 
 ## 2026-11-30
 
+- 09:29:29 `e5cb62ab` — docs: 4.9.0 release summary — [提交](https://github.com/wangzhen110/omni-memory/commit/e5cb62ab6bd912ae2ec9261e6d971f2331ade58c)
 - 09:23:10 `3b142efd` — docs: point 4.9.0 evidence at pushed commit — [提交](https://github.com/wangzhen110/omni-memory/commit/3b142efd16f412a1fa14785d80b46c7c5ed7f4ca)
 - 09:21:39 `dc8c8824` — docs: archive 4.9.0 release evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/dc8c8824317e6354732baafd2e9aba69e1f90d16)
 - 09:19:26 `5ba41a16` — feat: event index layer for structured time recall (4.9.0) — [提交](https://github.com/wangzhen110/omni-memory/commit/5ba41a163f32eb6df31970041208832577bccb45)
