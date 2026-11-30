@@ -15,7 +15,7 @@
 
 ## 2026-11-30
 
-- 09:29:29 `e5cb62ab` — docs: 4.9.0 release summary — [提交](https://github.com/wangzhen110/omni-memory/commit/e5cb62ab6bd912ae2ec9261e6d971f2331ade58c)
+- 09:29:29 `f69668d4` — docs: 4.9.0 release summary — [提交](https://github.com/wangzhen110/omni-memory/commit/f69668d4ae83674c631895593427ae23ee12a846)
 - 09:23:10 `3b142efd` — docs: point 4.9.0 evidence at pushed commit — [提交](https://github.com/wangzhen110/omni-memory/commit/3b142efd16f412a1fa14785d80b46c7c5ed7f4ca)
 - 09:21:39 `dc8c8824` — docs: archive 4.9.0 release evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/dc8c8824317e6354732baafd2e9aba69e1f90d16)
 - 09:19:26 `5ba41a16` — feat: event index layer for structured time recall (4.9.0) — [提交](https://github.com/wangzhen110/omni-memory/commit/5ba41a163f32eb6df31970041208832577bccb45)
