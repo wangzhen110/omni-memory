@@ -1,0 +1,25 @@
+{
+  "version": "4.9.1",
+  "tap": ".test-results.tap",
+  "tapSha256": "16931068de5dc6f75c4323270b4cd94bd3b4d8a35841c9b2fd7ca5c6fda9ed86",
+  "tapBytes": 142389,
+  "commitSha": "2eb382fbbf373871e26ab13f68268cfe76adb6ae",
+  "commitShaSource": "git rev-parse HEAD",
+  "capturedAt": "2026-12-01T01:28:24.649Z",
+  "summary": {
+    "tests": 637,
+    "pass": 637,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "summaryLine": "637 tests / 637 pass / 0 fail / 0 cancelled / 0 skipped",
+  "summaryLineNote": "derived from the # tests/# pass/# fail/# cancelled/# skipped lines; not a literal TAP line",
+  "durationLine": "# duration_ms 105788.8371",
+  "adrLines": [
+    "# 10k rows: seed=477ms p95=25.7ms max=25.9ms hitTotal=200 total=1097ms",
+    "# 100k rows: seed=5202ms p95=38.6ms max=40.5ms hitTotal=200 total=6158ms"
+  ],
+  "indexLine": "# 1000-file cold 144ms · warm 95ms · budget 2000ms"
+}
