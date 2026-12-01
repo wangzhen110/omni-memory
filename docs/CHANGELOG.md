@@ -2,6 +2,19 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.2] — 2026-12-01
+
+### 新增
+- **`memory_search(mode="hybrid")` 产品化**：先用事件索引定位候选事件，对事件命中的 owner note/chunk 回填原文，再用 `ranked` 结果补足预算；按 owner 身份（`ownerKind#ownerId` 或 `kind#id`）去重，总条数封顶 `limit`。未显式传 `limit` 时默认 **22** 条，对应 4.9.1 已实测的 D 臂预算。事件 `what` 只作定位指针，答案必须用回填的 `text`。
+- **规则 v2**：`RULES_TEXT` 增加“回答事实问题”一节，要求谁/何时/先后/多少类问题先走 `mode:"hybrid"`，事件摘要不得直接当答案；`RULE_VERSION` 1 → 2，已落盘的 managed block 可按版本刷新。
+
+### 测试
+- 新增 hybrid 回归：事件回填原文、ranked 补足、预算封顶、owner 去重。测试 **638/638**。
+
+### 说明
+- 4.9.1 已用真实 LLM 在 LoCoMo cat2 321 题 ×3 上证明：D（事件定位 + 原文回填）多数票 **0.6760**，B（纯原文 k=22）**0.5919**，C（事件摘要 + 原文）**0.5981**；B vs D `p=0.0001`，C vs D `p=0.0001`。hybrid 是 D 的产品侧等价路径。证据见 `docs/ACCURACY-4.9.1-2026-12-01.md` 与 `docs/evidence/qa-cat2-4.9.1-majority.json`。
+- `memory_context` 仍走原 ranked 路径（limit 默认 5、最大 10），不把 22 条事实预算塞进开场上下文；是否切换留给真实对话验收后再定。
+
 ## [4.9.1] — 2026-12-01
 
 ### 修复

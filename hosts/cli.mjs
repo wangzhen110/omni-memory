@@ -33,7 +33,7 @@ const USAGE = `全息记忆 · omni
                不给 --file 时，自动查找 CLAUDE.md / AGENTS.md / .cursorrules
   omni context [--query <文本>] [--scope <层级>] [--limit <n>] [--semantic] [--dir <目录>]
                输出画像与相关记忆，适合给 hooks 拼接上下文；默认词法+哈希向量
-  omni search  <关键词> [--scope <层级>] [--limit <n>] [--offset <n>] [--json] [--rerank] [--semantic] [--dir <目录>]
+  omni search  <关键词> [--scope <层级>] [--limit <n>] [--offset <n>] [--mode ranked|enumerate|events|hybrid] [--participants a,b] [--event-types action,social] [--hydrate] [--json] [--rerank] [--semantic] [--dir <目录>]
                文本模式显示分数、命中理由与候选总数；--json 输出完整命中对象
                默认不加载 37.5MiB 语义模型；--semantic 或 OMNI_CLI_SEMANTIC=1 开启
   omni ingest  (--text <文本> | --stdin | --file <路径>) [--role user|assistant|system|tool]
@@ -517,6 +517,14 @@ async function commandSearch() {
     if (problemKey) args.problemKey = problemKey;
     if (flags.status) args.status = String(flags.status);
     if (flags.kind) args.kind = String(flags.kind);
+    if (flags.mode) args.mode = String(flags.mode);
+    if (flags.participants) {
+      args.participants = String(flags.participants).split(',').map(name => name.trim()).filter(Boolean);
+    }
+    if (flags['event-types']) {
+      args.eventTypes = String(flags['event-types']).split(',').map(type => type.trim()).filter(Boolean);
+    }
+    if (flags.hydrate === true) args.hydrate = true;
     if (flags.rerank) args.rerank = true;
     args.semantic = semanticRequested();
     const value = await callToolSafe(booted, 'memory_search', args);

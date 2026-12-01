@@ -11,7 +11,7 @@
  * five — one edit, no drift.
  */
 
-export const RULE_VERSION = 1;
+export const RULE_VERSION = 2;
 
 export const RULES_TEXT = [
   '# 全息记忆使用规则',
@@ -22,6 +22,11 @@ export const RULES_TEXT = [
   '1. 先调用 `memory_context`，把用户的原始请求（或当前报错）作为 `query` 传进去。',
   '2. 读返回的「用户设定」和「常驻画像」：它们约束你用什么语言、什么风格、避开什么。',
   '3. 读「与当前任务相关」的条目：命中的结论优先于重新摸索；标注 contested 的不要直接依赖。',
+  '',
+  '## 回答事实问题',
+  '- 用户问“谁 / 何时 / 先后 / 多少 / 发生了什么”这类事实题，先用 `memory_search({mode:"hybrid", query:"..."})`。hybrid 会先按事件定位，再把事件命中的 owner 原文回填；不传 limit 时默认 22 条预算。',
+  '- 事件元组里的 `what` 只是定位指针，不是答案；必须用返回的 `text` 原文作答，尤其是人名、日期、顺序和数量。',
+  '- 只有 hybrid 没有命中，或问题明确不是事实/时间类，才退回普通 ranked 或 events。',
   '',
   '## 遇到障碍',
   '1. 先用 `memory_search` 的 `problemKey` 精确查（错误码、失败的命令、规范化后的症状）。',

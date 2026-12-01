@@ -306,9 +306,47 @@ MCP 无法写客户端系统提示，所以规则分五条入口送进宿主。s
 托管区块带标记，幂等：
 
 ```
-<!-- omni-memory:rules v1 start · 由全息记忆维护，区块内容会被覆盖，请勿手改 -->
-...
-<!-- omni-memory:rules v1 end -->
+<!-- omni-memory:rules v2 start · 由全息记忆维护，区块内容会被覆盖，请勿手改 -->
+# 全息记忆使用规则
+
+这是一个本地长期记忆服务。它不会自己变聪明，价值取决于你是否按下面的顺序用它。
+
+## 每次开始任务
+1. 先调用 `memory_context`，把用户的原始请求（或当前报错）作为 `query` 传进去。
+2. 读返回的「用户设定」和「常驻画像」：它们约束你用什么语言、什么风格、避开什么。
+3. 读「与当前任务相关」的条目：命中的结论优先于重新摸索；标注 contested 的不要直接依赖。
+
+## 回答事实问题
+- 用户问“谁 / 何时 / 先后 / 多少 / 发生了什么”这类事实题，先用 `memory_search({mode:"hybrid", query:"..."})`。hybrid 会先按事件定位，再把事件命中的 owner 原文回填；不传 limit 时默认 22 条预算。
+- 事件元组里的 `what` 只是定位指针，不是答案；必须用返回的 `text` 原文作答，尤其是人名、日期、顺序和数量。
+- 只有 hybrid 没有命中，或问题明确不是事实/时间类，才退回普通 ranked 或 events。
+
+## 遇到障碍
+1. 先用 `memory_search` 的 `problemKey` 精确查（错误码、失败的命令、规范化后的症状）。
+2. 再放宽到关键词查。
+3. 两条都没命中，才去查文档或全网搜索。
+4. 解决之后立刻用 `memory_write` 沉淀：`kind=note`，写清症状、试过但失败的路径、真正有效的解法、生效的前提条件；带上 `problemKey`，把 `solutionStatus` 记为 `verified` 或 `unverified`，`evidence` 填命令输出或测试结果。
+
+## 什么时候该写
+- 会跨会话复用的结论：项目约定、环境配置、踩过的坑、别人的偏好。
+- 事实用 `kind=fact`，`subject/relation/object` 三段式；同一个 subject+relation 换了值，旧值会被自动失效，不要手动删。
+- 一次性、临时、能从代码或文件里直接读到的东西，不要写。
+- 每条都要能脱离当前对话独立成立：不要写「上面那个」「刚才说的」。
+
+## 什么时候不该写
+- 不要每轮都写。一次任务通常只沉淀 0–3 条真正有价值的结论。
+- 不要把用户的原话整段抄进来，转录层如果有宿主事件流会自己做。
+- 不确定是否成立的推测，标 `unverified`，不要伪装成 `verified`。
+
+## 分层
+- `global`：跨项目通用的规则、偏好、工具链事实。
+- `proj:<名>#<哈希>`：只属于当前项目目录的知识，默认就落在这一层。
+- 不要把一个项目的临时约定写成 global，那会污染所有项目。
+
+## 复核
+- 涉及删除、覆盖、对外发送、付费等不可逆动作前，先用 `memory_search` 确认记忆没有过时。
+- 发现记忆与当前事实冲突，用 `memory_write` 写新结论并在 `contradicts` 里填旧 id，不要默默绕过。
+<!-- omni-memory:rules v2 end -->
 ```
 
 ### 4.5 多进程并发（同一台机器、多个 AI 客户端）
@@ -365,19 +403,19 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 - `problemKey` string，精确问题指纹
 - `status` string，`all|verified|unverified|failed|expired`，默认 all
 - `kind` string，`all|note|fact|chunk`，默认 all
-- `limit` number，默认 8，1..30；非数字或越界直接报错，不再静默返回空结果。`enumerate` 模式下它是**每组条数上限**
+- `limit` number，默认 8，1..30；非数字或越界直接报错，不再静默返回空结果。`enumerate` 模式下它是**每组条数上限**；`hybrid` 模式未显式传 `limit` 时默认 **22**（已验证的 cat2 预算），显式传值仍以调用方为准
 - `offset` number，默认 0，0..100；`ranked` 模式下跳过前面已排序的候选，`enumerate` 模式下跳过前面的分组
 - `cwd` string，可选；按工作目录解析项目层，CLI `--dir` 用它
 - `scope` string，可选；`all` 表示跨所有项目
 - `timeRange` object，可选（4.8.0 起）：事件时间闭区间 `{from, to}`，两端可省；日期写法同 `eventAt`，支持 `2023年5月8日` / `2023-05-08`，只写日期时 `to` 覆盖当天整天。行的 `resolved_at` 为空时回退到 `when_at`，再为空才回退到写入时间 `ts`（并在语义上说清是回退）。给了 `timeRange` 默认走 `enumerate`
-- `mode` string，可选（4.8.0 起）：`ranked`（默认，按相关度）|`enumerate`（按事件时间，不做相关度截断，用于“那段时间我做过什么”这类列表题）|`events`（4.9.0 起，查派生事件索引：谁、做了什么、何时、何地；每条命中带 `date`）。`enumerate` 缺 `timeRange` 直接报错；`events` 只给 `timeRange` 也合法
+- `mode` string，可选（4.8.0 起）：`ranked`（默认，按相关度）|`enumerate`（按事件时间，不做相关度截断，用于“那段时间我做过什么”这类列表题）|`events`（4.9.0 起，查派生事件索引：谁、做了什么、何时、何地；每条命中带 `date`）|`hybrid`（当前 main，事件定位 + owner 原文回填 + ranked 补足；用于谁/何时/先后/多少等事实题）。`enumerate` 缺 `timeRange` 直接报错；`events` 只给 `timeRange` 也合法；`hybrid` 默认 22 条，事件 `what` 只作指针，答案用回填的 `text`
 - `participants` string[]，可选（4.9.0 起）：按参与人过滤。`events` 模式下是主过滤条件（对 `participants` / `mentions` 的 JSON 数组逐值精确匹配，并匹配 `speaker`）；`ranked` 模式下是末端软过滤，只保留事件字段里出现该整名的命中。`Ann` 不会命中 `Anna`
 - `eventTypes` string[]，可选（4.9.0 起，`events` 专用）：`action|state_change|achievement|plan|social|routine`
-- `hydrate` boolean，可选（当前 main）：`events` 模式为每条命中回填 owner note/chunk 的原文 `text`，并带 `hydrated:true`；用于“事件定位、原文作答”，默认关闭
+- `hydrate` boolean，可选：`events` 模式为每条命中回填 owner note/chunk 的原文 `text`，并带 `hydrated:true`；用于“事件定位、原文作答”，默认关闭。`hybrid` 模式始终回填，不依赖该开关
 - `groupBy` string，可选（4.8.0 起，`enumerate` 专用）：`source`（默认，按会话/文档分段）|`day`|`month`；超过 `limit` 的会话拆成 `…:D1 (2/3)` 分段而不是丢尾巴
 - `expand` boolean，可选，默认 false；开启后对同一 `source` 家族的已命中行做加分重排（对话/章节类语料在 4.7.0 实测 turn recall@10 0.4575 → 0.5218），只重排、不新增行，强度可用 `OMNI_SEARCH_EXPAND_BOOST` 调整（默认 0.3）
 
-返回：`total`、`returned`、`offset`、`truncated`、`scope`、`problemKey`、`mode`、`hits[]`（含完整的 `text`、`snippet`、`matchedTerms`、`score`、`why`、`recencyBoost`、可选 `staleVersion`，以及 kind/id/scope/contested/solutionStatus）。`ranked` 命中还会带 `eventAt`（真实事件日）、`anchorAt`（相对时间的说话日锚点）、`resolvedAt`（折算后的事件日）、`participants`、`eventWhat`、`eventType`（4.9.0 起，事件层有该行时）。`enumerate` 模式返回 `mode:'enumerate'`、`timeRange`、`groupCount` 与 `groups[]`（每组 `key`/`label`/`count`/`hits[]`），`limit` 是每组条数上限，`offset` 翻分组。`events` 模式返回 `mode:'events'`、`hits[]`（`date`/`eventAt`/`anchorAt`/`resolvedAt`/`what`/`participants`/`mentions`/`where`/`eventType`/`ownerKind`/`ownerId`/`source`），`total` 为命中事件数；`date` 与 `eventAt` 都优先返回 `resolved_at`，没有折算值时才退回锚点。传 `hydrate:true` 时每条再带 `text`（owner 原文）与 `hydrated`。文本不再按 400 字硬截；`ranked` 分页用 `offset`，`truncated` 表示当前页之后还有候选。命中排序会给近期笔记很小的时间加权，并把带旧产品版本号的结论标记为 `staleVersion`、轻微降权；旧结论仍可检索，但不会盖过当前版本。时间加权依据的是 `COALESCE(resolved_at, when_at, ts)`，所以三年前的旧事不会被当成陈旧的今天。
+返回：`total`、`returned`、`offset`、`truncated`、`scope`、`problemKey`、`mode`、`hits[]`（含完整的 `text`、`snippet`、`matchedTerms`、`score`、`why`、`recencyBoost`、可选 `staleVersion`，以及 kind/id/scope/contested/solutionStatus）。`ranked` 命中还会带 `eventAt`（真实事件日）、`anchorAt`（相对时间的说话日锚点）、`resolvedAt`（折算后的事件日）、`participants`、`eventWhat`、`eventType`（4.9.0 起，事件层有该行时）。`enumerate` 模式返回 `mode:'enumerate'`、`timeRange`、`groupCount` 与 `groups[]`（每组 `key`/`label`/`count`/`hits[]`），`limit` 是每组条数上限，`offset` 翻分组。`events` 模式返回 `mode:'events'`、`hits[]`（`date`/`eventAt`/`anchorAt`/`resolvedAt`/`what`/`participants`/`mentions`/`where`/`eventType`/`ownerKind`/`ownerId`/`source`），`total` 为命中事件数；`date` 与 `eventAt` 都优先返回 `resolved_at`，没有折算值时才退回锚点。传 `hydrate:true` 时每条再带 `text`（owner 原文）与 `hydrated`。`hybrid` 模式同样返回 `mode:'hybrid'`、`eventHits`、`hydratedEventHits`，事件命中带 `text` 与 `hydrated:true`，ranked 命中按 owner 身份去重后补足。文本不再按 400 字硬截；`ranked` 分页用 `offset`，`truncated` 表示当前页之后还有候选。命中排序会给近期笔记很小的时间加权，并把带旧产品版本号的结论标记为 `staleVersion`、轻微降权；旧结论仍可检索，但不会盖过当前版本。时间加权依据的是 `COALESCE(resolved_at, when_at, ts)`，所以三年前的旧事不会被当成陈旧的今天。
 
 ### 5.5 memory_solution_report
 参数：

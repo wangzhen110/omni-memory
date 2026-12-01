@@ -57,6 +57,7 @@
 - D 与 B 都是 22 条预算，`promptHitCount` 均值 21.93；D 三次 11.22M tokens，B 11.22M，C 10.96M。提升不是靠加预算。
 - 结论：**事件层必须“定位 → 回填原文”才有准确率增益**；直接把 `participant: what` 摘要当答案上下文，效果接近基线。
 - 全文：`docs/ACCURACY-4.9.1-2026-12-01.md`；证据：`docs/evidence/qa-cat2-4.9.1-*.json`、`qa-cat2-4.9.1-majority.json`。
+- 产品化（4.9.2）：`memory_search(mode="hybrid")` 是 D 的产品侧等价路径（事件定位 → owner 原文回填 → ranked 补足，默认 22 条）；真实本地库对照见 `docs/COMPLETION-4.9.2-2026-12-01.md`。
 
 ## 0.1 时间范围检索：区间枚举 vs 相关度检索（4.8.0）
 

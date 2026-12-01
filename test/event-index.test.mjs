@@ -195,6 +195,42 @@ test('hydrate returns the original wording behind an event hit', async () => {
   }
 });
 
+test('hybrid hydrates event hits, fills from ranked, and caps the budget', async () => {
+  const app = await boot({ semantic: false });
+  try {
+    const tail = 'TAIL-MUST-SURVIVE-RENDER';
+    const original = `[D2:2] 10 May, 2023 Melanie: I moved to Berlin in April with Caroline. ${'context '.repeat(80)}${tail}`;
+    await call(app, 'memory_write', {
+      kind: 'note', scope: 'global', text: original, source: 'locomo:conv-26:D2:2',
+    });
+    await call(app, 'memory_write', {
+      kind: 'fact', scope: 'global', subject: 'Berlin', relation: 'trip', object: 'April 2023',
+    });
+    const found = await call(app, 'memory_search', {
+      mode: 'hybrid', query: 'Berlin', scope: 'global', limit: 2,
+    });
+    assert.equal(found.mode, 'hybrid');
+    assert.equal(found.hits.length, 2, 'budget is capped at limit');
+    assert.equal(found.eventHits, 1);
+    assert.equal(found.hydratedEventHits, 1);
+    const event = found.hits.find(hit => hit.kind === 'event');
+    assert.equal(event.text, original);
+    assert.equal(event.hydrated, true);
+    const identities = found.hits.map(hit => hit.ownerKind ? `${hit.ownerKind}#${hit.ownerId}` : `${hit.kind}#${hit.id}`);
+    assert.equal(new Set(identities).size, identities.length, 'event and ranked hit are deduped by owner');
+    const rendered = await app.call('memory_search', {
+      mode: 'hybrid', query: 'Berlin', scope: 'global', limit: 2,
+    });
+    assert.ok(rendered.text.includes(tail), 'hybrid render keeps hydrated text beyond the old 420-char cap');
+    const factsOnly = await call(app, 'memory_search', {
+      mode: 'hybrid', query: 'Berlin', scope: 'global', kind: 'fact', limit: 5,
+    });
+    assert.ok(factsOnly.hits.every(hit => hit.kind === 'fact'), 'kind filter still excludes event hits');
+  } finally {
+    await app.close?.();
+  }
+});
+
 test('participant facet is whole-name, so Ann does not match Anna', async () => {
   const app = await boot({ semantic: false });
   try {
