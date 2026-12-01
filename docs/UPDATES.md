@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 237 次提交；更新记录自身的提交不计入列表。
+> 共 238 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -15,6 +15,7 @@
 
 ## 2026-12-01
 
+- 16:24:51 `7f9d6c14` — feat: split hybrid answer and citation ordering (4.9.5) — [提交](https://github.com/wangzhen110/omni-memory/commit/7f9d6c14f6eb4e574ae5a9b0eafc60eab9af87ed)
 - 15:57:35 `f696376f` — docs: report retrieval gate as a range — [提交](https://github.com/wangzhen110/omni-memory/commit/f696376f886e3d0de96aa86758e48ed392c35f54)
 - 15:55:31 `31a641d2` — docs: finalize 4.9.4 verification numbers — [提交](https://github.com/wangzhen110/omni-memory/commit/31a641d23e2ee1ee3b9499c2c2e7cf113dd90e04)
 - 15:52:58 `3c773c3d` — docs: refresh update log — [提交](https://github.com/wangzhen110/omni-memory/commit/3c773c3dcab4c5f5d5f302a147c1472860cd4297)
