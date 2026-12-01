@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 229 次提交；更新记录自身的提交不计入列表。
+> 共 230 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -15,6 +15,7 @@
 
 ## 2026-12-01
 
+- 11:57:47 `719428c0` — feat: productize event hydration as memory_search hybrid (4.9.2) — [提交](https://github.com/wangzhen110/omni-memory/commit/719428c0b666910eae7622ac34d82e21569ef94c)
 - 11:33:36 `e80f67d5` — test: prove event hydration accuracy gain (4.9.1) — [提交](https://github.com/wangzhen110/omni-memory/commit/e80f67d524336ae6647a99ba133eee22a71955b3)
 - 09:32:07 `8fbe4569` — docs: archive 4.9.1 evidence and completion report — [提交](https://github.com/wangzhen110/omni-memory/commit/8fbe456961a3464e3f469754c766115ff305c499)
 - 09:29:45 `2eb382fb` — fix: stabilize event eval budget, Chinese extraction and time windows (4.9.1) — [提交](https://github.com/wangzhen110/omni-memory/commit/2eb382fbbf373871e26ab13f68268cfe76adb6ae)

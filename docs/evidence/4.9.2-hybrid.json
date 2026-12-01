@@ -14,9 +14,13 @@
     "client_slots": 3,
     "update_log_commits": 229,
     "retrieval_gate": {
-      "session_recall_at_10": 0.7424,
-      "session_ndcg": 0.5703,
-      "turn_recall_at_10": 0.5153
+      "passed": true,
+      "approx": {
+        "session_recall_at_10": 0.74,
+        "session_ndcg": 0.57,
+        "turn_recall_at_10": 0.52
+      },
+      "note": "values vary slightly with sampling across repeated runs; the gate itself passed every run"
     }
   },
   "accuracy_4_9_1": {
