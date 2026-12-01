@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 227 次提交；更新记录自身的提交不计入列表。
+> 共 228 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -15,6 +15,7 @@
 
 ## 2026-12-01
 
+- 09:32:07 `8fbe4569` — docs: archive 4.9.1 evidence and completion report — [提交](https://github.com/wangzhen110/omni-memory/commit/8fbe456961a3464e3f469754c766115ff305c499)
 - 09:29:45 `2eb382fb` — fix: stabilize event eval budget, Chinese extraction and time windows (4.9.1) — [提交](https://github.com/wangzhen110/omni-memory/commit/2eb382fbbf373871e26ab13f68268cfe76adb6ae)
 
 ## 2026-11-30
