@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 233 次提交；更新记录自身的提交不计入列表。
+> 共 234 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -15,6 +15,7 @@
 
 ## 2026-12-01
 
+- 15:52:52 `ea9f5670` — docs: record 4.9.4 deployment verification — [提交](https://github.com/wangzhen110/omni-memory/commit/ea9f5670cf54ac9c6fd3b550631097cfbdfbbe98)
 - 15:51:35 `a0d8fcab` — feat: validate hybrid answer accuracy on cat1/3/4 (4.9.4) — [提交](https://github.com/wangzhen110/omni-memory/commit/a0d8fcabf5ae618757e8d4e7ff5c797865be82ba)
 - 13:57:51 `6b5a08db` — docs: archive 4.9.3 event extraction evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/6b5a08db2d99ba37dcf15ed290df904a32aa8ca9)
 - 13:57:27 `a0fc56cb` — feat: tighten event extraction and add rebuild (4.9.3) — [提交](https://github.com/wangzhen110/omni-memory/commit/a0fc56cb1cafc01ed5be90e9a55b5018c9f00216)
