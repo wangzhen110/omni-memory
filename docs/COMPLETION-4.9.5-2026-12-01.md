@@ -65,5 +65,8 @@ Set-Location $Repo
 
 - 版本：**4.9.5**；schema 仍为 23。
 - 代码：`lib/tool-definitions.mjs` 的 `mergeHybridHits` / hybrid 分支；`test/event-index.test.mjs`；`bench/hybrid-citation.mjs`。
-- 文档：`README.md`、`bench/README.md`、`docs/BENCHMARKS.md`、`docs/CHANGELOG.md`、`docs/DESIGN.md`、本报告。
-- 本机 7788 安装与 `/health` 验证：见提交后的部署记录。
+- 文档：`README.md`、`bench/README.md`、`docs/BENCHMARKS.md`、`docs/CHANGELOG.md`、`docs/DESIGN.md`、`docs/REFERENCE.md`、本报告。
+- 提交：`7f9d6c1`（代码/证据/文档）、`3f08159`（更新记录）；`main` / `origin/main` 均为 `3f08159e7307e06393256cf1a1505296c3a076e7`。
+- 本机 7788：`scripts/install-launcher.mjs --apply --restart` 安装于 `3f08159`，启动器 SHA-256 `d7ba3e7696b2113c24c2f22f8f535b27ae38e7dd5e6cf5f7df237d0d4bb6dce4`；`/health` 返回 `version:"4.9.5"`、`tools:30`、`project:"proj:全息记忆#30534c"`；`omni doctor` 0 错误 0 警告，DB 48.6 MiB、integrity ok、schema 23、2352 notes / 60 facts。
+- CLI 实调：`search 'hybrid 4.9.4 cat1 cat3 cat4 泛化' --mode hybrid --limit 22` 返回 `total:16`、`returned:16`、`eventHits:5`、`hydratedEventHits:5`、`citationOrder` 16 项，说明新字段已随 7788 进程生效。
+- 未打 tag / Release；本机按 `main` 提交安装，安装输出 `releaseSignatureVerified:false`、`manifestHashMatched:false`。
