@@ -1,0 +1,277 @@
+{
+  "version": "4.9.4",
+  "capturedAt": "2026-12-01T07:45:47.419Z",
+  "dataset": {
+    "name": "LoCoMo",
+    "path": "D:\\xiangmu\\全息记忆\\bench\\data\\locomo10.json",
+    "sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+    "samples": 10,
+    "turns": 5882
+  },
+  "sample": {
+    "size": 500,
+    "seed": 42,
+    "sampling": "stratified-by-category",
+    "filteredFrom": 815,
+    "categories": {
+      "1": 116,
+      "3": 38,
+      "4": 346
+    }
+  },
+  "method": {
+    "arms": {
+      "B": "k=22, event-arm=off, answer-k=0",
+      "D": "k=10, event-arm=events+ranked, event-k=12, hydrate-events, answer-k=22"
+    },
+    "llm": {
+      "generator": "llm",
+      "judge": "llm",
+      "model": "gpt-6.2-sol",
+      "temperature": 0,
+      "prompt": "v1",
+      "ctx": 2,
+      "granularity": "turn",
+      "concurrency": 6
+    },
+    "deterministic": {
+      "generator": "extractive",
+      "judge": "rule",
+      "concurrency": 1,
+      "note": "not an answer-accuracy result; retrieval sanity only"
+    }
+  },
+  "llm": {
+    "B": {
+      "accuracy": 0.54,
+      "tokenF1": 0.4869,
+      "evidenceRecall": 0.6166,
+      "mrr": 0.2562,
+      "goldAt1": 0.122,
+      "goldAt3": 0.318,
+      "eventHits": 0,
+      "hydratedEventHits": 0,
+      "latencyMs": {
+        "p50": 7846.9,
+        "p95": 17227.4,
+        "mean": 9249.9
+      },
+      "tokens": {
+        "total": 5797298,
+        "prompt": 5774899,
+        "completion": 22399,
+        "calls": 1000
+      },
+      "elapsedMs": 774800.6,
+      "byCategory": {
+        "1": {
+          "questions": 116,
+          "accuracy": 0.2155,
+          "tokenF1": 0.3184
+        },
+        "3": {
+          "questions": 38,
+          "accuracy": 0.3158,
+          "tokenF1": 0.241
+        },
+        "4": {
+          "questions": 346,
+          "accuracy": 0.6734,
+          "tokenF1": 0.5704
+        }
+      },
+      "file": "qa-cat134-4.9.4-b-llm.json",
+      "sha256": "C24FAC034399A9CB883D5DA9ED4EC9D6FF476856CA39D40C65D0B380DF30F957"
+    },
+    "D": {
+      "accuracy": 0.586,
+      "tokenF1": 0.5219,
+      "evidenceRecall": 0.6146,
+      "mrr": 0.1999,
+      "goldAt1": 0.08,
+      "goldAt3": 0.27,
+      "eventHits": 11.856,
+      "hydratedEventHits": 11.856,
+      "latencyMs": {
+        "p50": 8096.4,
+        "p95": 12598.6,
+        "mean": 8726
+      },
+      "tokens": {
+        "total": 5822880,
+        "prompt": 5806935,
+        "completion": 15945,
+        "calls": 1000
+      },
+      "elapsedMs": 732680.6,
+      "byCategory": {
+        "1": {
+          "questions": 116,
+          "accuracy": 0.2241,
+          "tokenF1": 0.3348
+        },
+        "3": {
+          "questions": 38,
+          "accuracy": 0.3684,
+          "tokenF1": 0.3273
+        },
+        "4": {
+          "questions": 346,
+          "accuracy": 0.7312,
+          "tokenF1": 0.6061
+        }
+      },
+      "file": "qa-cat134-4.9.4-d-llm.json",
+      "sha256": "F283EC9ED2DF522303CF88161AA884F7482BEE4E3563370EBA898F1532517E7E"
+    },
+    "delta": {
+      "accuracy": 0.046,
+      "accuracy95CI": [
+        0.0118,
+        0.0802
+      ],
+      "byCategory": {
+        "1": 0.0086,
+        "3": 0.0526,
+        "4": 0.0578
+      },
+      "tokens": 25582,
+      "tokensPct": 0.44,
+      "latencyP50": 249.5,
+      "latencyP95": -4628.8,
+      "elapsedMs": -42120
+    },
+    "mcnemar": {
+      "bOnlyCorrect": 27,
+      "dOnlyCorrect": 50,
+      "tie": 423,
+      "discordant": 77,
+      "pTwoSided": 0.011672721024382942,
+      "byCategory": {
+        "1": {
+          "bOnlyCorrect": 7,
+          "dOnlyCorrect": 8,
+          "tie": 101,
+          "discordant": 15,
+          "pTwoSided": 1
+        },
+        "3": {
+          "bOnlyCorrect": 2,
+          "dOnlyCorrect": 4,
+          "tie": 32,
+          "discordant": 6,
+          "pTwoSided": 0.6875
+        },
+        "4": {
+          "bOnlyCorrect": 18,
+          "dOnlyCorrect": 38,
+          "tie": 290,
+          "discordant": 56,
+          "pTwoSided": 0.010454818321892292
+        }
+      }
+    }
+  },
+  "deterministic": {
+    "B": {
+      "accuracy": 0.098,
+      "tokenF1": 0.0666,
+      "evidenceRecall": 0.6141,
+      "mrr": 0.2585,
+      "goldAt1": 0.122,
+      "goldAt3": 0.322,
+      "eventHits": 0,
+      "hydratedEventHits": 0,
+      "latencyMs": {
+        "p50": 165.6,
+        "p95": 195,
+        "mean": 162.9
+      },
+      "tokens": {
+        "total": 0,
+        "prompt": 0,
+        "completion": 0,
+        "calls": 0
+      },
+      "elapsedMs": 81475.6,
+      "byCategory": {
+        "1": {
+          "questions": 116,
+          "accuracy": 0,
+          "tokenF1": 0.0292
+        },
+        "3": {
+          "questions": 38,
+          "accuracy": 0.0263,
+          "tokenF1": 0.0469
+        },
+        "4": {
+          "questions": 346,
+          "accuracy": 0.1387,
+          "tokenF1": 0.0813
+        }
+      },
+      "file": "qa-cat134-4.9.4-b-retrieval.json",
+      "sha256": "4E2AF0FCAAC1C51EE69DF8F977962858709A8B237BED315EB31B53BD2DD86AD5"
+    },
+    "D": {
+      "accuracy": 0.104,
+      "tokenF1": 0.0705,
+      "evidenceRecall": 0.6156,
+      "mrr": 0.1999,
+      "goldAt1": 0.08,
+      "goldAt3": 0.27,
+      "eventHits": 11.856,
+      "hydratedEventHits": 11.856,
+      "latencyMs": {
+        "p50": 176.3,
+        "p95": 228,
+        "mean": 178.8
+      },
+      "tokens": {
+        "total": 0,
+        "prompt": 0,
+        "completion": 0,
+        "calls": 0
+      },
+      "elapsedMs": 89465.2,
+      "byCategory": {
+        "1": {
+          "questions": 116,
+          "accuracy": 0.0086,
+          "tokenF1": 0.0379
+        },
+        "3": {
+          "questions": 38,
+          "accuracy": 0.0263,
+          "tokenF1": 0.0438
+        },
+        "4": {
+          "questions": 346,
+          "accuracy": 0.1445,
+          "tokenF1": 0.0843
+        }
+      },
+      "file": "qa-cat134-4.9.4-d-retrieval.json",
+      "sha256": "9556DA6A45197638DBD0BFE5F122BDBF14162B03D983EF99D1103F9CA3844085"
+    },
+    "delta": {
+      "accuracy": 0.006,
+      "evidenceRecall": 0.0015,
+      "mrr": -0.0586,
+      "goldAt3": -0.052,
+      "mcnemar": {
+        "bOnlyCorrect": 1,
+        "dOnlyCorrect": 4,
+        "discordant": 5,
+        "pTwoSided": 0.375
+      }
+    }
+  },
+  "notes": [
+    "LLM accuracy is a single 500-question paired run, not a three-run majority; interpret the 4.6pp gain with the paired McNemar result.",
+    "evidenceRecall/MRR/goldAt are retrieval-evidence metrics; they are not a measurement of citations inside generated answers.",
+    "D raises answer accuracy while lowering gold top-rank (MRR 0.2562→0.1999), so display/citation ordering remains a separate risk.",
+    "Deterministic extractive/rule results are a no-key sanity check only and must not be compared with LLM accuracy."
+  ]
+}

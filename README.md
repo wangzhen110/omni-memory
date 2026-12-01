@@ -112,6 +112,7 @@ node hosts/cli.mjs search "2018 面试" --mode events --participants Jon
 
 - **`memory_search` 新增 `mode:"events"`**：按参与人/事件类型/时间窗过滤，每条命中带真实日期；只给 `timeRange` 也是合法查询。
 - **`mode:"hybrid"`（4.9.2）**：事件定位 → owner 原文回填 → `ranked` 补足，默认 22 条；事实/时间题用它，事件 `what` 只作指针，答案用回填的 `text`。
+- **cat1/cat3/cat4 泛化（4.9.4）**：LoCoMo 500 题（116/38/346），B 纯原文 accuracy `0.5400`，D/hybrid `0.5860`（+4.6pp，McNemar `p=0.0117`）；cat4 `0.6734 → 0.7312`（`p=0.0105`），cat3 38 题方向为正但样本不足。证据见 `docs/COMPLETION-4.9.4-2026-12-01.md`。
 - **`ranked` 命中自动附 `eventAt`、`anchorAt`、`resolvedAt`、`participants`、`eventWhat`、`eventType`**，回答“什么时候”时可直接读字段，不必从散文里猜日期。
 - **参与人按整名匹配**：`json_each(participants)` 精确比对，`Ann` 不再命中 `Anna`；中文参与人要求“常见姓氏 + 像名字的末字”，或 `小/阿/老` 昵称、`王总/李工` 称呼；对话说话人必须带对话内容。`说明/解法/路径/时效/计算书` 等字段词，以及 `Task/Skill/Name/Keys`、`Rm/Si/Zp`、OCR 抬头等英文技术串不再进参与人。
 - **中文日期与相对时间**：`2023年5月8日`、`2026.12.01`、`2026/12/01`、`昨天`、`上周`、`3天前` 等可解析；正文里的中文日期也能回填 `eventAt`，只写日期的 `timeRange` 上界覆盖当天整天。

@@ -451,6 +451,7 @@ async function retrieve(item, sessionDates) {
 
 async function answerQuestion(index, item) {
   if (done.has(index)) return;
+  const latencyStart = performance.now();
   const { hits, subQueries, time } = await retrieve(item, sessionDates);
   if (anchorDate) {
     for (const hit of hits) {
@@ -465,6 +466,8 @@ async function answerQuestion(index, item) {
   }
   const hitSources = hits.map(hit => String(hit.source));
   const evidenceFound = new Set(hitSources.filter(source => item.sources.includes(source)));
+  const firstGoldIndex = hitSources.findIndex(source => item.sources.includes(source));
+  const goldRank = firstGoldIndex >= 0 ? firstGoldIndex + 1 : 0;
   const answerHits = capAnswerHits(hits, answerK);
   const answer = generator === 'llm' ? await (promptVersion === 'v4' ? llmAnswerV4 : promptVersion === 'v3' ? llmAnswerV3 : promptVersion === 'v2' ? llmAnswerV2 : llmAnswer)(item.question, answerHits) : extractiveAnswer(item.question, answerHits, answerHits.length);
   const scored = !item.adversarial;
@@ -484,11 +487,14 @@ async function answerQuestion(index, item) {
     evidence: item.sources,
     hits: hitSources,
     evidenceRecall: Number((evidenceFound.size / item.sources.length).toFixed(4)),
+    goldRank,
+    reciprocalRank: goldRank ? Number((1 / goldRank).toFixed(4)) : 0,
     hitCount: hits.length,
     promptHitCount: answerHits.length,
     eventHits: hits.filter(hit => hit.kind === 'event').length,
     promptEventHits: answerHits.filter(hit => hit.kind === 'event').length,
     hydratedEventHits: hits.filter(hit => hit.kind === 'event' && hit.hydrated).length,
+    latencyMs: Number((performance.now() - latencyStart).toFixed(1)),
     ...(time ? { time } : {}),
     subQueries,
   });
@@ -518,6 +524,16 @@ await Promise.all(Array.from({ length: workerCount }, async () => {
 records.sort((a, b) => a.index - b.index);
 const scored = records.filter(row => row.scored);
 const mean = key => Number((scored.reduce((sum, row) => sum + Number(row[key] ?? 0), 0) / Math.max(1, scored.length)).toFixed(4));
+const rate = predicate => Number((scored.filter(predicate).length / Math.max(1, scored.length)).toFixed(4));
+const latencyValues = records.map(row => Number(row.latencyMs)).filter(Number.isFinite).sort((a, b) => a - b);
+const percentile = p => {
+  if (!latencyValues.length) return 0;
+  const index = Math.min(latencyValues.length - 1, Math.max(0, Math.ceil((p / 100) * latencyValues.length) - 1));
+  return Number(latencyValues[index].toFixed(1));
+};
+const latencyMean = latencyValues.length
+  ? Number((latencyValues.reduce((sum, value) => sum + value, 0) / latencyValues.length).toFixed(1))
+  : 0;
 const perCategory = new Map();
 for (const row of scored) {
   const bucket = perCategory.get(row.category) ?? { count: 0, correct: 0, f1: 0 };
@@ -565,11 +581,15 @@ const report = {
     contained: mean('contained'),
     tokenF1: mean('f1'),
     evidenceRecall: mean('evidenceRecall'),
+    mrr: mean('reciprocalRank'),
+    goldAt1: rate(row => row.goldRank === 1),
+    goldAt3: rate(row => row.goldRank > 0 && row.goldRank <= 3),
     hitCount: mean('hitCount'),
     promptHitCount: mean('promptHitCount'),
     eventHits: mean('eventHits'),
     promptEventHits: mean('promptEventHits'),
     hydratedEventHits: mean('hydratedEventHits'),
+    latencyMs: { p50: percentile(50), p95: percentile(95), mean: latencyMean },
   },
   excluded: {
     adversarial: records.length - scored.length,

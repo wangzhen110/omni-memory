@@ -54,7 +54,7 @@ node bench/locomo-qa.mjs --limit 500 --seed 42 --out docs/evidence/locomo-qa-4.7
 - 生成：`--generator extractive`，从 top-k 命中里按题型取片段（when → 日期、how many → 数字，其余取最贴句），不调模型。
 - 判分：`--judge rule`，逐字包含 → 词元包含 → 词元 F1 ≥ 0.6。
 - 固定 seed 500 题：`--seed 42`、按 category 分层，`subset.sampling` 写进 JSON。
-- 输出含 `metrics`、`byCategory`、`excluded`（category 5 对抗题不参与 accuracy，因为规则判分无法判“拒答”）、`tokenAccounting`、`failures`（前 30 个失败样例）。
+- 输出含 `metrics`、`byCategory`、`excluded`（category 5 对抗题不参与 accuracy，因为规则判分无法判“拒答”）、`tokenAccounting`、`failures`（前 30 个失败样例）；`metrics` 还含 `latencyMs.p50/p95/mean`、`mrr`、`goldAt1`、`goldAt3`，每条 record 带 `latencyMs`。
 
 LLM 路径（需要 OpenAI 兼容端点）：
 
@@ -88,6 +88,15 @@ node bench/locomo-qa.mjs --limit 500 --seed 42 --generator llm --judge llm --out
 - 成本：12.3k token/题（4.61M → 6.16M / 500 题）。
 - **不算有效的三个开关**（保留但默认关闭，用于以后复测，不要当成解法）：`--decompose`（模型拆 2 条额外查询再合并，多跳 0.2817 → 0.3099 但覆盖率没动）、`--prompt v3`（聚合式列表提示词，0.2535，判等器惩罚多余内容）、`--granularity session`（整段会话当一条记忆，0.2817，长会话被切碎）。
 - `--snippet N`（默认 420 字符）：给 session 粒度或长文档留的口子，turn 粒度按默认值即可。
+
+**cat1/3/4 泛化（4.9.4）**：
+
+- `--only-categories` 目前在 `subsetQuestions()` 之后过滤，所以 `--limit 500 --only-categories 1,3,4` 只有约 306 题。要得到 500 题，用 `--limit 815 --only-categories 1,3,4`，实得 cat1 116 / cat3 38 / cat4 346。
+- 同一 500 题、同预算 22：B `--k 22 --event-arm off --answer-k 0`；D `--k 10 --event-arm events+ranked --event-k 12 --hydrate-events --answer-k 22`；`--generator llm --judge llm`、`gpt-6.2-sol`、temperature 0、`--prompt v1`、`--ctx 2`、`--granularity turn`、`--concurrency 6`。
+- 结果：B accuracy `0.5400`，D `0.5860`（+4.6pp，McNemar `p=0.0117`）；cat4 `0.6734 → 0.7312`（`p=0.0105`），cat3 n=38 `0.3158 → 0.3684`（`p=0.6875`），cat1 `0.2155 → 0.2241`（`p=1.0`）。
+- 证据排序：evidenceRecall 基本持平（`0.6166 → 0.6146`），但 MRR `0.2562 → 0.1999`、gold@3 `0.318 → 0.270` 下降；事件命中前置会压低 gold 排名。引用/展示排序要单独立项，不与答案准确率混报。
+- 成本：token `5,797,298 → 5,822,880`（+0.44%），单题 p50 `7.85s → 8.10s`、p95 `17.23s → 12.60s`（并发 6，含判分；非生产 SLA）。
+- 单轮结果，未做三次多数票；证据 `docs/COMPLETION-4.9.4-2026-12-01.md`、`docs/evidence/4.9.4-generalization.json`。
 
 **不许把确定性基线和 mem0 的 92.5 比**：前者是“答案能否从检索片段逐字取出”的下限，后者是生成 + judge 的答题准确率，数据集子集、检索预算、判分器都不同。本仓库的 LLM 路径用的是自定义“YES/NO 判等”judge，不是官方 LoCoMo 判分器，同一句话在论文表里也不可比。
 

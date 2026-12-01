@@ -2,6 +2,21 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.4] — 2026-12-01
+
+### 验证
+- **hybrid 答案级泛化**：LoCoMo 固定 500 题（cat1 116 / cat3 38 / cat4 346，seed 42），B 纯原文 k=22 vs D/hybrid k=10 + events 12 + hydrate 22；`gpt-6.2-sol` 生成与判等、temperature 0、prompt v1、ctx 2、turn、并发 6。B accuracy **0.5400**，D **0.5860**，+4.6pp（95% CI +1.2～+8.0，McNemar `p=0.0117`）。分类型：cat1 `0.2155 → 0.2241`（`p=1.0`）、cat3 `0.3158 → 0.3684`（n=38，`p=0.6875`）、cat4 `0.6734 → 0.7312`（`p=0.0105`）。
+- **证据排序**：evidenceRecall `0.6166 → 0.6146` 基本持平；MRR `0.2562 → 0.1999`、gold@3 `0.318 → 0.270` 下降，事件命中前置会压低 gold 排名；答案准确率提升不能解释为“引用更靠前”。
+- **成本/延迟**：token `5,797,298 → 5,822,880`（+0.44%），单题 p50 `7.85s → 8.10s`、p95 `17.23s → 12.60s`（并发 6，含判分；非生产 SLA）。
+
+### 新增
+- `bench/locomo-qa.mjs` 每题记录 `latencyMs`，报告新增 `latencyMs.p50/p95/mean`、`mrr`、`goldAt1`、`goldAt3`；`--limit 815 --only-categories 1,3,4` 得到 500 题（过滤在抽样后，已在 `bench/README.md` 写明）。
+
+### 说明
+- 单轮 500 题配对对照，未做 4.9.1 那种三次多数票；结论按单轮 McNemar 解释。
+- 未改产品检索/生成代码；4.9.4 是验收与 harness 可观测性版本。
+- 证据：`docs/COMPLETION-4.9.4-2026-12-01.md`、`docs/evidence/4.9.4-generalization.json`。
+
 ## [4.9.3] — 2026-12-01
 
 ### 修复
