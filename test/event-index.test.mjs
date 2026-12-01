@@ -51,6 +51,59 @@ test('Chinese dates, relative time and cued names become an event tuple', () => 
   assert.ok(today.participants.includes('小王'));
 });
 
+test('field labels and technical words are not participants', () => {
+  const cases = [
+    ['同步支持 task、skill 和 codex 三个入口', '步支持'],
+    ['事件层是定位器，回答时回填原文', '定位器'],
+    ['对照买家 masterUid 和目标 uid', '目标'],
+    ['说明：本接口需要 requestId 和 token', '说明'],
+    ['根因和解法如下', '解法'],
+    ['路径的长度按 3 米计算', '路径'],
+    ['时效为 24 小时', '时效'],
+    ['计算书里写明了载荷', '计算书'],
+  ];
+  for (const [text, wrong] of cases) {
+    const event = extractEvent(text);
+    assert.ok(event);
+    assert.equal(event.participants.includes(wrong), false, `${wrong} must not be a participant`);
+  }
+  const latin = extractEvent('Task Skill Name Keys Direction Collection Codex CloudBase');
+  assert.ok(latin);
+  for (const wrong of ['Task', 'Skill', 'Name', 'Keys', 'Direction', 'Collection', 'Codex', 'CloudBase']) {
+    assert.equal(latin.participants.includes(wrong), false, `${wrong} must not be a participant`);
+  }
+});
+
+test('Chinese city names are captured without an administrative suffix', () => {
+  const event = extractEvent('昨天和李四去了北京，吃了烤鸭', { eventAt: Date.UTC(2023, 4, 9) });
+  assert.equal(event.where, '北京');
+  assert.ok(event.participants.includes('李四'));
+});
+
+test('Chinese event-type cues are classified', () => {
+  assert.equal(extractEvent('今天上线了 4.9.3').type, 'achievement');
+  assert.equal(extractEvent('v4.9.3 已发布').type, 'achievement');
+  assert.equal(extractEvent('修复了登录问题').type, 'state_change');
+  assert.equal(extractEvent('部署成功了').type, 'state_change');
+  assert.equal(extractEvent('明天准备评审').type, 'plan');
+  assert.equal(extractEvent('明天上线 4.9.4').type, 'plan');
+  assert.equal(extractEvent('发布订阅消息的接口说明').type, 'action');
+  assert.equal(extractEvent('暂缓上线决定').type, 'action');
+  assert.equal(extractEvent('本季度目标未达成').type, 'action');
+  const meeting = extractEvent('和张三开会讨论');
+  assert.equal(meeting.type, 'social');
+  assert.ok(meeting.participants.includes('张三'), 'a two-character verb must not swallow the name');
+});
+
+test('dotted and slashed dates are accepted as event dates', () => {
+  for (const stamp of ['2026.12.01', '2026/12/01']) {
+    const event = extractEvent(`${stamp} 发布 4.9.3`);
+    assert.equal(event.whenKind, 'absolute');
+    assert.equal(event.whenText, stamp);
+    assert.equal(new Date(event.whenAt).toISOString().slice(0, 10), '2026-12-01');
+  }
+});
+
 test('achievement wins over the generic "got" state-change verb', () => {
   const event = extractEvent('Caroline: I got a promotion yesterday.', { eventAt: Date.UTC(2023, 6, 9) });
   assert.equal(event.type, 'achievement');
@@ -309,6 +362,24 @@ test('the default 2,000-row pool still finds an old matching event', async () =>
     const found = searchEvents(s.db, { terms: ['needle'] });
     assert.equal(found.hits.length, 1);
     assert.match(found.hits[0].what, /needle/);
+  } finally {
+    await app.close?.();
+  }
+});
+
+test('rebuild replaces a stale event tuple instead of skipping it', async () => {
+  const app = await boot({ semantic: false });
+  try {
+    const note = await call(app, 'memory_write', {
+      kind: 'note', scope: 'global', text: TRANSCRIPT, source: 'locomo:conv-26:D1:3',
+    });
+    const s = openStore();
+    s.db.prepare("UPDATE events SET participants = ? WHERE kind = 'note' AND owner_id = ?")
+      .run(JSON.stringify(['Task']), note.id);
+    const report = backfillEvents(s.db, { batch: 10, rebuild: true });
+    assert.ok(report.notes >= 1);
+    const row = s.db.prepare("SELECT participants FROM events WHERE kind = 'note' AND owner_id = ?").get(note.id);
+    assert.deepEqual(JSON.parse(row.participants), ['Caroline', 'Jon']);
   } finally {
     await app.close?.();
   }

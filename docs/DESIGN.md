@@ -2,8 +2,8 @@
 
 | 项 | 值 |
 |---|---|
-| 文档版本 | 4.9.2 |
-| 插件版本 | 4.9.2 |
+| 文档版本 | 4.9.3 |
+| 插件版本 | 4.9.3 |
 | 状态 | 已评审（本文为开发与验收的**唯一依据**） |
 | 目标平台 | DSH 0.2.2-rc.3 原生插件（Desktop，Windows 11，Node 22.23.2，`engines >=22.13`）；MCP / HTTP / OpenAPI / CLI 宿主通用 |
 | 最后更新 | 2026-12-01 |
@@ -86,7 +86,7 @@
 | FR-46 | 开源发布与公共验证 | OSI 许可证 AGPL-3.0-only + 商业例外；贡献/安全/行为准则/治理文件；`npm run demo` 隔离演示；`npm run qa` 跑黄金集与 120 例质量套件；`verify:release` 与 `setup --require-release` 共用发布验签逻辑 | ✅ 已实现（4.0.1；`LICENSE`、`LICENSING.md`、`scripts/demo.mjs`、`scripts/qa.mjs`、`docs/QUICKSTART.md`） |
 | FR-47 | 项目代码索引 | 任意项目一条命令建立可增量重建的模块/符号/API/依赖索引；索引是派生缓存，源码始终权威；查询返回 `sourceRef`、行号、`sha`、`stale`；与 note/fact 的决策/历史/坑合并；不存源码正文 | ✅ 已实现（4.6.0，schema 20，ADR-032） |
 | FR-48 | HTTP 信任边界与工具作用域 | 所有 HTTP 路由先校验 loopback，再拒绝缺失或伪造 Host；只读 `/omni-memory/*` 与面板同规则，403 返回 `error`；`/export` 只接受 GET；HTTP `/tool` 省略 `scope` 时继承服务启动的项目/会话层，显式 `scope` 优先；`project_search` 的 `limit` 限定为 1..80 的整数；跨 scope 审计失败写 stderr；`OMNI_TEST_*` 钩子仅在 `OMNI_TEST_MODE=1` 且处于 Node 测试运行器时生效 | ✅ 已实现（4.6.1/4.6.2；`hosts/shared/http-guard.mjs`、`lib/read-routes.mjs`、`lib/project-index.mjs`） |
-| FR-49 | 事件索引与结构化时间检索 | 每条 note/chunk 写入时派生一条事件元组（参与人、被提及人、what、when_at、when_text、地点、类型、置信度），抽取不调模型；`memory_search(mode="events")` 支持 `participants`/`eventTypes`/`timeRange` 过滤并返回真实日期；`mode="hybrid"` 先按事件定位、对 owner 原文回填、再用 `ranked` 补足预算（默认 22 条），事件摘要只作指针；`ranked` 命中附 `eventAt`/`anchorAt`/`resolvedAt`/`participants`；参与人与提及按整名精确匹配；相对时间保留锚点并折算 `resolved_at`；中文日期/相对时间可解析；事件池先按相关度排序再截断；事件表可删可重建，`npm run memory:events` 回填存量 | ✅ 已实现（4.9.2，schema 23；`lib/event-extract.mjs`、`lib/event-index.mjs`、`lib/tool-definitions.mjs`；准确率见 `docs/ACCURACY-4.9.1-2026-12-01.md`） |
+| FR-49 | 事件索引与结构化时间检索 | 每条 note/chunk 写入时派生一条事件元组（参与人、被提及人、what、when_at、when_text、地点、类型、置信度），抽取不调模型；`memory_search(mode="events")` 支持 `participants`/`eventTypes`/`timeRange` 过滤并返回真实日期；`mode="hybrid"` 先按事件定位、对 owner 原文回填、再用 `ranked` 补足预算（默认 22 条），事件摘要只作指针；`ranked` 命中附 `eventAt`/`anchorAt`/`resolvedAt`/`participants`；参与人与提及按整名精确匹配；相对时间保留锚点并折算 `resolved_at`；中文日期/相对时间可解析；中文参与人收紧为“姓氏+名字/对话说话人”，过滤字段名与英文技术词；中文无后缀城市与点/斜杠日期可抽取；中文事件类型线索可分类；事件池先按相关度排序再截断；事件表可删可重建，`npm run memory:events` 回填存量，`--rebuild` 在规则变更后重抽全部活行 | ✅ 已实现（4.9.3，schema 23；`lib/event-extract.mjs`、`lib/event-index.mjs`、`lib/tool-definitions.mjs`；准确率见 `docs/ACCURACY-4.9.1-2026-12-01.md`） |
 
 ### 1.2 非功能需求
 
@@ -101,7 +101,7 @@
 | NFR-07 | 失败隔离 | 任一子系统（FTS/路由/注入）失效不得导致会话不可用 | 满足（全部 try/catch + 可选降级） |
 | NFR-08 | 隐私 | 所有数据仅存本机 `$DSH_HOME/memory/omni.db`；HTTP 仅 loopback，且浏览器跨站写请求被 Origin 校验拦截；默认不上传 | 部分满足：数据库未加密，loopback HTTP 仍依赖本机进程边界，未做进程级鉴权（ADR-017）。内置本地语义在进程内推理，不联网；显式配置 `OMNI_EMBED_URL`/远程 `OMNI_EMBED_PROVIDER` 会外发嵌入文本，配置 `OMNI_RERANK_*` 会外发查询与候选正文，均需用户自行选择可信端点 |
 | NFR-09 | 可卸载 | 卸载插件后不残留运行中的监听；数据文件保留由用户决定 | 满足（3.11.8 起提供 `install-launcher.mjs` / `uninstall-launcher.mjs`，卸载任务与监听，默认保留数据） |
-| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 638/638（100%，TAP 真值门） |
+| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 643/643（100%，TAP 真值门） |
 | NFR-11 | 界面本地化 | 中英词典注册，切换语言无需重载插件 | 已实现（词典 + 订阅重渲染） |
 | NFR-12 | 多进程并发 | 同机 N 个宿主进程共用一个库，同时读写不丢数据、不报锁错 | 638 个用例含 6 进程并发用例；写入等待上限 5s（ADR-028） |
 

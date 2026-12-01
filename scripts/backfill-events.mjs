@@ -8,10 +8,12 @@
  *
  *   node scripts/backfill-events.mjs            # convert everything pending
  *   node scripts/backfill-events.mjs --limit 500
+ *   node scripts/backfill-events.mjs --rebuild  # re-extract every live row
  *   node scripts/backfill-events.mjs --stats
  *
  * The table is derived from `notes` / `chunks`; this script can be re-run at
- * any time and only touches rows that have no event tuple yet.
+ * any time. Without `--rebuild` it only touches rows that have no event tuple
+ * yet; with it, every live row is re-extracted and its old tuple replaced.
  */
 import { backfillEvents, eventStats, openStore } from '../lib/store.mjs';
 
@@ -34,6 +36,7 @@ const started = Date.now();
 const report = backfillEvents(s.db, {
   batch: Math.min(5000, Math.max(1, option('--batch', 500))),
   limit: option('--limit', Infinity),
+  rebuild: flag('--rebuild'),
 });
 console.log(JSON.stringify({
   ...report,
