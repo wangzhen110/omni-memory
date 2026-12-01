@@ -380,7 +380,7 @@ export function isRetryableStatus(status) {
 }
 
 /** Run `fn` with exponential backoff. `sleep` is injectable so tests do not wait. */
-export async function withRetry(fn, { attempts = 3, baseDelayMs = 1000, sleep, onRetry } = {}) {
+export async function withRetry(fn, { attempts = 6, baseDelayMs = 1500, sleep, onRetry } = {}) {
   const wait = sleep ?? (ms => new Promise(resolve => setTimeout(resolve, ms)));
   let lastError;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {

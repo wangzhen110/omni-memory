@@ -38,12 +38,14 @@
 - ADR 压测：# 10k rows: seed=477ms p95=25.7ms max=25.9ms hitTotal=200 total=1097ms
 - ADR 压测：# 100k rows: seed=5202ms p95=38.6ms max=40.5ms hitTotal=200 total=6158ms
 - 项目索引：# 1000-file cold 144ms · warm 95ms · budget 2000ms
+- 准确率补测（cat2 321 ×3，多数票）：B **0.5919** / C **0.5981** / D **0.6760**；D vs B +8.4pt，McNemar `p=0.0001`；三臂合计约 33.4M tokens。详见 `docs/ACCURACY-4.9.1-2026-12-01.md`。
 
 TAP 原始字节哈希与 commit 记录在 `docs/evidence/4.9.1.json`；`commitSha` 为 `2eb382fbbf373871e26ab13f68268cfe76adb6ae`（本报告写作时 HEAD）。
 
 ## 五、取舍与边界
 
-- **没有重跑 321×3 / D 臂 LLM 评测**：本机没有 `OMNI_QA_API_KEY`，端点不可用；因此本轮不宣称准确率提升。4.9.0 的 C 臂 0.5670 只能作为“22 条命中、实际 10 条进 prompt”的历史数字，不能作为 22 条预算的结果；C/D 必须用 `--answer-k 0` 重跑后才能比较。
+- **321×3 LLM 补测已完成（2026-12-01）**：B 原文 k=22 多数票 **0.5919**；C 事件摘要+原文 **0.5981**（`p=0.8776`，不显著）；D 事件定位+原文回填 **0.6760**（比 B +8.4pt，`p=0.0001`）。D 与 B 同为 22 条预算，tokens/次约 3.74M；事件层只有回填原文才有显著准确率增益。详见 `docs/ACCURACY-4.9.1-2026-12-01.md`。4.9.0 的 C 臂 0.5670 仍是“22 条命中、实际 10 条进 prompt”的历史数字，不能作为 22 条预算结果。
+- 补测期间端点出现过 502；`withRetry` 默认尝试次数已从 3 提到 6，D3 以并发 3 完成。502 是网关错误，不计入答案错误。
 - `confidence` 仍未参与过滤；`fact` 仍不进 `events` 表；一条 note 仍只产出一条事件。
 - `we/us` 没有显式姓名时仍无法补出另一方；中文裸人名、4 字复姓/长名覆盖有限；抽取仍是规则式，不是模型抽取。
 - schema 23 迁移会给旧相对事件回填 `resolved_at`；生产库升级后仍建议跑一次 `npm run memory:events` 重建，清掉旧规则抽出的脏元组。
@@ -51,5 +53,6 @@ TAP 原始字节哈希与 commit 记录在 `docs/evidence/4.9.1.json`；`commitS
 ## 六、Git 与发布状态
 
 - 代码与文档提交：`2eb382f`（`fix: stabilize event eval budget, Chinese extraction and time windows (4.9.1)`）。
-- 已推送 `origin/main`：`db51ad0..2eb382f`。
-- 本轮**未打 tag、未创建 GitHub Release**：C/D 评测尚未重跑，先把代码与文档收口；发版清单位于 `docs/RELEASE-CHECKLIST.md`，待评测补齐后执行 tag/Release 与 `verify:release`。
+- 准确率补测与证据提交：本轮追加 `docs/ACCURACY-4.9.1-2026-12-01.md`、`docs/evidence/qa-cat2-4.9.1-*`，并把 `withRetry` 默认尝试次数从 3 提到 6；提交见 `git log`。
+- 已推送 `origin/main`。
+- 本轮**未打 tag、未创建 GitHub Release**：准确率补测已完成，但 `hydrate` 仍只是 bench 臂/可选参数，产品层“事件定位 → 原文作答”尚未接成默认路径；不以 bench 结果直接改线上默认行为。发版清单位于 `docs/RELEASE-CHECKLIST.md`。
