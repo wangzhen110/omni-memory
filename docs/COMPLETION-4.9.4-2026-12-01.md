@@ -117,3 +117,4 @@ $env:OMNI_QA_JUDGE_MODEL = 'gpt-6.2-sol'
 - 版本：**4.9.4**；schema 仍为 23。
 - 测试与门禁：`npm test` **643/643 通过**（0 fail / 0 cancelled / 0 skipped，`duration_ms 119647.7492`）；`npm run check` exit 0（文档一致、语法 86 文件、客户端 3 槽位、语义资产 11 文件、检索门 session recall@10 `0.7418` / nDCG `0.5698` / turn recall@10 `0.5218`）。
 - 未打 tag/Release；本机按 main 安装。
+- 本机 7788 已重启到 v4.9.4：`/health` 返回 `ok:true`、`version:"4.9.4"`、`tools:30`、`project:"proj:全息记忆#30534c"`；`omni doctor` 0 错误 0 警告，schema 23、2349 notes / 60 facts。
