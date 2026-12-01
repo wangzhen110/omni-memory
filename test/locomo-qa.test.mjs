@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { DEFAULT_DATA, allQuestions, capAnswerHits, extractiveAnswer, isRetryableStatus, parseSubQueries, pickFinalAnswer, readDataset, searchPaged, ruleJudge, subsetQuestions, tokenF1, withRetry } from '../bench/locomo-lib.mjs';
+import { DEFAULT_DATA, allQuestions, capAnswerHits, extractiveAnswer, isRetryableStatus, mergeEventRankedHits, parseSubQueries, pickFinalAnswer, readDataset, searchPaged, ruleJudge, subsetQuestions, tokenF1, withRetry } from '../bench/locomo-lib.mjs';
 
 // The corpus is gitignored (2.8 MB, fetched with `node bench/fetch-public.mjs`),
 // so a fresh clone must skip the sampling tests instead of failing to load.
@@ -26,6 +26,25 @@ test('subsetQuestions keeps every category represented', needData, () => {
   const subset = subsetQuestions(rows, { size: 120, seed: 42 });
   const allCategories = new Set(rows.map(row => row.category));
   assert.deepEqual(new Set(subset.map(row => row.category)), allCategories);
+});
+
+test('mergeEventRankedHits switches primary order without changing membership', () => {
+  const events = [
+    { kind: 'event', id: 10, ownerKind: 'note', ownerId: 1, source: 's1', text: 'event one' },
+    { kind: 'event', id: 12, ownerKind: 'note', ownerId: 3, source: 's3', text: 'event three' },
+  ];
+  const ranked = [
+    { kind: 'note', id: 2, source: 's2', text: 'ranked two' },
+    { kind: 'note', id: 1, source: 's1', text: 'ranked one' },
+  ];
+  const eventFirst = mergeEventRankedHits(events, ranked, { hydrate: true, order: 'events-first' });
+  const rankedFirst = mergeEventRankedHits(events, ranked, { hydrate: true, order: 'ranked-first' });
+  assert.deepEqual(eventFirst.map(hit => hit.text), ['event one', 'event three', 'ranked two']);
+  assert.deepEqual(rankedFirst.map(hit => hit.text), ['ranked two', 'event one', 'event three']);
+  assert.equal(eventFirst.length, rankedFirst.length, 'both orders keep the same membership');
+  const key = hit => (hit.ownerKind ? `${hit.ownerKind}#${hit.ownerId}` : `${hit.kind}#${hit.id}`);
+  assert.deepEqual(new Set(eventFirst.map(key)), new Set(rankedFirst.map(key)));
+  assert.throws(() => mergeEventRankedHits(events, ranked, { order: 'unknown' }), /unknown event order/);
 });
 
 test('capAnswerHits keeps the full event budget unless explicitly capped', () => {

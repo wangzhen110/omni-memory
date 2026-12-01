@@ -25,7 +25,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { boot } from '../test/helpers.mjs';
 import { inferEventAt } from '../lib/time-range.mjs';
-import { DEFAULT_DATA, allQuestions, capAnswerHits, datasetSha256, extractiveAnswer, isRetryableStatus, parseSubQueries, pickFinalAnswer, readDataset, ruleJudge, searchPaged, subsetQuestions, tokenF1, withRetry, writeCorpus } from './locomo-lib.mjs';
+import { DEFAULT_DATA, allQuestions, capAnswerHits, datasetSha256, extractiveAnswer, isRetryableStatus, mergeEventRankedHits, parseSubQueries, pickFinalAnswer, readDataset, ruleJudge, searchPaged, subsetQuestions, tokenF1, withRetry, writeCorpus } from './locomo-lib.mjs';
 
 function option(name, fallback) {
   const index = process.argv.indexOf(name);
@@ -56,6 +56,7 @@ const timePages = Math.max(1, Number(option('--time-pages', 4)));
 const anchorDate = process.argv.includes('--anchor-date');
 const anchorSource = String(option('--anchor-source', 'event'));
 const eventArm = String(option('--event-arm', 'off'));
+const eventOrder = String(option('--event-order', 'events-first'));
 const eventK = Math.max(4, Number(option('--event-k', 24)));
 const entityFilter = process.argv.includes('--entity-filter');
 const hydrateEvents = process.argv.includes('--hydrate-events');
@@ -82,6 +83,7 @@ if (!['v1', 'v2', 'v3', 'v4'].includes(promptVersion)) throw new Error(`unknown 
 if (!['turn', 'session'].includes(granularity)) throw new Error(`unknown --granularity ${granularity}`);
 if (!['off', 'expand'].includes(timeMode)) throw new Error(`unknown --time-mode ${timeMode}`);
 if (!['off', 'events', 'events+ranked'].includes(eventArm)) throw new Error(`unknown --event-arm ${eventArm}`);
+if (!['events-first', 'ranked-first'].includes(eventOrder)) throw new Error(`unknown --event-order ${eventOrder}`);
 if (onlyCategories.some(value => !Number.isFinite(value))) throw new Error(`unknown --only-categories ${option('--only-categories', '')}`);
 
 if (!['extractive', 'llm'].includes(generator)) throw new Error(`unknown --generator ${generator}`);
@@ -411,16 +413,8 @@ async function retrieve(item, sessionDates) {
     const budget = K + Math.max(K, eventK);
     const events = await retrieveEvents(item);
     const ranked = await searchPaged(app, { query: item.question, scope: item.scope, k: hydrateEvents ? budget : K });
-    const identity = hit => (hit.ownerKind ? `${hit.ownerKind}#${hit.ownerId}` : `${hit.kind}#${hit.id}`);
-    const seen = new Set(events.map(hit => (hydrateEvents ? identity(hit) : `${hit.source}|${String(hit.text).slice(0, 40)}`)));
-    const merged = [...events];
-    for (const hit of ranked) {
-      const key = hydrateEvents ? identity(hit) : `${hit.source}|${String(hit.text ?? '').slice(0, 40)}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      merged.push(hit);
-    }
-    return { hits: merged.slice(0, budget), subQueries: [] };
+    const merged = mergeEventRankedHits(events, ranked, { hydrate: hydrateEvents, order: eventOrder, limit: budget });
+    return { hits: merged, subQueries: [] };
   }
   if (!decompose) {
     const entities = entityFilter ? questionEntities(item.question) : [];
@@ -566,6 +560,7 @@ const report = {
   concurrency,
   eventArm,
   eventK,
+  eventOrder,
   hydrateEvents,
   anchorDate,
   anchorSource,

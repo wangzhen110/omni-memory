@@ -288,22 +288,23 @@ test('hybrid hydrates event hits, fills from ranked, and caps the budget', async
   }
 });
 
-test('hybrid citation order follows owner rank without changing answer order', () => {
+test('hybrid ranked order drives both answer context and citation order', () => {
   const eventA = { kind: 'event', id: 10, ownerKind: 'note', ownerId: 1, text: 'event one', hydrated: true };
   const eventOnly = { kind: 'event', id: 11, ownerKind: 'note', ownerId: 3, text: 'event three', hydrated: true };
   const rankedTwo = { kind: 'note', id: 2, source: 's2', text: 'ranked two' };
   const rankedOne = { kind: 'note', id: 1, source: 's1', text: 'ranked one' };
   const merged = mergeHybridHits([eventA, eventOnly], [rankedTwo, rankedOne], 10, 0);
   assert.equal(merged.total, 3);
-  assert.deepEqual(merged.hits.map(hit => hit.text), ['event one', 'event three', 'ranked two'], 'answer order stays event-first');
-  assert.equal(merged.hits[0].citationRank, 2, 'event hit inherits owner rank');
-  assert.equal(merged.hits[1].citationRank, 3, 'event-only hit ranks after ranked evidence');
-  assert.equal(merged.hits[2].citationRank, 1, 'ranked hit keeps rank');
+  assert.deepEqual(merged.hits.map(hit => hit.text), ['ranked two', 'event one', 'event three'], 'answer order follows ranked position');
+  assert.equal(merged.hits[0].citationRank, 1, 'ranked hit keeps rank');
+  assert.equal(merged.hits[1].citationRank, 2, 'event hit inherits owner rank');
+  assert.equal(merged.hits[2].citationRank, 3, 'event-only hit ranks after ranked evidence');
   assert.deepEqual(merged.citationOrder, ['note#2', 'note#1', 'note#3']);
+  assert.deepEqual(merged.hits.map(hit => hit.ownerKind ? `${hit.ownerKind}#${hit.ownerId}` : `${hit.kind}#${hit.id}`), merged.citationOrder);
 
   const page = mergeHybridHits([eventA, eventOnly], [rankedTwo, rankedOne], 2, 1);
-  assert.deepEqual(page.hits.map(hit => hit.text), ['event three', 'ranked two']);
-  assert.deepEqual(page.citationOrder, ['note#2', 'note#3'], 'citation page sorts the returned hits independently of answer page');
+  assert.deepEqual(page.hits.map(hit => hit.text), ['ranked two', 'event three'], 'pagination keeps the event-first page membership, then sorts it');
+  assert.deepEqual(page.citationOrder, ['note#2', 'note#3']);
 });
 
 test('participant facet is whole-name, so Ann does not match Anna', async () => {

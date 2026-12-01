@@ -2,6 +2,23 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.6] — 2026-12-01
+
+### 新增
+- **ranked-first 答案臂 E**：`bench/locomo-qa.mjs` 新增 `--event-order events-first|ranked-first`；`bench/locomo-lib.mjs` 新增 `mergeEventRankedHits()`，先取与 D 相同的事件优先预算成员，再只按 `ranked` 排名重排，事件-only 命中后置。单测锁定两种顺序成员完全一致。
+- **多臂配对对照**：`bench/compare-qa.mjs` 按 `index` + `question` 配对 run，输出 accuracy/MRR/gold@3/分类 McNemar 与 token、延迟；回放 4.9.4 B/D 得到 `p=0.011673`，与旧报告一致。
+- **hybrid 单排序**：`memory_search(mode:"hybrid")` 的 `hits` 改为“先取事件优先预算成员，再按 ranked 排序”；`hits` 与 `citationRank`/`citationOrder` 同序，事件-only 命中不再排到 ranked 证据前面。schema 仍 23，不改事件抽取、生成 prompt、生产库。
+
+### 验证
+- **500 题 LLM**：E accuracy **0.5940**，D `0.5860`（`+0.8pp`，McNemar `p=0.480682`，不显著），B `0.5400`（`+5.4pp`，`p=0.002799`）；cat4 `0.6734 → 0.7457`（`+7.2pp`，`p=0.001016`）。
+- **展示指标**：E MRR **0.2579**、gold@3 **0.324**，D `0.1999/0.270`，B `0.2562/0.318`；evidenceRecall `0.6156`，平均事件命中 11.856。排序把 gold 拉回纯原文水平，且没有牺牲 hybrid 答案增益。
+- **产品探针**：`bench/hybrid-citation.mjs` 500 题，`hits` MRR `0.1972 → 0.2198`、gold@3 `0.270 → 0.284`、evidenceRecall 持平 `0.5829`；`citationOrderMismatches: 0`，`hits`/citation 指标一致。产品探针与 harness E 的召回参数不同，`0.2198` 不能写成 `0.2579`。
+- **测试**：`npm test` **645/645** 通过；新增 `mergeEventRankedHits` 成员不变测试，产品 hybrid 测试改为同序断言。
+
+### 说明
+- **采纳 ranked-first**：E 对 D 无显著差异、无准确率回归，对 B 显著更优；产品统一答案与引用顺序，减少 4.9.5 双契约分叉。
+- 证据：`docs/COMPLETION-4.9.6-2026-12-01.md`、`docs/evidence/qa-cat134-4.9.6-e-llm.json`、`docs/evidence/4.9.6-ranked-first.json`、`docs/evidence/4.9.6-citation-order.json`。
+
 ## [4.9.5] — 2026-12-01
 
 ### 新增

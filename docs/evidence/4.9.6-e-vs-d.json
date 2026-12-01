@@ -1,0 +1,217 @@
+{
+  "reference": "D",
+  "arms": {
+    "D": {
+      "file": "D:\\xiangmu\\全息记忆\\docs\\evidence\\qa-cat134-4.9.4-d-llm.json",
+      "metadata": {
+        "model": "gpt-6.2-sol",
+        "judge": "gpt-6.2-sol",
+        "k": 10,
+        "answerK": 22,
+        "eventArm": "events+ranked",
+        "eventK": 12,
+        "eventOrder": null,
+        "hydrateEvents": true,
+        "prompt": "v1",
+        "subset": {
+          "size": 500,
+          "seed": 42,
+          "sampling": "stratified-by-category",
+          "filteredFrom": 815
+        }
+      },
+      "tokens": {
+        "prompt": 5806935,
+        "completion": 15945,
+        "total": 5822880,
+        "calls": 1000,
+        "resumedFrom": {
+          "records": 0,
+          "tokens": {
+            "prompt": 0,
+            "completion": 0,
+            "total": 0,
+            "calls": 0
+          }
+        }
+      },
+      "elapsedMs": 732680.6,
+      "metrics": {
+        "questions": 500,
+        "accuracy": 0.586,
+        "tokenF1": 0.5219,
+        "evidenceRecall": 0.6146,
+        "mrr": 0.1999,
+        "goldAt1": 0.08,
+        "goldAt3": 0.27,
+        "hitCount": 21.926,
+        "promptHitCount": 21.926,
+        "eventHits": 11.856,
+        "hydratedEventHits": 11.856,
+        "latencyMs": {
+          "p50": 8096.4,
+          "p95": 12598.6,
+          "mean": 8725.9792
+        }
+      },
+      "byCategory": {
+        "1": {
+          "questions": 116,
+          "accuracy": 0.2241,
+          "mrr": 0.1362,
+          "goldAt3": 0.1724,
+          "evidenceRecall": 0.2404
+        },
+        "3": {
+          "questions": 38,
+          "accuracy": 0.3684,
+          "mrr": 0.1469,
+          "goldAt3": 0.1579,
+          "evidenceRecall": 0.4498
+        },
+        "4": {
+          "questions": 346,
+          "accuracy": 0.7312,
+          "mrr": 0.2271,
+          "goldAt3": 0.315,
+          "evidenceRecall": 0.7582
+        }
+      }
+    },
+    "E": {
+      "file": "D:\\xiangmu\\全息记忆\\docs\\evidence\\qa-cat134-4.9.6-e-llm.json",
+      "metadata": {
+        "model": "gpt-6.2-sol",
+        "judge": "gpt-6.2-sol",
+        "k": 10,
+        "answerK": 22,
+        "eventArm": "events+ranked",
+        "eventK": 12,
+        "eventOrder": "ranked-first",
+        "hydrateEvents": true,
+        "prompt": "v1",
+        "subset": {
+          "size": 500,
+          "seed": 42,
+          "sampling": "stratified-by-category",
+          "filteredFrom": 815
+        }
+      },
+      "tokens": {
+        "prompt": 5797740,
+        "completion": 13170,
+        "total": 5810910,
+        "calls": 1000,
+        "resumedFrom": {
+          "records": 0,
+          "tokens": {
+            "prompt": 0,
+            "completion": 0,
+            "total": 0,
+            "calls": 0
+          }
+        }
+      },
+      "elapsedMs": 810555.5,
+      "metrics": {
+        "questions": 500,
+        "accuracy": 0.594,
+        "tokenF1": 0.5284,
+        "evidenceRecall": 0.6156,
+        "mrr": 0.2579,
+        "goldAt1": 0.12,
+        "goldAt3": 0.324,
+        "hitCount": 21.926,
+        "promptHitCount": 21.926,
+        "eventHits": 11.856,
+        "hydratedEventHits": 11.856,
+        "latencyMs": {
+          "p50": 7831.8,
+          "p95": 18617.1,
+          "mean": 9562.876
+        }
+      },
+      "byCategory": {
+        "1": {
+          "questions": 116,
+          "accuracy": 0.2155,
+          "mrr": 0.1586,
+          "goldAt3": 0.1724,
+          "evidenceRecall": 0.2361
+        },
+        "3": {
+          "questions": 38,
+          "accuracy": 0.3684,
+          "mrr": 0.1925,
+          "goldAt3": 0.2105,
+          "evidenceRecall": 0.4498
+        },
+        "4": {
+          "questions": 346,
+          "accuracy": 0.7457,
+          "mrr": 0.2983,
+          "goldAt3": 0.3873,
+          "evidenceRecall": 0.7611
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "E vs D": {
+      "bothCorrect": 286,
+      "onlyReference": 7,
+      "onlyArm": 11,
+      "bothWrong": 196,
+      "discordant": 18,
+      "accuracyDelta": 0.008,
+      "mrrDelta": 0.058,
+      "goldAt3Delta": 0.054,
+      "mcnemar": {
+        "onlyA": 7,
+        "onlyB": 11,
+        "p": 0.480682
+      },
+      "byCategory": {
+        "1": {
+          "questions": 116,
+          "referenceAccuracy": 0.2241,
+          "armAccuracy": 0.2155,
+          "delta": -0.0086,
+          "onlyReference": 3,
+          "onlyArm": 2,
+          "mcnemar": {
+            "onlyA": 3,
+            "onlyB": 2,
+            "p": 1
+          }
+        },
+        "3": {
+          "questions": 38,
+          "referenceAccuracy": 0.3684,
+          "armAccuracy": 0.3684,
+          "delta": 0,
+          "onlyReference": 0,
+          "onlyArm": 0,
+          "mcnemar": {
+            "onlyA": 0,
+            "onlyB": 0,
+            "p": 1
+          }
+        },
+        "4": {
+          "questions": 346,
+          "referenceAccuracy": 0.7312,
+          "armAccuracy": 0.7457,
+          "delta": 0.0145,
+          "onlyReference": 4,
+          "onlyArm": 9,
+          "mcnemar": {
+            "onlyA": 4,
+            "onlyB": 9,
+            "p": 0.266846
+          }
+        }
+      }
+    }
+  }
+}

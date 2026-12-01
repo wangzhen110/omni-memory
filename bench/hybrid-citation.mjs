@@ -2,11 +2,11 @@
 // © 2026 wangzhen110 · https://github.com/wangzhen110/omni-memory
 
 /**
- * 4.9.5 citation-order probe.
+ * 4.9.6 ranked-first probe.
  *
- * The hybrid answer path deliberately keeps event hits first; the display
- * contract is `citationRank`/`citationOrder`. This probe measures whether that
- * split actually moves gold evidence up without changing the `hits` order.
+ * The hybrid answer path now uses the same ranked order for `hits` and
+ * `citationRank`; this probe measures that the product path indeed returns
+ * ranked-first evidence and that `citationOrder` matches the `hits` window.
  *
  * No model calls: one `memory_search(mode:"hybrid")` per question, then compare
  * the first gold source in `hits` vs. the same hits sorted by `citationRank`.
@@ -29,7 +29,7 @@ const seed = Number(option('--seed', 42));
 const answerLimit = Math.max(1, Number(option('--limit-hits', 22)));
 const onlyCategories = String(option('--only-categories', '1,3,4'))
   .split(',').map(value => value.trim()).filter(Boolean).map(Number);
-const outPath = option('--out', 'docs/evidence/4.9.5-citation-order.json');
+const outPath = option('--out', 'docs/evidence/4.9.6-citation-order.json');
 
 const keyOf = hit => (hit?.ownerKind
   ? `${hit.ownerKind}#${Number(hit.ownerId)}`
@@ -94,7 +94,7 @@ try {
   const hitMetrics = metricsFor(records.map(row => ({ ...row, rank: row.hitRank })));
   const citationMetrics = metricsFor(records.map(row => ({ ...row, rank: row.citationRank })));
   const report = {
-    version: '4.9.5',
+    version: '4.9.6',
     kind: 'citation-order-probe',
     dataset: {
       path: dataPath,
@@ -113,7 +113,7 @@ try {
     method: {
       mode: 'hybrid',
       answerLimit,
-      hitOrder: 'event-first (answer order)',
+      hitOrder: 'ranked-first (answer and citation order)',
       citationOrder: 'citationRank ascending; event owner inherits ranked rank; event-only after ranked',
       modelCalls: 0,
     },

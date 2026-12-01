@@ -346,6 +346,39 @@ export async function searchPaged(app, { query, scope, expand = true, k, kindPre
   return hits.slice(0, target);
 }
 
+/** Merge the event arm with ranked evidence without changing membership.
+ * `events-first` keeps the 4.9.4 answer order; `ranked-first` selects the same
+ * event-first budget first, then sorts that selected set by ranked position
+ * (event-only hits after ranked evidence). This isolates answer order from
+ * retrieval membership. */
+export function mergeEventRankedHits(events, ranked, { hydrate = false, order = 'events-first', limit = Infinity } = {}) {
+  if (!['events-first', 'ranked-first'].includes(order)) throw new Error(`unknown event order ${order}`);
+  const identity = hit => (hydrate
+    ? (hit.ownerKind ? `${hit.ownerKind}#${hit.ownerId}` : `${hit.kind}#${hit.id}`)
+    : `${String(hit.source)}|${String(hit.text ?? hit.snippet ?? '').slice(0, 40)}`);
+  const seen = new Set(events.map(identity));
+  const merged = [...events];
+  for (const hit of ranked) {
+    const key = identity(hit);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push(hit);
+  }
+  const budget = Number.isFinite(limit) ? Math.max(1, Math.trunc(limit)) : merged.length;
+  const selected = merged.slice(0, budget);
+  if (order === 'events-first') return selected;
+  const rankedRank = new Map(ranked.map((hit, index) => [identity(hit), index + 1]));
+  return selected
+    .map((hit, index) => ({ hit, index, rank: rankedRank.get(identity(hit)) ?? null }))
+    .sort((a, b) => {
+      if (a.rank == null && b.rank == null) return a.index - b.index;
+      if (a.rank == null) return 1;
+      if (b.rank == null) return -1;
+      return a.rank - b.rank || a.index - b.index;
+    })
+    .map(entry => entry.hit);
+}
+
 /** Parse the extra look-ups a decomposition call returns: strip bullets and
  * numbering, drop empty/filler lines, keep at most `max` short phrases. */
 export function parseSubQueries(reply, max = 2) {

@@ -2,7 +2,7 @@
 
 > **让 AI 不再失忆的本地长期记忆底稿。** 换模型、换宿主、重启之后，记忆还在：转录留底，笔记可校验，事实会失效，星图把关系连起来。
 
-[![tests](https://img.shields.io/badge/tests-644%2F644-brightgreen)](#测试与指标)
+[![tests](https://img.shields.io/badge/tests-645%2F645-brightgreen)](#测试与指标)
 [![node](https://img.shields.io/badge/node-%3E%3D22.13-8de1ff)](#本地安装开发者)
 [![license](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
@@ -113,7 +113,8 @@ node hosts/cli.mjs search "2018 面试" --mode events --participants Jon
 - **`memory_search` 新增 `mode:"events"`**：按参与人/事件类型/时间窗过滤，每条命中带真实日期；只给 `timeRange` 也是合法查询。
 - **`mode:"hybrid"`（4.9.2）**：事件定位 → owner 原文回填 → `ranked` 补足，默认 22 条；事实/时间题用它，事件 `what` 只作指针，答案用回填的 `text`。
 - **cat1/cat3/cat4 泛化（4.9.4）**：LoCoMo 500 题（116/38/346），B 纯原文 accuracy `0.5400`，D/hybrid `0.5860`（+4.6pp，McNemar `p=0.0117`）；cat4 `0.6734 → 0.7312`（`p=0.0105`），cat3 38 题方向为正但样本不足。证据见 `docs/COMPLETION-4.9.4-2026-12-01.md`。
-- **hybrid 引用排序（4.9.5）**：`hits` 仍按事件优先给答案；新增每条 `citationRank` 与顶层 `citationOrder`，事件 owner 继承 `ranked` 排名、事件-only 后置。展示/引用按 `citationRank` 排序，不再把事件命中默认当最相关引用；LoCoMo 500 题探针 MRR `0.1972 → 0.2183`、gold@3 `0.270 → 0.282`，证据见 `docs/COMPLETION-4.9.5-2026-12-01.md`。
+- **hybrid 引用排序（4.9.5）**：先拆出每条 `citationRank` 与顶层 `citationOrder`，事件 owner 继承 `ranked` 排名、事件-only 后置；该版 `hits` 仍事件优先，500 题探针 MRR `0.1972 → 0.2183`。证据见 `docs/COMPLETION-4.9.5-2026-12-01.md`。
+- **ranked-first 答案臂（4.9.6）**：同一批 500 题、同一证据成员，只把答案上下文按 ranked 排序；E accuracy `0.5940`（D `0.5860`，`p=0.481`；B `0.5400`，`p=0.0028`），MRR `0.1999 → 0.2579`、gold@3 `0.270 → 0.324`。`hits` 与 `citationOrder` 现在同序，事件-only 命中仍在上下文中但后置；证据见 `docs/COMPLETION-4.9.6-2026-12-01.md`。
 - **`ranked` 命中自动附 `eventAt`、`anchorAt`、`resolvedAt`、`participants`、`eventWhat`、`eventType`**，回答“什么时候”时可直接读字段，不必从散文里猜日期。
 - **参与人按整名匹配**：`json_each(participants)` 精确比对，`Ann` 不再命中 `Anna`；中文参与人要求“常见姓氏 + 像名字的末字”，或 `小/阿/老` 昵称、`王总/李工` 称呼；对话说话人必须带对话内容。`说明/解法/路径/时效/计算书` 等字段词，以及 `Task/Skill/Name/Keys`、`Rm/Si/Zp`、OCR 抬头等英文技术串不再进参与人。
 - **中文日期与相对时间**：`2023年5月8日`、`2026.12.01`、`2026/12/01`、`昨天`、`上周`、`3天前` 等可解析；正文里的中文日期也能回填 `eventAt`，只写日期的 `timeRange` 上界覆盖当天整天。
@@ -136,7 +137,7 @@ node hosts/cli.mjs search "2018 面试" --mode events --participants Jon
 
 ```bash
 cd /path/to/omni-memory
-npm test          # 644 个用例，TAP 真值汇总
+npm test          # 645 个用例，TAP 真值汇总
 npm run check     # 语法、文档计数与模型资产完整性校验
 npm run verify    # npm test + npm run check，发布前真值门
 ```
@@ -287,7 +288,7 @@ node hosts/cli.mjs context --query "当前任务"   # 给 hooks 拼上下文用
 
 ## 测试与指标
 
-- 自动化用例：**644 / 644 通过**（TAP 真值汇总，`npm run verify` 拒绝失败/取消的测试）
+- 自动化用例：**645 / 645 通过**（TAP 真值汇总，`npm run verify` 拒绝失败/取消的测试）
 - 检索延迟（本机复核，**3.12.1/3.12.2 数据**；Node 22.23.2；标准 bench 已改为 global scope 并断言真实命中）：10,000 行 p95 ≈ **2.4ms**；100,000 行 ≈ 2.4ms；1,000,000 行 ≈ 6.0ms；1M + 5 万向量 + 100 万 bigram ≈ **129.8ms**（固定旧边界 226.9ms；3.12.1 自适应收紧窗口/采样，3.12.2 修正为按可召回行数判定，见 ADR-020）
 - 3.11.x 发布基准（`bench/release.mjs`，隔离临时库，无向量压力，5 次中位数，DSH 后台运行）：100k 写入 **4.4–4.6ms** / `/list` 96.4–99.1ms / `/overview` 187.2–193.0ms / 检索 2.8–3.2ms / 稳态打开 10.6ms；1M 写入 **4.6ms** / `/list` 966.4–976.2ms / `/overview` 2026–2136ms / 检索 2.8–2.9ms / 稳态打开 46.5ms。高负载复跑会慢 1.1–2.3 倍，文档给区间；1M 面板全库统计超出 300ms 交互预算，检索与写入不受影响。原始值、迁移与机器信息见 [发布基准](docs/BENCH-3.11.0-2026-11-22.md)
 - 3.12.0 新增：100k 短笔记 10M 字符检索 p95 **6.9ms**；10k 长笔记 10M 字符 p95 **27.4ms**；120 条确定性质量用例 **120/120**；LoCoMo session 粒度 evidence recall@10 **0.7134**（检索层，不是官方 QA）。完整方法与边界见 [基准与质量实测](docs/BENCHMARKS.md)。

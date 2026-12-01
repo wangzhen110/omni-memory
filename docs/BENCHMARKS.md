@@ -117,6 +117,28 @@ LoCoMo 固定 seed 42；`--limit 815 --only-categories 1,3,4`（过滤在抽样�
 - 引用排序只收窄事件前置的展示损失，**没有**恢复到 4.9.4 纯原文的 MRR `0.2562`；答案准确率仍按 `hits` 顺序成立。
 - 证据：`docs/evidence/4.9.5-citation-order.json`、`docs/COMPLETION-4.9.5-2026-12-01.md`。
 
+## 0.4 ranked-first 答案臂（4.9.6）
+
+同一批 LoCoMo 500 题（cat1 116 / cat3 38 / cat4 346），E 与 D 使用**完全相同的 22 条证据成员**，只把答案上下文从事件优先改成 ranked-first；事件-only 命中后置。生成/判分配置同 4.9.4：`gpt-6.2-sol`、temperature 0、prompt v1、ctx 2、turn、并发 6、单轮配对。
+
+| 指标 | B 纯原文 | D 事件优先 | E ranked-first |
+|---|---:|---:|---:|
+| accuracy | 0.5400 | 0.5860 | **0.5940** |
+| token F1 | 0.4869 | 0.5219 | 0.5284 |
+| evidenceRecall | 0.6166 | 0.6146 | 0.6156 |
+| MRR | 0.2562 | 0.1999 | **0.2579** |
+| gold@3 | 0.318 | 0.270 | **0.324** |
+| 平均事件命中 | 0 | 11.856 | 11.856 |
+| token 总量 | 5,797,298 | 5,822,880 | 5,810,910 |
+| 单题 p50 / p95 | 7.85s / 17.23s | 8.10s / 12.60s | 7.83s / 18.62s |
+| 墙钟 | 774.8s | 732.7s | 810.6s |
+
+- E vs D：`+0.8pp`，McNemar `p=0.480682`（7 题 D-only、11 题 E-only），不显著；MRR `+0.058`、gold@3 `+0.054`。
+- E vs B：`+5.4pp`，`p=0.002799`；cat4 `0.6734 → 0.7457`（`+7.23pp`，`p=0.001016`），cat1 持平 `0.2155`，cat3 38 题 `0.3158 → 0.3684`（`p=0.6875`，样本不足）。
+- 确定性 E（不调 LLM）：MRR `0.1999 → 0.2554`、gold@3 `0.270 → 0.316`、eventHits 11.856、p50 177.6ms；accuracy 仅 1 题差异，不能当作答案结论。
+- 产品 500 题探针（`bench/hybrid-citation.mjs`）：`hits` MRR `0.1972 → 0.2198`、gold@3 `0.270 → 0.284`、evidenceRecall 持平 `0.5829`，`citationOrderMismatches: 0`。产品 hybrid 的召回参数与 harness 的 `--event-k 12` 不同，产品 MRR 与 harness E `0.2579` 不能混报。
+- 结论：**ranked-first 不劣于 D、显著优于 B，并把 MRR/gold@3 拉回纯原文水平**；4.9.6 采纳单排序。证据：`docs/evidence/4.9.6-ranked-first.json`、`docs/evidence/4.9.6-citation-order.json`、`docs/COMPLETION-4.9.6-2026-12-01.md`。
+
 ## 1. 规模与字符体积
 
 脚本：`bench/scale.mjs [rows] [chars] [queries]`

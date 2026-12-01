@@ -104,6 +104,14 @@ node bench/locomo-qa.mjs --limit 500 --seed 42 --generator llm --judge llm --out
 - 比较同一响应内的 `hits` 顺序（事件优先，答案模型用）与 `citationRank` 顺序（展示/引用用）。`hits` MRR `0.1972`、gold@3 `0.270`；`citationRank` MRR `0.2183`、gold@3 `0.282`；evidenceRecall 持平 `0.5829`；`citationOrder` 与排序 500/500 一致。
 - 这是展示契约的确定性收益，不是答案准确率变更；答案侧仍用 4.9.4 的 `hits` 结论。证据：`docs/COMPLETION-4.9.5-2026-12-01.md`、`docs/evidence/4.9.5-citation-order.json`。
 
+**ranked-first 答案臂（4.9.6）**：
+
+- E 与 D 取同一批 500 题、同一 22 条证据成员，只加 `--event-order ranked-first`：`--k 10 --event-arm events+ranked --event-k 12 --event-order ranked-first --hydrate-events --answer-k 22`。默认仍是 `events-first`，旧命令可复现 4.9.4。
+- `mergeEventRankedHits()` 先按事件优先取预算集合，再只对该集合按 ranked 排序；单测 `mergeEventRankedHits switches primary order without changing membership` 锁定成员一致。
+- 结果：E accuracy `0.5940`（D `0.5860`，`p=0.4807`；B `0.5400`，`p=0.0028`）；MRR `0.1999 → 0.2579`、gold@3 `0.270 → 0.324`、eventHits 11.856；cat4 `0.6734 → 0.7457`（`p=0.001016`）。
+- 多臂聚合：`node bench/compare-qa.mjs --reference B=... --arm D=... --arm E=... --out ...`，按 `index` + `question` 配对；回放 B/D 与 4.9.4 的 McNemar 一致。证据：`docs/evidence/4.9.6-ranked-first.json`、`docs/COMPLETION-4.9.6-2026-12-01.md`。
+- 产品探针改跑 4.9.6 排序后 `hits` MRR `0.2198`、gold@3 `0.284`、`citationOrderMismatches: 0`；产品召回参数与 harness 不同，不能把产品 `0.2198` 写成 harness `0.2579`。
+
 **不许把确定性基线和 mem0 的 92.5 比**：前者是“答案能否从检索片段逐字取出”的下限，后者是生成 + judge 的答题准确率，数据集子集、检索预算、判分器都不同。本仓库的 LLM 路径用的是自定义“YES/NO 判等”judge，不是官方 LoCoMo 判分器，同一句话在论文表里也不可比。
 
 ## 4. 成本
