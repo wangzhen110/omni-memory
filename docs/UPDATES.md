@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 244 次提交；更新记录自身的提交不计入列表。
+> 共 245 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -15,6 +15,7 @@
 
 ## 2026-12-01
 
+- 17:09:51 `4661b29c` — docs: refresh update log for 4.9.6 cloud verification — [提交](https://github.com/wangzhen110/omni-memory/commit/4661b29cc89c7e4fa9dc52bb3fefdb5503b9521e)
 - 17:09:50 `5ba8e862` — docs: record 4.9.6 cloud-host verification — [提交](https://github.com/wangzhen110/omni-memory/commit/5ba8e8621e75d31655841fbb62b711181bf42d28)
 - 17:06:46 `abd3083b` — docs: record 4.9.6 deployment and release summary — [提交](https://github.com/wangzhen110/omni-memory/commit/abd3083b446f0da15705389d4f609cacfd607513)
 - 17:05:49 `92d052bc` — docs: refresh update log for 4.9.6 — [提交](https://github.com/wangzhen110/omni-memory/commit/92d052bc5fd2c5ccd495088972957b02ee052835)
