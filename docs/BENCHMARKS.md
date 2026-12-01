@@ -102,6 +102,21 @@ LoCoMo 固定 seed 42；`--limit 815 --only-categories 1,3,4`（过滤在抽样�
 
 结论：**D 在整体和 cat4 上显著优于 B；cat1 无变化；cat3 方向为正但 38 题样本不足，不能宣称显著。** 证据召回持平而 MRR/gold@3 下降，说明事件命中前置会压低 gold 的展示排名，答案准确率提升不等于引用排序更好。证据：`docs/evidence/4.9.4-generalization.json`、`docs/COMPLETION-4.9.4-2026-12-01.md`。
 
+## 0.3 hybrid 引用排序拆分（4.9.5）
+
+脚本：`bench/hybrid-citation.mjs --limit 815 --seed 42 --only-categories 1,3,4`。同一批 LoCoMo 500 题（cat1 116 / cat3 38 / cat4 346），逐题调用产品 `memory_search(mode:"hybrid", limit:22)`，**不调 LLM**；比较 `hits` 顺序（事件优先，答案用）与 `citationRank` 排序（展示/引用用）。
+
+| 指标 | `hits` | `citationRank` | 差值 |
+|---|---:|---:|---:|
+| MRR | 0.1972 | **0.2183** | +0.0211 |
+| gold@1 | 0.080 | 0.090 | +0.010 |
+| gold@3 | 0.270 | **0.282** | +0.012 |
+| evidenceRecall | 0.5829 | 0.5829 | 0 |
+
+- `citationOrder` 与 `citationRank` 排序 500/500 一致；平均返回 21.926 条、其中事件命中 11.856 条。
+- 引用排序只收窄事件前置的展示损失，**没有**恢复到 4.9.4 纯原文的 MRR `0.2562`；答案准确率仍按 `hits` 顺序成立。
+- 证据：`docs/evidence/4.9.5-citation-order.json`、`docs/COMPLETION-4.9.5-2026-12-01.md`。
+
 ## 1. 规模与字符体积
 
 脚本：`bench/scale.mjs [rows] [chars] [queries]`

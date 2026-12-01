@@ -2,6 +2,21 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.5] — 2026-12-01
+
+### 新增
+- **hybrid 引用排序契约**：`memory_search(mode:"hybrid")` 的 `hits` 继续保持事件优先的答案顺序；每条 hit 新增 `citationRank`，返回新增 `citationOrder`。事件命中若有 owner 在 `ranked` 中，就继承 owner 排名；事件-only 命中排在 ranked 证据之后。展示/引用按 `citationRank` 升序（或直接读 `citationOrder`），不再把事件命中默认当成最相关引用。
+- **4.9.5 引用排序探针**：`bench/hybrid-citation.mjs` 对 LoCoMo 固定 500 题（cat1 116 / cat3 38 / cat4 346）逐题调用产品 hybrid，比较 `hits` 顺序与 `citationRank` 顺序；不调 LLM。
+
+### 验证
+- **引用排序**：`hits` MRR `0.1972` / gold@3 `0.270`；`citationRank` MRR `0.2183` / gold@3 `0.282`；MRR +0.0211、gold@3 +1.2pp，evidenceRecall 持平 `0.5829`。`citationOrder` 与 `citationRank` 排序 500/500 一致。
+- **边界**：4.9.4 的答案准确率仍按 `hits` 顺序成立；4.9.5 未改答案顺序、未改生成 prompt，因此没有重跑 LLM。引用排序没有完全恢复纯原文的 MRR（4.9.4 B `0.2562`），只把事件前置的展示损失收窄。
+- **测试**：`npm test` **644/644** 通过；新增 `hybrid citation order follows owner rank without changing answer order` 与产品级 `citationOrder` 一致性断言。
+
+### 说明
+- 证据：`docs/COMPLETION-4.9.5-2026-12-01.md`、`docs/evidence/4.9.5-citation-order.json`。
+- 本版只改 hybrid 工具契约与测试/探针，不改 schema、不改事件抽取、不改生产库。
+
 ## [4.9.4] — 2026-12-01
 
 ### 验证

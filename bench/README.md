@@ -98,6 +98,12 @@ node bench/locomo-qa.mjs --limit 500 --seed 42 --generator llm --judge llm --out
 - 成本：token `5,797,298 → 5,822,880`（+0.44%），单题 p50 `7.85s → 8.10s`、p95 `17.23s → 12.60s`（并发 6，含判分；非生产 SLA）。
 - 单轮结果，未做三次多数票；证据 `docs/COMPLETION-4.9.4-2026-12-01.md`、`docs/evidence/4.9.4-generalization.json`。
 
+**hybrid 引用排序（4.9.5）**：
+
+- 脚本：`node bench/hybrid-citation.mjs --limit 815 --seed 42 --only-categories 1,3,4 --out docs/evidence/4.9.5-citation-order.json`。与 4.9.4 同一批 500 题，逐题调用产品 `memory_search(mode:"hybrid", limit:22)`，**不调 LLM**。
+- 比较同一响应内的 `hits` 顺序（事件优先，答案模型用）与 `citationRank` 顺序（展示/引用用）。`hits` MRR `0.1972`、gold@3 `0.270`；`citationRank` MRR `0.2183`、gold@3 `0.282`；evidenceRecall 持平 `0.5829`；`citationOrder` 与排序 500/500 一致。
+- 这是展示契约的确定性收益，不是答案准确率变更；答案侧仍用 4.9.4 的 `hits` 结论。证据：`docs/COMPLETION-4.9.5-2026-12-01.md`、`docs/evidence/4.9.5-citation-order.json`。
+
 **不许把确定性基线和 mem0 的 92.5 比**：前者是“答案能否从检索片段逐字取出”的下限，后者是生成 + judge 的答题准确率，数据集子集、检索预算、判分器都不同。本仓库的 LLM 路径用的是自定义“YES/NO 判等”judge，不是官方 LoCoMo 判分器，同一句话在论文表里也不可比。
 
 ## 4. 成本

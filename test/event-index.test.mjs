@@ -7,6 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { boot } from './helpers.mjs';
 import { extractEvent, resolveRelativeDate } from '../lib/event-extract.mjs';
 import { backfillEvents, closeStore, eventStats, openStore, SCHEMA_VERSION, searchEvents } from '../lib/store.mjs';
+import { mergeHybridHits } from '../lib/tool-definitions.mjs';
 
 const call = async (app, name, args) => {
   const envelope = await app.call(name, args);
@@ -271,6 +272,9 @@ test('hybrid hydrates event hits, fills from ranked, and caps the budget', async
     assert.equal(event.hydrated, true);
     const identities = found.hits.map(hit => hit.ownerKind ? `${hit.ownerKind}#${hit.ownerId}` : `${hit.kind}#${hit.id}`);
     assert.equal(new Set(identities).size, identities.length, 'event and ranked hit are deduped by owner');
+    assert.equal(found.citationOrder.length, found.hits.length, 'citation order covers the returned window');
+    assert.ok(found.hits.every(hit => Number.isInteger(hit.citationRank)), 'every returned hybrid hit carries a citation rank');
+    assert.deepEqual(found.citationOrder, found.hits.slice().sort((a, b) => a.citationRank - b.citationRank).map(hit => hit.ownerKind ? `${hit.ownerKind}#${hit.ownerId}` : `${hit.kind}#${hit.id}`));
     const rendered = await app.call('memory_search', {
       mode: 'hybrid', query: 'Berlin', scope: 'global', limit: 2,
     });
@@ -282,6 +286,24 @@ test('hybrid hydrates event hits, fills from ranked, and caps the budget', async
   } finally {
     await app.close?.();
   }
+});
+
+test('hybrid citation order follows owner rank without changing answer order', () => {
+  const eventA = { kind: 'event', id: 10, ownerKind: 'note', ownerId: 1, text: 'event one', hydrated: true };
+  const eventOnly = { kind: 'event', id: 11, ownerKind: 'note', ownerId: 3, text: 'event three', hydrated: true };
+  const rankedTwo = { kind: 'note', id: 2, source: 's2', text: 'ranked two' };
+  const rankedOne = { kind: 'note', id: 1, source: 's1', text: 'ranked one' };
+  const merged = mergeHybridHits([eventA, eventOnly], [rankedTwo, rankedOne], 10, 0);
+  assert.equal(merged.total, 3);
+  assert.deepEqual(merged.hits.map(hit => hit.text), ['event one', 'event three', 'ranked two'], 'answer order stays event-first');
+  assert.equal(merged.hits[0].citationRank, 2, 'event hit inherits owner rank');
+  assert.equal(merged.hits[1].citationRank, 3, 'event-only hit ranks after ranked evidence');
+  assert.equal(merged.hits[2].citationRank, 1, 'ranked hit keeps rank');
+  assert.deepEqual(merged.citationOrder, ['note#2', 'note#1', 'note#3']);
+
+  const page = mergeHybridHits([eventA, eventOnly], [rankedTwo, rankedOne], 2, 1);
+  assert.deepEqual(page.hits.map(hit => hit.text), ['event three', 'ranked two']);
+  assert.deepEqual(page.citationOrder, ['note#2', 'note#3'], 'citation page sorts the returned hits independently of answer page');
 });
 
 test('participant facet is whole-name, so Ann does not match Anna', async () => {
