@@ -369,15 +369,15 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 - `offset` number，默认 0，0..100；`ranked` 模式下跳过前面已排序的候选，`enumerate` 模式下跳过前面的分组
 - `cwd` string，可选；按工作目录解析项目层，CLI `--dir` 用它
 - `scope` string，可选；`all` 表示跨所有项目
-- `timeRange` object，可选（4.8.0 起）：事件时间闭区间 `{from, to}`，两端可省；日期写法同 `eventAt`，只写日期时 `to` 覆盖当天整天。行的 `event_at` 为空时回退到写入时间 `ts`（并在语义上说清是回退）。给了 `timeRange` 默认走 `enumerate`
-- `mode` string，可选（4.8.0 起）：`ranked`（默认，按相关度）|`enumerate`（按事件时间，不做相关度截断，用于“那段时间我做过什么”这类列表题）|`events`（4.9.0 起，查派生事件索引：谁、做了什么、何时、何地；每条命中带 `date`）。`enumerate` 缺 `timeRange` 直接报错
-- `participants` string[]，可选（4.9.0 起）：按参与人过滤。`events` 模式下是主过滤条件（匹配参与人/被提及人名/说话人）；`ranked` 模式下是末端软过滤，只保留事件字段里出现该名字的命中
+- `timeRange` object，可选（4.8.0 起）：事件时间闭区间 `{from, to}`，两端可省；日期写法同 `eventAt`，支持 `2023年5月8日` / `2023-05-08`，只写日期时 `to` 覆盖当天整天。行的 `resolved_at` 为空时回退到 `when_at`，再为空才回退到写入时间 `ts`（并在语义上说清是回退）。给了 `timeRange` 默认走 `enumerate`
+- `mode` string，可选（4.8.0 起）：`ranked`（默认，按相关度）|`enumerate`（按事件时间，不做相关度截断，用于“那段时间我做过什么”这类列表题）|`events`（4.9.0 起，查派生事件索引：谁、做了什么、何时、何地；每条命中带 `date`）。`enumerate` 缺 `timeRange` 直接报错；`events` 只给 `timeRange` 也合法
+- `participants` string[]，可选（4.9.0 起）：按参与人过滤。`events` 模式下是主过滤条件（对 `participants` / `mentions` 的 JSON 数组逐值精确匹配，并匹配 `speaker`）；`ranked` 模式下是末端软过滤，只保留事件字段里出现该整名的命中。`Ann` 不会命中 `Anna`
 - `eventTypes` string[]，可选（4.9.0 起，`events` 专用）：`action|state_change|achievement|plan|social|routine`
 - `hydrate` boolean，可选（当前 main）：`events` 模式为每条命中回填 owner note/chunk 的原文 `text`，并带 `hydrated:true`；用于“事件定位、原文作答”，默认关闭
 - `groupBy` string，可选（4.8.0 起，`enumerate` 专用）：`source`（默认，按会话/文档分段）|`day`|`month`；超过 `limit` 的会话拆成 `…:D1 (2/3)` 分段而不是丢尾巴
 - `expand` boolean，可选，默认 false；开启后对同一 `source` 家族的已命中行做加分重排（对话/章节类语料在 4.7.0 实测 turn recall@10 0.4575 → 0.5218），只重排、不新增行，强度可用 `OMNI_SEARCH_EXPAND_BOOST` 调整（默认 0.3）
 
-返回：`total`、`returned`、`offset`、`truncated`、`scope`、`problemKey`、`mode`、`hits[]`（含完整的 `text`、`snippet`、`matchedTerms`、`score`、`why`、`recencyBoost`、可选 `staleVersion`，以及 kind/id/scope/contested/solutionStatus）。`ranked` 命中还会带 `eventAt`（事件层解析出的日期）、`participants`、`eventWhat`、`eventType`（4.9.0 起，事件层有该行时）。`enumerate` 模式返回 `mode:'enumerate'`、`timeRange`、`groupCount` 与 `groups[]`（每组 `key`/`label`/`count`/`hits[]`），`limit` 是每组条数上限，`offset` 翻分组。`events` 模式返回 `mode:'events'`、`hits[]`（`date`/`eventAt`/`what`/`participants`/`mentions`/`where`/`eventType`/`ownerKind`/`ownerId`/`source`），`total` 为命中事件数；传 `hydrate:true` 时每条再带 `text`（owner 原文）与 `hydrated`。文本不再按 400 字硬截；`ranked` 分页用 `offset`，`truncated` 表示当前页之后还有候选。命中排序会给近期笔记很小的时间加权，并把带旧产品版本号的结论标记为 `staleVersion`、轻微降权；旧结论仍可检索，但不会盖过当前版本。时间加权依据的是 `event_at`（未知时才看 `ts`），所以三年前的旧事不会被当成陈旧的今天。
+返回：`total`、`returned`、`offset`、`truncated`、`scope`、`problemKey`、`mode`、`hits[]`（含完整的 `text`、`snippet`、`matchedTerms`、`score`、`why`、`recencyBoost`、可选 `staleVersion`，以及 kind/id/scope/contested/solutionStatus）。`ranked` 命中还会带 `eventAt`（真实事件日）、`anchorAt`（相对时间的说话日锚点）、`resolvedAt`（折算后的事件日）、`participants`、`eventWhat`、`eventType`（4.9.0 起，事件层有该行时）。`enumerate` 模式返回 `mode:'enumerate'`、`timeRange`、`groupCount` 与 `groups[]`（每组 `key`/`label`/`count`/`hits[]`），`limit` 是每组条数上限，`offset` 翻分组。`events` 模式返回 `mode:'events'`、`hits[]`（`date`/`eventAt`/`anchorAt`/`resolvedAt`/`what`/`participants`/`mentions`/`where`/`eventType`/`ownerKind`/`ownerId`/`source`），`total` 为命中事件数；`date` 与 `eventAt` 都优先返回 `resolved_at`，没有折算值时才退回锚点。传 `hydrate:true` 时每条再带 `text`（owner 原文）与 `hydrated`。文本不再按 400 字硬截；`ranked` 分页用 `offset`，`truncated` 表示当前页之后还有候选。命中排序会给近期笔记很小的时间加权，并把带旧产品版本号的结论标记为 `staleVersion`、轻微降权；旧结论仍可检索，但不会盖过当前版本。时间加权依据的是 `COALESCE(resolved_at, when_at, ts)`，所以三年前的旧事不会被当成陈旧的今天。
 
 ### 5.5 memory_solution_report
 参数：

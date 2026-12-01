@@ -2,14 +2,26 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
-## [未发布]
+## [4.9.1] — 2026-12-01
+
+### 修复
+- **评测答案预算被二次截断（P0）**：`bench/locomo-qa.mjs` 的四个 `llmAnswer*` 在拿到检索结果后又 `hits.slice(0, K)`，C 臂 `retrieve()` 返回 22 条、真正进 prompt 只有 10 条；B/C 不是同预算对比。新增 `capAnswerHits(hits, limit)`，`--answer-k` 默认 `0` 表示使用检索返回的全部候选；每条记录和报告新增 `promptHitCount` / `promptEventHits` / `answerK`，可直接核对“检索了多少 / 喂给模型多少”。
+- **中文事件抽取**：`parseEventAt` / `inferEventAt` 支持 `2023年5月8日`、`2023年5月8号`；`RELATIVE` 支持 `前天/昨天/今天/明天/后天`、`上周/下周`、`上个月/下个月`、`去年/今年`、`N天前/N周前/N个月前/N年前` 等；中文人名改为线索驱动（`和/跟/与/叫/是/找/给/帮/让/被` 后的 2–3 个汉字、句首“姓氏+动词”），过滤常见地名/时间词；英文句首动词不再进 `mentions`。
+- **参与人合并与类型优先级**：`participants` 是“说话人 + 明确提及的人”，`speaker` 保留第一说话人；`ACHIEVEMENT` 排在 `STATE_CHANGE` 前，`got a promotion` 归为 `achievement`；最短文本阈值 8 → 5，短中文事件可进入抽取。
+- **参与人过滤改为整名精确匹配**：`searchEvents()` 不再 `LIKE %name%`，改用 `json_each(events.participants/mentions) WHERE value = ?` 加 `speaker = ?`；`ranked` 软过滤同步精确匹配，`Ann` 不再命中 `Anna`，正文拉丁名兜底使用词边界。
+- **候选池先按相关度截断**：原逻辑先按日期 `LIMIT pool` 再在 JS 打分，2,000 条事件时最老的相关事件会先被丢掉；现在 SQL 先算 term score，再 `ORDER BY score DESC, COALESCE(resolved_at, when_at, ts) DESC, id DESC LIMIT pool`。新增“默认 2,000 行池仍能找到最老匹配事件”回归。
+- **`events` 裸时间窗**：`events` 模式下 query / participants / eventTypes 都为空、只给 `timeRange` 时不再直接返回 0。
+- **相对事件日期 schema 23**：新增 `events.resolved_at`，`when_at` 保留锚点、`resolved_at` 存折算后的真实事件日；`date`/`eventAt` 优先返回真实事件日，`anchorAt` 保留锚点，`resolvedAt` 单独暴露；时间窗和排序统一用 `COALESCE(resolved_at, when_at, ts)`；`ensureEventResolvedAt()` 负责加列、建索引、回填。`SCHEMA_VERSION` 22 → 23。
 
 ### 新增
-- **事件命中回填原文**：`memory_search(mode="events", hydrate=true)` 在事件元组之外带回 owner note/chunk 的原始 `text`，并标记 `hydrated: true`；不开启时行为不变。事件层只负责定位，答案需要的原话、顺序和数量仍从原文读。
+- **事件命中回填原文**：`memory_search(mode="events", hydrate=true)` 在事件元组之外带回 owner note/chunk 的原始 `text`，并标记 `hydrated: true`；不开启时行为不变。
 - **基准 `--hydrate-events`**：`bench/locomo-qa.mjs` 在 `events+ranked` 臂上回填事件原文，并按 owner 身份与 ranked 命中去重后用 ranked 补足预算；报告新增 `hydrateEvents`、`eventHits`、`hydratedEventHits`。
 
 ### 测试
-- 测试 **628/628**；新增 1 条事件回填用例（`test/event-index.test.mjs`）。
+- 测试 **637/637**；新增事件整名匹配、裸 `timeRange`、候选池 2,000 行、中文日期/相对时间、`resolved_at` 时间窗、v22→v23 迁移回填、`capAnswerHits` 等回归。
+
+### 说明
+- 4.9.0 的 C 臂 0.5670 是“事件 22 条命中、实际只喂 10 条”的成绩，不能当作 22 条预算下的结果；修正后必须重跑 C/D 才能比较。本轮未重跑 321×3 LLM 评测（端点无 key），不宣称准确率提升。
 
 ## [4.9.0] — 2026-11-30
 

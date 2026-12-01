@@ -80,6 +80,24 @@ test('timeRange implies enumerate; mode=ranked still filters by event time', asy
   }
 });
 
+test('Chinese eventAt and Chinese timeRange dates are accepted', async () => {
+  const app = await boot({ semantic: false });
+  try {
+    const note = await call(app, 'memory_write', {
+      kind: 'note', text: '去看了樱花，天气很好', eventAt: '2023年5月8日', scope: 'global',
+    });
+    const may = await call(app, 'memory_search', {
+      mode: 'enumerate',
+      timeRange: { from: '2023年5月1日', to: '2023年5月31日' },
+      scope: 'global',
+    });
+    assert.equal(may.total, 1);
+    assert.equal(may.groups[0].hits[0].id, note.id);
+  } finally {
+    await app.close?.();
+  }
+});
+
 test('a date inside the text is used when the host supplies no eventAt', async () => {
   const app = await boot({ semantic: false });
   try {

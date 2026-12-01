@@ -2,11 +2,11 @@
 
 | 项 | 值 |
 |---|---|
-| 文档版本 | 4.9.0 |
-| 插件版本 | 4.9.0 |
+| 文档版本 | 4.9.1 |
+| 插件版本 | 4.9.1 |
 | 状态 | 已评审（本文为开发与验收的**唯一依据**） |
 | 目标平台 | DSH 0.2.2-rc.3 原生插件（Desktop，Windows 11，Node 22.23.2，`engines >=22.13`）；MCP / HTTP / OpenAPI / CLI 宿主通用 |
-| 最后更新 | 2026-11-30 |
+| 最后更新 | 2026-12-01 |
 | 变更规则 | 任何行为变更必须先改本文并升版本，再改代码 |
 
 **写作原则**：本规格只声明两类内容——① 已实现且被测试覆盖的行为；② 明确标注为「未实现」并有对应 FR 编号的需求。禁止把计划写成现状。
@@ -86,7 +86,7 @@
 | FR-46 | 开源发布与公共验证 | OSI 许可证 AGPL-3.0-only + 商业例外；贡献/安全/行为准则/治理文件；`npm run demo` 隔离演示；`npm run qa` 跑黄金集与 120 例质量套件；`verify:release` 与 `setup --require-release` 共用发布验签逻辑 | ✅ 已实现（4.0.1；`LICENSE`、`LICENSING.md`、`scripts/demo.mjs`、`scripts/qa.mjs`、`docs/QUICKSTART.md`） |
 | FR-47 | 项目代码索引 | 任意项目一条命令建立可增量重建的模块/符号/API/依赖索引；索引是派生缓存，源码始终权威；查询返回 `sourceRef`、行号、`sha`、`stale`；与 note/fact 的决策/历史/坑合并；不存源码正文 | ✅ 已实现（4.6.0，schema 20，ADR-032） |
 | FR-48 | HTTP 信任边界与工具作用域 | 所有 HTTP 路由先校验 loopback，再拒绝缺失或伪造 Host；只读 `/omni-memory/*` 与面板同规则，403 返回 `error`；`/export` 只接受 GET；HTTP `/tool` 省略 `scope` 时继承服务启动的项目/会话层，显式 `scope` 优先；`project_search` 的 `limit` 限定为 1..80 的整数；跨 scope 审计失败写 stderr；`OMNI_TEST_*` 钩子仅在 `OMNI_TEST_MODE=1` 且处于 Node 测试运行器时生效 | ✅ 已实现（4.6.1/4.6.2；`hosts/shared/http-guard.mjs`、`lib/read-routes.mjs`、`lib/project-index.mjs`） |
-| FR-49 | 事件索引与结构化时间检索 | 每条 note/chunk 写入时派生一条事件元组（参与人、被提及人、what、when_at、when_text、地点、类型、置信度），抽取不调模型；`memory_search(mode="events")` 支持 `participants`/`eventTypes`/`timeRange` 过滤并返回真实日期；`ranked` 命中附 `eventAt`/`participants`；事件表可删可重建，`npm run memory:events` 回填存量；相对时间保留原话不覆盖锚点 | ✅ 已实现（4.9.0，schema 22；`lib/event-extract.mjs`、`lib/event-index.mjs`；实测见 `docs/experiment-event-index-2026-11-30.md`） |
+| FR-49 | 事件索引与结构化时间检索 | 每条 note/chunk 写入时派生一条事件元组（参与人、被提及人、what、when_at、when_text、地点、类型、置信度），抽取不调模型；`memory_search(mode="events")` 支持 `participants`/`eventTypes`/`timeRange` 过滤并返回真实日期；`ranked` 命中附 `eventAt`/`anchorAt`/`resolvedAt`/`participants`；参与人与提及按整名精确匹配；相对时间保留锚点并折算 `resolved_at`；中文日期/相对时间可解析；事件池先按相关度排序再截断；事件表可删可重建，`npm run memory:events` 回填存量 | ✅ 已实现（4.9.1，schema 23；`lib/event-extract.mjs`、`lib/event-index.mjs`；实测见 `docs/EVENT-OPTIMIZATION-4.9.1-2026-12-01.md`） |
 
 ### 1.2 非功能需求
 
@@ -101,9 +101,9 @@
 | NFR-07 | 失败隔离 | 任一子系统（FTS/路由/注入）失效不得导致会话不可用 | 满足（全部 try/catch + 可选降级） |
 | NFR-08 | 隐私 | 所有数据仅存本机 `$DSH_HOME/memory/omni.db`；HTTP 仅 loopback，且浏览器跨站写请求被 Origin 校验拦截；默认不上传 | 部分满足：数据库未加密，loopback HTTP 仍依赖本机进程边界，未做进程级鉴权（ADR-017）。内置本地语义在进程内推理，不联网；显式配置 `OMNI_EMBED_URL`/远程 `OMNI_EMBED_PROVIDER` 会外发嵌入文本，配置 `OMNI_RERANK_*` 会外发查询与候选正文，均需用户自行选择可信端点 |
 | NFR-09 | 可卸载 | 卸载插件后不残留运行中的监听；数据文件保留由用户决定 | 满足（3.11.8 起提供 `install-launcher.mjs` / `uninstall-launcher.mjs`，卸载任务与监听，默认保留数据） |
-| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 627/627（100%，TAP 真值门） |
+| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 637/637（100%，TAP 真值门） |
 | NFR-11 | 界面本地化 | 中英词典注册，切换语言无需重载插件 | 已实现（词典 + 订阅重渲染） |
-| NFR-12 | 多进程并发 | 同机 N 个宿主进程共用一个库，同时读写不丢数据、不报锁错 | 627 个用例含 6 进程并发用例；写入等待上限 5s（ADR-028） |
+| NFR-12 | 多进程并发 | 同机 N 个宿主进程共用一个库，同时读写不丢数据、不报锁错 | 637 个用例含 6 进程并发用例；写入等待上限 5s（ADR-028） |
 
 ### 1.3 约束
 
@@ -697,7 +697,7 @@ score = 0.6 × 文本分 + 0.2 × 权重分 + 0.2 × 时效分 + 经验状态分
 | FR-46 | `test/open-source.test.mjs`、`test/verify-release.test.mjs` | AGPL/治理文件存在、setup 默认 fail-closed 验签、demo/qa 入口、发布清单签名与篡改拒绝 |
 | FR-47 | `test/project-index.test.mjs`、`test/tools.test.mjs`、`test/api.test.mjs` | 五表 schema、JS/TS/OpenAPI/GraphQL/generic/ctags、增量/删除/sha 漂移、search/context/impact、monorepo、1,000 文件性能 |
 | FR-48 | `test/http-security.test.mjs`、`test/http-lifecycle.test.mjs`、`test/remediation-4.6.1.test.mjs`、`test/check-test-results`（脚本）、`test/project-index.test.mjs`、`test/daily-sync-cli.test.mjs` | 伪造/缺失 Host 读 `/export`/`/search`/`/status` 403、POST `/export` 405、HTTP `/tool` 写项目层且默认搜索可见、显式 global 不可见、负数/超大/非数 limit 钳制、审计失败告警、测试钩子二道门、TAP 真值门 |
-| FR-49 | `test/event-index.test.mjs`、`test/event-time.test.mjs` | schema 22 建表、写入即派生事件、参与人/类型过滤、`ranked` 命中回传 `eventAt`/`participants`、相对时间保真与显式位移、删除后回填重建 |
+| FR-49 | `test/event-index.test.mjs`、`test/event-time.test.mjs` | schema 23 建表与 `resolved_at` 回填、写入即派生事件、参与人/类型过滤、整名精确匹配、`ranked` 命中回传 `eventAt`/`anchorAt`/`resolvedAt`/`participants`、裸 `timeRange`、相对时间保真与显式位移、中文日期/相对时间、候选池相关度优先、删除后回填重建 |
 | FR-38 | `test/ingest.test.mjs`、`test/capture-rules.test.mjs` | ingest 候选、接受/拒绝、隔离、去重、hook 解析 |
 | FR-39 | `test/consolidation.test.mjs` | dry-run、apply、supersede、来源链、scope 隔离 |
 | FR-40 | `test/rerank.test.mjs`、`test/prompt.test.mjs` | rerank 开关、远程评分顺序、分层画像预算 |

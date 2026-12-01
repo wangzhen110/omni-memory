@@ -240,6 +240,18 @@ function spans(text, re) {
 }
 
 /**
+ * Answer-layer budget. Retrieval decides how many candidates an arm is allowed
+ * to surface; the answer layer must not silently re-apply the ranked-arm K to an
+ * event arm that was explicitly given a larger budget. `limit=0` means "use
+ * everything retrieval returned".
+ */
+export function capAnswerHits(hits, limit = 0) {
+  if (!Array.isArray(hits)) return [];
+  const n = Math.max(0, Math.floor(Number(limit) || 0));
+  return n > 0 ? hits.slice(0, n) : hits.slice();
+}
+
+/**
  * Deterministic baseline: answer with a short span of the retrieved context.
  * Question type decides what counts as an answer — dates for "when", numbers
  * for "how many", otherwise the sentence that covers the most content words.

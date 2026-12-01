@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { DEFAULT_DATA, allQuestions, extractiveAnswer, isRetryableStatus, parseSubQueries, pickFinalAnswer, readDataset, searchPaged, ruleJudge, subsetQuestions, tokenF1, withRetry } from '../bench/locomo-lib.mjs';
+import { DEFAULT_DATA, allQuestions, capAnswerHits, extractiveAnswer, isRetryableStatus, parseSubQueries, pickFinalAnswer, readDataset, searchPaged, ruleJudge, subsetQuestions, tokenF1, withRetry } from '../bench/locomo-lib.mjs';
 
 // The corpus is gitignored (2.8 MB, fetched with `node bench/fetch-public.mjs`),
 // so a fresh clone must skip the sampling tests instead of failing to load.
@@ -26,6 +26,14 @@ test('subsetQuestions keeps every category represented', needData, () => {
   const subset = subsetQuestions(rows, { size: 120, seed: 42 });
   const allCategories = new Set(rows.map(row => row.category));
   assert.deepEqual(new Set(subset.map(row => row.category)), allCategories);
+});
+
+test('capAnswerHits keeps the full event budget unless explicitly capped', () => {
+  const hits = Array.from({ length: 22 }, (_, i) => ({ kind: 'event', id: i, text: `event ${i}` }));
+  assert.equal(capAnswerHits(hits, 0).length, 22);
+  assert.equal(capAnswerHits(hits, 10).length, 10);
+  assert.equal(capAnswerHits(hits, 0)[0].id, 0);
+  assert.equal(capAnswerHits(null, 0).length, 0);
 });
 
 test('extractiveAnswer prefers a date for "when" questions', () => {

@@ -25,7 +25,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { boot } from '../test/helpers.mjs';
 import { inferEventAt } from '../lib/time-range.mjs';
-import { DEFAULT_DATA, allQuestions, datasetSha256, extractiveAnswer, isRetryableStatus, parseSubQueries, pickFinalAnswer, readDataset, ruleJudge, searchPaged, subsetQuestions, tokenF1, withRetry, writeCorpus } from './locomo-lib.mjs';
+import { DEFAULT_DATA, allQuestions, capAnswerHits, datasetSha256, extractiveAnswer, isRetryableStatus, parseSubQueries, pickFinalAnswer, readDataset, ruleJudge, searchPaged, subsetQuestions, tokenF1, withRetry, writeCorpus } from './locomo-lib.mjs';
 
 function option(name, fallback) {
   const index = process.argv.indexOf(name);
@@ -36,6 +36,10 @@ const dataPath = path.resolve(option('--data', DEFAULT_DATA));
 const limit = Math.max(0, Number(option('--limit', 500)));
 const seed = Number(option('--seed', 42));
 const K = Math.max(1, Number(option('--k', 10)));
+// Independent answer-layer cap. 0 (default) means "feed everything retrieval
+// returned"; set a positive value only when intentionally comparing unequal
+// context budgets.
+const answerK = Math.max(0, Number(option('--answer-k', 0)));
 const generator = option('--generator', 'extractive');
 const judge = option('--judge', 'rule');
 const outPath = option('--out', '');
@@ -120,7 +124,7 @@ async function llmComplete(model, messages, { temperature = 0 } = {}) {
 }
 
 async function llmAnswer(question, hits) {
-  const memories = hits.slice(0, K).map((hit, index) => {
+  const memories = hits.map((hit, index) => {
     const source = hit.source ? `[${hit.source}]` : '';
     return `${index + 1}. ${hit._date ? `<t:${hit._date}> ` : ''}${source} ${String(hit.text ?? hit.snippet ?? '').replace(/\s+/g, ' ').slice(0, snippetChars)}`;
   }).join('\n');
@@ -138,7 +142,7 @@ async function llmAnswer(question, hits) {
  * answer on its own final line so extraction stays deterministic.
  */
 async function llmAnswerV2(question, hits) {
-  const memories = hits.slice(0, K).map((hit, index) => {
+  const memories = hits.map((hit, index) => {
     const source = hit.source ? `[${hit.source}]` : '';
     return `${index + 1}. ${hit._date ? `<t:${hit._date}> ` : ''}${source} ${String(hit.text ?? hit.snippet ?? '').replace(/\s+/g, ' ').slice(0, snippetChars)}`;
   }).join('\n');
@@ -194,7 +198,7 @@ async function llmDecompose(question) {
  * model returns only the subset it happened to read. v3 makes the union explicit.
  */
 async function llmAnswerV3(question, hits) {
-  const memories = hits.slice(0, K).map((hit, index) => {
+  const memories = hits.map((hit, index) => {
     const source = hit.source ? `[${hit.source}]` : '';
     return `${index + 1}. ${hit._date ? `<t:${hit._date}> ` : ''}${source} ${String(hit.text ?? hit.snippet ?? '').replace(/\s+/g, ' ').slice(0, snippetChars)}`;
   }).join('\n');
@@ -224,7 +228,7 @@ async function llmAnswerV3(question, hits) {
  * the model selects evidence, the tag supplies the value.
  */
 async function llmAnswerV4(question, hits) {
-  const memories = hits.slice(0, K).map((hit, index) => {
+  const memories = hits.map((hit, index) => {
     const source = hit.source ? `[${hit.source}]` : '';
     return `${index + 1}. ${hit._date ? `<t:${hit._date}> ` : ''}${source} ${String(hit.text ?? hit.snippet ?? '').replace(/\s+/g, ' ').slice(0, snippetChars)}`;
   }).join('\n');
@@ -461,7 +465,8 @@ async function answerQuestion(index, item) {
   }
   const hitSources = hits.map(hit => String(hit.source));
   const evidenceFound = new Set(hitSources.filter(source => item.sources.includes(source)));
-  const answer = generator === 'llm' ? await (promptVersion === 'v4' ? llmAnswerV4 : promptVersion === 'v3' ? llmAnswerV3 : promptVersion === 'v2' ? llmAnswerV2 : llmAnswer)(item.question, hits) : extractiveAnswer(item.question, hits, K);
+  const answerHits = capAnswerHits(hits, answerK);
+  const answer = generator === 'llm' ? await (promptVersion === 'v4' ? llmAnswerV4 : promptVersion === 'v3' ? llmAnswerV3 : promptVersion === 'v2' ? llmAnswerV2 : llmAnswer)(item.question, answerHits) : extractiveAnswer(item.question, answerHits, answerHits.length);
   const scored = !item.adversarial;
   let verdict = { correct: false, contained: false, f1: 0 };
   if (scored) verdict = judge === 'llm' ? await llmJudge(answer, item.answer) : ruleJudge(answer, item.answer);
@@ -480,7 +485,9 @@ async function answerQuestion(index, item) {
     hits: hitSources,
     evidenceRecall: Number((evidenceFound.size / item.sources.length).toFixed(4)),
     hitCount: hits.length,
+    promptHitCount: answerHits.length,
     eventHits: hits.filter(hit => hit.kind === 'event').length,
+    promptEventHits: answerHits.filter(hit => hit.kind === 'event').length,
     hydratedEventHits: hits.filter(hit => hit.kind === 'event' && hit.hydrated).length,
     ...(time ? { time } : {}),
     subQueries,
@@ -539,6 +546,7 @@ const report = {
   contextWindow,
   expand: true,
   k: K,
+  answerK,
   concurrency,
   eventArm,
   eventK,
@@ -558,7 +566,9 @@ const report = {
     tokenF1: mean('f1'),
     evidenceRecall: mean('evidenceRecall'),
     hitCount: mean('hitCount'),
+    promptHitCount: mean('promptHitCount'),
     eventHits: mean('eventHits'),
+    promptEventHits: mean('promptEventHits'),
     hydratedEventHits: mean('hydratedEventHits'),
   },
   excluded: {

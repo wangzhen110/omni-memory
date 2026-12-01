@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // © 2026 wangzhen110 · https://github.com/wangzhen110/omni-memory
 import assert from 'node:assert/strict';
+import path from 'node:path';
 import test from 'node:test';
+import { DatabaseSync } from 'node:sqlite';
 import { boot } from './helpers.mjs';
 import { extractEvent, resolveRelativeDate } from '../lib/event-extract.mjs';
-import { backfillEvents, eventStats, openStore, SCHEMA_VERSION } from '../lib/store.mjs';
+import { backfillEvents, closeStore, eventStats, openStore, SCHEMA_VERSION, searchEvents } from '../lib/store.mjs';
 
 const call = async (app, name, args) => {
   const envelope = await app.call(name, args);
@@ -17,7 +19,8 @@ test('extractEvent reads the tuple out of a transcript turn', () => {
   const event = extractEvent(TRANSCRIPT, { eventAt: null });
   assert.ok(event);
   assert.equal(event.speaker, 'Caroline');
-  assert.deepEqual(event.participants, ['Caroline']);
+  assert.deepEqual(event.participants, ['Caroline', 'Jon']);
+  assert.deepEqual(event.mentions, ['Jon']);
   assert.ok(event.mentions.includes('Jon'));
   assert.equal(new Date(event.whenAt).toISOString().slice(0, 10), '2023-07-09');
   assert.equal(event.whenKind, 'relative');
@@ -30,6 +33,29 @@ test('extractEvent reads the tuple out of a transcript turn', () => {
   assert.ok(event.confidence >= 0.7);
 });
 
+test('Chinese dates, relative time and cued names become an event tuple', () => {
+  const anchored = extractEvent('2023年5月8日和张三去北京开会', { eventAt: Date.UTC(2023, 4, 9) });
+  assert.equal(anchored.whenKind, 'absolute');
+  assert.equal(anchored.whenText, '2023年5月8日');
+  assert.equal(new Date(anchored.whenAt).toISOString().slice(0, 10), '2023-05-08');
+  assert.ok(anchored.participants.includes('张三'));
+
+  const relative = extractEvent('昨天和李四一起吃饭', { eventAt: Date.UTC(2023, 4, 9) });
+  assert.equal(relative.whenKind, 'relative');
+  assert.equal(relative.whenText, '昨天');
+  assert.equal(new Date(resolveRelativeDate(relative.whenAt, relative.whenText)).toISOString().slice(0, 10), '2023-05-08');
+  assert.ok(relative.participants.includes('李四'));
+
+  const today = extractEvent('今天和小王去公园', { eventAt: Date.UTC(2023, 4, 9) });
+  assert.equal(today.whenText, '今天');
+  assert.ok(today.participants.includes('小王'));
+});
+
+test('achievement wins over the generic "got" state-change verb', () => {
+  const event = extractEvent('Caroline: I got a promotion yesterday.', { eventAt: Date.UTC(2023, 6, 9) });
+  assert.equal(event.type, 'achievement');
+});
+
 test('unknown date stays unknown instead of borrowing the write clock', () => {
   const event = extractEvent('中午吃了牛肉面，加了两份牛肉，味道不错');
   assert.equal(event.whenAt, null);
@@ -37,10 +63,10 @@ test('unknown date stays unknown instead of borrowing the write clock', () => {
   assert.equal(event.type, 'action');
 });
 
-test('schema 22 creates the events table and writes one tuple per note', async () => {
+test('schema 23 creates the events table and writes one tuple per note', async () => {
   const app = await boot({ semantic: false });
   try {
-    assert.equal(SCHEMA_VERSION, 22);
+    assert.equal(SCHEMA_VERSION, 23);
     const note = await call(app, 'memory_write', {
       kind: 'note', scope: 'global', text: TRANSCRIPT, source: 'locomo:conv-26:D1:3',
     });
@@ -53,11 +79,57 @@ test('schema 22 creates the events table and writes one tuple per note', async (
     const found = await call(app, 'memory_search', { mode: 'events', query: 'learning marketing', scope: 'global' });
     assert.equal(found.mode, 'events');
     assert.equal(found.hits.length, 1);
-    assert.equal(found.hits[0].date, '2023-07-09');
+    assert.equal(found.hits[0].date, '2023-07-08');
+    assert.equal(new Date(found.hits[0].anchorAt).toISOString().slice(0, 10), '2023-07-09');
+    assert.equal(found.hits[0].resolvedAt != null, true);
     assert.equal(found.hits[0].ownerId, note.id);
     assert.ok(found.hits[0].what.includes('learning marketing'));
+
+    // "yesterday" is resolved relative to the 9 July anchor: the event window
+    // must find it on 8 July and not on the anchor day.
+    const previousDay = await call(app, 'memory_search', {
+      mode: 'events', timeRange: { from: '2023-07-08', to: '2023-07-08' }, scope: 'global',
+    });
+    assert.equal(previousDay.total, 1);
+    assert.equal(previousDay.hits[0].date, '2023-07-08');
+    const anchorDay = await call(app, 'memory_search', {
+      mode: 'events', timeRange: { from: '2023-07-09', to: '2023-07-09' }, scope: 'global',
+    });
+    assert.equal(anchorDay.total, 0);
   } finally {
     await app.close?.();
+  }
+});
+
+test('schema 23 migrates a v22 events table and backfills relative rows', async () => {
+  const app = await boot({ semantic: false });
+  try {
+    await call(app, 'memory_write', {
+      kind: 'note', scope: 'global', text: TRANSCRIPT, source: 'locomo:conv-26:D1:3',
+    });
+    const before = openStore();
+    const original = before.db.prepare('SELECT when_at, when_text, resolved_at FROM events LIMIT 1').get();
+    assert.ok(original);
+    assert.ok(original.resolved_at != null, 'fresh schema 23 writes resolved_at');
+    closeStore();
+
+    const dbPath = path.join(app.home, 'memory', 'omni.db');
+    const raw = new DatabaseSync(dbPath);
+    raw.exec('DROP INDEX IF EXISTS events_resolved');
+    raw.exec('ALTER TABLE events DROP COLUMN resolved_at');
+    raw.prepare("UPDATE meta SET value = '22' WHERE key = 'schema_version'").run();
+    raw.close();
+
+    const reopened = openStore();
+    const columns = reopened.db.prepare('PRAGMA table_info(events)').all();
+    assert.ok(columns.some(column => column.name === 'resolved_at'), 'v23 adds resolved_at');
+    const migrated = reopened.db.prepare('SELECT when_at, when_text, resolved_at FROM events LIMIT 1').get();
+    assert.ok(migrated.resolved_at != null, 'v23 backfills relative rows');
+    const expected = resolveRelativeDate(Number(migrated.when_at), migrated.when_text);
+    assert.equal(Number(migrated.resolved_at), Number(expected));
+    assert.equal(SCHEMA_VERSION, 23);
+  } finally {
+    closeStore();
   }
 });
 
@@ -99,7 +171,7 @@ test('participant facet also narrows ranked hits, and eventAt rides along', asyn
     const hit = await call(app, 'memory_search', { query: 'moved to Berlin', participants: ['Melanie'], scope: 'global' });
     assert.equal(hit.hits.length, 1);
     assert.equal(new Date(hit.hits[0].eventAt).toISOString().slice(0, 10), '2023-05-09');
-    assert.deepEqual(hit.hits[0].participants, ['Melanie']);
+    assert.deepEqual(hit.hits[0].participants, ['Melanie', 'Caroline']);
   } finally {
     await app.close?.();
   }
@@ -118,6 +190,89 @@ test('hydrate returns the original wording behind an event hit', async () => {
     assert.equal(hydrated.hits[0].text, original);
     assert.equal(hydrated.hits[0].hydrated, true);
     assert.equal(hydrated.hits[0].ownerKind, 'note');
+  } finally {
+    await app.close?.();
+  }
+});
+
+test('participant facet is whole-name, so Ann does not match Anna', async () => {
+  const app = await boot({ semantic: false });
+  try {
+    await call(app, 'memory_write', {
+      kind: 'note', scope: 'global', text: 'Ann: I moved to Berlin.', source: 'locomo:conv-ann:D1:1',
+    });
+    await call(app, 'memory_write', {
+      kind: 'note', scope: 'global', text: 'Anna: I moved to Paris.', source: 'locomo:conv-anna:D1:1',
+    });
+    const found = await call(app, 'memory_search', {
+      mode: 'events', participants: ['Ann'], scope: 'global',
+    });
+    assert.equal(found.total, 1);
+    assert.match(found.hits[0].what, /Berlin/);
+  } finally {
+    await app.close?.();
+  }
+});
+
+test('events mode accepts a bare timeRange', async () => {
+  const app = await boot({ semantic: false });
+  try {
+    await call(app, 'memory_write', {
+      kind: 'note', scope: 'global', text: '五月去看了樱花，天气很好', eventAt: '2023-05-08',
+    });
+    const found = await call(app, 'memory_search', {
+      mode: 'events', timeRange: { from: '2023-05-01', to: '2023-05-31' }, scope: 'global',
+    });
+    assert.equal(found.total, 1);
+    assert.equal(found.hits[0].date, '2023-05-08');
+  } finally {
+    await app.close?.();
+  }
+});
+
+test('event pool ranks matching rows before the date cutoff', async () => {
+  const app = await boot({ semantic: false });
+  try {
+    await call(app, 'memory_write', {
+      kind: 'note', scope: 'global', text: 'needle in a very old note', eventAt: '2023-01-01',
+    });
+    await call(app, 'memory_write', {
+      kind: 'note', scope: 'global', text: 'new unrelated note one', eventAt: '2026-01-01',
+    });
+    await call(app, 'memory_write', {
+      kind: 'note', scope: 'global', text: 'new unrelated note two', eventAt: '2026-01-02',
+    });
+    const s = openStore();
+    const found = searchEvents(s.db, { terms: ['needle'], pool: 2 });
+    assert.equal(found.hits.length, 1);
+    assert.match(found.hits[0].what, /needle/);
+  } finally {
+    await app.close?.();
+  }
+});
+
+test('the default 2,000-row pool still finds an old matching event', async () => {
+  const app = await boot({ semantic: false });
+  try {
+    const s = openStore();
+    const insert = s.db.prepare(`
+      INSERT INTO events(ts, scope, kind, owner_id, what, when_at, when_kind, confidence)
+      VALUES (?, 'global', 'note', ?, ?, ?, 'absolute', 0.8)
+    `);
+    s.db.exec('BEGIN');
+    try {
+      insert.run(Date.UTC(2023, 0, 1), 900001, 'needle in the oldest event', Date.UTC(2023, 0, 1));
+      for (let i = 0; i < 2005; i += 1) {
+        insert.run(Date.UTC(2026, 0, 1) + i, 900002 + i, `unrelated event ${i}`, Date.UTC(2026, 0, 1) + i);
+      }
+      s.db.exec('COMMIT');
+    } catch (error) {
+      s.db.exec('ROLLBACK');
+      throw error;
+    }
+    const found = searchEvents(s.db, { terms: ['needle'] });
+    assert.equal(found.hits.length, 1);
+    assert.match(found.hits[0].what, /needle/);
   } finally {
     await app.close?.();
   }

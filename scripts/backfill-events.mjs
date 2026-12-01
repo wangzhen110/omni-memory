@@ -3,7 +3,8 @@
 // © 2026 wangzhen110 · https://github.com/wangzhen110/omni-memory
 
 /**
- * Backfill the derived event index for rows that predate schema 22.
+ * Backfill the derived event index for rows that predate schema 22, and
+ * recompute `resolved_at` for rows that predate schema 23.
  *
  *   node scripts/backfill-events.mjs            # convert everything pending
  *   node scripts/backfill-events.mjs --limit 500
