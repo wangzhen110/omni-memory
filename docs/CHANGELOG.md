@@ -2,6 +2,20 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.10] — 2026-12-02
+
+### 修复
+- **OM-16 P1 Node 22 导出合并两个旧画像键**：`snapshotStore()` 的文本快照改为单次 SELECT、每个文本列只投影一次并以 `CAST(col AS BLOB)` 读取，不再用 Node 22 已截断的 TEXT 键做二次 Map 匹配。`persona.key`、`relations.name`、`entity_aliases.alias`、`entities.name` 等含 NUL 的同前缀键在导出、恢复和源/目标库中都保留原字节与条数；空文本、SQL NULL 与整数主键保持原义。
+- **OM-17 P2 项目身份接受无效 JSON 值**：区分 JSON 解析成功与传统纯文本；JSON `null`、数组、字符串、数字、布尔值不生成项目；`key` 只接受字符串，`id` 只接受字符串或有限数字，对象/数组/`null` id 直接拒绝；合法旧纯文本标识继续支持。
+- **OM-18 P2 损坏身份文件阻断 Git 回退**：损坏 `.omni-project` 位于 Git 检出内时，项目键由 `.git` 根稳定派生，来源显示 `.git 根`，不再出现 `scope=global` 与 Git 来源并存；普通目录仍回退 global，有效父级身份优先。
+- **OM-19 P2 scope 与 cwd 同时传入时忽略请求目录**：项目键一致时以 cwd 检出校验文件，`stale` 按 B 检出计算；只传 scope 继续使用索引根；键不一致时保留显式 scope，来源明确提示不一致且不生成代码包，避免跨检出误用旧符号。
+
+### 验证
+- **定向**：`test/review-4.9.9.test.mjs` Node 22.22.2 与 Node 24.22.3 各 4/4；4.9.8 与 4.9.9 两组复核定向合计 8/8。
+- **跨版本**：Node 22→24 与 Node 24→22 双向备份恢复，persona/relations/entityAliases/entities 的 SQL `hex()`、空文本、NULL 与整数键逐列一致，`skipped=0`。
+- **全量**：Node 22.22.2 与 Node 24.22.3 各 `662/662` 通过；`npm run check` 文档一致性与产品门通过。
+- 证据：`docs/REVIEW-4.9.9-2026-12-02.md`、`docs/COMPLETION-4.9.10-2026-12-02.md`。
+
 ## [4.9.9] — 2026-12-02
 
 ### 修复

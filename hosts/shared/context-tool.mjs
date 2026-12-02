@@ -117,23 +117,53 @@ function visibleHitCount(text, hits) {
 }
 
 async function resolveScope(args, toolContext) {
-  let scope = String(args.scope ?? '').trim();
-  let source = scope ? '显式 scope' : '';
+  const explicit = String(args.scope ?? '').trim();
+  const requestedCwd = String(args.cwd ?? '').trim();
+  let scope = explicit;
+  let source = explicit ? '显式 scope' : '';
   let root = null;
-  if (!scope && String(args.cwd ?? '').trim()) {
-    const cwd = String(args.cwd).trim();
+  let mismatch = false;
+
+  if (requestedCwd) {
+    let cwdRoot = null;
     try {
-      if (existsSync(cwd) && statSync(cwd).isDirectory()) {
-        root = nearestProjectRoot(cwd, { gitFallback: true });
+      if (existsSync(requestedCwd) && statSync(requestedCwd).isDirectory()) {
+        cwdRoot = nearestProjectRoot(requestedCwd, { gitFallback: true });
       }
     } catch { /* a broken path is treated as no project identity */ }
-    if (root) {
-      const { openStore, resolveProjectKey } = await import('../../index.js');
-      scope = resolveProjectKey(openStore().db, root);
-      source = `cwd 参数（${projectRootSource(root) === 'identity-file' ? '.omni-project' : '.git 根'}）`;
-    } else {
-      scope = 'global';
-      source = 'cwd 未识别项目，回退 global';
+
+    let resolved = 'global';
+    if (cwdRoot) {
+      try {
+        const { openStore, resolveProjectKey } = await import('../../index.js');
+        resolved = resolveProjectKey(openStore().db, cwdRoot);
+      } catch { /* fall through to the explicit scope/global decision */ }
+    }
+    const cwdSource = cwdRoot
+      ? (projectRootSource(cwdRoot) === 'identity-file' ? '.omni-project' : '.git 根')
+      : '';
+
+    if (scope && scope !== 'global' && scope !== 'all' && scope !== 'project') {
+      if (resolved !== 'global' && resolved === scope) {
+        // Same project key, different checkout: use the request's root so file
+        // staleness is measured against the checkout the caller named (OM-19).
+        root = cwdRoot;
+        source = `显式 scope + cwd 参数（${cwdSource}）`;
+      } else {
+        mismatch = true;
+        source = resolved === 'global'
+          ? '显式 scope（cwd 未识别项目，未用于代码校验）'
+          : `显式 scope（cwd 指向 ${resolved}，项目键不一致，未用于代码校验）`;
+      }
+    } else if (!scope) {
+      if (resolved !== 'global') {
+        scope = resolved;
+        root = cwdRoot;
+        source = `cwd 参数（${cwdSource}）`;
+      } else {
+        scope = 'global';
+        source = 'cwd 未识别项目，回退 global';
+      }
     }
   }
   if (!scope && toolContext?.project) {
@@ -144,7 +174,7 @@ async function resolveScope(args, toolContext) {
     scope = 'global';
     source = '未识别项目，回退 global';
   }
-  return { scope, source, root };
+  return { scope, source, root, mismatch };
 }
 
 export function makeContextTool(host) {
@@ -205,7 +235,7 @@ export function makeContextTool(host) {
     async execute(args = {}, toolContext = {}) {
       const limit = Math.min(10, Math.max(1, Number.isFinite(args.limit) ? Number(args.limit) : 5));
       const query = String(args.query ?? '').trim();
-      const { scope, source: scopeSource, root: scopeRoot } = await resolveScope(args, toolContext);
+      const { scope, source: scopeSource, root: scopeRoot, mismatch: scopeMismatch } = await resolveScope(args, toolContext);
       const profileArgs = { scope };
       const persona = await run('memory_persona', { action: 'get' }, toolContext);
       const profile = await run('memory_profile', profileArgs, toolContext);
@@ -231,7 +261,7 @@ export function makeContextTool(host) {
       // The project packet's stale marks must be measured against the checkout
       // this request resolved, not the process startup directory (review OM-15).
       if (scopeRoot && scope !== 'all' && scope !== 'global') projectArgs.root = scopeRoot;
-      const project = query && scope !== 'all' && scope !== 'global'
+      const project = query && scope !== 'all' && scope !== 'global' && !scopeMismatch
         ? await run('project_context', projectArgs, toolContext)
         : null;
       const projectText = beforeNul(project?.text ?? '').trim();
