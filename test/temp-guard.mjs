@@ -1,42 +1,49 @@
 /**
- * Process-level guard for test sandboxes.
+ * Per-process test sandbox root.
  *
- * Loaded with `node --import ./test/temp-guard.mjs` by `npm test`. It snapshots
- * the Omni directories that already exist when the test process starts and
- * removes only directories created during this process. This catches tests that
- * call `mkdtempSync(tmpdir(), 'omni-...')` directly instead of going through
- * `boot()` in test/helpers.mjs.
+ * Loaded with `node --import ./test/temp-guard.mjs` by `npm test`. Every test
+ * process gets its own `omni-run-*` directory under the OS temp root and points
+ * TMP/TEMP/TMPDIR at it. All `mkdtempSync(tmpdir(), 'omni-...')` calls in that
+ * process therefore land inside a root owned by this process.
  *
- * Never deletes a directory that predates the process. Failures are ignored:
- * the pretest sweep and scripts/clean-test-temp.mjs are the backstop.
+ * The guard deletes only that root. It never scans the shared temp directory or
+ * removes another process's directory. `test/helpers.mjs` calls the registered
+ * cleanup hook after closing SQLite stores, so Windows handles are released
+ * before the recursive delete.
  */
-import { readdirSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { randomUUID } from 'node:crypto';
 
-const startedAt = Date.now();
-const preexisting = new Set();
-try {
-  for (const entry of readdirSync(tmpdir(), { withFileTypes: true })) {
-    if (entry.isDirectory() && entry.name.startsWith('omni')) preexisting.add(entry.name);
-  }
-} catch { /* temp dir unreadable; nothing to guard */ }
+export const RUN_MARKER = '.omni-test-run.json';
 
-function cleanupNewTempDirs() {
-  let entries;
-  try { entries = readdirSync(tmpdir(), { withFileTypes: true }); } catch { return; }
-  for (const entry of entries) {
-    if (!entry.isDirectory() || !entry.name.startsWith('omni') || preexisting.has(entry.name)) continue;
-    const full = path.join(tmpdir(), entry.name);
-    try {
-      const stat = statSync(full);
-      // A directory recreated under a preexisting name is also fair game only
-      // when it is clearly from this process; names are random, so this is
-      // mostly a belt-and-braces check.
-      if (stat.mtimeMs < startedAt - 2_000) continue;
-      rmSync(full, { recursive: true, force: true, maxRetries: 3, retryDelay: 50 });
-    } catch { /* a test may still hold a Windows handle; leave it to the sweeper */ }
-  }
+const originalTmp = tmpdir();
+const runRoot = mkdtempSync(path.join(originalTmp, 'omni-run-'));
+const runId = `${process.pid}-${randomUUID().slice(0, 8)}`;
+writeFileSync(
+  path.join(runRoot, RUN_MARKER),
+  JSON.stringify({ kind: 'temp-guard', pid: process.pid, runId, startedAt: Date.now() }),
+);
+process.env.TMP = runRoot;
+process.env.TEMP = runRoot;
+process.env.TMPDIR = runRoot;
+
+let cleaned = false;
+
+/** Idempotent: the first caller may fail on an open Windows handle. */
+export function cleanupRunRoot() {
+  if (cleaned) return;
+  try {
+    rmSync(runRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    cleaned = true;
+  } catch { /* leave the marked root for the next caller or the manual sweeper */ }
 }
 
-process.once('exit', cleanupNewTempDirs);
+// helpers.mjs runs its exit hook after this one, closes stores, then calls this
+// hook again. Keeping the callback on globalThis avoids importing this module
+// from bench/demo scripts that do not use the guard.
+globalThis[Symbol.for('omni.tempGuard.cleanup')] = cleanupRunRoot;
+process.once('exit', cleanupRunRoot);
+
+export { runRoot };

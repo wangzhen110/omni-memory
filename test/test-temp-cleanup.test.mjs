@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { boot } from './helpers.mjs';
-import { cleanTestTemp } from '../scripts/clean-test-temp.mjs';
+import { cleanTestTemp, RUN_MARKER } from '../scripts/clean-test-temp.mjs';
 
 test('boot cleanup closes the store and removes its sandbox', async () => {
   const booted = await boot();
@@ -15,7 +15,7 @@ test('boot cleanup closes the store and removes its sandbox', async () => {
   booted.cleanup();
 });
 
-test('clean-test-temp deletes only old matching directories when applied', async () => {
+test('clean-test-temp deletes only old owned directories by default', async () => {
   const root = mkdtempSync(path.join(tmpdir(), 'omni-clean-test-'));
   const oldDir = path.join(root, 'omni-test-old');
   const newDir = path.join(root, 'omni-test-new');
@@ -25,12 +25,17 @@ test('clean-test-temp deletes only old matching directories when applied', async
       mkdirSync(dir);
       writeFileSync(path.join(dir, 'memory.db'), 'x');
     }
+    writeFileSync(path.join(oldDir, RUN_MARKER), JSON.stringify({
+      kind: 'temp-guard', pid: 999_999, runId: 'test', startedAt: Date.now(),
+    }));
     const old = new Date(Date.now() - 2 * 60 * 60 * 1000);
     utimesSync(oldDir, old, old);
     utimesSync(otherDir, old, old);
 
     const dry = await cleanTestTemp({ root, olderThanHours: 0.5, apply: false });
     assert.equal(dry.matched, 1);
+    assert.equal(dry.owned, 1);
+    assert.equal(dry.legacyCount, 1, 'unmarked fresh sibling is preview-only, not deleted');
     assert.equal(existsSync(oldDir), true);
     assert.equal(existsSync(newDir), true);
 

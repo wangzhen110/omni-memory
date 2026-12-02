@@ -11,7 +11,13 @@ export function cleanupBootHomes() {
     try { entry.cleanup(); } catch { /* one failed cleanup must not hide the others */ }
   }
 }
-process.once('exit', cleanupBootHomes);
+process.once('exit', () => {
+  cleanupBootHomes();
+  const cleanupRunRoot = globalThis[Symbol.for('omni.tempGuard.cleanup')];
+  if (typeof cleanupRunRoot === 'function') {
+    try { cleanupRunRoot(); } catch { /* guard retries on its own exit hook */ }
+  }
+});
 
 /** The only directory memory_export/memory_import accept. */
 export function backupDirOf(app) {

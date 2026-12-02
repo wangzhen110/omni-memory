@@ -1,20 +1,22 @@
 #!/usr/bin/env node
 /**
- * Remove Omni test sandboxes from the OS temp directory.
+ * Inspect or remove Omni test sandbox roots.
  *
- * Tests create isolated homes with `mkdtempSync(tmpdir(), 'omni-...')`.
- * `test/helpers.mjs` now reaps the homes it creates at process exit, and
- * `npm test` sweeps stale leftovers before starting. This script is the manual
- * escape hatch for a machine that already accumulated tens of thousands of
- * directories.
+ * New test processes use a per-process `omni-run-*` root with a
+ * `.omni-test-run.json` marker (see test/temp-guard.mjs). This script only
+ * deletes marked roots whose owning process is no longer alive. Unmarked
+ * `omni-*` directories are legacy leftovers: they are counted in the preview but
+ * require the explicit `--include-legacy` flag before they can be deleted.
  *
- * Dry-run by default. Pass `--apply` to delete.
+ * Dry-run by default. Pass `--apply` to delete eligible directories.
  */
-import { readdirSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+
+export const RUN_MARKER = '.omni-test-run.json';
 
 function sizeOf(dir) {
   let bytes = 0;
@@ -30,17 +32,36 @@ function sizeOf(dir) {
   return bytes;
 }
 
+function readRunMarker(dir) {
+  try {
+    const marker = JSON.parse(readFileSync(path.join(dir, RUN_MARKER), 'utf8'));
+    if (marker && marker.kind === 'temp-guard' && Number.isInteger(marker.pid) && marker.pid > 0) return marker;
+  } catch { /* not a marked sandbox */ }
+  return null;
+}
+
+function processAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error?.code === 'EPERM';
+  }
+}
+
 export function parseArgs(argv = []) {
   const out = {
     root: os.tmpdir(),
     prefix: 'omni-',
     olderThanHours: 2,
     apply: false,
+    includeLegacy: false,
     concurrency: 16,
   };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === '--apply') out.apply = true;
+    else if (arg === '--include-legacy') out.includeLegacy = true;
     else if (arg === '--root') out.root = argv[++index];
     else if (arg === '--prefix') out.prefix = argv[++index];
     else if (arg === '--older-than-hours') out.olderThanHours = Number(argv[++index]);
@@ -59,31 +80,63 @@ export function parseArgs(argv = []) {
 export function listCandidates(options = {}) {
   const root = path.resolve(options.root ?? os.tmpdir());
   const prefix = options.prefix ?? 'omni-';
+  const includeLegacy = Boolean(options.includeLegacy);
   const olderThanHours = options.olderThanHours ?? 2;
   const cutoff = Date.now() - olderThanHours * 60 * 60 * 1000;
   const entries = readdirSync(root, { withFileTypes: true });
   const candidates = [];
+  const legacy = [];
+  const protectedDirs = [];
   for (const entry of entries) {
-    if (!entry.isDirectory() || !entry.name.startsWith(prefix)) continue;
+    if (!entry.name.startsWith(prefix) || entry.isSymbolicLink()) continue;
+    if (!entry.isDirectory()) continue;
     const full = path.join(root, entry.name);
     let stat;
     try { stat = statSync(full); } catch { continue; }
-    if (stat.mtimeMs > cutoff) continue;
-    candidates.push({ name: entry.name, full, bytes: sizeOf(full), mtimeMs: stat.mtimeMs });
+    const marker = readRunMarker(full);
+    if (marker) {
+      if (processAlive(marker.pid)) {
+        protectedDirs.push({ name: entry.name, full, reason: 'owner-running', pid: marker.pid });
+        continue;
+      }
+      if (stat.mtimeMs > cutoff) {
+        protectedDirs.push({ name: entry.name, full, reason: 'fresh', pid: marker.pid });
+        continue;
+      }
+      candidates.push({ name: entry.name, full, bytes: sizeOf(full), mtimeMs: stat.mtimeMs, kind: 'owned', marker });
+      continue;
+    }
+    if (!includeLegacy) {
+      legacy.push({ name: entry.name, full, bytes: sizeOf(full), mtimeMs: stat.mtimeMs });
+      continue;
+    }
+    if (stat.mtimeMs > cutoff) {
+      protectedDirs.push({ name: entry.name, full, reason: 'fresh-unmarked' });
+      continue;
+    }
+    candidates.push({ name: entry.name, full, bytes: sizeOf(full), mtimeMs: stat.mtimeMs, kind: 'legacy' });
   }
-  return { root, prefix, olderThanHours, cutoff, candidates };
+  return { root, prefix, olderThanHours, cutoff, includeLegacy, candidates, legacy, protectedDirs };
 }
 
 export async function cleanTestTemp(options = {}) {
   const started = Date.now();
-  const { root, prefix, olderThanHours, candidates } = listCandidates(options);
+  const listing = listCandidates(options);
+  const { root, prefix, olderThanHours, includeLegacy, candidates, legacy, protectedDirs } = listing;
   const bytes = candidates.reduce((total, item) => total + item.bytes, 0);
   const result = {
     root,
     prefix,
     olderThanHours,
+    includeLegacy,
     apply: Boolean(options.apply),
     matched: candidates.length,
+    owned: candidates.filter(item => item.kind === 'owned').length,
+    legacyMatched: candidates.filter(item => item.kind === 'legacy').length,
+    legacyCount: legacy.length,
+    legacyBytes: legacy.reduce((total, item) => total + item.bytes, 0),
+    protectedCount: protectedDirs.length,
+    protectedSamples: protectedDirs.slice(0, 5).map(item => ({ name: item.name, reason: item.reason })),
     bytes,
     mb: Number((bytes / 1024 / 1024).toFixed(2)),
     deleted: 0,
@@ -130,7 +183,10 @@ async function main() {
   });
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
   if (!result.apply) {
-    process.stderr.write('dry-run only; pass --apply to delete these directories\n');
+    process.stderr.write('dry-run only; pass --apply to delete eligible directories\n');
+  }
+  if (!result.includeLegacy && result.legacyCount > 0) {
+    process.stderr.write(`${result.legacyCount} unmarked legacy director(ies) listed for preview only; pass --include-legacy to delete them\n`);
   }
 }
 

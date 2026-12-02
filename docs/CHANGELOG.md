@@ -2,6 +2,18 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.13] — 2026-12-02
+
+### 修复
+- **OM-22 P1 退出守卫误删其他进程目录**：`test/temp-guard.mjs` 改为每次测试进程创建独占的 `omni-run-*` 根并写入 `.omni-test-run.json`（pid/runId/startedAt），把 `TMP`/`TEMP`/`TMPDIR` 重定向到该根；退出时只删除自己的根，不再扫描共享临时目录或做启动前后差集。
+- **OM-23 P1 预清理误选同前缀目录**：`scripts/clean-test-temp.mjs` 默认只回收“有标记且所属进程已退出”的自有沙箱；运行中的 owner 与目录 mtime 过新的候选保留；无标记 `omni-*` 仅在预览中列出，必须显式 `--include-legacy` 才可删除；符号链接不跟随。`npm test` 的 `pretest` 不再自动删历史目录。
+- **OM-24 P2 清理旧宿主关闭新宿主 SQLite**：`lib/store.mjs` 的 `closeStore(expectedHome)` 仅在当前 store 属于该 home 时关闭，`openStore()` 记录 `home`；`index.js` 的 store cleanup effect 以 `appliedHome` 限定，`A.cleanup()` 不会关闭后来的 `B`。重复清理安全；调用方传入的 `home` 仍不会被删除。
+
+### 验证
+- **定向**：`test/review-4.9.12.test.mjs` 3/3（双进程退出、标记/前缀/运行中目录选择、同进程双 boot），`test/test-temp-cleanup.test.mjs` 2/2。
+- **全量**：Node 22.22.2 与 Node 24.22.3 各 `669/669` 通过；两次全量前后 `omni*` 均为 `0`。
+- 证据：`docs/COMPLETION-4.9.13-2026-12-02.md`、`docs/REVIEW-4.9.12-2026-12-02.md`。
+
 ## [4.9.12] — 2026-12-02
 
 ### 修复
