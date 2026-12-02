@@ -112,11 +112,11 @@ test('prop: forgotten note is no longer recallable', async () => {
 //    be rejected. Guards input-validation and parameterized-SQL regressions.
 // ---------------------------------------------------------------------------
 const nasty = fc.oneof(
-  fc.string({ maxLength: 120 }),
+  fc.string({ maxLength: 120 }).map(s => s.replaceAll('\u0000', '')),
   fc.constantFrom(
     "'; DROP TABLE notes; --",
     'x ESCAPE \' AND 1=1 --',
-    '中文混排\t换行\n制表\0结束',
+    '中文混排\t换行\n制表结束',
     '  '.repeat(40),
     'a'.repeat(3900),
   ),
@@ -147,4 +147,6 @@ test('prop: arbitrary text is stored safely and invalid bounds are rejected', as
   }
   await assert.rejects(() => app.call('memory_write', { kind: 'note', text: '一条任意内容的观察记录', scope: 'all' }),
     /read-only/, 'scope=all must be rejected on write');
+  await assert.rejects(() => app.call('memory_write', { kind: 'note', text: '前缀\u0000后缀' }),
+    /NUL/, 'NUL bytes are outside the text contract and must be rejected');
 });

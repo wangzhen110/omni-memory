@@ -2,11 +2,11 @@
 
 | 项 | 值 |
 |---|---|
-| 文档版本 | 4.9.6 |
-| 插件版本 | 4.9.6 |
+| 文档版本 | 4.9.7 |
+| 插件版本 | 4.9.7 |
 | 状态 | 已评审（本文为开发与验收的**唯一依据**） |
 | 目标平台 | DSH 0.2.2-rc.3 原生插件（Desktop，Windows 11，Node 22.23.2，`engines >=22.13`）；MCP / HTTP / OpenAPI / CLI 宿主通用 |
-| 最后更新 | 2026-12-01 |
+| 最后更新 | 2026-12-02 |
 | 变更规则 | 任何行为变更必须先改本文并升版本，再改代码 |
 
 **写作原则**：本规格只声明两类内容——① 已实现且被测试覆盖的行为；② 明确标注为「未实现」并有对应 FR 编号的需求。禁止把计划写成现状。
@@ -87,6 +87,12 @@
 | FR-47 | 项目代码索引 | 任意项目一条命令建立可增量重建的模块/符号/API/依赖索引；索引是派生缓存，源码始终权威；查询返回 `sourceRef`、行号、`sha`、`stale`；与 note/fact 的决策/历史/坑合并；不存源码正文 | ✅ 已实现（4.6.0，schema 20，ADR-032） |
 | FR-48 | HTTP 信任边界与工具作用域 | 所有 HTTP 路由先校验 loopback，再拒绝缺失或伪造 Host；只读 `/omni-memory/*` 与面板同规则，403 返回 `error`；`/export` 只接受 GET；HTTP `/tool` 省略 `scope` 时继承服务启动的项目/会话层，显式 `scope` 优先；`project_search` 的 `limit` 限定为 1..80 的整数；跨 scope 审计失败写 stderr；`OMNI_TEST_*` 钩子仅在 `OMNI_TEST_MODE=1` 且处于 Node 测试运行器时生效 | ✅ 已实现（4.6.1/4.6.2；`hosts/shared/http-guard.mjs`、`lib/read-routes.mjs`、`lib/project-index.mjs`） |
 | FR-49 | 事件索引与结构化时间检索 | 每条 note/chunk 写入时派生一条事件元组（参与人、被提及人、what、when_at、when_text、地点、类型、置信度），抽取不调模型；`memory_search(mode="events")` 支持 `participants`/`eventTypes`/`timeRange` 过滤并返回真实日期；`mode="hybrid"` 先按事件定位、对 owner 原文回填、再用 `ranked` 补足预算（默认 22 条），事件摘要只作指针；`ranked` 命中附 `eventAt`/`anchorAt`/`resolvedAt`/`participants`；参与人与提及按整名精确匹配；相对时间保留锚点并折算 `resolved_at`；中文日期/相对时间可解析；中文参与人收紧为“姓氏+名字/对话说话人”，过滤字段名与英文技术词；中文无后缀城市与点/斜杠日期可抽取；中文事件类型线索可分类；事件池先按相关度排序再截断；事件表可删可重建，`npm run memory:events` 回填存量，`--rebuild` 在规则变更后重抽全部活行；hybrid 先取与 4.9.4 相同的事件优先预算成员，再按 `ranked` 排名排序；事件 owner 继承 ranked 排名、事件-only 后置，`hits` 与 `citationRank`/`citationOrder` 同序（4.9.6，见 `docs/COMPLETION-4.9.6-2026-12-01.md`） | ✅ 已实现（4.9.3，schema 23；`lib/event-extract.mjs`、`lib/event-index.mjs`、`lib/tool-definitions.mjs`；准确率见 `docs/ACCURACY-4.9.1-2026-12-01.md`；cat1/3/4 泛化见 `docs/COMPLETION-4.9.4-2026-12-01.md`；ranked-first 见 `docs/COMPLETION-4.9.6-2026-12-01.md`） |
+| FR-50 | MCP 默认项目识别与调用时切换 | MCP 启动先看 cwd 是否有 `.omni-project` / `.omni/project.json`：有则以 cwd 项目为准，指向其他项目的 `OMNI_PROJECT_DIR` 被忽略并在 stderr 记一行；cwd 无身份时才用 `OMNI_PROJECT_DIR`，再向上最多 12 层查找项目身份，最后允许 `.git` 根回退；都找不到时只开 global，不创建 `proj:<basename>#hash` 伪项目；`memory_context` 始终返回实际 `scope` 与实际 `scopeSource`，未识别时文本提示“未识别项目，回退 global”；可选 `cwd` 在调用时解析项目层，宿主切换工作区无需重启进程；`attach:false` 仍注册 `memory_context` / `memory_rules` | ✅ 已实现（4.9.7；`hosts/shared/project-root.mjs`、`hosts/shared/boot.mjs`、`hosts/mcp/bin.mjs`、`hosts/shared/context-tool.mjs`；`test/mcp.test.mjs` 覆盖无身份、A/B 切换与过期 `OMNI_PROJECT_DIR`） |
+| FR-51 | 上下文预算与命中可见性 | `memory_context` 的 `text` 总长 ≤1800 字符；先扣固定段与代码索引预算，再为命中区预留 240..640 字符（可用预算的 40%），长画像/用户设定不得挤掉命中；命中按完整条目行组装，单行超长才截断并标省略；`hits` 是实际出现在文本中的条数，`hitsFound` 是截断前召回数；至少保留第一条可用命中 | ✅ 已实现（4.9.7；`hosts/shared/context-tool.mjs`；基线 `length:1800,reportedHits:2,visibleHits:0` → `length:1237,hitsFound:2,visibleHits:2`） |
+| FR-52 | NUL 文本的应用层规则 | `memory_write` / `memory_amend` 的新文本、主题、关系、客体、来源、证据含 NUL（`\u0000`）时直接报错；`memory_ingest` 的任意宿主载荷把 NUL 替换为 `\uFFFD`，不整轮失败；历史行在画像与检索读取时按第一个 NUL 前的可见前缀处理，保证 Node 22/24 的 SQLite 驱动差异不改变输出；公开工具返回不出现 NUL 后的隐藏正文 | ✅ 已实现（4.9.7；`lib/text.mjs`、`lib/profile.mjs`、`lib/search.mjs`、`lib/tool-definitions.mjs`；`test/min-content-gate-4.6.17.test.mjs` 覆盖写拒绝与旧行读取） |
+| FR-53 | CLI 双机备份与恢复 | `omni export [--path <文件名>] [--active-only]` 复用 `memory_export`，只写 `$OMNI_HOME/memory/backups` 下的单个 `.json`，默认含墓碑与审计链；`omni import --path <文件名> [--apply]` 复用 `memory_import`，默认只预览不写库，`--apply` 才合并，重复导入按内容去重；往返保留 `scope`、`source`、问题指纹、事实有效期与墓碑状态 | ✅ 已实现（4.9.7；`hosts/cli.mjs`；`test/cli-backup-4.9.7.test.mjs` 双 home 往返） |
+| FR-54 | 产品入口中文检索门禁 | `npm run check` 在干净检出、无模型 API key、无 LoCoMo 数据集时运行 `scripts/check-product-retrieval.mjs`；样本可分发，实际调用 `memory_write` / `memory_search` / `memory_context`，覆盖同名跨项目隔离、精确 `problemKey` 置顶、事件真实日期、来源原文回填；故意错配期望证据必须非零退出 | ✅ 已实现（4.9.7；`scripts/check-product-retrieval.mjs`；`check-product` 独立入口） |
+| FR-55 | 上手文档版本与语义默认值一致 | README 与 QUICKSTART 的官方安装、验签示例统一使用 GitHub Releases 的 `<tag>`，不再写死历史版本；明确 `main` 的 `package.json` 是开发版、不是签名 Release；明确常驻 MCP/HTTP 默认启用离线语义模型，短进程 CLI 的 `context` / `search` 默认仅词法+哈希向量，`--semantic` 或 `OMNI_CLI_SEMANTIC=1` 才启用语义 | ✅ 已实现（4.9.7；`README.md`、`docs/QUICKSTART.md`、`docs/REFERENCE.md`） |
 
 ### 1.2 非功能需求
 
@@ -101,9 +107,9 @@
 | NFR-07 | 失败隔离 | 任一子系统（FTS/路由/注入）失效不得导致会话不可用 | 满足（全部 try/catch + 可选降级） |
 | NFR-08 | 隐私 | 所有数据仅存本机 `$DSH_HOME/memory/omni.db`；HTTP 仅 loopback，且浏览器跨站写请求被 Origin 校验拦截；默认不上传 | 部分满足：数据库未加密，loopback HTTP 仍依赖本机进程边界，未做进程级鉴权（ADR-017）。内置本地语义在进程内推理，不联网；显式配置 `OMNI_EMBED_URL`/远程 `OMNI_EMBED_PROVIDER` 会外发嵌入文本，配置 `OMNI_RERANK_*` 会外发查询与候选正文，均需用户自行选择可信端点 |
 | NFR-09 | 可卸载 | 卸载插件后不残留运行中的监听；数据文件保留由用户决定 | 满足（3.11.8 起提供 `install-launcher.mjs` / `uninstall-launcher.mjs`，卸载任务与监听，默认保留数据） |
-| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 645/645（100%，TAP 真值门） |
+| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 649/649（100%，TAP 真值门） |
 | NFR-11 | 界面本地化 | 中英词典注册，切换语言无需重载插件 | 已实现（词典 + 订阅重渲染） |
-| NFR-12 | 多进程并发 | 同机 N 个宿主进程共用一个库，同时读写不丢数据、不报锁错 | 638 个用例含 6 进程并发用例；写入等待上限 5s（ADR-028） |
+| NFR-12 | 多进程并发 | 同机 N 个宿主进程共用一个库，同时读写不丢数据、不报锁错 | 全量用例含 6 进程并发用例；写入等待上限 5s（ADR-028） |
 
 ### 1.3 约束
 

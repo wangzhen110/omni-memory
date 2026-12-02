@@ -2,7 +2,7 @@
 
 > **让 AI 不再失忆的本地长期记忆底稿。** 换模型、换宿主、重启之后，记忆还在：转录留底，笔记可校验，事实会失效，星图把关系连起来。
 
-[![tests](https://img.shields.io/badge/tests-645%2F645-brightgreen)](#测试与指标)
+[![tests](https://img.shields.io/badge/tests-649%2F649-brightgreen)](#测试与指标)
 [![node](https://img.shields.io/badge/node-%3E%3D22.13-8de1ff)](#本地安装开发者)
 [![license](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
@@ -32,7 +32,9 @@ npm run serve                  # 打开 http://127.0.0.1:7788/hub
 Windows 官方安装（发布验签，安装计划任务并启动 7788，静默无黑框）：
 
 ```powershell
-git checkout v4.6.18
+# <tag> 取 GitHub Releases 页面最新的签名版本（例如历史版本 v4.6.18）
+# 当前 main 的 package.json 版本是开发版，不等于已签名 Release
+git checkout <tag>
 npm ci
 npm run setup:dry:release      # 先看计划，并验证官方 Release 签名
 npm run setup                  # 验签通过才落盘；不通过不碰正在运行的服务
@@ -79,7 +81,7 @@ npm run serve
 - **做梦校验**：离线拿转录核对笔记，发现"与原文矛盾"时**只标记为待复核**；替代需单条确认（`memory_dream_replace`），且可一键反替代
 - **记忆星图**：整屏旋臂星系，拖拽旋转/滚轮缩放/分层切换；**单击任意星点弹出记忆卡**，搜索命中会亮起脉冲光环
 - **活跃视图**：列表/搜索默认只显示活跃记忆；历史（被替代、已删除、已失效）通过面板「审计」查看并可单条**恢复**
-- **备份/导出/导入**：`memory_export` 导出可移植 JSON（含墓碑与待审候选），`memory_import` 合并导入（默认 dry-run），`memory_restore` 复活单条
+- **备份/导出/导入**：`memory_export` 导出可移植 JSON（含墓碑与待审候选），`memory_import` 合并导入（默认 dry-run），`memory_restore` 复活单条；CLI 对应 `omni export` / `omni import`，恢复默认预览，`--apply` 才落盘
 - **多客户端并发**：同一台机器上多个 AI 客户端各起一个服务进程，共用一个 `omni.db`；写入等待而不是报锁错，去重与事实失效在写锁内完成，迁移/索引重建/做梦由全机唯一的租约持有者执行（见 [ADR-028](docs/ADR/028-multi-process-concurrency.md)）
 - **隐私**：全部数据在本地 SQLite（`$OMNI_HOME/memory/omni.db`，未设置时回退 `$DSH_HOME`），HTTP 只监听 loopback；写操作只接受 POST 并校验 Origin/CSRF 头
 
@@ -129,7 +131,7 @@ node hosts/cli.mjs search "2018 面试" --mode events --participants Jon
 
 在 DSH 插件市场搜索「全息记忆 / Omni Memory」安装，重启或刷新后左栏出现「全息记忆」入口。
 
-**语义检索开箱即用**：安装包自带 `BAAI/bge-small-zh-v1.5` int8 ONNX 模型（22.8 MiB）与 ONNX Runtime WASM（14.2 MiB），进程内 CPU 推理、默认离线；不需要安装 Ollama、LM Studio，不需要拉模型，不需要 API key。首次打开库时后台回填，新写入笔记在下一批立即进入语义索引。
+**语义检索开箱即用**：安装包自带 `BAAI/bge-small-zh-v1.5` int8 ONNX 模型（22.8 MiB）与 ONNX Runtime WASM（14.2 MiB），进程内 CPU 推理、默认离线；不需要安装 Ollama、LM Studio，不需要拉模型，不需要 API key。首次打开库时后台回填，新写入笔记在下一批立即进入语义索引。常驻 MCP/HTTP 服务默认启用；短进程 CLI 的 `context` / `search` 为启动速度默认只走词法 + 哈希向量，加 `--semantic` 或 `OMNI_CLI_SEMANTIC=1` 才加载语义模型。
 
 > 项目已由 `dsh-omni-memory` 更名 `omni-memory`。旧安装请移除 `@local/dsh-memory`，再安装 `@local/omni-memory`；两者共用同一份 `omni.db`，数据不受影响。
 
@@ -137,7 +139,7 @@ node hosts/cli.mjs search "2018 面试" --mode events --participants Jon
 
 ```bash
 cd /path/to/omni-memory
-npm test          # 645 个用例，TAP 真值汇总
+npm test          # 649 个用例，TAP 真值汇总
 npm run check     # 语法、文档计数与模型资产完整性校验
 npm run verify    # npm test + npm run check，发布前真值门
 ```
@@ -146,7 +148,7 @@ npm run verify    # npm test + npm run check，发布前真值门
 
 ### 怎么知道云端更新了
 
-三个地方都能看到当前版本：HTTP 面板顶栏的 `vX.Y.Z` 角标、`GET /health` 的 `version`、`GET /omni-memory/status` 与 `/overview` 的 `version` 字段。历史版本看 [GitHub Releases](https://github.com/wangzhen110/omni-memory/releases)，每个 `vX.Y.Z` 都有对应 tag 和变更说明。
+三个地方都能看到当前版本：HTTP 面板顶栏的 `vX.Y.Z` 角标、`GET /health` 的 `version`、`GET /omni-memory/status` 与 `/overview` 的 `version` 字段。历史版本看 [GitHub Releases](https://github.com/wangzhen110/omni-memory/releases)：发布过的版本有对应 tag 和变更说明；只有 `main` 提交、没有 tag 的版本是开发版，不能当签名 Release 安装。
 
 AI 读取记忆时也会自动检查：`memory_context`、CLI `context` 和 `/omni-memory/packet` 在返回内容前检查云端 `main/package.json`；发现更高版本就在返回文本顶部提示“云端有新版，是否更新由用户决定”。成功结果缓存 30 分钟，网络失败 5 分钟后再试，Contents API 与 raw 回退共享 2.5 秒总预算，检查失败不会阻塞记忆读取。读取路径只报告，不自动执行更新，也不会重启服务。
 
@@ -163,8 +165,9 @@ node scripts/daily-sync.mjs --apply
 ### 验证发布物
 
 ```bash
-npm run verify:release -- --tag v4.6.18
-npm run verify:release -- --tag v4.6.18 --launcher ./omni-serve-7788.exe
+# <tag> 取 GitHub Releases 页面最新的签名版本
+npm run verify:release -- --tag <tag>
+npm run verify:release -- --tag <tag> --launcher ./omni-serve-7788.exe
 ```
 
 第一条会下载官方 Release 的签名清单，用内置 Ed25519 公钥验签，再比对签名 commit 上的 `package.json` 与启动器 SHA-256。第二条额外验证你从镜像或第三方渠道拿到的启动器字节。它只读，不安装、不重启、不移动 HEAD；`npm run setup` 已默认走这条发布验签路径，不再使用“同提交哈希自洽”的旧边界。完整说明见 [`docs/VERIFY-RELEASE.md`](docs/VERIFY-RELEASE.md)。
@@ -288,7 +291,7 @@ node hosts/cli.mjs context --query "当前任务"   # 给 hooks 拼上下文用
 
 ## 测试与指标
 
-- 自动化用例：**645 / 645 通过**（TAP 真值汇总，`npm run verify` 拒绝失败/取消的测试）
+- 自动化用例：**649 / 649 通过**（TAP 真值汇总，`npm run verify` 拒绝失败/取消的测试；Node 22.22.2 与 Node 24.22.3 各跑全量）
 - 检索延迟（本机复核，**3.12.1/3.12.2 数据**；Node 22.23.2；标准 bench 已改为 global scope 并断言真实命中）：10,000 行 p95 ≈ **2.4ms**；100,000 行 ≈ 2.4ms；1,000,000 行 ≈ 6.0ms；1M + 5 万向量 + 100 万 bigram ≈ **129.8ms**（固定旧边界 226.9ms；3.12.1 自适应收紧窗口/采样，3.12.2 修正为按可召回行数判定，见 ADR-020）
 - 3.11.x 发布基准（`bench/release.mjs`，隔离临时库，无向量压力，5 次中位数，DSH 后台运行）：100k 写入 **4.4–4.6ms** / `/list` 96.4–99.1ms / `/overview` 187.2–193.0ms / 检索 2.8–3.2ms / 稳态打开 10.6ms；1M 写入 **4.6ms** / `/list` 966.4–976.2ms / `/overview` 2026–2136ms / 检索 2.8–2.9ms / 稳态打开 46.5ms。高负载复跑会慢 1.1–2.3 倍，文档给区间；1M 面板全库统计超出 300ms 交互预算，检索与写入不受影响。原始值、迁移与机器信息见 [发布基准](docs/BENCH-3.11.0-2026-11-22.md)
 - 3.12.0 新增：100k 短笔记 10M 字符检索 p95 **6.9ms**；10k 长笔记 10M 字符 p95 **27.4ms**；120 条确定性质量用例 **120/120**；LoCoMo session 粒度 evidence recall@10 **0.7134**（检索层，不是官方 QA）。完整方法与边界见 [基准与质量实测](docs/BENCHMARKS.md)。

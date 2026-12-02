@@ -6,7 +6,7 @@
 - Git
 - Windows、macOS 或 Linux。Windows 的 `npm run setup` 会创建登录计划任务；其他系统用 `npm run serve` 前台运行。
 
-不需要模型、API Key、云数据库。语义检索默认使用本地哈希向量，完全离线。
+不需要模型、API Key、云数据库。常驻的 MCP/HTTP 服务默认启用随包分发的离线语义模型；短进程 CLI 的 `context` / `search` 为启动速度默认只走词法 + 哈希向量，加 `--semantic` 或设 `OMNI_CLI_SEMANTIC=1` 才加载语义模型。
 
 ## 1. 先看它做什么（不安装）
 
@@ -51,12 +51,13 @@ $env:OMNI_HOME = "D:\omni-home"; npm run serve
 ## 3. 官方安装（Windows，发布验签）
 
 ```bash
-git checkout v4.1.1
+# <tag> 取 GitHub Releases 页面最新的签名版本（当前 main 是开发版，不是 Release）
+git checkout <tag>
 npm ci
 npm run setup
 ```
 
-`setup` 会先验证 `v4.1.1` 的 Ed25519 发布清单，要求当前 HEAD 就是签名 commit、工作树没有未提交的跟踪文件，然后才安装启动器并创建计划任务。任何一步不符都会失败，不会覆盖正在运行的服务。
+`setup` 会先验证该 `<tag>` 的 Ed25519 发布清单，要求当前 HEAD 就是签名 commit、工作树没有未提交的跟踪文件，然后才安装启动器并创建计划任务。任何一步不符都会失败，不会覆盖正在运行的服务。
 
 只想看计划、不落盘：
 
@@ -77,13 +78,14 @@ npm run setup:dev
 ## 4. 验证发布物
 
 ```bash
-npm run verify:release -- --tag v4.1.1
+# <tag> 取 GitHub Releases 页面最新的签名版本
+npm run verify:release -- --tag <tag>
 ```
 
 校验 Release 清单签名、tag/version/commit，以及签名 commit 上的 `package.json` 和启动器哈希。镜像下载的 exe 可以单独比对：
 
 ```bash
-npm run verify:release -- --tag v4.1.1 --launcher ./omni-serve-7788.exe
+npm run verify:release -- --tag <tag> --launcher ./omni-serve-7788.exe
 ```
 
 ## 5. 接入 AI 宿主
@@ -95,7 +97,24 @@ npm run omni -- --help
 
 MCP 客户端把 `command` 指向 `node`，参数指向本仓库的 `hosts/mcp/bin.mjs`。HTTP 与 OpenAPI 见 [`docs/REFERENCE.md`](docs/REFERENCE.md)。
 
-## 6. 诊断与卸载
+## 6. 跨机备份与恢复
+
+备份文件只会写进 `$OMNI_HOME/memory/backups`（默认 Windows 为 `%USERPROFILE%\.dsh\memory\backups`），文件名必须是单个 `.json`，不接受绝对路径或子目录。默认导出包含墓碑、被替代笔记与已失效事实，便于在另一台机器上保留审计链；只要活跃行时加 `--active-only`。
+
+```bash
+# 机器 A：导出；输出会打印实际绝对路径
+node hosts/cli.mjs export --path work-2026-12-02.json
+
+# 机器 B：把文件复制到自己的 memory/backups 目录后先预览（不写库）
+node hosts/cli.mjs import --path work-2026-12-02.json
+
+# 确认计数无误再落盘；重复导入按内容去重
+node hosts/cli.mjs import --path work-2026-12-02.json --apply
+```
+
+导入保留原 `scope`、`source`、问题指纹、事实有效期和墓碑状态；不导入派生向量，导入后会重建。备份目录可用 `OMNI_BACKUP_DIR` 覆盖，但导出/导入仍只接受该目录下的单个文件名。
+
+## 7. 诊断与卸载
 
 ```bash
 npm run doctor
@@ -113,8 +132,8 @@ npm run uninstall:launcher
 
 **端口被占用**：`OMNI_HTTP_PORT=7799 npm run serve`。
 
-**`npm run setup` 报 release not found**：你不在发布 tag 上，或该版本还没发布。用 `git checkout v4.1.1`；开发用 `npm run setup:dev`。
+**`npm run setup` 报 release not found**：你不在发布 tag 上，或该版本还没发布。用 GitHub Releases 页面最新的 `<tag>`；开发用 `npm run setup:dev`。
 
 **Windows 计划任务查询失败**：安装器会区分“任务不存在”和“查询未知”。未知时拒绝改动，先修 `schtasks` 权限，或加 `--no-task` 只写配置。
 
-**语义检索没效果**：先跑 `npm run demo`；真实库用 `npm run doctor` 看向量索引与队列状态。默认哈希向量不依赖任何模型。
+**语义检索没效果**：先跑 `npm run demo`；真实库用 `npm run doctor` 看向量索引与队列状态。常驻 MCP/HTTP 默认会加载随包分发的离线语义模型；短进程 CLI 默认只走词法 + 哈希向量，试试 `node hosts/cli.mjs search "关键词" --semantic` 或设 `OMNI_CLI_SEMANTIC=1`。

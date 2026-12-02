@@ -18,6 +18,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hasProjectIdentity, nearestProjectRoot } from './shared/project-root.mjs';
 
 // Keep node:sqlite's ExperimentalWarning off stderr; hook runs read stderr as an error.
 process.removeAllListeners('warning');
@@ -54,7 +55,11 @@ const USAGE = `全息记忆 · omni
                记录一次真实召回反馈；这是 quality 排序的闭环信号
   omni report  --id <笔记id> --outcome success|failed|expired [--evidence <证据>]
                记录方案的真实结果；success 标 verified，failed/expired 留死路
-  omni forget  --kind note|fact|chunk --id <行id>
+  omni forget  --kind note|fact|chunk --id <行id> [--scope <层级>]
+  omni export  [--path <文件名.json>] [--active-only] [--json]
+               把可移植备份写到 $OMNI_HOME/memory/backups；默认含墓碑，便于恢复
+  omni import  --path <文件名.json> [--apply] [--json]
+               从备份目录合并导入；默认预览，不写入；--apply 才落盘
   omni scope-alias --from <旧proj键> --to <新proj键> [--apply]
                旧项目键没有 project_path 证据时，显式合并 scope；默认只预览
   omni scope-alias --list
@@ -94,7 +99,7 @@ const USAGE = `全息记忆 · omni
 `;
 
 const BOOLEAN_FLAGS = new Set([
-  'apply', 'check', 'create', 'force', 'help', 'json', 'list', 'no-extract', 'no-ctags',
+  'active-only', 'apply', 'check', 'create', 'force', 'help', 'json', 'list', 'no-extract', 'no-ctags',
   'full', 'rerank', 'semantic', 'skip-http', 'skip-task', 'stdin', 'strict', 'write',
 ]);
 
@@ -142,20 +147,6 @@ const command = (positional.shift() ?? 'help').toLowerCase();
 // then the nearest .omni-project going upward, then the checkout that owns
 // this CLI. Only fall back to the raw cwd when none of those identify a
 // project, so `omni search` does not silently land in `proj:new-chat`.
-function hasProjectIdentity(dir) {
-  return existsSync(path.join(dir, '.omni-project'))
-    || existsSync(path.join(dir, '.omni', 'project.json'));
-}
-function nearestProjectRoot(start) {
-  let dir = path.resolve(String(start ?? '').trim() || '.');
-  for (let depth = 0; depth < 12; depth += 1) {
-    if (hasProjectIdentity(dir)) return dir;
-    const parent = path.dirname(dir);
-    if (parent === dir) break;
-    dir = parent;
-  }
-  return null;
-}
 const cliRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const explicitDir = flags.dir === undefined || flags.dir === true ? '' : String(flags.dir).trim();
 const envProjectDir = String(process.env.OMNI_PROJECT_DIR ?? '').trim();
@@ -493,8 +484,52 @@ async function commandForget() {
   }
   const booted = await boot();
   try {
-    const value = await callToolSafe(booted, 'memory_forget', { kind, id });
+    const args = { kind, id };
+    if (flags.scope) args.scope = String(flags.scope);
+    const value = await callToolSafe(booted, 'memory_forget', args);
     process.stdout.write(JSON.stringify(value) + '\n');
+  } finally {
+    booted.host.dispose();
+  }
+}
+
+async function commandExport() {
+  const booted = await boot();
+  try {
+    const args = {};
+    if (flags.path && flags.path !== true) args.path = String(flags.path);
+    if (flags['active-only'] === true) args.activeOnly = true;
+    const value = await callToolSafe(booted, 'memory_export', args);
+    if (flags.json === true) {
+      process.stdout.write(JSON.stringify(value, null, 2) + '\n');
+      return;
+    }
+    process.stdout.write(`备份已写入 ${value.path}\n`);
+    process.stdout.write(`notes ${value.counts.notes} · facts ${value.counts.facts} · transcripts ${value.counts.chunks} · audit ${value.audit ? '含墓碑' : '仅活跃行'}\n`);
+  } finally {
+    booted.host.dispose();
+  }
+}
+
+async function commandImport() {
+  const file = String(flags.path ?? '').trim();
+  if (!file || file === 'true') {
+    log('需要 --path <备份文件名.json>；文件必须位于当前 OMNI_HOME 的 memory/backups 目录');
+    process.exitCode = 2;
+    return;
+  }
+  const apply = flags.apply === true;
+  const booted = await boot();
+  try {
+    const args = { path: file, dryRun: !apply };
+    const value = await callToolSafe(booted, 'memory_import', args);
+    if (flags.json === true) {
+      process.stdout.write(JSON.stringify(value, null, 2) + '\n');
+    } else {
+      const def = booted.host.tools.get('memory_import');
+      process.stdout.write(def.output.render(args, value).map(block => block.text).join('\n') + '\n');
+      if (!apply) process.stdout.write('预览未写入；确认后加 --apply。\n');
+    }
   } finally {
     booted.host.dispose();
   }
@@ -832,6 +867,12 @@ try {
     break;
   case 'forget':
     await commandForget();
+    break;
+  case 'export':
+    await commandExport();
+    break;
+  case 'import':
+    await commandImport();
     break;
   case 'scope-alias':
     await commandScopeAlias();

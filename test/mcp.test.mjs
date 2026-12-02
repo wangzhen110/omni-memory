@@ -13,7 +13,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,10 +38,13 @@ test('MCP: id:null is a request and notifications never receive a frame', async 
   assert.equal(await protocol.handle({ jsonrpc: '2.0', method: 'initialize', params: {} }), null);
 });
 
-function startServer(home) {
+function startServer(home, { cwd = root, projectDir = root } = {}) {
+  const env = { ...process.env, OMNI_HOME: home, OMNI_SESSION_ID: 'mcp-contract-test', OMNI_VERSION_CHECK_DISABLED: '1' };
+  if (projectDir === null) delete env.OMNI_PROJECT_DIR;
+  else env.OMNI_PROJECT_DIR = projectDir;
   const child = spawn(process.execPath, [entry], {
-    cwd: root,
-    env: { ...process.env, OMNI_HOME: home, OMNI_PROJECT_DIR: root, OMNI_SESSION_ID: 'mcp-contract-test', OMNI_VERSION_CHECK_DISABLED: '1' },
+    cwd,
+    env,
     stdio: ['pipe', 'pipe', 'pipe'],
   });
 
@@ -161,6 +164,108 @@ test('mcp adapter: handshake, tool listing, write, recall, error path', async t 
     await exited;
     // Windows keeps the SQLite file locked until the child really exits; retry
     // instead of failing the test on cleanup.
+    rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  }
+});
+
+test('mcp adapter: a stale OMNI_PROJECT_DIR never overrides the cwd project', async () => {
+  const home = mkdtempSync(path.join(tmpdir(), 'omni-mcp-stale-env-'));
+  const actual = path.join(home, 'actual');
+  const stale = path.join(home, 'stale');
+  for (const dir of [actual, stale]) mkdirSync(dir, { recursive: true });
+  writeFileSync(path.join(actual, '.omni-project'), JSON.stringify({ key: 'proj:actual#111111', name: 'Actual' }));
+  writeFileSync(path.join(stale, '.omni-project'), JSON.stringify({ key: 'proj:stale#222222', name: 'Stale' }));
+
+  // Codex keeps one MCP entry with a fixed OMNI_PROJECT_DIR; when the same
+  // entry is reused from another project, cwd is the real identity.
+  const { child, request, notify } = startServer(home, { cwd: actual, projectDir: stale });
+  try {
+    await request('initialize', {
+      protocolVersion: '2025-06-18',
+      capabilities: {},
+      clientInfo: { name: 'stale-env-test', version: '1.0.0' },
+    });
+    notify('notifications/initialized');
+    const write = args => request('tools/call', { name: 'memory_write', arguments: args });
+    assert.equal((await write({ kind: 'note', text: 'ActualProjectMarker：实际项目结论。', scope: 'proj:actual#111111' })).result.isError, undefined);
+    assert.equal((await write({ kind: 'note', text: 'StaleProjectMarker：过期项目结论。', scope: 'proj:stale#222222' })).result.isError, undefined);
+
+    const context = await request('tools/call', {
+      name: 'memory_context',
+      arguments: { query: 'ActualProjectMarker', semantic: false },
+    });
+    const text = context.result.content[0].text;
+    assert.match(text, /proj:actual#111111/);
+    assert.match(text, /ActualProjectMarker/);
+    assert.doesNotMatch(text, /proj:stale#222222|StaleProjectMarker/);
+    assert.match(text, /\.omni-project 启动目录/);
+  } finally {
+    child.stdin.end();
+    const exited = new Promise(resolve => child.once('exit', resolve));
+    child.kill();
+    await exited;
+    rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  }
+});
+
+test('mcp adapter: no project identity stays global, cwd switches to the requested project', async () => {
+  const home = mkdtempSync(path.join(tmpdir(), 'omni-mcp-scope-'));
+  const workspaces = path.join(home, 'workspaces');
+  const projectA = path.join(workspaces, 'a', 'same-name');
+  const projectB = path.join(workspaces, 'b', 'same-name');
+  const bare = path.join(home, 'bare');
+  for (const dir of [projectA, projectB, bare]) mkdirSync(dir, { recursive: true });
+  writeFileSync(path.join(projectA, '.omni-project'), JSON.stringify({ key: 'proj:same#aaaaaa', name: 'Same A' }));
+  writeFileSync(path.join(projectB, '.omni-project'), JSON.stringify({ key: 'proj:same#bbbbbb', name: 'Same B' }));
+
+  // Started outside any project and without OMNI_PROJECT_DIR: the default must
+  // be the global layer, not a synthetic proj:<folder>#hash.
+  const { child, request, notify } = startServer(home, { cwd: bare, projectDir: null });
+  try {
+    await request('initialize', {
+      protocolVersion: '2025-06-18',
+      capabilities: {},
+      clientInfo: { name: 'scope-test', version: '1.0.0' },
+    });
+    notify('notifications/initialized');
+
+    const write = (args) => request('tools/call', { name: 'memory_write', arguments: args });
+    assert.equal((await write({ kind: 'note', text: 'GlobalOnlyMarker：全局规则。', scope: 'global' })).result.isError, undefined);
+    assert.equal((await write({ kind: 'note', text: 'ProjectOnlyAMarker：A 项目私有结论。', scope: 'proj:same#aaaaaa' })).result.isError, undefined);
+    assert.equal((await write({ kind: 'note', text: 'ProjectOnlyBMarker：B 项目私有结论。', scope: 'proj:same#bbbbbb' })).result.isError, undefined);
+
+    const globalContext = await request('tools/call', {
+      name: 'memory_context',
+      arguments: { query: 'GlobalOnlyMarker', semantic: false },
+    });
+    const globalText = globalContext.result.content[0].text;
+    assert.match(globalText, /GlobalOnlyMarker/);
+    assert.doesNotMatch(globalText, /ProjectOnlyAMarker|ProjectOnlyBMarker/);
+    assert.match(globalText, /未识别项目，回退 global/);
+
+    const projectAContext = await request('tools/call', {
+      name: 'memory_context',
+      arguments: { query: 'ProjectOnlyAMarker', cwd: projectA, semantic: false },
+    });
+    const projectAText = projectAContext.result.content[0].text;
+    assert.match(projectAText, /ProjectOnlyAMarker/);
+    assert.doesNotMatch(projectAText, /ProjectOnlyBMarker/);
+    assert.match(projectAText, /proj:same#aaaaaa/);
+    assert.match(projectAText, /cwd 参数/);
+
+    const projectBContext = await request('tools/call', {
+      name: 'memory_context',
+      arguments: { query: 'ProjectOnlyBMarker', cwd: projectB, semantic: false },
+    });
+    const projectBText = projectBContext.result.content[0].text;
+    assert.match(projectBText, /ProjectOnlyBMarker/);
+    assert.doesNotMatch(projectBText, /ProjectOnlyAMarker/);
+    assert.match(projectBText, /proj:same#bbbbbb/);
+  } finally {
+    child.stdin.end();
+    const exited = new Promise(resolve => child.once('exit', resolve));
+    child.kill();
+    await exited;
     rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }
 });

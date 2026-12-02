@@ -34,8 +34,9 @@ export function defaultSessionId(workdir) {
  * @param {string} [options.sessionId] stable scope id; defaults to a hash of workdir
  * @param {object} [options.services] extra host services (`llm`, `systemPrompt`, `webServer`)
  * @param {boolean} [options.attach=true] register the project layer (opens the store)
+ * @param {string} [options.projectSource] human-readable source of the project decision
  */
-export async function bootHost({ workdir = process.cwd(), sessionId, services = {}, attach = true } = {}) {
+export async function bootHost({ workdir = process.cwd(), sessionId, services = {}, attach = true, projectSource } = {}) {
   const { apply, attachSession } = await import('../../index.js');
   const { createHost } = await import('./headless.mjs');
   const { makeContextTool } = await import('./context-tool.mjs');
@@ -47,16 +48,19 @@ export async function bootHost({ workdir = process.cwd(), sessionId, services = 
   apply(host.ctx);
 
   const project = attach ? attachSession(id, resolvedWorkdir) : null;
-  if (attach) {
-    const { makeRulesTool } = await import('./rules.mjs');
-    host.ctx.tools.register(makeContextTool(host));
-    host.ctx.tools.register(makeRulesTool());
-  }
+  // The adapter tools exist in both modes. `attach: false` means "global only",
+  // not "no memory_context": an unscoped host still needs the profile and a
+  // visible statement that no project was identified (OM-01).
+  const { makeRulesTool } = await import('./rules.mjs');
+  host.ctx.tools.register(makeContextTool(host));
+  host.ctx.tools.register(makeRulesTool());
 
   const toolContext = {
     agent: { id },
     session: { id, cwd: resolvedWorkdir },
     scope: { id },
+    project,
+    projectSource: project ? (projectSource || 'workdir') : 'none',
   };
   // `apply(ctx)` binds `hostCtx` before attachSession runs. The object is the
   // same reference, so adding the session fields here makes HTTP `/tool` see

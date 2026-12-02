@@ -254,30 +254,31 @@ test('min content: circled numbers and roman numerals are not decimal digits', a
   }
 });
 
-test('min content: NUL-terminated text is truncated on read, so length() cannot hide a rule', async () => {
+test('min content: NUL is rejected on write and legacy NUL rows read as their prefix on every Node', async () => {
   const app = await boot();
+  await assert.rejects(
+    () => app.call('memory_write', { kind: 'note', text: 'ab\u0000cd', scope: 'global' }),
+    /NUL/,
+    'new writes must not create a row whose visible length depends on the SQLite driver',
+  );
   await app.call('memory_profile', { scope: 'global' });
   const db = new DatabaseSync(`${app.home}/memory/omni.db`);
   try {
-    // Review E-18-04 assumed "ab\u0000cd" keeps 4 letters in the stored value.
-    // SQLite preserves the bytes (hex 6162006364) but every reader truncates at
-    // the NUL, and length() agrees with the reader (2). There is therefore no
-    // legitimate 4-letter rule hidden by the SQL length prefilter; the floor
-    // sees exactly what the model would see. The prefilter is gone anyway so the
-    // two paths cannot disagree.
+    // Legacy rows can still contain the byte. Node 22 truncates in the driver;
+    // Node 24 preserves it. The application's read boundary normalizes both to
+    // the prefix, so a 4-letter rule cannot hide behind a 2-character read.
     db.prepare(`
       INSERT INTO notes(ts, scope, text, text_hash, importance, revision, contested)
       VALUES (?, 'global', ?, ?, 1, 1, 0)
     `).run(Date.now(), 'ab\u0000cd', hash('nul-rule'));
     const row = db.prepare('SELECT text, length(text) AS len, hex(text) AS hex FROM notes ORDER BY id DESC LIMIT 1').get();
-    assert.equal(row.len, 2);
-    assert.equal(row.text, 'ab', 'readers see only the prefix before the NUL');
     assert.equal(row.hex, '6162006364', 'the bytes are preserved on disk');
+    assert.ok(row.len === 2 || row.len === 4, `SQLite driver may expose ${row.len} characters`);
   } finally {
     db.close();
   }
   const profile = await app.call('memory_profile', { scope: 'global' });
-  assert.equal(profile.value.included.length, 0, 'two readable letters stay below the profile floor');
+  assert.equal(profile.value.included.length, 0, 'the visible prefix has only two letters, below the profile floor');
 });
 
 

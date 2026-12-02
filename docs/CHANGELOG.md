@@ -2,6 +2,23 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.7] — 2026-12-02
+
+### 修复
+- **OM-01 P0 默认 MCP 项目识别**：新增 `hosts/shared/project-root.mjs`，MCP 启动先看 cwd 的项目身份；cwd 有 `.omni-project` 时以 cwd 为准，指向其他项目的 `OMNI_PROJECT_DIR` 被忽略并记 stderr（Codex 的全局配置就是这种过期 env）；cwd 无身份时才用 `OMNI_PROJECT_DIR`，再向上查找 `.omni-project` / `.omni/project.json`，允许 `.git` 根回退；都找不到时只开 global，不再生成 `proj:<basename>#hash` 伪项目。`memory_context` 固定返回 `scope` / `scopeSource` 并显示「记忆范围」，新增 `cwd` 参数支持调用时切换项目，无需重启 MCP。
+- **OM-02 P0 长画像挤掉命中**：重写 `hosts/shared/context-tool.mjs` 的预算分配，先扣固定开销并为命中区预留 240..640 字符；命中按完整条目行组装，长画像/用户设定不得挤掉命中；`hits` 改为文本中实际可见条数，新增 `hitsFound` 表示截断前召回数。复现从 `length:1800,reportedHits:2,visibleHits:0` 变为 `length:1237,hitsFound:2,visibleHits:2`。
+- **OM-05 P2 NUL 文本跨 Node 版本**：新增 `lib/text.mjs`，新写入 `memory_write` / `memory_amend` 拒绝 NUL，`memory_ingest` 替换为 `\uFFFD`；历史行在画像与检索读取时按第一个 NUL 前的可见前缀处理，消除 Node 22/24 SQLite 驱动差异。
+
+### 新增
+- **OM-03 P1 产品入口中文回归**：新增 `scripts/check-product-retrieval.mjs`，可分发中文样本实际调用 `memory_write` / `memory_search` / `memory_context`，覆盖同名跨项目隔离、精确 `problemKey`、事件真实日期、来源原文回填；无模型 API key、无 LoCoMo 数据集即可运行，已接入 `npm run check`。
+- **OM-04 P1 CLI 双机备份与恢复**：CLI 新增 `omni export [--path] [--active-only]` 与 `omni import --path [--apply]`，复用 `memory_export` / `memory_import`，只写 `$OMNI_HOME/memory/backups`，恢复默认预览，`--apply` 才写入；`forget` 支持显式 `--scope`。
+- **OM-06 P2 上手文档**：README / QUICKSTART 的安装与验签示例统一为 GitHub Releases 的 `<tag>`，说明 `main` 是开发版；明确常驻 MCP/HTTP 默认启用离线语义模型，短进程 CLI 默认仅词法+哈希向量，需 `--semantic`。
+
+### 验证
+- **定向**：MCP 3/3、`memory_context` 项目包 1/1、NUL 1/1（Node 22.22.2）、CLI 双 home 往返 1/1；产品门输出 `product-gate cross-project first=5`、`problemKey first=5`、`event date=2023-05-08`、`context hits=1/1 chars=1225`、`product-gate OK`。
+- **全量**：`npm test` 649/649 通过；`npm run check` 含产品门通过。
+- 证据：`docs/COMPLETION-4.9.7-2026-12-02.md`、`docs/REVIEW-4.9.6-2026-12-02.md`。
+
 ## [4.9.6] — 2026-12-01
 
 ### 新增

@@ -14,11 +14,100 @@
  * This is adapter-level code, not core. It composes two existing tools and adds
  * no new storage semantics. It also performs the cached read-path version probe,
  * so a newer cloud checkout is reported to the model before it starts work.
+ *
+ * Budgeting rule (4.9.7): profile text must never crowd out the task hits. The
+ * profile gets its own cap, the hit section gets a reserved cap, and both are
+ * assembled from complete lines where possible. `hits` reports what is actually
+ * visible, not what was fetched.
  */
 
+import { beforeNul } from '../../lib/text.mjs';
 import { formatUpdateNotice, readCachedUpdate } from '../../lib/version-check.mjs';
 
 const CONTEXT_BUDGET = 1800;
+const HIT_TEXT_LIMIT = 220;
+const OMITTED = '…';
+const FOOTER = '以上内容可能过时。涉及删除、覆盖、外部发送等不可逆动作前，先 memory_search 复核。';
+
+function clipText(value, budget) {
+  const text = String(value ?? '');
+  if (budget <= 0) return '';
+  if (text.length <= budget) return text;
+  if (budget <= OMITTED.length) return text.slice(0, budget);
+  const head = text.slice(0, budget - OMITTED.length);
+  const newline = head.lastIndexOf('\n');
+  const body = (newline > Math.floor(head.length * 0.6) ? head.slice(0, newline) : head).replace(/\s+$/u, '');
+  return `${body}${OMITTED}`;
+}
+
+function section(title, body, budget) {
+  const heading = `## ${title}\n`;
+  const clipped = clipText(body, Math.max(0, budget - heading.length));
+  return clipped ? heading + clipped : '';
+}
+
+function hitLine(hit) {
+  const layer = hit.scope && hit.scope !== 'global' ? ` · ${hit.scope}` : '';
+  const flag = hit.contested ? ' · contested' : '';
+  const status = hit.solutionStatus && hit.solutionStatus !== 'unverified' ? ` · ${hit.solutionStatus}` : '';
+  const text = beforeNul(hit.text).replace(/\s+/gu, ' ').slice(0, HIT_TEXT_LIMIT);
+  return `- [${hit.kind}#${hit.id}] ${text}${layer}${status}${flag}`;
+}
+
+function hitSection(hits, budget) {
+  if (!hits.length || budget <= 0) return { text: '', visible: 0 };
+  const headingFor = count => `## 与当前任务相关（${hits.length} 条命中，展示 ${count} 条）\n`;
+  let bodyBudget = Math.max(0, budget - headingFor(hits.length).length);
+  const lines = [];
+  for (const hit of hits) {
+    const line = hitLine(hit);
+    const cost = line.length + (lines.length ? 1 : 0);
+    if (cost <= bodyBudget) {
+      lines.push(line);
+      bodyBudget -= cost;
+      continue;
+    }
+    // Keep at least one useful hit when the first line alone is oversized. The
+    // marker makes the truncation visible instead of returning a clean-looking
+    // line that silently lost its evidence.
+    if (!lines.length) {
+      const clipped = clipText(line, bodyBudget);
+      if (clipped) {
+        lines.push(clipped);
+        bodyBudget = 0;
+      }
+    }
+    break;
+  }
+  if (!lines.length) return { text: '', visible: 0 };
+  let text = headingFor(lines.length) + lines.join('\n');
+  while (lines.length > 1 && text.length > budget) {
+    lines.pop();
+    text = headingFor(lines.length) + lines.join('\n');
+  }
+  if (text.length > budget) text = clipText(text, budget);
+  return { text, visible: lines.length };
+}
+
+async function resolveScope(args, toolContext) {
+  let scope = String(args.scope ?? '').trim();
+  let source = scope ? '显式 scope' : '';
+  if (!scope && String(args.cwd ?? '').trim()) {
+    const cwd = String(args.cwd).trim();
+    const { openStore, resolveProjectKey } = await import('../../index.js');
+    scope = resolveProjectKey(openStore().db, cwd);
+    source = 'cwd 参数';
+  }
+  if (!scope && toolContext?.project) {
+    scope = String(toolContext.project);
+    source = toolContext.projectSource || '启动时识别';
+  }
+  if (!scope) {
+    scope = 'global';
+    source = '未识别项目，回退 global';
+  }
+  return { scope, source };
+}
 
 export function makeContextTool(host) {
   const run = async (name, args, toolContext) => {
@@ -33,7 +122,7 @@ export function makeContextTool(host) {
 
   return {
     name: 'memory_context',
-    description: 'Call this first, before any other memory tool: returns the standing user profile and the stored memories most relevant to the current task in one shot.',
+    description: 'Call this first, before any other memory tool: returns the standing user profile, the project scope it resolved, and the stored memories most relevant to the current task in one shot.',
 
     parameters: {
       type: 'object',
@@ -45,7 +134,11 @@ export function makeContextTool(host) {
         },
         scope: {
           type: 'string',
-          description: "Optional layer: a project scope, 'global', or 'all'. Omit to use the working directory's project layer plus global rules.",
+          description: "Optional layer: a project scope, 'global', or 'all'. Omit to use the project identified at startup; if the host can pass a workspace, also pass cwd.",
+        },
+        cwd: {
+          type: 'string',
+          description: 'Current workspace directory. When set, resolves the project layer for this call, so a host that changes workspaces does not need to restart the MCP process.',
         },
         limit: { type: 'number', description: 'Maximum recalled memories, default 5, max 10.' },
         semantic: {
@@ -60,7 +153,10 @@ export function makeContextTool(host) {
         type: 'object',
         properties: {
           text: { type: 'string' },
-          hits: { type: 'number' },
+          hits: { type: 'number', description: 'Hits actually visible in text.' },
+          hitsFound: { type: 'number', description: 'Hits returned by memory_search before the context budget was applied.' },
+          scope: { type: 'string' },
+          scopeSource: { type: 'string' },
           project: { oneOf: [{ type: 'object', additionalProperties: true }, { type: 'null' }] },
           update: { oneOf: [{ type: 'object', additionalProperties: true }, { type: 'null' }] },
         },
@@ -70,59 +166,76 @@ export function makeContextTool(host) {
 
     async execute(args = {}, toolContext = {}) {
       const limit = Math.min(10, Math.max(1, Number.isFinite(args.limit) ? Number(args.limit) : 5));
-      const profileArgs = args.scope ? { scope: args.scope } : {};
+      const query = String(args.query ?? '').trim();
+      const { scope, source: scopeSource } = await resolveScope(args, toolContext);
+      const profileArgs = { scope };
       const persona = await run('memory_persona', { action: 'get' }, toolContext);
       const profile = await run('memory_profile', profileArgs, toolContext);
 
-      const query = String(args.query ?? '').trim();
-      const searchArgs = { query, limit, kind: 'all' };
-      if (args.scope) searchArgs.scope = args.scope;
+      const searchArgs = { query, limit, kind: 'all', scope };
       if (args.semantic !== undefined) searchArgs.semantic = args.semantic;
       const search = query ? await run('memory_search', searchArgs, toolContext) : null;
       const version = readCachedUpdate();
       const notice = formatUpdateNotice(version);
 
-      const sections = [];
-      if (notice) sections.push(notice);
-
-      if (!persona || !Object.keys(persona.persona ?? {}).length) {
-        // No explicit settings yet; the profile below still carries the gist.
-      } else {
-        sections.push('## 用户设定\n' + Object.entries(persona.persona)
-          .map(([key, text]) => `- ${key}：${text}`)
-          .join('\n'));
-      }
-
-      const profileText = String(profile?.text ?? '').trim();
-      if (profileText && profileText !== 'memory is empty') {
-        sections.push('## 常驻画像\n' + profileText);
-      }
-
+      const personaText = persona && Object.keys(persona.persona ?? {}).length
+        ? Object.entries(persona.persona).map(([key, text]) => `- ${key}：${text}`).join('\n')
+        : '';
+      const profileText = beforeNul(profile?.text ?? '').trim();
+      const hasProfile = Boolean(profileText && profileText !== 'memory is empty');
       const hits = Array.isArray(search?.hits) ? search.hits : [];
-      if (hits.length) {
-        const lines = hits.map(hit => {
-          const layer = hit.scope && hit.scope !== 'global' ? ` · ${hit.scope}` : '';
-          const flag = hit.contested ? ' · contested' : '';
-          const status = hit.solutionStatus && hit.solutionStatus !== 'unverified' ? ` · ${hit.solutionStatus}` : '';
-          const text = String(hit.text ?? '').replace(/\s+/g, ' ').slice(0, 220);
-          return `- [${hit.kind}#${hit.id}] ${text}${layer}${status}${flag}`;
-        });
-        sections.push('## 与当前任务相关\n' + lines.join('\n'));
-      }
 
       // Code facts only appear when the task names a project reference and the
       // index can resolve it. This keeps unrelated prompts from paying the
       // project-packet token cost.
       const projectArgs = { ref: query, budget: Math.min(900, CONTEXT_BUDGET) };
-      if (args.scope) projectArgs.scope = args.scope;
+      if (scope !== 'all' && scope !== 'global') projectArgs.scope = scope;
       const project = query ? await run('project_context', projectArgs, toolContext) : null;
-      const projectText = String(project?.text ?? '').trim();
-      if (project?.ok && projectText && /^## 项目代码索引/m.test(projectText)) sections.push(projectText);
+      const projectText = beforeNul(project?.text ?? '').trim();
+      const hasProject = Boolean(project?.ok && projectText && /^## 项目代码索引/m.test(projectText));
 
-      if (!sections.length) {
+      const scopeSection = `## 记忆范围\n- ${scope} · 来源：${scopeSource}`;
+      const noticeSection = notice ? clipText(notice, 240) : '';
+      const available = CONTEXT_BUDGET - FOOTER.length - scopeSection.length - noticeSection.length - 20;
+      let hitBudget = hits.length ? Math.min(640, Math.max(240, Math.floor(available * 0.40))) : 0;
+      let projectBudget = hasProject ? Math.min(420, Math.max(160, Math.floor(available * 0.22))) : 0;
+      let personaBudget = personaText ? Math.min(320, Math.max(120, Math.floor(available * 0.16))) : 0;
+      let profileBudget = hasProfile
+        ? available - hitBudget - projectBudget - personaBudget
+        : 0;
+      // A very small remaining profile is not usable. Give it a floor and take
+      // the difference from the optional sections, never from the hit reserve.
+      if (hasProfile && profileBudget < 220) {
+        profileBudget = 220;
+        const excess = 220 - (available - hitBudget - projectBudget - personaBudget);
+        if (projectBudget > 160) projectBudget = Math.max(160, projectBudget - excess);
+        else if (personaBudget > 120) personaBudget = Math.max(120, personaBudget - excess);
+      }
+
+      const personaSection = personaText ? section('用户设定', personaText, personaBudget) : '';
+      const profileSection = hasProfile ? section('常驻画像', profileText, profileBudget) : '';
+      const hitsSection = hitSection(hits, hitBudget);
+      const projectSection = hasProject
+        ? clipText(projectText, projectBudget)
+        : '';
+
+      const parts = [
+        noticeSection,
+        scopeSection,
+        personaSection,
+        profileSection,
+        hitsSection.text,
+        projectSection,
+      ].filter(Boolean);
+
+      if (!personaSection && !profileSection && !hitsSection.text && !projectSection && !noticeSection) {
+        const empty = `${scopeSection}\n\n长期记忆为空。这是第一次使用：先正常干活，值得留下的结论再用 memory_write 写入。`;
         return {
-          text: '长期记忆为空。这是第一次使用：先正常干活，值得留下的结论再用 memory_write 写入。',
+          text: clipText(empty, CONTEXT_BUDGET),
           hits: 0,
+          hitsFound: 0,
+          scope,
+          scopeSource,
           project: null,
           update: version?.updateAvailable ? {
             localVersion: version.localVersion,
@@ -133,15 +246,25 @@ export function makeContextTool(host) {
         };
       }
 
-      sections.push('以上内容可能过时。涉及删除、覆盖、外部发送等不可逆动作前，先 memory_search 复核。');
-
-      let text = sections.join('\n\n');
-      if (text.length > CONTEXT_BUDGET) text = text.slice(0, CONTEXT_BUDGET);
+      parts.push(FOOTER);
+      let text = parts.join('\n\n');
+      // The individual caps normally make this unreachable; keep it as a hard
+      // guarantee so a long heading or a future section cannot break the
+      // adapter's documented 1800-character ceiling.
+      if (text.length > CONTEXT_BUDGET) text = clipText(text, CONTEXT_BUDGET);
 
       return {
         text,
-        hits: hits.length,
-        project: projectText ? { stale: Number(project?.stale ?? 0), chars: projectText.length } : null,
+        hits: hitsSection.visible,
+        hitsFound: hits.length,
+        scope,
+        scopeSource,
+        project: projectText ? {
+          stale: Number(project?.stale ?? 0),
+          chars: projectSection.length,
+          scope,
+          source: scopeSource,
+        } : null,
         update: version?.updateAvailable ? {
           localVersion: version.localVersion,
           remoteVersion: version.remoteVersion,

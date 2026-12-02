@@ -12,6 +12,7 @@
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
+import { nearestProjectRoot, projectRootSource } from '../shared/project-root.mjs';
 
 // node:sqlite still emits an ExperimentalWarning on Node 22/23. It is harmless,
 // but every MCP client surfaces stderr as a "server error" banner, so keep it
@@ -25,7 +26,27 @@ process.on('warning', warning => {
 
 const log = message => console.error(`[omni-mcp] ${message}`);
 
-const workdir = path.resolve(process.env.OMNI_PROJECT_DIR || process.cwd());
+const envProjectDir = String(process.env.OMNI_PROJECT_DIR ?? '').trim();
+// `process.cwd()` is only a candidate, never an identity. A host launched from
+// a home/editor directory must not create a bogus project layer; if no identity
+// is found, boot global-only and let the model pass scope/cwd (OM-01).
+const explicitProject = envProjectDir ? path.resolve(envProjectDir) : null;
+// A global MCP config may keep OMNI_PROJECT_DIR pointing at the last project
+// while the same server is reused from another project's cwd (Codex does this).
+// A real identity in cwd wins; the env override is for hosts whose cwd has none.
+const cwdIdentity = nearestProjectRoot(process.cwd(), { gitFallback: false });
+const useExplicit = explicitProject && !cwdIdentity;
+const detectedProject = useExplicit ? explicitProject : nearestProjectRoot(process.cwd(), { gitFallback: true });
+const workdir = detectedProject || process.cwd();
+const attach = Boolean(detectedProject);
+const projectSource = useExplicit
+  ? 'OMNI_PROJECT_DIR'
+  : detectedProject
+    ? (projectRootSource(detectedProject) === 'identity-file' ? '.omni-project 启动目录' : 'git 根目录')
+    : 'none';
+if (explicitProject && cwdIdentity && path.resolve(cwdIdentity) !== explicitProject) {
+  log(`ignored OMNI_PROJECT_DIR=${explicitProject}; cwd belongs to ${cwdIdentity}`);
+}
 const home = process.env.OMNI_HOME || process.env.DSH_HOME || path.join(homedir(), '.dsh');
 const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 
@@ -36,9 +57,11 @@ const { RULES_TEXT } = await import('../shared/rules.mjs');
 const { host, project, sessionId, toolContext } = await bootHost({
   workdir,
   sessionId: process.env.OMNI_SESSION_ID,
+  attach,
+  projectSource,
 });
 
-log(`store ${path.join(home, 'memory', 'omni.db')} · project ${project ?? 'global'} · ${host.tools.size()} tools · session ${sessionId}`);
+log(`store ${path.join(home, 'memory', 'omni.db')} · project ${project ?? 'global (unscoped)'} · source ${projectSource} · ${host.tools.size()} tools · session ${sessionId}`);
 
 const server = serveStdio({
   host,

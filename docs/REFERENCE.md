@@ -114,7 +114,7 @@ omni scope-alias --list
 
 3.10.2 起，`--apply` 和启动自愈都按**字面旧键**迁移（`migrateScopeAlias(..., { literal: true })`），不会先把旧键解析成 canonical 后误判为 `source === target`。所有入口（转录 scope、候选、agent/session、`/packet`、自动召回）统一走 `resolveProjectKey()`，旧键写操作不会再制造新的分裂行。升级后第一次 `openStore()` 会运行 `repairScopeAliases()`：alias 已记录但行仍在旧键时自动迁移；成功写 `scope_alias_repair_version='1'`，失败留 `scope_alias_repair_last_error` / `scope_alias_repair_failed_at` 并下次重试。
 
-同名目录靠哈希区分，所以两个不同路径的同名项目不会串层。宿主通过"工作目录"推导，DSH 用 `session.header.cwd`，MCP/HTTP 用 `OMNI_PROJECT_DIR`；CLI 未显式 `--dir` 时先向上查找 `.omni-project`，再回落到 CLI 所在仓库根。落库时同时写入 `meta.agent_project:<sessionId>` 与 `meta.project_path:<scope>`，重启后仍能恢复。
+同名目录靠哈希区分，所以两个不同路径的同名项目不会串层。宿主通过"工作目录"推导：DSH 用 `session.header.cwd`；MCP 启动先看 cwd 是否有 `.omni-project` / `.omni/project.json`，有则以 cwd 为准，指向其他项目的 `OMNI_PROJECT_DIR` 会被忽略并在 stderr 记一行；cwd 无身份时才用 `OMNI_PROJECT_DIR`，再向上查找，最后允许 `.git` 根回退；都找不到就只开 global 层，并在 `memory_context` 的「记忆范围」里提示指定 `scope` / `cwd`。HTTP 用启动目录。CLI 未显式 `--dir` 时先向上查找 `.omni-project`，再回落到 CLI 所在仓库根。落库时同时写入 `meta.agent_project:<sessionId>` 与 `meta.project_path:<scope>`，重启后仍能恢复。
 
 ### 2.4 事实的冲突与时效
 
@@ -374,10 +374,11 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 ### 5.1 memory_context（建议每次会话第一个调）
 参数：
 - `query` string，当前任务原文（用户请求、报错、路径）。首轮可省略，只拿画像。
-- `scope` string，可选；省略则用当前项目层 + global。
+- `scope` string，可选；省略则用启动时识别的项目层 + global；`all` 表示跨项目只读。
+- `cwd` string，可选；按本次工作目录解析项目层。宿主从项目 A 切到 B 时传当前目录即可，不必重启 MCP 进程。
 - `limit` number，默认 5，最大 10。
 
-返回：`text`（用户设定 + 常驻画像 + 相关记忆 + 风险提示；发现云端新版本时，`text` 顶部先出现 `## 版本提醒（需用户确认）`），`hits`（召回条数），`update`（有更新时为 `{localVersion, remoteVersion, checkedAt, source}`，否则 `null`）。
+返回：`text`（记忆范围 + 用户设定 + 常驻画像 + 相关记忆 + 风险提示；发现云端新版本时，`text` 顶部先出现 `## 版本提醒（需用户确认）`），`hits`（**实际出现在 text 中的命中条数**），`hitsFound`（截断前召回条数），`scope` / `scopeSource`（本次实际使用的项目层及识别来源），`project`（代码索引包；没有时为 `null`），`update`（有更新时为 `{localVersion, remoteVersion, checkedAt, source}`，否则 `null`）。`text` 总长不超过 1800 字符；画像、命中与代码索引各有预算，命中不会被长画像挤掉，放不下的部分会带省略标记。
 
 版本检查在读取时自动触发：成功缓存 30 分钟，失败缓存 5 分钟，Contents API 与 raw 回退共享 2.5 秒总预算；并发读取用进程间单飞锁只发一次请求；GitHub 不可达不会阻塞记忆读取。它只负责告诉模型，不自动改代码、不重启服务；是否更新由用户决定，用户确认后才运行 `scripts/daily-sync.mjs --apply`。
 
@@ -387,7 +388,7 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 ### 5.3 memory_write
 参数：
 - `kind` string，必填，`note|fact|episode`
-- `text` string，note/episode 必填；fact 给了完整三元组时可省；note 上限 4000 字（超长会报错要求拆分）；note/episode 至少 2 个“内容字符”，否则报 `text is too short (n content characters)`（4.6.17 起；4.6.18 起“内容字符”只计字母与数字；4.6.19 起精确到 `\p{L}` 与 `\p{Nd}`，圈码 `①`（`No`）与罗马数字 `Ⅰ`（`Nl`）不算；空白、标点、零宽/格式字符、符号与 emoji 都不算；单数时文案为 `1 content character`）
+- `text` string，note/episode 必填；fact 给了完整三元组时可省；note 上限 4000 字（超长会报错要求拆分）；note/episode 至少 2 个“内容字符”，否则报 `text is too short (n content characters)`（4.6.17 起；4.6.18 起“内容字符”只计字母与数字；4.6.19 起精确到 `\p{L}` 与 `\p{Nd}`，圈码 `①`（`No`）与罗马数字 `Ⅰ`（`Nl`）不算；空白、标点、零宽/格式字符、符号与 emoji 都不算；单数时文案为 `1 content character`）。4.9.7 起含 NUL（`\u0000`）的新写入直接报错；历史行按第一个 NUL 前的可见前缀读取，避免 Node 22/24 SQLite 驱动差异改变画像与检索结果。
 - `scope` string，可选；`all` 会被拒绝；写入未出现过的项目层会返回 `scopeNew:true` 提醒
 - `importance` number，0..1，默认 0.35；越界或非数字直接报错
 - `source` string，可选，如 `session:xxx#3` 或文件路径
@@ -634,7 +635,12 @@ write    --kind note|fact|episode (--text <文本> | --stdin | --file <路径>)
 report   --id <笔记id> --outcome success|failed|expired [--evidence <证据>]
 feedback --kind note|fact --id <id> --rating useful|misleading [--dir <项目>] [--scope]
          记录一次真实召回反馈；quality 排序的闭环信号
-forget   --kind note|fact|chunk --id <行id>
+forget   --kind note|fact|chunk --id <行id> [--scope <层级>]
+         scope 只能是当前项目或 global；墓碑行在别的项目时先用 --dir 切到该项目
+export   [--path <文件名.json>] [--active-only] [--json]
+         写 $OMNI_HOME/memory/backups/<文件名>；默认含墓碑与审计链
+import   --path <文件名.json> [--apply] [--json]
+         默认只预览，不写库；--apply 才合并，重复导入按内容去重
 index    [--dir <项目>] [--scope <层级>] [--full] [--no-ctags] [--json]
          一条命令建立或增量重建项目代码索引；--full 清空 scope 后全量重扫
 project  show --dir <项目>
@@ -669,7 +675,7 @@ mcp      以 stdio 启动 MCP（等同 hosts/mcp/bin.mjs）
 | 变量 | 默认 | 作用 |
 |---|---|---|
 | `OMNI_HOME` | `$DSH_HOME` → `~/.dsh` | 数据根目录 |
-| `OMNI_PROJECT_DIR` | 当前目录 | 项目层绑定目录（MCP/CLI/HTTP） |
+| `OMNI_PROJECT_DIR` | 未设置 | 项目层绑定目录（MCP/CLI/HTTP）；cwd 已有项目身份时被忽略，避免一份全局配置串到别的项目 |
 | `OMNI_SESSION_ID` | `host-<哈希>` | 作用域标识 |
 | `OMNI_HTTP_PORT` / `OMNI_HTTP_BIND` | `7788` / `127.0.0.1` | 面板与 HTTP MCP 监听 |
 | `OMNI_BACKUP_DIR` | `$OMNI_HOME/memory/backups` | `memory_export` / `memory_import` 与迁移前备份共用的目录；迁移备份也写入这里 |
