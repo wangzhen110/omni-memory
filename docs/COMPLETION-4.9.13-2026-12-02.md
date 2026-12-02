@@ -77,8 +77,8 @@
 ## 六、发布落地
 
 - **本机 7788**：`npm run setup:dev` 安装并启动成功，doctor **0 错误 / 0 警告**；`/health` 返回 `{"ok":true,"version":"4.9.13","project":"proj:全息记忆#30534c","sessionId":"host-c59dd223","tools":30}`；数据库 `C:\Users\Administrator\.dsh\memory\omni.db` 49.1MiB、schema 23、2383 notes / 61 facts；launcher 仍为 `omni-serve-7788-d7ba3e76.exe`，SHA-256 `d7ba3e76…4bb6dce4`。
-- **云主机**：`/home/user/omni-memory-vm` 已同步 `8e9e57a`；`npm test` 与 `npm run check` 结果见上；同步后 `/tmp` 的 `omni*` 为 0。
-- **GitHub `main`**：代码提交 `8e9e57a` 已推送；完成报告、更新记录与部署证据随后提交。
+- **云主机**：`/home/user/omni-memory-vm` 已同步 `e76a502`（含本报告与更新记录）；`npm test` 与 `npm run check` 结果见上；同步后 `/tmp` 的 `omni*` 为 0。
+- **GitHub `main`**：`8e9e57a`（代码修复）→ `02cf696`（完成报告）→ `e76a502`（更新记录），均已推送。
 - **发布方式**：沿用 4.9.8～4.9.12 的 `main` 开发版发布习惯，不打 tag / Release。
 
 ## 七、交付物与版本
