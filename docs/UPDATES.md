@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 262 次提交；更新记录自身的提交不计入列表。
+> 共 263 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -15,6 +15,7 @@
 
 ## 2026-12-02
 
+- 15:49:33 `e0a01638` — docs: add 4.9.12 completion and release summary — [提交](https://github.com/wangzhen110/omni-memory/commit/e0a01638bef5c9fa9a1d830bbbf38d89c28b78e5)
 - 15:47:08 `32ca589c` — fix: reap omni test sandboxes (4.9.12) — [提交](https://github.com/wangzhen110/omni-memory/commit/32ca589c5753cfc284775801f2c70c34e5b236c2)
 - 15:13:08 `c121c4fd` — docs: add 4.9.11 completion and release summary — [提交](https://github.com/wangzhen110/omni-memory/commit/c121c4fd0d778052f985032fcb225e8d173059df)
 - 15:07:17 `f3638f9c` — fix: resolve 4.9.10 review OM-20..OM-21 (4.9.11) — [提交](https://github.com/wangzhen110/omni-memory/commit/f3638f9c50027ed74381c013d6a514a864d1e301)
