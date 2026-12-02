@@ -2,6 +2,21 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.12] — 2026-12-02
+
+### 修复
+- **P1 测试沙箱泄漏**：`test/helpers.mjs` 的 `boot()` 现在保存 `ctx.effect()` 返回的 disposer；进程退出时先关闭 store、定时器等资源，再删除自己创建的临时 home。`boot()` 返回 `cleanup()`，测试可显式清理，重复调用安全；调用方传入的 `home` 不会被删除。
+- **直接建目录的测试**：新增 `test/temp-guard.mjs`，`npm test` 以 `--import` 加载；进程退出时删除本进程新建的 `omni*` 目录，覆盖不经 `boot()` 的测试。`test/fixes.test.mjs` 与 `test/migration.test.mjs` 为自有 home 注册显式清理。
+- **历史残留清理**：新增 `scripts/clean-test-temp.mjs`，默认 dry-run，`--apply` 才删除；`pretest` 清扫 1 小时前的残留。只处理 `os.tmpdir()` 下指定前缀的目录，不触碰生产库或仓库目录。
+
+### 清理
+- 本机 `%TEMP%` 删除 **127,616** 个 `omni-*` 目录（78,908,778,071 bytes）与 **12** 个 `omni*` 仓库副本（560,569,513 bytes），合计约 **79.5 GB**，失败 0；清理后 `omni*` 为 **0**。
+
+### 验证
+- **定向**：`test/test-temp-cleanup.test.mjs` 2/2；`test/fixes.test.mjs + test/migration.test.mjs` 24/24。
+- **全量**：Node 22.22.2 与 Node 24.22.3 各 `666/666` 通过；两次全量前后 `omni*` 均为 `0`。
+- 证据：`docs/COMPLETION-4.9.12-2026-12-02.md`、`docs/全息记忆-4.9.12-发版汇总-2026-12-02.md`。
+
 ## [4.9.11] — 2026-12-02
 
 ### 修复

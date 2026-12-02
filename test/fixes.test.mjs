@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -230,8 +230,12 @@ test('memory_reindex rebuilds missing vectors for the hashed backend', async () 
   assert.ok(after > Number(before));
 });
 
-test('schema v6 databases migrate to v11 without losing rows', async () => {
+test('schema v6 databases migrate to v11 without losing rows', async (t) => {
   const home = mkdtempSync(path.join(tmpdir(), 'omni-v6-'));
+  t.after(() => {
+    try { app?.cleanup(); } catch { /* already closed */ }
+    rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  });
   const dir = path.join(home, 'memory');
   const { mkdirSync } = await import('node:fs');
   mkdirSync(dir, { recursive: true });

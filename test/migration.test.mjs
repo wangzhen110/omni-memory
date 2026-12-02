@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
@@ -362,9 +362,17 @@ test('P1 shared backup pruning only removes backups of the current database', ()
   assert.equal(names.filter(name => name.startsWith(`pre-migrate-v1-to-v${SCHEMA_VERSION}-${tag}-`) && name.endsWith('.db')).length, 1);
 });
 
-test('v17 backfills in batches, indexes the empty probe and keeps collisions distinct', async () => {
+test('v17 backfills in batches, indexes the empty probe and keeps collisions distinct', async (t) => {
   const home = mkdtempSync(path.join(tmpdir(), 'omni-v17-'));
+  const apps = [];
+  t.after(() => {
+    for (const app of apps) {
+      try { app.cleanup(); } catch { /* already closed */ }
+    }
+    rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  });
   const first = await boot({ home });
+  apps.push(first);
   await first.call('memory_write', { kind: 'note', text: 'v17 legacy note' });
   const seed = openDb(home);
   const insert = seed.prepare('INSERT INTO notes(ts, scope, text, importance) VALUES (?, ?, ?, ?)');
@@ -380,6 +388,7 @@ test('v17 backfills in batches, indexes the empty probe and keeps collisions dis
   legacy.close();
 
   const second = await boot({ home });
+  apps.push(second);
   await second.call('memory_profile');
   const db = openDb(home);
   assert.equal(String(db.prepare("SELECT value FROM meta WHERE key='schema_version'").get().value), String(SCHEMA_VERSION));
@@ -407,6 +416,7 @@ test('v17 backfills in batches, indexes the empty probe and keeps collisions dis
 
   // Reopening a current store reruns the repair path; it must stay a no-op.
   const third = await boot({ home });
+  apps.push(third);
   await third.call('memory_profile');
   const stable = openDb(home);
   assert.equal(String(stable.prepare("SELECT value FROM meta WHERE key='schema_version'").get().value), String(SCHEMA_VERSION));

@@ -1,8 +1,17 @@
-import { copyFileSync, mkdirSync, mkdtempSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 let counter = 0;
+const bootEntries = new Set();
+
+/** Remove every sandbox created by boot() in this process, after closing stores. */
+export function cleanupBootHomes() {
+  for (const entry of [...bootEntries]) {
+    try { entry.cleanup(); } catch { /* one failed cleanup must not hide the others */ }
+  }
+}
+process.once('exit', cleanupBootHomes);
 
 /** The only directory memory_export/memory_import accept. */
 export function backupDirOf(app) {
@@ -40,6 +49,26 @@ export function copyBackup(sourceApp, targetApp, name) {
  */
 export async function boot(options = {}) {
   const home = options.home ?? mkdtempSync(path.join(tmpdir(), 'omni-test-'));
+  const ownsHome = !options.home;
+  const disposers = [];
+  let disposed = false;
+  const entry = { cleanup: null };
+  bootEntries.add(entry);
+  const cleanup = () => {
+    if (disposed) return;
+    disposed = true;
+    for (let index = disposers.length - 1; index >= 0; index -= 1) {
+      try { disposers[index](); } catch { /* already gone */ }
+    }
+    disposers.length = 0;
+    if (ownsHome) {
+      try {
+        rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      } catch { /* Windows may still hold a handle; the stale-dir sweeper gets it next run */ }
+    }
+    bootEntries.delete(entry);
+  };
+  entry.cleanup = cleanup;
   // index.js prefers OMNI_HOME over DSH_HOME. Setting only DSH_HOME let a
   // developer who exported OMNI_HOME for their real adapter silently run these
   // tests against production memory. Always pin both names to the temp home.
@@ -96,12 +125,23 @@ export async function boot(options = {}) {
       return undefined;
     },
     effect(fn) {
-      fn();
-      return () => {};
+      const dispose = fn();
+      if (typeof dispose !== 'function') return () => {};
+      disposers.push(dispose);
+      return () => {
+        const at = disposers.indexOf(dispose);
+        if (at >= 0) disposers.splice(at, 1);
+        try { dispose(); } catch { /* already gone */ }
+      };
     },
   };
 
-  mod.apply(ctx);
+  try {
+    mod.apply(ctx);
+  } catch (error) {
+    cleanup();
+    throw error;
+  }
 
   const call = async (name, args = {}) => {
     const tool = tools.get(name);
@@ -153,7 +193,7 @@ export async function boot(options = {}) {
     });
   };
 
-  return { home, tools, listeners, routes, call, fire, fireInbox, fireRaw, fireWithCwd, route, section: () => section, mod };
+  return { home, tools, listeners, routes, call, fire, fireInbox, fireRaw, fireWithCwd, route, section: () => section, mod, cleanup };
 }
 
 export function fakeRes() {
