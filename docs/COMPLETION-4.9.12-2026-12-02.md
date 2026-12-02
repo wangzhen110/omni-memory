@@ -93,9 +93,17 @@ node --import ./test/temp-guard.mjs --test --test-concurrency=1 test/fixes.test.
 - **覆盖边界**：`npm test` 自动加载 `temp-guard`；开发者直接 `node --test` 时，`boot()` 仍会回收其主要 home，直接建目录的少量测试由 `pretest` / 手动脚本兜底。`bench/`、`scripts/demo.mjs` 复用 `test/helpers.mjs`，同样受 `cleanupBootHomes()` 保护。
 - **不改产品**：没有 schema 迁移、没有运行时行为变化、没有接口变化；4.9.12 只改测试基建与文档。
 
-## 七、交付物与版本
+## 七、发布落地
+
+- **本机 7788**：`npm run setup:dev` 安装并启动成功，doctor `0 错误 / 0 警告`；`/health` 返回 `{"ok":true,"version":"4.9.12","project":"proj:全息记忆#30534c","sessionId":"host-c59dd223","tools":30}`；数据库 `C:\Users\Administrator\.dsh\memory\omni.db` 49.1MiB、schema 23、2381 notes / 61 facts；launcher 仍为 `omni-serve-7788-d7ba3e76.exe`，SHA-256 `d7ba3e76…4bb6dce4`（测试基建补丁不改 launcher）。
+- **云主机**：`/home/user/omni-memory-vm` 已同步最终 `ec9c67d`；Node v22.23.4，`npm test` **666 项 / 661 通过 / 5 平台跳过 / 0 失败**，111,860.2672ms，前后 `omni*` 0→0；同步后清理历史 `omni*` **2,330** 个（844,470,235 bytes，805.35 MiB，失败 0）；`npm run check` exit 0，文档/产品门通过，检索门按设计 SKIP（云主机未拉公开 benchmark）。
+- **GitHub `main`**：`32ca589`（代码修复）→ `e0a0163`（完成报告）→ `ec9c67d`（更新记录），均已推送。
+- **发布方式**：沿用 `main` 开发版发布习惯，不打 tag / Release。
+
+## 八、交付物与版本
 
 - 代码修复提交：**`32ca589`** — `fix: reap omni test sandboxes (4.9.12)`。
+- 代码与完成报告均已推送到 `main`；更新记录提交随本报告一并入库。
 - 版本：`package.json` / `package-lock.json` / `docs/DESIGN.md` 均为 **4.9.12**；`README.md` 测试计数 **666/666**；`docs/CHANGELOG.md` 新增 4.9.12 条目。
 - 新增：`scripts/clean-test-temp.mjs`、`test/temp-guard.mjs`、`test/test-temp-cleanup.test.mjs`。
 - 修改：`test/helpers.mjs`、`test/fixes.test.mjs`、`test/migration.test.mjs`、`package.json`、`README.md`、`docs/DESIGN.md`、`docs/CHANGELOG.md`。
