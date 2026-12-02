@@ -19,3 +19,12 @@ test('product gate: a deliberately wrong evidence expectation fails', () => {
   assert.notEqual(result.status, 0, 'the gate must not pass when expected evidence is absent');
   assert.match(result.stderr, /deliberate wrong evidence/);
 });
+
+test('product gate: ranked filler cannot satisfy the hydrated-event assertion', () => {
+  const result = spawnSync(process.execPath, [script, '--expect-ranked-only'], {
+    cwd: root,
+    encoding: 'utf8',
+  });
+  assert.notEqual(result.status, 0, 'ranked-only hits must fail the event-hydration assertion');
+  assert.match(result.stderr, /hybrid must return a hydrated event hit/);
+});

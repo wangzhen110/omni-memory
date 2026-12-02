@@ -2,6 +2,20 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.8] — 2026-12-02
+
+### 修复
+- **OM-07 显式 global 混入启动项目代码索引**：`memory_context` 只有在解析到具体项目 scope 时才调用 `project_context`；`scope=global` / `scope=all` 不再回退到启动项目的代码包，返回 `project=null`。
+- **OM-08 无身份 cwd 派生伪项目**：调用时 `cwd` 复用项目根探测规则，只接受存在的目录并向上查找 `.omni-project` / `.omni/project.json`，允许 `.git` 根回退；普通目录、文件和不存在的路径回退 global，并显示 `cwd 未识别项目，回退 global`。
+- **OM-09 超长 scope 挤掉正文**：范围标签展示限制为 180 字符，保留项目名前缀与 `#hash` 尾部；`hits` 从最终组装并截断后的文本重新计算，长范围不再报告不可见命中。
+- **OM-10 事件与枚举路径泄露 NUL 后缀**：`events` 回填、`enumerate`、`memory_get`、`memory_timeline`、HTTP 节点详情和面板摘要统一应用 `beforeNul` 前缀规则；导出/导入与磁盘原始字节保持完整，不做破坏性迁移。
+- **OM-11 产品门接受 ranked 补位**：hybrid 断言改为必须命中 `kind=event`、`hydrated=true`、owner 指向签署笔记且 source 匹配；新增 `--expect-ranked-only` 负控，只保留 ranked 补位时门禁必须失败。
+
+### 验证
+- **定向**：`test/review-4.9.7.test.mjs` 4/4；`test/product-gate-negative.test.mjs` 2/2。
+- **全量**：Node 22.22.2 与 Node 24.22.3 各 `654/654` 通过。
+- 证据：`docs/REVIEW-4.9.7-2026-12-02.md`、`docs/COMPLETION-4.9.8-2026-12-02.md`。
+
 ## [4.9.7] — 2026-12-02
 
 ### 修复

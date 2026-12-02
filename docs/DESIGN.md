@@ -2,8 +2,8 @@
 
 | 项 | 值 |
 |---|---|
-| 文档版本 | 4.9.7 |
-| 插件版本 | 4.9.7 |
+| 文档版本 | 4.9.8 |
+| 插件版本 | 4.9.8 |
 | 状态 | 已评审（本文为开发与验收的**唯一依据**） |
 | 目标平台 | DSH 0.2.2-rc.3 原生插件（Desktop，Windows 11，Node 22.23.2，`engines >=22.13`）；MCP / HTTP / OpenAPI / CLI 宿主通用 |
 | 最后更新 | 2026-12-02 |
@@ -93,6 +93,11 @@
 | FR-53 | CLI 双机备份与恢复 | `omni export [--path <文件名>] [--active-only]` 复用 `memory_export`，只写 `$OMNI_HOME/memory/backups` 下的单个 `.json`，默认含墓碑与审计链；`omni import --path <文件名> [--apply]` 复用 `memory_import`，默认只预览不写库，`--apply` 才合并，重复导入按内容去重；往返保留 `scope`、`source`、问题指纹、事实有效期与墓碑状态 | ✅ 已实现（4.9.7；`hosts/cli.mjs`；`test/cli-backup-4.9.7.test.mjs` 双 home 往返） |
 | FR-54 | 产品入口中文检索门禁 | `npm run check` 在干净检出、无模型 API key、无 LoCoMo 数据集时运行 `scripts/check-product-retrieval.mjs`；样本可分发，实际调用 `memory_write` / `memory_search` / `memory_context`，覆盖同名跨项目隔离、精确 `problemKey` 置顶、事件真实日期、来源原文回填；故意错配期望证据必须非零退出 | ✅ 已实现（4.9.7；`scripts/check-product-retrieval.mjs`；`check-product` 独立入口） |
 | FR-55 | 上手文档版本与语义默认值一致 | README 与 QUICKSTART 的官方安装、验签示例统一使用 GitHub Releases 的 `<tag>`，不再写死历史版本；明确 `main` 的 `package.json` 是开发版、不是签名 Release；明确常驻 MCP/HTTP 默认启用离线语义模型，短进程 CLI 的 `context` / `search` 默认仅词法+哈希向量，`--semantic` 或 `OMNI_CLI_SEMANTIC=1` 才启用语义 | ✅ 已实现（4.9.7；`README.md`、`docs/QUICKSTART.md`、`docs/REFERENCE.md`） |
+| FR-56 | 显式全局不继承启动项目代码包 | `memory_context` 的 `scope=global` 或 `scope=all` 不调用 `project_context`，返回 `project=null`，文本不得出现启动项目的代码索引、符号或源码路径；只有解析到具体项目 scope 时才追加代码包 | ✅ 已实现（4.9.8；`hosts/shared/context-tool.mjs`；`test/review-4.9.7.test.mjs` OM-07） |
+| FR-57 | 调用时 cwd 的项目根严格识别 | `memory_context.cwd` 复用启动探测规则：cwd 必须是存在的目录，向上最多 12 层找 `.omni-project` / `.omni/project.json`，允许 `.git` 根回退；普通目录、文件和不存在的路径都回退 global，不生成路径派生 `proj:<basename>#hash`；有身份时来源显示 `.omni-project` 或 `.git 根` | ✅ 已实现（4.9.8；`hosts/shared/context-tool.mjs`、`hosts/shared/project-root.mjs`；`test/review-4.9.7.test.mjs` OM-08） |
+| FR-58 | 超长范围标签的预算与可见计数 | 范围标签展示长度 ≤180 字符，保留项目名前缀与 `#hash` 尾部并标省略；`hits` 从最终组装并截断后的文本重新计算，范围标题不得挤掉命中正文；普通项目范围行为不变 | ✅ 已实现（4.9.8；`hosts/shared/context-tool.mjs`；基线 `len=1797 hits=1 found=1` 正文缺失 → 修复后正文可见且计数一致） |
+| FR-59 | 公开读路径统一 NUL 前缀 | `ranked`、`hybrid`、`events`（`hydrate:true`）、`enumerate`、`memory_get`、`memory_timeline`、HTTP `/node` 与面板摘要都按第一个 NUL 前的可见前缀返回；`memory_export` / `memory_import` 与原始库字节保留完整 NUL 后缀，不做破坏性迁移 | ✅ 已实现（4.9.8；`lib/search.mjs`、`lib/event-index.mjs`、`lib/tool-definitions.mjs`、`lib/read-routes.mjs`、`lib/profile.mjs`、`lib/store.mjs`；`test/review-4.9.7.test.mjs` OM-10 断言磁盘原始字节不变） |
+| FR-60 | 产品门验证事件回填而非 ranked 补位 | 产品门必须找到 `kind=event`、`hydrated=true`、`ownerKind=note`、`ownerId` 指向签署笔记、`source` 与 fixture 一致的 hybrid 命中，并断言 `hydratedEventHits>=1`；只保留 ranked 补位时同一断言必须非零退出 | ✅ 已实现（4.9.8；`scripts/check-product-retrieval.mjs`；`test/product-gate-negative.test.mjs` 新增 ranked-only 负控） |
 
 ### 1.2 非功能需求
 
@@ -107,7 +112,7 @@
 | NFR-07 | 失败隔离 | 任一子系统（FTS/路由/注入）失效不得导致会话不可用 | 满足（全部 try/catch + 可选降级） |
 | NFR-08 | 隐私 | 所有数据仅存本机 `$DSH_HOME/memory/omni.db`；HTTP 仅 loopback，且浏览器跨站写请求被 Origin 校验拦截；默认不上传 | 部分满足：数据库未加密，loopback HTTP 仍依赖本机进程边界，未做进程级鉴权（ADR-017）。内置本地语义在进程内推理，不联网；显式配置 `OMNI_EMBED_URL`/远程 `OMNI_EMBED_PROVIDER` 会外发嵌入文本，配置 `OMNI_RERANK_*` 会外发查询与候选正文，均需用户自行选择可信端点 |
 | NFR-09 | 可卸载 | 卸载插件后不残留运行中的监听；数据文件保留由用户决定 | 满足（3.11.8 起提供 `install-launcher.mjs` / `uninstall-launcher.mjs`，卸载任务与监听，默认保留数据） |
-| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 649/649（100%，TAP 真值门） |
+| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 654/654（100%，TAP 真值门） |
 | NFR-11 | 界面本地化 | 中英词典注册，切换语言无需重载插件 | 已实现（词典 + 订阅重渲染） |
 | NFR-12 | 多进程并发 | 同机 N 个宿主进程共用一个库，同时读写不丢数据、不报锁错 | 全量用例含 6 进程并发用例；写入等待上限 5s（ADR-028） |
 

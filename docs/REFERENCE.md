@@ -374,11 +374,11 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 ### 5.1 memory_context（建议每次会话第一个调）
 参数：
 - `query` string，当前任务原文（用户请求、报错、路径）。首轮可省略，只拿画像。
-- `scope` string，可选；省略则用启动时识别的项目层 + global；`all` 表示跨项目只读。
-- `cwd` string，可选；按本次工作目录解析项目层。宿主从项目 A 切到 B 时传当前目录即可，不必重启 MCP 进程。
+- `scope` string，可选；省略则用启动时识别的项目层 + global；`all` 表示跨项目只读。`global` / `all` 不会追加启动项目的代码索引包。
+- `cwd` string，可选；按本次工作目录解析项目层。只接受存在且为目录的路径，并复用项目根探测：向上找 `.omni-project` / `.omni/project.json`，允许 `.git` 根回退；普通目录、文件和不存在的路径回退 global，来源标为 `cwd 未识别项目，回退 global`。宿主从项目 A 切到 B 时传当前目录即可，不必重启 MCP 进程。
 - `limit` number，默认 5，最大 10。
 
-返回：`text`（记忆范围 + 用户设定 + 常驻画像 + 相关记忆 + 风险提示；发现云端新版本时，`text` 顶部先出现 `## 版本提醒（需用户确认）`），`hits`（**实际出现在 text 中的命中条数**），`hitsFound`（截断前召回条数），`scope` / `scopeSource`（本次实际使用的项目层及识别来源），`project`（代码索引包；没有时为 `null`），`update`（有更新时为 `{localVersion, remoteVersion, checkedAt, source}`，否则 `null`）。`text` 总长不超过 1800 字符；画像、命中与代码索引各有预算，命中不会被长画像挤掉，放不下的部分会带省略标记。
+返回：`text`（记忆范围 + 用户设定 + 常驻画像 + 相关记忆 + 风险提示；发现云端新版本时，`text` 顶部先出现 `## 版本提醒（需用户确认）`），`hits`（**最终文本中实际可见的命中条数**，由组装并截断后的文本重新计算），`hitsFound`（截断前召回条数），`scope` / `scopeSource`（本次实际使用的项目层及识别来源），`project`（代码索引包；`global` / `all` 或没有具体项目时为 `null`），`update`（有更新时为 `{localVersion, remoteVersion, checkedAt, source}`，否则 `null`）。`text` 总长不超过 1800 字符；范围标签最多展示 180 字符（保留项目名前缀与 `#hash` 尾部，超出标省略）；画像、命中与代码索引各有预算，命中不会被长画像或超长 scope 挤掉，放不下的部分会带省略标记。
 
 版本检查在读取时自动触发：成功缓存 30 分钟，失败缓存 5 分钟，Contents API 与 raw 回退共享 2.5 秒总预算；并发读取用进程间单飞锁只发一次请求；GitHub 不可达不会阻塞记忆读取。它只负责告诉模型，不自动改代码、不重启服务；是否更新由用户决定，用户确认后才运行 `scripts/daily-sync.mjs --apply`。
 
@@ -416,7 +416,7 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 - `groupBy` string，可选（4.8.0 起，`enumerate` 专用）：`source`（默认，按会话/文档分段）|`day`|`month`；超过 `limit` 的会话拆成 `…:D1 (2/3)` 分段而不是丢尾巴
 - `expand` boolean，可选，默认 false；开启后对同一 `source` 家族的已命中行做加分重排（对话/章节类语料在 4.7.0 实测 turn recall@10 0.4575 → 0.5218），只重排、不新增行，强度可用 `OMNI_SEARCH_EXPAND_BOOST` 调整（默认 0.3）
 
-返回：`total`、`returned`、`offset`、`truncated`、`scope`、`problemKey`、`mode`、`hits[]`（含完整的 `text`、`snippet`、`matchedTerms`、`score`、`why`、`recencyBoost`、可选 `staleVersion`，以及 kind/id/scope/contested/solutionStatus）。`ranked` 命中还会带 `eventAt`（真实事件日）、`anchorAt`（相对时间的说话日锚点）、`resolvedAt`（折算后的事件日）、`participants`、`eventWhat`、`eventType`（4.9.0 起，事件层有该行时）。`enumerate` 模式返回 `mode:'enumerate'`、`timeRange`、`groupCount` 与 `groups[]`（每组 `key`/`label`/`count`/`hits[]`），`limit` 是每组条数上限，`offset` 翻分组。`events` 模式返回 `mode:'events'`、`hits[]`（`date`/`eventAt`/`anchorAt`/`resolvedAt`/`what`/`participants`/`mentions`/`where`/`eventType`/`ownerKind`/`ownerId`/`source`），`total` 为命中事件数；`date` 与 `eventAt` 都优先返回 `resolved_at`，没有折算值时才退回锚点。传 `hydrate:true` 时每条再带 `text`（owner 原文）与 `hydrated`。`hybrid` 模式同样返回 `mode:'hybrid'`、`eventHits`、`hydratedEventHits`，事件命中带 `text` 与 `hydrated:true`，ranked 命中按 owner 身份去重后补足；先取事件优先的预算成员，再按 ranked 排名排序，事件 owner 继承 ranked 排名、事件-only 后置；每条 hit 另带 `citationRank`（1-based，完整候选集排名），顶层 `citationOrder` 是当前窗口按 `citationRank` 升序的 hit key（`ownerKind#ownerId` 或 `kind#id`），与 `hits` 同序（4.9.6）。文本不再按 400 字硬截；`ranked` 分页用 `offset`，`truncated` 表示当前页之后还有候选。命中排序会给近期笔记很小的时间加权，并把带旧产品版本号的结论标记为 `staleVersion`、轻微降权；旧结论仍可检索，但不会盖过当前版本。时间加权依据的是 `COALESCE(resolved_at, when_at, ts)`，所以三年前的旧事不会被当成陈旧的今天。
+返回：`total`、`returned`、`offset`、`truncated`、`scope`、`problemKey`、`mode`、`hits[]`（含完整的 `text`、`snippet`、`matchedTerms`、`score`、`why`、`recencyBoost`、可选 `staleVersion`，以及 kind/id/scope/contested/solutionStatus）。`ranked` 命中还会带 `eventAt`（真实事件日）、`anchorAt`（相对时间的说话日锚点）、`resolvedAt`（折算后的事件日）、`participants`、`eventWhat`、`eventType`（4.9.0 起，事件层有该行时）。`enumerate` 模式返回 `mode:'enumerate'`、`timeRange`、`groupCount` 与 `groups[]`（每组 `key`/`label`/`count`/`hits[]`），`limit` 是每组条数上限，`offset` 翻分组。`events` 模式返回 `mode:'events'`、`hits[]`（`date`/`eventAt`/`anchorAt`/`resolvedAt`/`what`/`participants`/`mentions`/`where`/`eventType`/`ownerKind`/`ownerId`/`source`），`total` 为命中事件数；`date` 与 `eventAt` 都优先返回 `resolved_at`，没有折算值时才退回锚点。传 `hydrate:true` 时每条再带 `text`（owner 原文）与 `hydrated`。`hybrid` 模式同样返回 `mode:'hybrid'`、`eventHits`、`hydratedEventHits`，事件命中带 `text` 与 `hydrated:true`，ranked 命中按 owner 身份去重后补足；先取事件优先的预算成员，再按 ranked 排名排序，事件 owner 继承 ranked 排名、事件-only 后置；每条 hit 另带 `citationRank`（1-based，完整候选集排名），顶层 `citationOrder` 是当前窗口按 `citationRank` 升序的 hit key（`ownerKind#ownerId` 或 `kind#id`），与 `hits` 同序（4.9.6）。文本不再按 400 字硬截；`ranked` 分页用 `offset`，`truncated` 表示当前页之后还有候选。命中排序会给近期笔记很小的时间加权，并把带旧产品版本号的结论标记为 `staleVersion`、轻微降权；旧结论仍可检索，但不会盖过当前版本。时间加权依据的是 `COALESCE(resolved_at, when_at, ts)`，所以三年前的旧事不会被当成陈旧的今天。4.9.8 起 `ranked`、`hybrid`、`events(hydrate:true)`、`enumerate`、`memory_get`、`memory_timeline` 与 HTTP 节点详情都按第一个 NUL 前的可见前缀返回；`memory_export` / `memory_import` 和磁盘原始字节保留完整 NUL 后缀。
 
 ### 5.5 memory_solution_report
 参数：

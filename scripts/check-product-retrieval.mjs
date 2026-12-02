@@ -46,6 +46,22 @@ const call = async (name, args = {}) => {
 };
 const textOf = value => String(value?.text ?? '');
 
+/**
+ * A hybrid hit must come from the event branch and be hydrated from its owner.
+ * A ranked row that happens to contain the same words is not enough: allowing
+ * that made the gate green even when event hydration was broken (OM-11).
+ */
+function assertHydratedEvent(hits, expectedOwnerId, expectedSource) {
+  const hydrated = (hits ?? []).find(hit =>
+    hit.kind === 'event' && String(hit.text ?? '').includes('BLUE-7788'));
+  assert.ok(hydrated, 'hybrid must return a hydrated event hit, not only a ranked fallback');
+  assert.equal(hydrated.hydrated, true, 'the event hit must carry hydrated=true');
+  assert.equal(hydrated.ownerKind, 'note', 'the hydrated event must point at its note owner');
+  assert.equal(hydrated.ownerId, expectedOwnerId, 'the hydrated event must point at the signing note');
+  assert.equal(hydrated.source, expectedSource, 'event source provenance must survive hydration');
+  return hydrated;
+}
+
 const started = Date.now();
 try {
   // A deliberately large profile and persona: both must yield to the task hit.
@@ -96,6 +112,11 @@ try {
     text: '蓝鲸计划原始证据：合同编号 BLUE-7788，交付日期 2023-06-01。',
     source: 'fixture/blue-contract.md',
   });
+  const signingNote = await call('memory_write', {
+    kind: 'note', scope: keyB, importance: 0.9,
+    text: '2023年6月1日，蓝鲸计划合同签署，合同编号 BLUE-7788。',
+    source: 'fixture/blue-signing',
+  });
   await call('memory_write', {
     kind: 'note', scope: keyB,
     text: '2023年5月8日，蓝鲸计划在北京启动。',
@@ -127,9 +148,13 @@ try {
   const hybrid = await call('memory_search', {
     query: 'BLUE-7788 合同编号', mode: 'hybrid', scope: keyB, semantic: false, limit: 10,
   });
-  const hydrated = (hybrid.hits ?? []).find(hit => String(hit.text ?? '').includes('BLUE-7788'));
-  assert.ok(hydrated, 'hybrid must hydrate the owner original text');
-  assert.equal(hydrated.source, 'fixture/blue-contract.md', 'source provenance must survive hydration');
+  const hydrated = assertHydratedEvent(hybrid.hits, signingNote.id, 'fixture/blue-signing');
+  assert.ok((hybrid.hydratedEventHits ?? 0) >= 1, 'hybrid must report at least one hydrated event');
+  if (process.argv.includes('--expect-ranked-only')) {
+    // Negative control: emulate a broken event branch by keeping only the ranked
+    // filler. The same assertion must reject it instead of silently passing.
+    assertHydratedEvent((hybrid.hits ?? []).filter(hit => hit.kind !== 'event'), signingNote.id, 'fixture/blue-signing');
+  }
 
   const context = await call('memory_context', {
     query: 'BLUE-7788 合同编号', scope: keyB, semantic: false,

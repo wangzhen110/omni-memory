@@ -21,11 +21,14 @@
  * visible, not what was fetched.
  */
 
+import { existsSync, statSync } from 'node:fs';
 import { beforeNul } from '../../lib/text.mjs';
+import { nearestProjectRoot, projectRootSource } from './project-root.mjs';
 import { formatUpdateNotice, readCachedUpdate } from '../../lib/version-check.mjs';
 
 const CONTEXT_BUDGET = 1800;
 const HIT_TEXT_LIMIT = 220;
+const SCOPE_LABEL_LIMIT = 180;
 const OMITTED = '…';
 const FOOTER = '以上内容可能过时。涉及删除、覆盖、外部发送等不可逆动作前，先 memory_search 复核。';
 
@@ -89,14 +92,49 @@ function hitSection(hits, budget) {
   return { text, visible: lines.length };
 }
 
+/**
+ * Keep a pathological scope label from consuming the whole context budget.
+ * The tail is preserved because project keys end in `#hash`; the head keeps the
+ * human-readable project name. The full key is still returned in the JSON
+ * envelope, only its displayed form is bounded.
+ */
+function scopeLabel(value, budget = SCOPE_LABEL_LIMIT) {
+  const text = String(value ?? '');
+  if (text.length <= budget) return text;
+  const tailLength = Math.min(48, Math.max(12, Math.floor(budget / 4)));
+  const headLength = Math.max(1, budget - tailLength - 1);
+  return `${text.slice(0, headLength)}${OMITTED}${text.slice(-tailLength)}`;
+}
+
+/** Count hit lines that actually survived assembly and the final hard clip. */
+function visibleHitCount(text, hits) {
+  let count = 0;
+  for (const hit of hits) {
+    if (!hit) continue;
+    if (text.includes(`- [${hit.kind}#${hit.id}]`)) count += 1;
+  }
+  return count;
+}
+
 async function resolveScope(args, toolContext) {
   let scope = String(args.scope ?? '').trim();
   let source = scope ? '显式 scope' : '';
   if (!scope && String(args.cwd ?? '').trim()) {
     const cwd = String(args.cwd).trim();
-    const { openStore, resolveProjectKey } = await import('../../index.js');
-    scope = resolveProjectKey(openStore().db, cwd);
-    source = 'cwd 参数';
+    let root = null;
+    try {
+      if (existsSync(cwd) && statSync(cwd).isDirectory()) {
+        root = nearestProjectRoot(cwd, { gitFallback: true });
+      }
+    } catch { /* a broken path is treated as no project identity */ }
+    if (root) {
+      const { openStore, resolveProjectKey } = await import('../../index.js');
+      scope = resolveProjectKey(openStore().db, root);
+      source = `cwd 参数（${projectRootSource(root) === 'identity-file' ? '.omni-project' : '.git 根'}）`;
+    } else {
+      scope = 'global';
+      source = 'cwd 未识别项目，回退 global';
+    }
   }
   if (!scope && toolContext?.project) {
     scope = String(toolContext.project);
@@ -185,16 +223,18 @@ export function makeContextTool(host) {
       const hasProfile = Boolean(profileText && profileText !== 'memory is empty');
       const hits = Array.isArray(search?.hits) ? search.hits : [];
 
-      // Code facts only appear when the task names a project reference and the
-      // index can resolve it. This keeps unrelated prompts from paying the
-      // project-packet token cost.
+      // Code facts only appear when this call resolved a concrete project. An
+      // explicit global/all request must not inherit the startup project's code
+      // index through project_context's host fallback (review OM-07).
       const projectArgs = { ref: query, budget: Math.min(900, CONTEXT_BUDGET) };
       if (scope !== 'all' && scope !== 'global') projectArgs.scope = scope;
-      const project = query ? await run('project_context', projectArgs, toolContext) : null;
+      const project = query && scope !== 'all' && scope !== 'global'
+        ? await run('project_context', projectArgs, toolContext)
+        : null;
       const projectText = beforeNul(project?.text ?? '').trim();
       const hasProject = Boolean(project?.ok && projectText && /^## 项目代码索引/m.test(projectText));
 
-      const scopeSection = `## 记忆范围\n- ${scope} · 来源：${scopeSource}`;
+      const scopeSection = `## 记忆范围\n- ${scopeLabel(scope)} · 来源：${scopeSource}`;
       const noticeSection = notice ? clipText(notice, 240) : '';
       const available = CONTEXT_BUDGET - FOOTER.length - scopeSection.length - noticeSection.length - 20;
       let hitBudget = hits.length ? Math.min(640, Math.max(240, Math.floor(available * 0.40))) : 0;
@@ -248,14 +288,25 @@ export function makeContextTool(host) {
 
       parts.push(FOOTER);
       let text = parts.join('\n\n');
+      let visibleHits = hitsSection.visible;
       // The individual caps normally make this unreachable; keep it as a hard
       // guarantee so a long heading or a future section cannot break the
-      // adapter's documented 1800-character ceiling.
-      if (text.length > CONTEXT_BUDGET) text = clipText(text, CONTEXT_BUDGET);
+      // adapter's documented 1800-character ceiling. Recompute visibility after
+      // this final cut so `hits` never reports a line that was clipped away.
+      if (text.length > CONTEXT_BUDGET) {
+        text = clipText(text, CONTEXT_BUDGET);
+        visibleHits = visibleHitCount(text, hits);
+        if (visibleHits !== hitsSection.visible) {
+          text = text.replace(
+            /(\d+) 条命中，展示 \d+ 条/,
+            `$1 条命中，展示 ${visibleHits} 条`,
+          );
+        }
+      }
 
       return {
         text,
-        hits: hitsSection.visible,
+        hits: visibleHits,
         hitsFound: hits.length,
         scope,
         scopeSource,
