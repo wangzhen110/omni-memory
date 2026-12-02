@@ -23,12 +23,12 @@
 
 import { existsSync, statSync } from 'node:fs';
 import { beforeNul } from '../../lib/text.mjs';
-import { nearestProjectRoot, projectRootSource } from './project-root.mjs';
 import { formatUpdateNotice, readCachedUpdate } from '../../lib/version-check.mjs';
 
 const CONTEXT_BUDGET = 1800;
 const HIT_TEXT_LIMIT = 220;
 const SCOPE_LABEL_LIMIT = 180;
+const SCOPE_SOURCE_LIMIT = 260;
 const OMITTED = '…';
 const FOOTER = '以上内容可能过时。涉及删除、覆盖、外部发送等不可逆动作前，先 memory_search 复核。';
 
@@ -50,7 +50,7 @@ function section(title, body, budget) {
 }
 
 function hitLine(hit) {
-  const layer = hit.scope && hit.scope !== 'global' ? ` · ${hit.scope}` : '';
+  const layer = hit.scope && hit.scope !== 'global' ? ` · ${scopeLabel(hit.scope, 90)}` : '';
   const flag = hit.contested ? ' · contested' : '';
   const status = hit.solutionStatus && hit.solutionStatus !== 'unverified' ? ` · ${hit.solutionStatus}` : '';
   const text = beforeNul(hit.text).replace(/\s+/gu, ' ').slice(0, HIT_TEXT_LIMIT);
@@ -116,6 +116,13 @@ function visibleHitCount(text, hits) {
   return count;
 }
 
+function sourceLabel(source) {
+  if (source === 'identity-file') return '.omni-project';
+  if (source === 'git-root') return '.git 根';
+  if (source === 'path') return '路径派生';
+  return '';
+}
+
 async function resolveScope(args, toolContext) {
   const explicit = String(args.scope ?? '').trim();
   const requestedCwd = String(args.cwd ?? '').trim();
@@ -125,41 +132,45 @@ async function resolveScope(args, toolContext) {
   let mismatch = false;
 
   if (requestedCwd) {
-    let cwdRoot = null;
+    let location = null;
     try {
       if (existsSync(requestedCwd) && statSync(requestedCwd).isDirectory()) {
-        cwdRoot = nearestProjectRoot(requestedCwd, { gitFallback: true });
+        const { openStore, resolveProjectLocation } = await import('../../index.js');
+        location = resolveProjectLocation(openStore().db, requestedCwd);
       }
     } catch { /* a broken path is treated as no project identity */ }
 
-    let resolved = 'global';
-    if (cwdRoot) {
-      try {
-        const { openStore, resolveProjectKey } = await import('../../index.js');
-        resolved = resolveProjectKey(openStore().db, cwdRoot);
-      } catch { /* fall through to the explicit scope/global decision */ }
-    }
-    const cwdSource = cwdRoot
-      ? (projectRootSource(cwdRoot) === 'identity-file' ? '.omni-project' : '.git 根')
-      : '';
+    // A bare directory has no project identity for a per-call cwd. Its
+    // path-derived key is only a startup compatibility layer, not permission to
+    // treat the directory as a project (review OM-08).
+    const identified = location && location.source !== 'path';
+    const resolved = identified ? location.key : 'global';
+    const cwdRoot = identified ? location.root : null;
+    const cwdSource = sourceLabel(location?.source);
+    const cwdLabel = cwdSource || '未识别项目';
 
     if (scope && scope !== 'global' && scope !== 'all' && scope !== 'project') {
       if (resolved !== 'global' && resolved === scope) {
         // Same project key, different checkout: use the request's root so file
         // staleness is measured against the checkout the caller named (OM-19).
+        // Key, root and source all came from resolveProjectLocation(), so a
+        // nested Git checkout cannot make the source say `.git 根` while the key
+        // still belongs to a valid parent identity (OM-21).
         root = cwdRoot;
-        source = `显式 scope + cwd 参数（${cwdSource}）`;
+        source = `显式 scope + cwd 参数（${cwdLabel}）`;
       } else {
         mismatch = true;
+        // Keep the fixed notice at the head: scopeLabel() preserves the head and
+        // tail, so a long key must not clip away the reason (OM-20).
         source = resolved === 'global'
           ? '显式 scope（cwd 未识别项目，未用于代码校验）'
-          : `显式 scope（cwd 指向 ${resolved}，项目键不一致，未用于代码校验）`;
+          : `显式 scope（项目键不一致，未用于代码校验；cwd 指向 ${scopeLabel(resolved, 80)}）`;
       }
     } else if (!scope) {
       if (resolved !== 'global') {
         scope = resolved;
         root = cwdRoot;
-        source = `cwd 参数（${cwdSource}）`;
+        source = `cwd 参数（${cwdLabel}）`;
       } else {
         scope = 'global';
         source = 'cwd 未识别项目，回退 global';
@@ -267,7 +278,7 @@ export function makeContextTool(host) {
       const projectText = beforeNul(project?.text ?? '').trim();
       const hasProject = Boolean(project?.ok && projectText && /^## 项目代码索引/m.test(projectText));
 
-      const scopeSection = `## 记忆范围\n- ${scopeLabel(scope)} · 来源：${scopeSource}`;
+      const scopeSection = `## 记忆范围\n- ${scopeLabel(scope)} · 来源：${scopeLabel(scopeSource, SCOPE_SOURCE_LIMIT)}`;
       const noticeSection = notice ? clipText(notice, 240) : '';
       const available = CONTEXT_BUDGET - FOOTER.length - scopeSection.length - noticeSection.length - 20;
       let hitBudget = hits.length ? Math.min(640, Math.max(240, Math.floor(available * 0.40))) : 0;
