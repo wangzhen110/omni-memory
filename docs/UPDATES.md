@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 246 次提交；更新记录自身的提交不计入列表。
+> 共 247 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -15,6 +15,7 @@
 
 ## 2026-12-02
 
+- 10:12:43 `4a625d8b` — docs: add 4.9.7 merged release summary — [提交](https://github.com/wangzhen110/omni-memory/commit/4a625d8beb6f9d72277fa3b2093adea0879d0700)
 - 10:06:40 `b435d788` — fix: resolve 4.9.6 review OM-01..OM-06 (4.9.7) — [提交](https://github.com/wangzhen110/omni-memory/commit/b435d788adc3b0395197def0ed6d96634bce7e41)
 
 ## 2026-12-01
