@@ -2,11 +2,11 @@
 
 ## 1. 结论
 
-4.9.7 独立复核单的 OM-07～OM-11 五项全部关闭。基线是 `cd328a4`（4.9.7，schema 23，649/649），修复与文档提交为 **`0d7b275` / `f2d0423`**；随后仅追加报告与更新记录，远端最终 HEAD 为 `0717f0a`（运行代码仍是 `f2d0423`）。Node 22.22.2 与 Node 24.22.3 全量均 **654/654** 通过，`npm run check` 全绿，产品门与两项负控通过。
+4.9.7 独立复核单的 OM-07～OM-11 五项全部关闭。基线是 `cd328a4`（4.9.7，schema 23，649/649），修复与文档提交为 **`0d7b275` / `f2d0423`**；随后仅追加报告与更新记录 docs 提交，代码树不变。Node 22.22.2 与 Node 24.22.3 全量均 **654/654** 通过，`npm run check` 全绿，产品门与两项负控通过。
 
 本机 7788 已安装并运行 **4.9.8**，`/health` 返回 `version=4.9.8`、30 工具；云主机 `/home/user/omni-memory-vm` 已同步 `f2d0423`，`npm test` 654 项（649 通过、5 平台跳过）、`npm run check` 通过。4.9.8 不打 tag/Release，按 `main` 用 `npm run setup:dev` 安装。
 
-> 4.9.7 的 `e72ba02` 是当时的测试与部署文档提交，`cd328a4` 是 4.9.7 汇总更新记录；两者都不是本轮 4.9.8 的远端 HEAD。本轮代码 HEAD 为 `f2d0423`，报告提交后远端最终 HEAD 为 `0717f0a`。
+> 4.9.7 的 `e72ba02` 是当时的测试与部署文档提交，`cd328a4` 是 4.9.7 汇总更新记录；两者都不是本轮 4.9.8 的代码 HEAD。本轮代码 HEAD 为 `f2d0423`，报告提交后仅追加 docs 提交。
 
 ## 2. 五项复核结果
 
@@ -91,8 +91,8 @@ npm run setup:dev
 
 - 路径：`/home/user/omni-memory-vm`
 - 同步：`git fetch origin main && git reset --hard origin/main`
-- HEAD：`0717f0aec679b556211d444df52a25d0d15b47f9`，工作树干净（代码与 `f2d0423` 相同，后续为报告/更新记录 docs 提交）。
-- 首次同步 `f2d0423` 后完成代码测试；最终同步 `0717f0a` 后再次 `npm run check` 通过。
+- 代码 HEAD：`f2d0423f1b9e49815bf08086cbc158dde345707f`；报告/更新记录 docs 提交随后，具体远端 HEAD 以 `git ls-remote` 为准，代码树不变。
+- 首次同步 `f2d0423` 后完成代码测试；同步报告提交后的 main 再次 `npm run check` 通过。
 - `npm ci`：added 2 packages。
 - `npm test`：**654 tests / 649 pass / 0 fail / 5 skipped**，duration **109337.73ms**；5 项为 Linux 平台跳过。
 - `npm run check`：通过；`documentation is consistent`、`update log covers 248 recorded commit hashes`、`product-gate OK`；`launcher compile check skipped: csc is only available on Windows`，`retrieval-gate SKIP`（未下载公开数据集，属预期）。
@@ -107,7 +107,8 @@ npm run setup:dev
   - `f2d0423` — `docs: add per-commit update log for 4.9.8`。
   - `d88b093` — `docs: add 4.9.8 completion report and release summary`。
   - `0717f0a` — `docs: update per-commit update log for 4.9.8 summary`。
-- 远端：`origin/main = 0717f0aec679b556211d444df52a25d0d15b47f9`。
+  - 后续报告修订提交仅动 `docs/`，代码仍为 `f2d0423`。
+- 远端：代码 HEAD `f2d0423`；报告类 docs 提交随后，具体 HEAD 以 `git ls-remote` 为准。
 - 4.9.8 未打 tag / Release，沿用 4.9.7 的 `main` 开发版安装方式。
 
 ## 8. 取舍与风险
