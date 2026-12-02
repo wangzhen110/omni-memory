@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 258 次提交；更新记录自身的提交不计入列表。
+> 共 259 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -15,6 +15,7 @@
 
 ## 2026-12-02
 
+- 14:27:34 `dd9edc55` — docs: remove volatile local update-log count from 4.9.10 summary — [提交](https://github.com/wangzhen110/omni-memory/commit/dd9edc5512f780568289cfb5dbb95dae9c408e61)
 - 14:26:44 `7be181b4` — docs: remove volatile update-log count from 4.9.10 summary — [提交](https://github.com/wangzhen110/omni-memory/commit/7be181b4be8122c3963d44d08cd88d9073de11bc)
 - 14:26:29 `03545261` — docs: finalize 4.9.10 release summary evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/035452611566c6e80cfe1d6663b4b2e85371bc91)
 - 14:22:25 `e2e34b50` — docs: add 4.9.10 release summary — [提交](https://github.com/wangzhen110/omni-memory/commit/e2e34b5057201586ff59e09d49d91ad74acff536)
