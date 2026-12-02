@@ -2,6 +2,19 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.9] — 2026-12-02
+
+### 修复
+- **OM-12 P1 Node 22 导出丢失旧记录 NUL 后缀**：`snapshotStore()` 不再直接用 SQLite 的 TEXT 返回值序列化；快照内所有文本列先 `CAST(col AS BLOB)` 取字节，再按 UTF-8 解码，Node 22/24 导出同一库得到相同 JSON。普通文本、空字符串与 SQL NULL 保持原义，公开读取仍按 `beforeNul` 前缀规则。
+- **OM-13 P2 事实结构化字段未统一 NUL 前缀**：`memory_get`、`enumerate`、`ranked`、`hybrid`、图召回、`memory_timeline` 与 HTTP 事实读取统一对 `subject` / `relation` / `object` / `source` 应用可见前缀；timeline 实体查询按可见前缀匹配，隐藏后缀不再影响命中。
+- **OM-14 P2 损坏身份文件触发伪项目**：身份文件只有解析出合法 `proj:...#hash` 或稳定 `id` 才算项目信号；非法 JSON、缺少键或无效键且无 `id` 时不再把原始内容散列成项目，改为向上寻找有效父级身份或回退 global。普通目录仍保留历史路径派生行为。
+- **OM-15 P2 跨项目上下文用错文件校验目录**：`memory_context` 将调用时识别到的项目根传给 `project_context`；显式 scope 缺少 root/cwd 时使用该 scope 的索引根，不再回退启动项目目录。A 宿主查询 B 时，未变文件 `stale=0`，修改 B 后 `stale=1`，A/B 同名相对路径文件也以 B 为准。
+
+### 验证
+- **定向**：`test/review-4.9.8.test.mjs` Node 22.22.2 与 Node 24.22.3 各 4/4；另做 Node 22→24 与 Node 24→22 双向备份导入，按 SQLite `hex()` 逐列比对 note/fact/chunk 文本、空字符串与 NULL。
+- **全量**：Node 22.22.2 与 Node 24.22.3 各 `658/658` 通过；`npm run check` 文档一致性通过。
+- 证据：`docs/REVIEW-4.9.8-2026-12-02.md`、`docs/COMPLETION-4.9.9-2026-12-02.md`。
+
 ## [4.9.8] — 2026-12-02
 
 ### 修复

@@ -20,11 +20,14 @@
 
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { readProjectIdentityFile } from '../../lib/store.mjs';
 
 const IDENTITY_FILES = ['.omni-project', path.join('.omni', 'project.json')];
 
 export function hasProjectIdentity(dir) {
-  return IDENTITY_FILES.some(name => existsSync(path.join(dir, name)));
+  // Existence is not identity: a truncated or keyless file must not stop the
+  // upward walk before a valid parent `.omni-project` is found (review OM-14).
+  return IDENTITY_FILES.some(name => Boolean(readProjectIdentityFile(path.join(dir, name))));
 }
 
 /**

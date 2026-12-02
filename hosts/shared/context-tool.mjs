@@ -119,9 +119,9 @@ function visibleHitCount(text, hits) {
 async function resolveScope(args, toolContext) {
   let scope = String(args.scope ?? '').trim();
   let source = scope ? '显式 scope' : '';
+  let root = null;
   if (!scope && String(args.cwd ?? '').trim()) {
     const cwd = String(args.cwd).trim();
-    let root = null;
     try {
       if (existsSync(cwd) && statSync(cwd).isDirectory()) {
         root = nearestProjectRoot(cwd, { gitFallback: true });
@@ -144,7 +144,7 @@ async function resolveScope(args, toolContext) {
     scope = 'global';
     source = '未识别项目，回退 global';
   }
-  return { scope, source };
+  return { scope, source, root };
 }
 
 export function makeContextTool(host) {
@@ -205,7 +205,7 @@ export function makeContextTool(host) {
     async execute(args = {}, toolContext = {}) {
       const limit = Math.min(10, Math.max(1, Number.isFinite(args.limit) ? Number(args.limit) : 5));
       const query = String(args.query ?? '').trim();
-      const { scope, source: scopeSource } = await resolveScope(args, toolContext);
+      const { scope, source: scopeSource, root: scopeRoot } = await resolveScope(args, toolContext);
       const profileArgs = { scope };
       const persona = await run('memory_persona', { action: 'get' }, toolContext);
       const profile = await run('memory_profile', profileArgs, toolContext);
@@ -228,6 +228,9 @@ export function makeContextTool(host) {
       // index through project_context's host fallback (review OM-07).
       const projectArgs = { ref: query, budget: Math.min(900, CONTEXT_BUDGET) };
       if (scope !== 'all' && scope !== 'global') projectArgs.scope = scope;
+      // The project packet's stale marks must be measured against the checkout
+      // this request resolved, not the process startup directory (review OM-15).
+      if (scopeRoot && scope !== 'all' && scope !== 'global') projectArgs.root = scopeRoot;
       const project = query && scope !== 'all' && scope !== 'global'
         ? await run('project_context', projectArgs, toolContext)
         : null;

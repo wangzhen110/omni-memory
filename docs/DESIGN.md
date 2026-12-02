@@ -2,8 +2,8 @@
 
 | 项 | 值 |
 |---|---|
-| 文档版本 | 4.9.8 |
-| 插件版本 | 4.9.8 |
+| 文档版本 | 4.9.9 |
+| 插件版本 | 4.9.9 |
 | 状态 | 已评审（本文为开发与验收的**唯一依据**） |
 | 目标平台 | DSH 0.2.2-rc.3 原生插件（Desktop，Windows 11，Node 22.23.2，`engines >=22.13`）；MCP / HTTP / OpenAPI / CLI 宿主通用 |
 | 最后更新 | 2026-12-02 |
@@ -98,6 +98,10 @@
 | FR-58 | 超长范围标签的预算与可见计数 | 范围标签展示长度 ≤180 字符，保留项目名前缀与 `#hash` 尾部并标省略；`hits` 从最终组装并截断后的文本重新计算，范围标题不得挤掉命中正文；普通项目范围行为不变 | ✅ 已实现（4.9.8；`hosts/shared/context-tool.mjs`；基线 `len=1797 hits=1 found=1` 正文缺失 → 修复后正文可见且计数一致） |
 | FR-59 | 公开读路径统一 NUL 前缀 | `ranked`、`hybrid`、`events`（`hydrate:true`）、`enumerate`、`memory_get`、`memory_timeline`、HTTP `/node` 与面板摘要都按第一个 NUL 前的可见前缀返回；`memory_export` / `memory_import` 与原始库字节保留完整 NUL 后缀，不做破坏性迁移 | ✅ 已实现（4.9.8；`lib/search.mjs`、`lib/event-index.mjs`、`lib/tool-definitions.mjs`、`lib/read-routes.mjs`、`lib/profile.mjs`、`lib/store.mjs`；`test/review-4.9.7.test.mjs` OM-10 断言磁盘原始字节不变） |
 | FR-60 | 产品门验证事件回填而非 ranked 补位 | 产品门必须找到 `kind=event`、`hydrated=true`、`ownerKind=note`、`ownerId` 指向签署笔记、`source` 与 fixture 一致的 hybrid 命中，并断言 `hydratedEventHits>=1`；只保留 ranked 补位时同一断言必须非零退出 | ✅ 已实现（4.9.8；`scripts/check-product-retrieval.mjs`；`test/product-gate-negative.test.mjs` 新增 ranked-only 负控） |
+| FR-61 | 备份读取保留原始文本字节 | `memory_export` 的快照读取不得依赖 SQLite 的 TEXT 返回行为：所有快照文本列按 `CAST(col AS BLOB)` 取字节并以 UTF-8 解码，Node 22 与 Node 24 导出同一库必须得到相同 JSON 文本；普通文本、空字符串与 SQL NULL 保持原义；公开读取仍按 `beforeNul` 前缀规则返回，磁盘原始字节不被改写 | ✅ 已实现（4.9.9；`lib/store.mjs` `snapshotStore`；`test/review-4.9.8.test.mjs` OM-12；Node 22→24 与 Node 24→22 双向导入按 SQL `hex()` 逐列比对） |
+| FR-62 | 事实结构化字段统一可见前缀 | `memory_get`、`enumerate`、`ranked`、`hybrid` 与 `memory_timeline` 返回的 fact `subject` / `relation` / `object` / `source` 都按第一个 NUL 前的可见前缀；timeline 查询本身也按可见前缀匹配，隐藏后缀不改变实体命中；磁盘原始字节保持完整 | ✅ 已实现（4.9.9；`lib/tool-definitions.mjs`、`lib/search.mjs`、`lib/read-routes.mjs`；`test/review-4.9.8.test.mjs` OM-13） |
+| FR-63 | 损坏身份文件不生成伪项目 | `.omni-project` / `.omni/project.json` 只有能解析出合法 `proj:...#hash` 或稳定 `id` 才算身份；非法 JSON、缺少键、无效键且无 `id` 的文件不得按原始内容散列出新项目；探测向上寻找有效父级身份，无有效身份且无 Git 根时回退 global；来源显示与实际信号一致 | ✅ 已实现（4.9.9；`hosts/shared/project-root.mjs`、`lib/store.mjs`；`test/review-4.9.8.test.mjs` OM-14） |
+| FR-64 | 跨项目上下文按请求根校验文件 | `memory_context` 把调用时识别到的项目根传给 `project_context`；显式 scope 缺少 root/cwd 时使用该 scope 的索引根；A 宿主查询 B 项目时，B 未变文件 `stale=0`，修改 B 后 `stale=1`；A/B 存在同名相对路径文件时仍以 B 为准 | ✅ 已实现（4.9.9；`hosts/shared/context-tool.mjs`、`lib/tool-definitions.mjs`、`lib/project-index.mjs`；`test/review-4.9.8.test.mjs` OM-15） |
 
 ### 1.2 非功能需求
 
@@ -112,7 +116,7 @@
 | NFR-07 | 失败隔离 | 任一子系统（FTS/路由/注入）失效不得导致会话不可用 | 满足（全部 try/catch + 可选降级） |
 | NFR-08 | 隐私 | 所有数据仅存本机 `$DSH_HOME/memory/omni.db`；HTTP 仅 loopback，且浏览器跨站写请求被 Origin 校验拦截；默认不上传 | 部分满足：数据库未加密，loopback HTTP 仍依赖本机进程边界，未做进程级鉴权（ADR-017）。内置本地语义在进程内推理，不联网；显式配置 `OMNI_EMBED_URL`/远程 `OMNI_EMBED_PROVIDER` 会外发嵌入文本，配置 `OMNI_RERANK_*` 会外发查询与候选正文，均需用户自行选择可信端点 |
 | NFR-09 | 可卸载 | 卸载插件后不残留运行中的监听；数据文件保留由用户决定 | 满足（3.11.8 起提供 `install-launcher.mjs` / `uninstall-launcher.mjs`，卸载任务与监听，默认保留数据） |
-| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 654/654（100%，TAP 真值门） |
+| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 658/658（100%，TAP 真值门） |
 | NFR-11 | 界面本地化 | 中英词典注册，切换语言无需重载插件 | 已实现（词典 + 订阅重渲染） |
 | NFR-12 | 多进程并发 | 同机 N 个宿主进程共用一个库，同时读写不丢数据、不报锁错 | 全量用例含 6 进程并发用例；写入等待上限 5s（ADR-028） |
 
