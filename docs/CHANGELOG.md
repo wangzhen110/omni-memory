@@ -15,7 +15,7 @@
 ### 验证
 - **定向**：`test/test-temp-cleanup.test.mjs` 2/2；`test/fixes.test.mjs + test/migration.test.mjs` 24/24。
 - **全量**：Node 22.22.2 与 Node 24.22.3 各 `666/666` 通过；两次全量前后 `omni*` 均为 `0`。
-- 证据：`docs/COMPLETION-4.9.12-2026-12-02.md`、`docs/全息记忆-4.9.12-发版汇总-2026-12-02.md`。
+- 证据：`docs/COMPLETION-4.9.12-2026-12-02.md`（完成报告、证据、设计契约与取舍合并）。
 
 ## [4.9.11] — 2026-12-02
 
