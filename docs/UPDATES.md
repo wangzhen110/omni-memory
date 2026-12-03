@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 273 次提交；更新记录自身的提交不计入列表。
+> 共 275 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -15,6 +15,8 @@
 
 ## 2026-12-03
 
+- 11:36:15 `17bcf2a1` — docs: record 4.9.15 module memory cards release — [提交](https://github.com/wangzhen110/omni-memory/commit/17bcf2a1222d9a507c4bc013845f3e24f9ebb70e)
+- 11:35:52 `f878a486` — feat: add module memory cards and code slices (4.9.15) — [提交](https://github.com/wangzhen110/omni-memory/commit/f878a486185c087e5494eaaf84d1bed557448593)
 - 10:09:07 `de133b88` — docs: define project code memory goal and research — [提交](https://github.com/wangzhen110/omni-memory/commit/de133b8852669cc8c796528a39fe2951263848cd)
 - 09:27:57 `366f6b34` — docs: clarify 4.9.14 final head evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/366f6b34781dc06aa28e97d106a756b5981c0208)
 - 09:25:35 `9d1dc60f` — docs: record 4.9.14 final head and deployment evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/9d1dc60f34a5978b894e8cc4d834e5c2ae2734fc)
