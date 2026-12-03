@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 275 次提交；更新记录自身的提交不计入列表。
+> 共 280 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -15,6 +15,11 @@
 
 ## 2026-12-03
 
+- 14:14:47 `8998aa29` — docs: record 4.9.16 project index review fixes — [提交](https://github.com/wangzhen110/omni-memory/commit/8998aa290314b294bcd9c39156db5b2adb3568a6)
+- 14:07:06 `73df1865` — fix: close project index review items OM-26 to OM-29 (4.9.16) — [提交](https://github.com/wangzhen110/omni-memory/commit/73df18657650f90bdf164a2c36606053f8bdae5f)
+- 11:46:01 `15100c54` — docs: align 4.9.15 cloud copy wording — [提交](https://github.com/wangzhen110/omni-memory/commit/15100c54827dff6c6eb4174d642ecdfd3dc228f0)
+- 11:45:36 `5d3cb67f` — docs: clarify 4.9.15 cloud test skips — [提交](https://github.com/wangzhen110/omni-memory/commit/5d3cb67f5f2308b7280a960b5f43badd269cc639)
+- 11:45:04 `a3286816` — docs: fill 4.9.15 release verification — [提交](https://github.com/wangzhen110/omni-memory/commit/a328681626bce76852c0e9fd5b9f91125e56c858)
 - 11:36:15 `17bcf2a1` — docs: record 4.9.15 module memory cards release — [提交](https://github.com/wangzhen110/omni-memory/commit/17bcf2a1222d9a507c4bc013845f3e24f9ebb70e)
 - 11:35:52 `f878a486` — feat: add module memory cards and code slices (4.9.15) — [提交](https://github.com/wangzhen110/omni-memory/commit/f878a486185c087e5494eaaf84d1bed557448593)
 - 10:09:07 `de133b88` — docs: define project code memory goal and research — [提交](https://github.com/wangzhen110/omni-memory/commit/de133b8852669cc8c796528a39fe2951263848cd)
