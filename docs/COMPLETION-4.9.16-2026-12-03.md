@@ -135,7 +135,9 @@ OM-19 与项目索引联合复跑 **39/39** 通过，确认跨检出保护没有
 - 版本：`package.json` / `package-lock.json` / `docs/DESIGN.md` / `docs/REFERENCE.md` 均为 **4.9.16**；README 测试计数 **680/680**；CHANGELOG 新增 4.9.16 条目。
 - 代码/测试：`lib/project-index.mjs`、`lib/tool-definitions.mjs`、`test/project-index.test.mjs`。
 - 代码提交：**`73df186`** — `fix: close project index review items OM-26 to OM-29 (4.9.16)`，已推送到 `origin/main`。
-- 文档提交：**`8998aa2`** — `docs: record 4.9.16 project index review fixes`。\n- 更新记录提交：**`749d9b7`** — `docs: update per-commit update log for 4.9.16`。\n- 最终发版门禁：在 `749d9b7` 上 `npm run check` exit 0，`680 tests (TAP), 28 core tools / 30 MCP tools, 26 routes, 15 OpenAPI paths, 32 ADRs, version 4.9.16`，更新记录覆盖 280 commits，产品门与检索门 OK。
+- 文档提交：**`8998aa2`** — `docs: record 4.9.16 project index review fixes`。
+- 更新记录提交：**`749d9b7`** — `docs: update per-commit update log for 4.9.16`。
+- 最终发版门禁：在 `749d9b7` 上 `npm run check` exit 0，`680 tests (TAP), 28 core tools / 30 MCP tools, 26 routes, 15 OpenAPI paths, 32 ADRs, version 4.9.16`，更新记录覆盖 280 commits，产品门与检索门 OK。
 - 本机 7788：已安装并启动 4.9.16（安装提交 `73df186`），`/health`、doctor、HTTP 代码切片与跨检出保护实测通过。
 - 云主机：已同步到代码提交 `73df186`，全量 680 tests / 675 pass / 0 fail / 5 skipped；最终文档提交同步后执行 `npm run check`。
 
