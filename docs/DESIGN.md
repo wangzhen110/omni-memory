@@ -2,11 +2,11 @@
 
 | 项 | 值 |
 |---|---|
-| 文档版本 | 4.9.15 |
-| 插件版本 | 4.9.15 |
+| 文档版本 | 4.9.16 |
+| 插件版本 | 4.9.16 |
 | 状态 | 已评审（本文为开发与验收的**唯一依据**） |
 | 目标平台 | DSH 0.2.2-rc.3 原生插件（Desktop，Windows 11，Node 22.23.2，`engines >=22.13`）；MCP / HTTP / OpenAPI / CLI 宿主通用 |
-| 最后更新 | 2026-12-02 |
+| 最后更新 | 2026-12-03 |
 | 变更规则 | 任何行为变更必须先改本文并升版本，再改代码 |
 
 **写作原则**：本规格只声明两类内容——① 已实现且被测试覆盖的行为；② 明确标注为「未实现」并有对应 FR 编号的需求。禁止把计划写成现状。
@@ -108,8 +108,8 @@
 | FR-68 | scope 与 cwd 同时出现时的代码校验 | 两者项目键一致时以 cwd 检出校验文件；只传 scope 时继续使用索引根；两者不一致时保留显式 scope，来源明确提示 cwd 键不一致，且不生成可能误导的代码包 | ✅ 已实现（4.9.10；`hosts/shared/context-tool.mjs` `resolveScope`；`test/review-4.9.9.test.mjs` OM-19） |
 | FR-69 | 超长 scope 不得挤掉召回正文与不匹配提示 | `memory_context` 对显式 scope、范围来源与命中 scope 的展示都应用长度预算（范围 260 字符、命中 90 字符）；“项目键不一致，未用于代码校验”固定放在标签头部，不能被头尾裁剪吃掉；最终文本保持在 1800 字符预算内，`hits` 必须与可见命中一致，长项目键不得让正文、证据或不匹配原因消失 | ✅ 已实现（4.9.11；`hosts/shared/context-tool.mjs` `scopeSection`/`hitLine`；`test/review-4.9.10.test.mjs` OM-20） |
 | FR-70 | 嵌套 Git 检出的父身份与子检出不得错配 | 项目位置解析一次返回 `{key,root,source}`：有效 `.omni-project` / `.omni/project.json` 身份优先于 `.git` 根，子目录的独立 `.git` 不得抢在有效父身份之前；损坏身份但存在 Git 根时回退 Git 根，键与来源一致；`memory_context` 用同一解析结果决定 scope、代码校验根与 `stale`，父 scope + 子 cwd 键不一致时不得声称匹配或用子检出校验父代码 | ✅ 已实现（4.9.11；`lib/store.mjs` `projectLocationFromCwd`/`resolveProjectLocation`；`hosts/shared/project-root.mjs` `nearestProjectRoot`；`hosts/shared/context-tool.mjs` `resolveScope`；`test/review-4.9.10.test.mjs` OM-21） |
-| FR-71 | 模块记忆卡与按需代码切片 | `project_context` 对 `module:` / `dir:` / `code:` / 路径 / 符号 / route 输出固定段位：新鲜度、身份、负责、入口与公开面、代码位置、关系（imports / imported by / tests）、变更影响、历史与原因、怎么改；`includeCode`、`startLine`、`endLine`、`maxLines`、`maxBytes` 从已索引源码按行读取切片，带行号、`sha`、`actualSha`、`stale`、`truncated`、`totalLines`；路径必须真实位于项目根内，源码不写入 SQLite | ✅ 已实现（4.9.15；`lib/project-index.mjs`、`lib/tool-definitions.mjs`、`lib/read-routes.mjs`、`hosts/cli.mjs`；专项 31 项） |
-| FR-72 | 项目检索归一化与模块锁定增量 | 查询同时归一化 camelCase / snake_case / kebab-case 并按 token OR 取候选，精确符号 > 路径/模块 > 签名 > 摘要，同文件非精确符号最多 3 条；`dir:` 同时参与检索、上下文与影响面；模块锁定时若发现 stale 先做一次增量同步，已最新不重复扫描；索引扫描只读可索引扩展名并跳过隐藏/生成目录 | ✅ 已实现（4.9.15；`lib/project-index.mjs`、`lib/project-adapters/js.mjs`；扫描 572 files / 1,635 symbols / 32 APIs / 1,002 edges / 287ms；20 题 top1 100%、MRR 1.000、p95 26–27ms） |
+| FR-71 | 模块记忆卡与按需代码切片 | `project_context` 对 `module:` / `dir:` / `code:` / 路径 / 符号 / route 输出固定段位：新鲜度、身份、负责、入口与公开面、代码位置、关系（imports / imported by / tests）、变更影响、历史与原因、怎么改；`includeCode`、`startLine`、`endLine`、`maxLines`、`maxBytes` 从已索引源码按行读取切片，带行号、`sha`、`actualSha`、`stale`、`truncated`、`totalLines`、`bytes`；`maxBytes` 按 UTF-8 源字节计（选中行内容 + 行间换行，不含显示行号前缀），超限可截断行内内容并返回确定范围；路径必须真实位于项目根内，源码不写入 SQLite | ✅ 已实现（4.9.15，4.9.16 收紧字节与公开字段；`lib/project-index.mjs`、`lib/tool-definitions.mjs`、`lib/read-routes.mjs`、`hosts/cli.mjs`；专项 35 项） |
+| FR-72 | 项目检索归一化与模块锁定增量 | 查询同时归一化 camelCase / snake_case / kebab-case 并按 token OR 取候选，精确符号 > 路径/模块 > 签名 > 摘要，同文件非精确符号最多 3 条；`kind=symbol` 返回符号集合，具体类型过滤保留；精确/限定名称在候选截断前优先；`dir:` 同时参与检索、上下文与影响面；模块锁定时若发现 stale 或目录新增文件先做一次增量同步；同 scope 不同检出读取目录卡时保留已绑定索引，不自动改索引根；sha 未变但 mtime/bytes 变化只更新索引戳；索引扫描只读可索引扩展名并跳过隐藏/生成目录 | ✅ 已实现（4.9.15，4.9.16 修跨检出/新增文件/时间戳/精确召回；`lib/project-index.mjs`、`lib/project-adapters/js.mjs`；扫描 567 files / 1,712 symbols / 34 APIs / 1,035 edges / 298ms；20 题 top1 100%、MRR 1.000、p95 27–32ms（云主机干净检出 561 files / 1,628 symbols / 967 edges / 1,360ms）） |
 
 ### 1.2 非功能需求
 
@@ -124,7 +124,7 @@
 | NFR-07 | 失败隔离 | 任一子系统（FTS/路由/注入）失效不得导致会话不可用 | 满足（全部 try/catch + 可选降级） |
 | NFR-08 | 隐私 | 所有数据仅存本机 `$DSH_HOME/memory/omni.db`；HTTP 仅 loopback，且浏览器跨站写请求被 Origin 校验拦截；默认不上传 | 部分满足：数据库未加密，loopback HTTP 仍依赖本机进程边界，未做进程级鉴权（ADR-017）。内置本地语义在进程内推理，不联网；显式配置 `OMNI_EMBED_URL`/远程 `OMNI_EMBED_PROVIDER` 会外发嵌入文本，配置 `OMNI_RERANK_*` 会外发查询与候选正文，均需用户自行选择可信端点 |
 | NFR-09 | 可卸载 | 卸载插件后不残留运行中的监听；数据文件保留由用户决定 | 满足（3.11.8 起提供 `install-launcher.mjs` / `uninstall-launcher.mjs`，卸载任务与监听，默认保留数据） |
-| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 676/676（100%，TAP 真值门） |
+| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 680/680（100%，TAP 真值门） |
 | NFR-11 | 界面本地化 | 中英词典注册，切换语言无需重载插件 | 已实现（词典 + 订阅重渲染） |
 | NFR-12 | 多进程并发 | 同机 N 个宿主进程共用一个库，同时读写不丢数据、不报锁错 | 全量用例含 6 进程并发用例；写入等待上限 5s（ADR-028） |
 | NFR-13 | 测试临时目录可回收 | `npm test` 结束后不遗留 `omni*` 临时沙箱；异常退出的目录可按运行归属回收，历史无标记目录只预览 | 已实现（4.9.13；每进程独占 `omni-run-*` 根 + 标记 + 存活判定；自动清理只删已退出自有沙箱，`--include-legacy` 显式确认才处理历史目录；Node 22/24 全量前后 `omni*` 均为 0） |
@@ -515,18 +515,20 @@ score = 0.6 × 文本分 + 0.2 × 权重分 + 0.2 × 时效分 + 经验状态分
 - `term` 为空 → 返回空集（不查询）。
 - 任一层抛错 → 该层记 0 条，其余层照常（软降级）。
 
-### 6.14 项目代码索引（v4.6.0 → v4.9.15）
+### 6.14 项目代码索引（v4.6.0 → v4.9.16）
 
 - **定位**：源码是权威，索引只是可重建缓存。索引回答“模块负责什么、函数在哪、签名是什么、接口契约是什么、改它会波及谁”；note/fact 回答“为什么、历史、坑”。两者用同一个项目 scope 合并，不互相替代。
 - **表**：schema 20 新增 `code_files`、`code_symbols`、`code_apis`、`code_modules`、`code_edges` 五张派生表。只存路径、行号、签名、短摘要、`sourceRef`、`sha256`，**不存源码正文**。
 - **扫描**：只读可索引扩展名（代码/规范/文档/manifest），不再先读媒体文件；跳过 `.git`、`node_modules`、构建产物、二进制、隐藏目录（保留 `.github`）和 `site-packages`、`virtualenv`、`venv` 等生成目录。模块优先由 manifest（`package.json`、`go.mod`、`Cargo.toml`、`pyproject.toml`、`pom.xml`、`build.gradle`、`pubspec.yaml`、`.csproj`）划分；monorepo 子包各自成模块，无 manifest 时按顶层源目录。`OMNI_INDEX_DEBUG=1` 或 `{debug:true}` 输出 schema/scan/modules/parsed/rows/edges/commit 阶段计时。
 - **适配器**：JS/TS 覆盖导出、函数、类、方法、`export {}`、`export ... from`、CommonJS、`import/require/import()`，以及 Express/Koa/Fastify、`route({method,url})`、装饰器、Next.js `app/**/route.ts` 与 `pages/api/**`；本项目 `add({ kind:'exact', path:'/omni-memory/...', handler })` 形态也解析为 API，method 从 handler 的 `!== 'GET'/'POST'` 推断、默认 GET，注释行跳过；OpenAPI/Swagger JSON+YAML 解析 paths、operationId、tags、auth、request/response、errors、`components.schemas`；GraphQL SDL 把 Query/Mutation/Subscription 字段转为 API；其他语言走 generic 声明/导入/常见路由，`ctags` 模式可用 universal-ctags JSON 增强。
-- **增量**：先比 `mtime_ms + bytes`，相同且已知 sha 时仍重读文件比对 sha，捕获“内容变了但 stat 未变”的漂移；未变文件不解析。变更文件只替换自己的符号/API/出边，不误删其他文件指向它的入边；删除文件时清理该文件全部行与相关边。
+- **增量**：先比 `mtime_ms + bytes`，相同且已知 sha 时仍重读文件比对 sha，捕获“内容变了但 stat 未变”的漂移；未变文件不解析。仅 mtime/bytes 变化而 sha 未变时只更新 `code_files` 的时间戳（`touched`），下一次查询不再重复同步。变更文件只替换自己的符号/API/出边，不误删其他文件指向它的入边；删除文件时清理该文件全部行与相关边。
+- **跨检出保护**：同一 scope 可能被两个检出共享。`project_context` 自动同步前比较请求 root 与已登记索引 root；不一致时保留已绑定索引、返回 `rootMismatch` 并提示，不自动改索引根或删除文件；新鲜度按调用方请求的检出计算（`stale` 如实反映差异），索引与代码读取仍使用已绑定根；要切换索引根必须显式 `project sync --root`。
+- **自动同步**：锁定 `module:`/`dir:` 时同时检查已收录文件的 stamp 与目录 inventory；纯新增文件也会触发一次增量，新增文件随后出现在目录卡、符号检索与影响面中。root 不存在时跳过同步，避免把临时不可用的检出误判为全量删除。
 - **stale/missing**：查询时用当前文件 stamp 对比索引记录，内容或存在性变化标 `stale`/`missing`，不假装索引仍准确。
-- **查询面**：CLI（`index`、`project status/search/context/impact/sync`）、5 个 `project_*` MCP 工具、5 条 `/omni-memory/project/*` HTTP 路由、`/project` 页面。`project_search` 归一化 camelCase/snake_case/kebab-case 并按 token OR 取候选，精确优先；`project_context` 输出模块记忆卡（`module:` / `dir:` / `code:` / 路径 / 符号 / route），可选 `includeCode` 按行读取源码切片；`project_impact` 走反向静态 import BFS，支持 `dir:`，并附模块 tests 边与直接 import 的测试文件。
+- **查询面**：CLI（`index`、`project status/search/context/impact/sync`）、5 个 `project_*` MCP 工具、5 条 `/omni-memory/project/*` HTTP 路由、`/project` 页面。`project_search` 归一化 camelCase/snake_case/kebab-case 并按 token OR 取候选，精确/前缀名称在 SQL 候选截断前优先；`kind=symbol` 返回全部符号，具体类型过滤保留。`project_context` 输出模块记忆卡（`module:` / `dir:` / `code:` / 路径 / 符号 / route），可选 `includeCode` 按行读取源码切片；`maxBytes` 按 UTF-8 源字节计，切片 ref 带 `actualSha`、`totalLines`、`truncated`、`bytes`。`project_impact` 走反向静态 import BFS，支持 `dir:`，并附模块 tests 边与直接 import 的测试文件。
 - **关系与历史**：模块卡的关系边只用索引里的 imports / imported by / tests；“历史与原因”按 notes 文本匹配路径，匹配不到时明确为空，不编造叙事；“怎么改”只列真实测试、入口与影响面。
 - **与记忆合并**：`memory_context` 在 query 命中项目引用时追加项目包，预算取 `min(900, 1800)`；显式项目 scope 的 `buildMemoryPacket` 也追加项目包，约占总预算 45%（上限 1000）。项目包每条带 `sourceRef`、行号、`sha`、`stale`。空结果分支保留 `project:null`，不静默跳过。
-- **预算**：1,000 文件冷索引 <30s；4.9.15 本仓库 572 files 全量 287ms、增量约 300ms；20 题基准 top1 100%、top5 100%、MRR 1.000、p95 26–27ms。专项 31 项覆盖 schema、适配器、增量、删除、sha 漂移、查询、上下文、模块卡、代码切片、自动同步、影响面、monorepo、状态和性能。
+- **预算**：1,000 文件冷索引 <30s；4.9.16 本机工作区 567 files 全量 298ms、增量约 190–300ms；云主机干净检出 561 files 全量 1,360ms；20 题基准 top1 100%、top5 100%、MRR 1.000、p95 27–32ms（云主机 48ms）。专项 35 项覆盖 schema、适配器、增量、删除、sha 漂移、查询、上下文、模块卡、代码切片、UTF-8 字节、跨检出根保护、新增文件、时间戳收敛、符号精确召回、自动同步、影响面、monorepo、状态和性能。
 
 ### 6.15 HTTP 信任边界收口（v4.6.1 → v4.6.2）
 

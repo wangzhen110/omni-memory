@@ -2,6 +2,20 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.16] — 2026-12-03
+
+### 修复
+- **OM-26 P1 跨检出目录卡替换索引根**：`project_context` 自动同步前比较请求 `root` 与 scope 已登记索引根；不一致时保留原索引、不自动同步，返回 `rootMismatch` 并在卡片提示；新鲜度按请求检出计算，索引与代码读取仍用已绑定根；显式 `project sync --root` 才能切换索引根。同一 scope 的另一个检出读取目录卡后，原检出的文件、符号与默认根保持不变。
+- **OM-27 P2 代码切片字节上限与公开字段**：`maxBytes` 改为按 UTF-8 源字节计（选中行内容 + 行间换行，显示行号前缀不计），超限时按码点安全截断并返回确定 `endLine`、`bytes`、`truncated`；代码 ref 补齐 `actualSha`、`totalLines`、`truncated`、`bytes`，CLI/HTTP/工具返回值一致。
+- **OM-28 P2 新增文件漏同步与 mtime 重复同步**：模块卡自动同步同时扫描目录 inventory，纯新增文件会触发增量并进入索引；sha 未变但 mtime/bytes 变化时只更新 `code_files` 时间戳（`touched`），下一次查询不再重复同步；root 不存在时跳过同步，避免误删。
+- **OM-29 P2 符号精确召回**：`kind=symbol` 不再被当成具体数据库 kind 过滤；精确/限定名称和前缀在 SQL 候选截断前优先，相似候选超过采样上限时 `limit=1` 仍能命中目标符号。
+- **OM-30 P2 更新记录门禁**：重新生成 `docs/UPDATES.md`，覆盖 4.9.15 报告回填与 4.9.16 提交，最终在包含最后一轮报告修订的提交上重跑 `npm run check`。
+
+### 验证
+- **专项**：`test/project-index.test.mjs` **35/35** 通过，新增跨检出、UTF-8 多字节切片、新增文件、mtime 收敛、`all/symbol/const` 精确召回回归。
+- **基准**：`npm run bench:code` 20/20，top1 100%、top5 100%、MRR 1.000、p95 27–32ms。
+- **全量**：Node 22.22.2 与 Node 24.22.3 各 **680/680** 通过；具体耗时与云主机证据见 `docs/COMPLETION-4.9.16-2026-12-03.md`。
+
 ## [4.9.15] — 2026-12-03
 
 ### 新增
