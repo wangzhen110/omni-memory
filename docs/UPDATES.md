@@ -2,19 +2,16 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 285 次提交；更新记录自身的提交不计入列表。
+> 共 286 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
 - [3.9.0 完成报告](./COMPLETION-2026-11-21.md)
-- [3.9.1 完成报告](./COMPLETION-3.9.1-2026-11-21.md)
-- [3.9.2 完成报告](./COMPLETION-3.9.2-2026-11-21.md)
-- [3.9.3 完成报告](./COMPLETION-3.9.3-2026-11-21.md)
-- [3.9.4 完成报告](./COMPLETION-3.9.4-2026-11-21.md)
-- [3.9.5 完成报告](./COMPLETION-3.9.5-2026-11-21.md)
+- [3.9.1 完成报告](./COMPLETION-2026-11-21.md)
 
 ## 2026-12-03
 
+- 16:52:28 `59a57b5a` — fix: harden 4.9.18 release gates — [提交](https://github.com/wangzhen110/omni-memory/commit/59a57b5a707b1fc6471e8f620dfbe02855cc1d9c)
 - 15:23:05 `7abec287` — fix: harden project index scan and card slices (4.9.17) — [提交](https://github.com/wangzhen110/omni-memory/commit/7abec28790ac798da7e49e46c68c4d0276a89e0f)
 - 14:24:22 `977be20b` — docs: mark 4.9.16 final gate and cloud sync — [提交](https://github.com/wangzhen110/omni-memory/commit/977be20bf5401d8803921ab53248f2992d68edc0)
 - 14:21:00 `63ed9bac` — docs: finalize 4.9.16 release evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/63ed9bacdba78e55182d4ecddc1d1e3150b61262)

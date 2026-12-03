@@ -2,8 +2,8 @@
 
 | 项 | 值 |
 |---|---|
-| 文档版本 | 4.9.17 |
-| 插件版本 | 4.9.17 |
+| 文档版本 | 4.9.18 |
+| 插件版本 | 4.9.18 |
 | 状态 | 已评审（本文为开发与验收的**唯一依据**） |
 | 目标平台 | DSH 0.2.2-rc.3 原生插件（Desktop，Windows 11，Node 22.23.2，`engines >=22.13`）；MCP / HTTP / OpenAPI / CLI 宿主通用 |
 | 最后更新 | 2026-12-03 |
@@ -125,7 +125,7 @@
 | NFR-07 | 失败隔离 | 任一子系统（FTS/路由/注入）失效不得导致会话不可用 | 满足（全部 try/catch + 可选降级） |
 | NFR-08 | 隐私 | 所有数据仅存本机 `$DSH_HOME/memory/omni.db`；HTTP 仅 loopback，且浏览器跨站写请求被 Origin 校验拦截；默认不上传 | 部分满足：数据库未加密，loopback HTTP 仍依赖本机进程边界，未做进程级鉴权（ADR-017）。内置本地语义在进程内推理，不联网；显式配置 `OMNI_EMBED_URL`/远程 `OMNI_EMBED_PROVIDER` 会外发嵌入文本，配置 `OMNI_RERANK_*` 会外发查询与候选正文，均需用户自行选择可信端点 |
 | NFR-09 | 可卸载 | 卸载插件后不残留运行中的监听；数据文件保留由用户决定 | 满足（3.11.8 起提供 `install-launcher.mjs` / `uninstall-launcher.mjs`，卸载任务与监听，默认保留数据） |
-| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 684/684（100%，TAP 真值门） |
+| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 688/688（100%，TAP 真值门） |
 | NFR-11 | 界面本地化 | 中英词典注册，切换语言无需重载插件 | 已实现（词典 + 订阅重渲染） |
 | NFR-12 | 多进程并发 | 同机 N 个宿主进程共用一个库，同时读写不丢数据、不报锁错 | 全量用例含 6 进程并发用例；写入等待上限 5s（ADR-028） |
 | NFR-13 | 测试临时目录可回收 | `npm test` 结束后不遗留 `omni*` 临时沙箱；异常退出的目录可按运行归属回收，历史无标记目录只预览 | 已实现（4.9.13；每进程独占 `omni-run-*` 根 + 标记 + 存活判定；自动清理只删已退出自有沙箱，`--include-legacy` 显式确认才处理历史目录；Node 22/24 全量前后 `omni*` 均为 0） |
@@ -645,6 +645,21 @@ score = 0.6 × 文本分 + 0.2 × 权重分 + 0.2 × 时效分 + 经验状态分
 - **代价**：一次检索多一遍家族键计算与同池重排，无额外 SQL；耗时不构成回归（500 题子集 71s）。
 
 ---
+
+### 6.26 发布链与跨平台加固（4.9.18）
+
+4.9.17 发布前体检的 4 条 P1 与可落地的 P2 在本版收口，行为契约如下：
+
+- **依赖分区**：运行时 `dependencies` 为空；`ffmpeg-static`、`playwright-core` 只在 `devDependencies`，仅供未跟踪的 `宣传视频/` 工具链使用。发布包不包含宣传脚本，安装回归用 `npm ci --ignore-scripts`，不得因安装触发 ffmpeg 二进制下载。
+- **证据链必填**：当前版本的 `docs/evidence/<version>.json` 缺失即 FAIL；`completion` 必须逐字引用证据中的 TAP 摘要、duration 与索引基准行；有 TAP 时校验 `tapSha256`。`check:release` 额外校验证据提交是 HEAD 祖先且证据提交后 `lib/test/scripts/hosts/package.json` 无源码变更；普通 CI/PR 只跑默认检查，避免要求每个 PR 预先提交证据。
+- **测试顺序**：CI 先 `npm test`，再 `check-test-results`，最后 `npm run check`；`check-test-results` 默认校验 TAP mtime 不早于 `lib/test/scripts/hosts` 与入口文件，`--no-fresh` 只用于历史归档核对。
+- **资源生命周期**：打开 store 的租约等待失败、迁移/回填失败都必须关闭 `DatabaseSync`；关闭顺序为先释放租约、后关句柄。`daily-sync` apply 锁在同一个 `openSync('wx')` 句柄上 `writeSync` + `fsyncSync`，失败只清理自己创建的 inode。
+- **时间口径**：热力图 SQLite `localtime` 与 `memory_timeline` 的 day/month 分组都以宿主本地日历日为准；`timeGroupKey`/`localDateKey` 不再用 UTC 截断。
+- **平台一致性**：scope 判定不依赖 `C:`/`D:` 盘符字面量，改用盘符/UNC/POSIX 绝对路径正则；`OMNI_HOME || DSH_HOME || ~/.dsh` 统一由 `lib/home.mjs` 解析。
+- **数值与超时**：语义 batch、embed batch、后端 timeout/batch/retries、rerank timeout 都走有界整数解析，非法值回退默认；`doctor`、`daily-sync` 的外部命令默认 30s 超时，`npm test` 保留 180s。
+- **请求体单实现**：REST 与 MCP 共用 `lib/http-body.mjs`；超限统一 413 + JSON-RPC `-32600`，不再 `req.destroy()`；strict 模式下真实流错误仍是 `body_unavailable/400`，只有预检不可读且 `allowMissing` 才退化为 `{}`。
+- **失败可见**：派生索引（FTS、事件、向量回填、semantic backfill）写入失败写 stderr 并更新 `semanticState.lastError`；`no such table` 仍按预期忽略。
+- **已知代价（不在本版重构）**：`index.js` 手工 bind 的 40+ 符号与 `configureStore` 的 20+ 状态清理仍是显式契约，新增绑定/全局状态必须同步清单；`宣传视频/` 的绝对路径是未跟踪开发脚本，不进入发布包。两项均记录在完成报告，留待后续版本集中治理。
 
 ## 7. 运行时可观测性
 

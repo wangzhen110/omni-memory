@@ -1,0 +1,25 @@
+{
+  "version": "4.9.17",
+  "tap": ".test-results.tap",
+  "tapSha256": "73fdfb9969c5a38386c371b97a55ecc4af6c8805ef70b896f37b8c4713f35c5a",
+  "tapBytes": 137775,
+  "commitSha": "cc8fa64",
+  "commitShaSource": "post-hoc archive of the 4.9.17 Node24 TAP retained on disk",
+  "capturedAt": "2026-12-03T07:21:57.956Z",
+  "summary": {
+    "tests": 684,
+    "pass": 684,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "summaryLine": "684 tests / 684 pass / 0 fail / 0 cancelled / 0 skipped",
+  "summaryLineNote": "derived from the # tests/# pass/# fail/# cancelled/# skipped lines; not a literal TAP line",
+  "durationLine": "# duration_ms 598771.466",
+  "adrLines": [
+    "# 10k rows: seed=476ms p95=42.4ms max=45.3ms hitTotal=200 total=1454ms",
+    "# 100k rows: seed=7487ms p95=80.1ms max=85.8ms hitTotal=200 total=9156ms"
+  ],
+  "indexLine": "# 1000-file cold 167ms · warm 129ms · budget 2000ms"
+}

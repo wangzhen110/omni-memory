@@ -2,6 +2,30 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.18] — 2026-12-03
+
+### 修复
+- **OM-35 P1 生产依赖混入宣传工具链**：`ffmpeg-static` / `playwright-core` 从 `dependencies` 移入 `devDependencies`，运行时依赖归零；`package-lock` 根清单同步；CI 改为 `npm ci --ignore-scripts`，安装不再触发 ffmpeg 82MB 下载。
+- **OM-36 P1 证据链缺失**：补 `docs/evidence/4.9.17.json` 与 4.9.18 证据；`check-docs` 改为当前版本 evidence 缺失即 FAIL，并逐字校验完成报告引用的 TAP 摘要、duration、索引基准行，校验 `tapSha256`；`check:release` 追加证据提交祖先与证据后无源码变更检查。
+- **OM-37 P1 打开租约失败泄漏句柄**：`openStore` 租约等待失败先关闭 `DatabaseSync` 再抛；迁移/回填失败走 `finally`，先释放租约、后切库并抛出。
+- **OM-38 P1 天口径不一致**：`timeGroupKey` 与 `memory_timeline` 的 day/month 分组改用宿主本地日历键，和热力图 SQLite `localtime` 对齐。
+- **OM-39/40 P2 CI 与 TAP 门禁**：CI 顺序改为 `npm test` → `check-test-results` → `npm run check`；TAP 新鲜度默认校验，`--no-fresh` 仅用于历史归档。
+- **OM-41/42/43 P2 产物与链接**：合并 README/UPDATES 的 3.9 死链到 `COMPLETION-2026-11-21.md`；`check-docs` 新增本地 Markdown 链接检查；`files` 重新包含 `docs/AUDIT-CHECKLIST.md`，排除 `REVIEW-*` 内部评审文档。
+- **OM-44 P2 派生索引静默失败**：FTS、事件、向量回填、semantic backfill 的 best-effort `catch` 写入 stderr 并记录 `semanticState.lastError`，`no such table` 仍按预期忽略。
+- **OM-45 P2 apply 锁竞态**：同一 `openSync('wx')` 句柄上 `writeSync` + `fsyncSync`，单步落盘；失败只清理自己创建的 inode。
+- **OM-46/47 P2 数值边界**：新增 `boundedInt`，语义/嵌入 batch、后端 timeout/batch/retries、rerank timeout 非法值回退；非有限 rerank 分值在写入与归一化处拒绝。
+- **OM-48 P2 外部命令挂起**：`doctor`、`daily-sync` 的 `run()` 默认 30s 超时，`gitBlob` 同样加超时，`npm test` 保留 180s。
+- **OM-49 P2 HOME 解析分散**：新增 `lib/home.mjs`，`OMNI_HOME || DSH_HOME || ~/.dsh` 统一到 `resolveHome()`，11 处调用点收敛。
+- **OM-51 P2 请求体双实现**：新增 `lib/http-body.mjs`，REST 与 MCP 共用；`/mcp` 超限返回 413 + JSON-RPC `-32600`，不再 `req.destroy()`；strict 流错误保持 `body_unavailable/400`。
+- **OM-52 P2 盘符硬编码**：scope 判定改用盘符/UNC/POSIX 绝对路径正则，Windows 与 POSIX 文本同判。
+- **OM-54/55/56/57 待验证项**：备份临时名保持 pid+uuid 且仅清理自建 inode；静态缓存按文件路径单条覆盖；前端定时器已在每次 `setTimeout` 前 `clearTimeout`；`daily-sync-cli` 测试同时隔离 `OMNI_HOME`/`DSH_HOME`。
+
+### 验证
+- 定向回归 50 项全通过；Node 22 / Node 24 全量与门禁结果见 4.9.18 完成报告。
+
+### 保留
+- OM-50 的 bind/configureStore 显式契约、OM-53 的未跟踪宣传脚本绝对路径不在本版重构，代价与后续治理已记录在 DESIGN 6.26 与完成报告。
+
 ## [4.9.17] — 2026-12-03
 
 ### 修复
