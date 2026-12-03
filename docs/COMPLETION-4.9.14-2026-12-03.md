@@ -61,7 +61,7 @@
 
 ### 云主机
 
-- `/home/user/omni-memory-vm` 已同步 `847fb30`；Node v22.23.4，npm 10.9.9。
+- `/home/user/omni-memory-vm` 已同步最终 `main`（含报告、复核回填与更新记录）；Node v22.23.4，npm 10.9.9。
 - `npm test`：**670 项 / 665 通过 / 5 平台跳过 / 0 失败**，117,331.2065ms；前后 `/tmp` 的 `omni*` 均为 **0**。日志 `/tmp/npm-test-4.9.14-vm.log`。
 - `npm run check`：exit 0（`/tmp/check-4.9.14-vm-final2.log`）；`update log covers 270 recorded commit hashes`；检索门按云主机无公开 benchmark 的既有设计 SKIP。
 
@@ -88,15 +88,15 @@
 ## 六、发布落地
 
 - **本机 7788**：`npm run setup:dev` 安装并启动成功，doctor **0 错误 / 0 警告**；`/health` 返回 `{"ok":true,"version":"4.9.14","project":"proj:全息记忆#30534c","sessionId":"host-c59dd223","tools":30}`；数据库 `C:\Users\Administrator\.dsh\memory\omni.db` 49.1MiB、schema 23、2385 notes / 61 facts；launcher 仍为 `omni-serve-7788-d7ba3e76.exe`，SHA-256 `d7ba3e76…4bb6dce4`。
-- **云主机**：`/home/user/omni-memory-vm` 已同步 `847fb30`（含报告、复核回填与最终更新记录）；`npm test` 与 `npm run check` 结果见上；同步后 `/tmp` 的 `omni*` 为 0。
-- **GitHub `main`**：`f01187c`（代码修复）→ `6f753d5`（更新记录）→ `0c36a8f`（完成报告 + OM-25 回填）→ `847fb30`（最终更新记录），均已推送。
+- **云主机**：`/home/user/omni-memory-vm` 已同步最终 `main`（含报告、复核回填与更新记录）；`npm test` 与 `npm run check` 结果见上；同步后 `/tmp` 的 `omni*` 为 0。
+- **GitHub `main`**：代码修复 `f01187c`；完成报告与 OM-25 回填 `0c36a8f`；部署证据 `9d1dc60`；更新记录按提交自动生成，具体哈希见 `docs/UPDATES.md`。均已推送。
 - **发布方式**：沿用 4.9.8～4.9.13 的 `main` 开发版发布习惯，不打 tag / Release。
 
 ## 七、交付物与版本
 
 - 代码修复提交：**`f01187c`** — `fix: isolate store cleanup by binding epoch (4.9.14)`。
-- 更新记录提交：**`6f753d5`**（首次）与 **`847fb30`**（最终）— `docs: update per-commit update log for 4.9.14`。
-- 文档提交：**`0c36a8f`** — `docs: add 4.9.14 completion report and OM-25 backfill`。
+- 更新记录：`docs/UPDATES.md` 按提交自动生成，提交哈希以该文件与 `git log` 为准。
+- 文档提交：**`0c36a8f`**（完成报告 + OM-25 回填）与 **`9d1dc60`**（最终 head / 部署证据修订）。
 - 版本：`package.json` / `package-lock.json` / `docs/DESIGN.md` 均为 **4.9.14**；`README.md` 测试计数 **670/670**；`docs/CHANGELOG.md` 新增 4.9.14 条目。
 - 复核单：`docs/REVIEW-4.9.13-2026-12-02.md`（已追加 OM-25 修复回填）。
 - 修改：`lib/store.mjs`、`index.js`、`test/review-4.9.12.test.mjs`、`package.json`、`package-lock.json`、`README.md`、`docs/DESIGN.md`、`docs/CHANGELOG.md`、`docs/UPDATES.md`。
