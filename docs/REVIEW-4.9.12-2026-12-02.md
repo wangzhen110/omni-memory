@@ -33,3 +33,48 @@
 - 文档一致性检查和提交日志检查通过。本机 `/health` 返回 4.9.12 和 30 个工具。查验时远端 main 为 `fb182c6`，未发现 `v4.9.12` Git 标签。
 
 修复后请按问题编号回填复测命令和实际结果。 [4.9.12 完成报告](COMPLETION-4.9.12-2026-12-02.md)
+
+## 修复回填（4.9.13，2026-12-03）
+
+代码修复提交 `8e9e57a`，最终 `main` 为 `97fa1d4`；完成报告见 [4.9.13 完成与发版汇总](COMPLETION-4.9.13-2026-12-02.md)。以下命令均在仓库根执行；`$Node22` 指 Node 22.22.2，`$Node24` 指 Node 24.22.3。
+
+### OM-22 回填
+
+```powershell
+& $Node22 --import ./test/temp-guard.mjs --test --test-concurrency=1 --test-name-pattern="OM-22" test/review-4.9.12.test.mjs
+& $Node24 --import ./test/temp-guard.mjs --test --test-concurrency=1 --test-name-pattern="OM-22" test/review-4.9.12.test.mjs
+```
+
+- Node 22.22.2：`tests 1 / pass 1 / fail 0`，exit 0。
+- Node 24.22.3：`tests 1 / pass 1 / fail 0`，exit 0。
+- 实际行为：A、B 各自创建独占 `omni-run-*` 根；A 正常退出后 A 根删除，B 根与 `alive.txt` 仍存在且可读；B 退出后 B 根删除。
+- 全文件回归：Node 22/24 各 `3/3`。
+
+### OM-23 回填
+
+```powershell
+& $Node22 --import ./test/temp-guard.mjs --test --test-concurrency=1 --test-name-pattern="OM-23" test/review-4.9.12.test.mjs
+& $Node24 --import ./test/temp-guard.mjs --test --test-concurrency=1 --test-name-pattern="OM-23" test/review-4.9.12.test.mjs
+```
+
+- Node 22.22.2：`tests 1 / pass 1 / fail 0`，exit 0。
+- Node 24.22.3：`tests 1 / pass 1 / fail 0`，exit 0。
+- 默认预览：`matched=1`、`owned=1`、`legacyCount=1`，运行中 owner 进入 protected；旧的已结束自有沙箱被删，`omni-local-project` 与运行中的 `omni-test-running` 保留，junction 链接未被跟随。
+- 显式 `--include-legacy` 后旧无标记目录才删除；运行中 owner 与链接仍保留。
+
+### OM-24 回填
+
+```powershell
+& $Node22 --import ./test/temp-guard.mjs --test --test-concurrency=1 --test-name-pattern="OM-24" test/review-4.9.12.test.mjs
+& $Node24 --import ./test/temp-guard.mjs --test --test-concurrency=1 --test-name-pattern="OM-24" test/review-4.9.12.test.mjs
+```
+
+- Node 22.22.2：`tests 1 / pass 1 / fail 0`，exit 0。
+- Node 24.22.3：`tests 1 / pass 1 / fail 0`，exit 0。
+- 实际行为：顺序 `boot()` A、B 后，对 B 的数据库原句柄 `SELECT 1` 成功；`A.cleanup()` 后同一句柄仍成功，B 目录仍在；重复 `A.cleanup()` 安全。`boot({ home })` 的调用方目录在 `cleanup()` 后仍保留。
+
+### 全量回归
+
+- Node 22.22.2 与 Node 24.22.3 全量各 **669/669**；`npm test` **669/669**；三次全量前后 `%TEMP%` 的 `omni*` 均为 **0 → 0**。
+- `npm run check` exit 0；云主机同步后 `npm test` 为 **669 项 / 664 通过 / 5 平台跳过 / 0 失败**，`npm run check` exit 0，`/tmp` 的 `omni*` 为 0。
+- 证据日志与提交链见 4.9.13 完成报告。
