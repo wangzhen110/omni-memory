@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 269 次提交；更新记录自身的提交不计入列表。
+> 共 270 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -15,6 +15,7 @@
 
 ## 2026-12-03
 
+- 09:22:02 `0c36a8fd` — docs: add 4.9.14 completion report and OM-25 backfill — [提交](https://github.com/wangzhen110/omni-memory/commit/0c36a8fdcf4bb67e41389cde8c2cbe6f0aa95092)
 - 09:17:59 `f01187cb` — fix: isolate store cleanup by binding epoch (4.9.14) — [提交](https://github.com/wangzhen110/omni-memory/commit/f01187cb1286eb84e4af21959bca3e5c525b11dd)
 - 08:31:57 `8e330e4d` — docs: backfill 4.9.12 review verification results — [提交](https://github.com/wangzhen110/omni-memory/commit/8e330e4d6c70c28a549dab3f06e6d3b6ed21f067)
 
