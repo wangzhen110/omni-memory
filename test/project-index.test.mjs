@@ -140,6 +140,23 @@ router.route({ method: 'PUT', url: '/items' });
   assert.equal(next.apis[0].route, '/api/health');
 });
 
+test('JS reader recognizes object-form add({ path }) routes without indexing comments', () => {
+  const value = parseJavaScript(`
+add({
+  kind: 'exact',
+  path: '/omni-memory/status',
+  handler: async (req, res) => {
+    if (String(req.method ?? 'GET').toUpperCase() !== 'GET') return;
+  },
+});
+/**
+ * add({ path: '/commented/fake', handler: ... })
+ */
+`, 'lib/read-routes.mjs');
+  assert.ok(value.apis.some(api => api.method === 'GET' && api.route === '/omni-memory/status'));
+  assert.ok(!value.apis.some(api => api.route === '/commented/fake'));
+});
+
 test('OpenAPI JSON reader extracts operation contracts and schemas', () => {
   const value = parseOpenApi(JSON.stringify({
     openapi: '3.0.3',
@@ -465,4 +482,92 @@ test('memory_context appends a bounded project packet only when a reference reso
   assert.equal(miss.project, null);
   assert.doesNotMatch(miss.text, /## 项目代码索引/);
   rmSync(root, { recursive: true, force: true });
+});
+
+test('directory module card reports identity, responsibility, surface, relations and code slice', () => {
+  const root = fixture();
+  const store = db();
+  indexProject(store, root, { scope: 'proj:fixture', ctags: false });
+  const value = projectContext(store, 'dir:src', {
+    scope: 'proj:fixture', root, budget: 5000, includeCode: true, maxLines: 20, sync: false,
+  });
+  assert.equal(value.ok, true);
+  assert.match(value.text, /模块卡 `dir:src`/);
+  assert.match(value.text, /新鲜度:/);
+  assert.match(value.text, /身份: 目录级模块/);
+  assert.match(value.text, /负责:/);
+  assert.match(value.text, /入口与公开面:/);
+  assert.match(value.text, /代码位置:/);
+  assert.match(value.text, /关系:/);
+  assert.match(value.text, /变更影响:/);
+  assert.match(value.text, /历史与原因:/);
+  assert.match(value.text, /怎么改:/);
+  assert.match(value.text, /代码原文:/);
+  assert.ok(value.refs.some(ref => ref.type === 'code' && ref.path === 'src/auth.js'));
+});
+
+test('includeCode returns an exact authoritative line slice with sha and stale marks', () => {
+  const root = fixture();
+  const store = db();
+  indexProject(store, root, { scope: 'proj:fixture', ctags: false });
+  const value = projectContext(store, 'src/auth.js', {
+    scope: 'proj:fixture', root, budget: 5000, includeCode: true,
+    startLine: 4, endLine: 6, maxLines: 2,
+  });
+  assert.match(value.text, /代码原文: `src\/auth\.js:4-5`/);
+  assert.match(value.text, /4 \| export async function verifyToken/);
+  assert.match(value.text, /5 \|   const secret/);
+  assert.ok(value.refs.some(ref => ref.type === 'code' && ref.startLine === 4 && ref.endLine === 5));
+
+  const invalid = projectContext(store, 'src/auth.js', {
+    scope: 'proj:fixture', root, budget: 5000, includeCode: true,
+    startLine: 'not-a-number', maxLines: 'not-a-number', maxBytes: 'not-a-number',
+  });
+  assert.match(invalid.text, /1 \|/);
+  assert.ok(invalid.refs.find(ref => ref.type === 'code').startLine >= 1);
+
+  const file = path.join(root, 'src', 'auth.js');
+  writeFileSync(file, readFileSync(file, 'utf8').replace('SECRET_BODY_SHOULD_NOT_BE_INDEXED', 'CHANGED_BODY'));
+  const stale = projectContext(store, 'src/auth.js', {
+    scope: 'proj:fixture', root, budget: 5000, includeCode: true, startLine: 1, endLine: 6,
+  });
+  assert.match(stale.text, /stale/);
+  assert.ok(stale.refs.find(ref => ref.type === 'code').stale);
+});
+
+test('search normalizes camelCase and multi-word queries without losing exact-first', () => {
+  const root = fixture();
+  const store = db();
+  indexProject(store, root, { scope: 'proj:fixture', ctags: false });
+  const verify = projectSearch(store, 'verify token', { scope: 'proj:fixture', root, limit: 5 });
+  assert.equal(verify.symbols[0].name, 'verifyToken');
+  const create = projectSearch(store, 'create server', { scope: 'proj:fixture', root, limit: 5 });
+  assert.equal(create.symbols[0].name, 'createServer');
+  const exact = projectSearch(store, 'verifyToken', { scope: 'proj:fixture', root, limit: 5 });
+  assert.equal(exact.symbols[0].name, 'verifyToken');
+});
+
+test('impact accepts a directory module and returns its files and tests', () => {
+  const root = fixture();
+  const store = db();
+  indexProject(store, root, { scope: 'proj:fixture', ctags: false });
+  const value = projectImpact(store, 'dir:src', { scope: 'proj:fixture', root, depth: 2 });
+  assert.equal(value.ok, true);
+  assert.ok(value.files.includes('src/app.js'));
+  assert.ok(value.files.includes('src/auth.js'));
+  assert.ok(value.tests.some(item => item.path === 'test/app.test.js'));
+});
+
+test('locking a stale directory module triggers one incremental sync', () => {
+  const root = fixture();
+  const store = db();
+  indexProject(store, root, { scope: 'proj:fixture', ctags: false });
+  const file = path.join(root, 'src', 'app.js');
+  writeFileSync(file, readFileSync(file, 'utf8').replace('createServer', 'createServerFresh'));
+  const value = projectContext(store, 'dir:src', { scope: 'proj:fixture', root, budget: 4000 });
+  assert.equal(value.ok, true);
+  assert.ok(value.sync, 'expected an automatic incremental sync');
+  assert.equal(value.sync.parsed, 1);
+  assert.match(value.text, /已自动增量同步/);
+  assert.match(value.text, /createServerFresh/);
 });

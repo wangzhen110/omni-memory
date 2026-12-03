@@ -71,7 +71,7 @@ const USAGE = `全息记忆 · omni
   omni project status [--dir <目录>] [--root <目录>] [--scope <层级>] [--json]
                显示代码索引覆盖、stale/missing 与最近索引时间
   omni project search <关键词> [--dir <目录>] [--scope <层级>] [--kind <类型>] [--limit <n>] [--json]
-  omni project context <模块|符号|路径|路由> [--dir <目录>] [--scope <层级>] [--budget <字符>]
+  omni project context <模块|符号|路径|路由> [--dir <目录>] [--scope <层级>] [--budget <字符>] [--code] [--start <行>] [--end <行>] [--max-lines <n>] [--max-bytes <n>]
   omni project impact <模块|符号|路径|路由> [--dir <目录>] [--scope <层级>] [--depth <n>] [--json]
                精确代码事实；为什么/历史/坑仍用 memory_search
   omni project init [--dir <目录>] [--force]
@@ -100,7 +100,7 @@ const USAGE = `全息记忆 · omni
 
 const BOOLEAN_FLAGS = new Set([
   'active-only', 'apply', 'check', 'create', 'force', 'help', 'json', 'list', 'no-extract', 'no-ctags',
-  'full', 'rerank', 'semantic', 'skip-http', 'skip-task', 'stdin', 'strict', 'write',
+  'full', 'rerank', 'semantic', 'skip-http', 'skip-task', 'stdin', 'strict', 'write', 'code',
 ]);
 
 function parseArgs(argv) {
@@ -701,7 +701,12 @@ async function commandProject() {
       return;
     }
     if (action === 'context') {
-      const value = projectContext(db, ref, { scope, root, budget: Number(flags.budget ?? 1800) });
+      const value = projectContext(db, ref, {
+        scope, root, budget: Number(flags.budget ?? 1800),
+        includeCode: flags.code === true || flags.code === 'true',
+        startLine: flags.start, endLine: flags.end,
+        maxLines: flags['max-lines'], maxBytes: flags['max-bytes'],
+      });
       process.stdout.write(value.text + '\n');
       return;
     }

@@ -1,6 +1,6 @@
 {
   "name": "@local/omni-memory",
-  "version": "4.9.14",
+  "version": "4.9.15",
   "private": true,
   "type": "module",
   "description": "Omni Memory for any AI host: append-only transcripts, bi-temporal facts, self-verifying notes, hybrid retrieval, zero-config local semantic recall, project scoping and an interactive star map. Native DSH plugin, with MCP, HTTP, OpenAPI and CLI adapters.",
@@ -65,7 +65,8 @@
     "install:launcher": "node scripts/install-launcher.mjs",
     "uninstall:launcher": "node scripts/uninstall-launcher.mjs",
     "update-log": "node scripts/update-log.mjs",
-    "memory:events": "node scripts/backfill-events.mjs"
+    "memory:events": "node scripts/backfill-events.mjs",
+    "bench:code": "node bench/project-code-memory.mjs"
   },
   "exports": {
     ".": "./index.js",
