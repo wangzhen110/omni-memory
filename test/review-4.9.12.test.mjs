@@ -5,7 +5,6 @@ import { fork } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DatabaseSync } from 'node:sqlite';
 
 import { boot } from './helpers.mjs';
 import { cleanTestTemp, RUN_MARKER } from '../scripts/clean-test-temp.mjs';
@@ -148,7 +147,7 @@ test('OM-24: cleaning an old boot leaves the current store usable', async (t) =>
   const a = await boot();
   const b = await boot();
   await b.call('memory_write', { kind: 'note', text: 'B survives A cleanup' });
-  const db = new DatabaseSync(path.join(b.home, 'memory', 'omni.db'));
+  const db = b.mod.openStore().db;
   t.after(() => {
     try { db.close(); } catch { /* already closed */ }
     try { a.cleanup(); } catch { /* already cleaned */ }
@@ -165,4 +164,26 @@ test('OM-24: cleaning an old boot leaves the current store usable', async (t) =>
   c.cleanup();
   assert.equal(existsSync(callerHome), true, 'caller-owned home must not be deleted');
   c.cleanup();
+});
+
+test('OM-25: reusing one caller home keeps B own connection alive', async (t) => {
+  const callerHome = mkdtempSync(path.join(tmpdir(), 'omni-caller-reuse-'));
+  const a = await boot({ home: callerHome });
+  const b = await boot({ home: callerHome });
+  await b.call('memory_write', { kind: 'note', text: 'B survives same-home A cleanup' });
+  const db = b.mod.openStore().db;
+  t.after(() => {
+    try { db.close(); } catch { /* B cleanup may have closed it */ }
+    try { a.cleanup(); } catch { /* already cleaned */ }
+    try { b.cleanup(); } catch { /* already cleaned */ }
+    rmSync(callerHome, { recursive: true, force: true });
+  });
+  assert.equal(db.prepare('SELECT 1 AS n').get().n, 1);
+  a.cleanup();
+  assert.equal(db.prepare('SELECT 1 AS n').get().n, 1, 'A cleanup must not close B same-home store');
+  a.cleanup();
+  assert.equal(existsSync(callerHome), true, 'caller-owned home must not be deleted');
+  b.cleanup();
+  assert.throws(() => db.prepare('SELECT 1 AS n'), /not open|closed/i, 'B cleanup must close its own connection');
+  assert.equal(existsSync(callerHome), true, 'B cleanup must not delete the caller home');
 });

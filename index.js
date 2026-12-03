@@ -34,7 +34,7 @@ import { bindToolRuntime, defineTools } from './lib/tool-definitions.mjs';
 import { parseEventAt, inferEventAt, normalizeTimeRange } from './lib/time-range.mjs';
 import { hostHeaderAllowed, isLoopback, mutationAllowed } from './hosts/shared/http-guard.mjs';
 
-import { currentPackageVersion, DSH_HOME, DB_FILE, PROFILE_BUDGET, PROFILE_CACHE_MS, MIN_WRITE_CONTENT_CHARS, contentCharCount, MAX_CAPTURE_CHARS, store, localToolDefinitions, HTTP_TOOL_ALLOWLIST, prepareCached, SCOPE_GLOBAL, cwdBySession, projectByAgent, projectKeyFromCwd, normalizeWorkspaceLabel, discoverWorkspaces, normalizeScopeInput, httpScope, decideScope, newScopeFlag, resolveProjectKey, ensureProjectAlias, lastJudge, pickJudgeRoute, enqueueJudge, currentProject, AUTO_RECALL_TTL_MS, lastUserByAgent, recallByAgent, lastInjection, autoRecallEnabled, now, hash, findNoteByTextIndex, openStore, hostCtx, CJK_BIGRAM, reindexBigrams, pendingVectors, vectorDropped, vectorLastDropAt, metaGet, metaSet, ensureRemoteDim, upsertVector, backfillRemoteBatch, flushPendingVectors, activeVectorDim, SEMANTIC_BATCH, SEMANTIC_MIN_COSINE, semanticState, noteSemanticFailure, clearSemanticFailure, releaseSemanticLease, dropDerivedIndexes, reindexRow, flushSemanticPending, semanticStatus, reindexSemantic, backfillVectors, transaction, acquireLease, releaseLease, forgetMemory, snapshotStore, exportBackup, importBackup, restoreMemory, insertChunk, ingestTranscript, listNoteCandidates, consolidateProblemNotes, reviewNoteCandidate, bindStoreRuntime, configureStore, setHostCtx, setLastInjection, closeStore, entityCache } from './lib/store.mjs';
+import { currentPackageVersion, DSH_HOME, DB_FILE, PROFILE_BUDGET, PROFILE_CACHE_MS, MIN_WRITE_CONTENT_CHARS, contentCharCount, MAX_CAPTURE_CHARS, store, localToolDefinitions, HTTP_TOOL_ALLOWLIST, prepareCached, SCOPE_GLOBAL, cwdBySession, projectByAgent, projectKeyFromCwd, normalizeWorkspaceLabel, discoverWorkspaces, normalizeScopeInput, httpScope, decideScope, newScopeFlag, resolveProjectKey, ensureProjectAlias, lastJudge, pickJudgeRoute, enqueueJudge, currentProject, AUTO_RECALL_TTL_MS, lastUserByAgent, recallByAgent, lastInjection, autoRecallEnabled, now, hash, findNoteByTextIndex, openStore, hostCtx, CJK_BIGRAM, reindexBigrams, pendingVectors, vectorDropped, vectorLastDropAt, metaGet, metaSet, ensureRemoteDim, upsertVector, backfillRemoteBatch, flushPendingVectors, activeVectorDim, SEMANTIC_BATCH, SEMANTIC_MIN_COSINE, semanticState, noteSemanticFailure, clearSemanticFailure, releaseSemanticLease, dropDerivedIndexes, reindexRow, flushSemanticPending, semanticStatus, reindexSemantic, backfillVectors, transaction, acquireLease, releaseLease, forgetMemory, snapshotStore, exportBackup, importBackup, restoreMemory, insertChunk, ingestTranscript, listNoteCandidates, consolidateProblemNotes, reviewNoteCandidate, bindStoreRuntime, configureStore, setHostCtx, setLastInjection, closeStore, currentStoreEpoch, entityCache } from './lib/store.mjs';
 export * from './lib/store.mjs';
 
 configureStore(process.env.OMNI_HOME || process.env.DSH_HOME || path.join(homedir(), '.dsh'));
@@ -493,6 +493,7 @@ bindToolRuntime({
 export function apply(ctx) {
   setHostCtx(ctx);
   const appliedHome = DSH_HOME;
+  const appliedStoreEpoch = currentStoreEpoch();
   ctx.effect(() => {
     const disposers = defineTools(ctx);
     return () => {
@@ -619,7 +620,7 @@ export function apply(ctx) {
   }, 'omni-memory: dream timer');
 
   ctx.effect(() => () => {
-    if (!store || store.home !== appliedHome) return;
+    if (!store || store.home !== appliedHome || store.epoch !== appliedStoreEpoch) return;
     releaseSemanticLease(store);
     closeStore(appliedHome);
   }, 'omni-memory: store');

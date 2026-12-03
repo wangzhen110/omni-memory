@@ -2,6 +2,16 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.14] — 2026-12-03
+
+### 修复
+- **OM-25 P2 同目录复用宿主后旧 cleanup 关闭新连接**：`lib/store.mjs` 增加 `storeEpoch`；每次 `configureStore()` 视为一次新的绑定代次，`openStore()` 把当前代次写入 `store.epoch`，并导出 `currentStoreEpoch()`。`index.js` 的 store cleanup effect 同时校验 `store.home === appliedHome` 与 `store.epoch === appliedStoreEpoch`，因此 A、B 复用同一调用方目录时，`A.cleanup()` 不再关闭 B 后来重新绑定的 SQLite 连接。重复清理安全，调用方 home 仍不删除。
+
+### 验证
+- **定向**：`test/review-4.9.12.test.mjs` Node 22.22.2 与 Node 24.22.3 各 4/4；OM-24 改为断言 B 自身连接，新增 OM-25 同目录 A/B 用例。
+- **全量**：Node 22.22.2 与 Node 24.22.3 各 `670/670` 通过；全量前后 `omni*` 均为 `0`。
+- 证据：`docs/COMPLETION-4.9.14-2026-12-03.md`、`docs/REVIEW-4.9.13-2026-12-02.md`。
+
 ## [4.9.13] — 2026-12-02
 
 ### 修复
