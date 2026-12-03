@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 282 次提交；更新记录自身的提交不计入列表。
+> 共 283 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -15,6 +15,7 @@
 
 ## 2026-12-03
 
+- 14:21:00 `63ed9bac` — docs: finalize 4.9.16 release evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/63ed9bacdba78e55182d4ecddc1d1e3150b61262)
 - 14:17:45 `96a6ab68` — docs: fix 4.9.16 report release bullets — [提交](https://github.com/wangzhen110/omni-memory/commit/96a6ab68a491621624837b98efcb07ac9b1b10a7)
 - 14:17:30 `a1623bd8` — docs: backfill 4.9.16 release commit hashes — [提交](https://github.com/wangzhen110/omni-memory/commit/a1623bd8ef03573fa18f70bef497639c363fcde0)
 - 14:14:47 `8998aa29` — docs: record 4.9.16 project index review fixes — [提交](https://github.com/wangzhen110/omni-memory/commit/8998aa290314b294bcd9c39156db5b2adb3568a6)
