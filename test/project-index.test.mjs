@@ -9,7 +9,7 @@ import { parseJavaScript } from '../lib/project-adapters/js.mjs';
 import { parseGeneric, parseCtagsJson } from '../lib/project-adapters/generic.mjs';
 import { parseOpenApi, parseGraphQL } from '../lib/project-adapters/api.mjs';
 import { PROJECT_INDEX_TABLES, createProjectIndexSchema, clearProjectScope } from '../lib/project-schema.mjs';
-import { indexProject, projectContext, projectImpact, projectSearch, projectStatus } from '../lib/project-index.mjs';
+import { indexProject, indexedProjectRoot, projectContext, projectImpact, projectSearch, projectStatus } from '../lib/project-index.mjs';
 import { makeContextTool } from '../hosts/shared/context-tool.mjs';
 
 function db() {
@@ -570,4 +570,108 @@ test('locking a stale directory module triggers one incremental sync', () => {
   assert.equal(value.sync.parsed, 1);
   assert.match(value.text, /已自动增量同步/);
   assert.match(value.text, /createServerFresh/);
+});
+
+test('a card rooted at another checkout keeps the bound index intact', () => {
+  const rootA = fixture();
+  const rootB = mkdtempSync(path.join(tmpdir(), 'omni-project-other-'));
+  mkdirSync(path.join(rootB, 'src'), { recursive: true });
+  writeFileSync(path.join(rootB, 'package.json'), JSON.stringify({ name: '@fixture/other' }));
+  writeFileSync(path.join(rootB, 'src', 'fixture.mjs'), 'export const bOnly = 1;\n');
+  const store = db();
+  indexProject(store, rootA, { scope: 'proj:fixture', ctags: false });
+  const before = store.prepare('SELECT path FROM code_files WHERE scope = ? ORDER BY path').all('proj:fixture').map(row => row.path);
+  const card = projectContext(store, 'dir:src', { scope: 'proj:fixture', root: rootB, budget: 4000 });
+  assert.equal(card.ok, true);
+  assert.equal(card.rootMismatch, true);
+  assert.equal(card.root, path.resolve(rootA));
+  assert.equal(card.requestedRoot, rootB);
+  assert.equal(card.sync, null);
+  assert.match(card.text, /根不一致/);
+  assert.ok(card.stale >= 1, 'the card must report that the requested checkout differs from the bound index');
+  assert.equal(indexedProjectRoot(store, 'proj:fixture'), path.resolve(rootA));
+  assert.deepEqual(store.prepare('SELECT path FROM code_files WHERE scope = ? ORDER BY path').all('proj:fixture').map(row => row.path), before);
+  assert.ok(store.prepare("SELECT COUNT(*) AS n FROM code_files WHERE scope = ? AND path = 'src/app.js'").get('proj:fixture').n);
+  assert.equal(store.prepare("SELECT COUNT(*) AS n FROM code_files WHERE scope = ? AND path = 'src/fixture.mjs'").get('proj:fixture').n, 0);
+  const search = projectSearch(store, 'createServer', { scope: 'proj:fixture', limit: 3 });
+  assert.equal(search.symbols[0].name, 'createServer');
+});
+
+test('maxBytes is enforced in UTF-8 bytes and the slice exposes actual range and sha', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'omni-project-bytes-'));
+  mkdirSync(path.join(root, 'src'), { recursive: true });
+  writeFileSync(path.join(root, 'package.json'), JSON.stringify({ name: 'byte-fixture' }));
+  const line = `// ${'汉'.repeat(100)}`;
+  writeFileSync(path.join(root, 'src', 'cjk.js'), `${line}\n${'x'.repeat(200)}\n${'y'.repeat(200)}\n`);
+  const store = db();
+  indexProject(store, root, { scope: 'proj:bytes', ctags: false });
+  const value = projectContext(store, 'src/cjk.js', {
+    scope: 'proj:bytes', root, budget: 5000, includeCode: true,
+    startLine: 1, endLine: 1, maxBytes: 256,
+  });
+  const ref = value.refs.find(item => item.type === 'code');
+  assert.ok(ref, 'expected a code ref');
+  assert.equal(ref.truncated, true);
+  assert.ok(ref.bytes <= 256, `slice bytes ${ref.bytes} exceeded maxBytes`);
+  assert.ok(ref.bytes >= 253, `slice bytes ${ref.bytes} should use the byte budget`);
+  assert.equal(ref.endLine, 1);
+  assert.equal(ref.totalLines, 4);
+  assert.equal(ref.actualSha, ref.sha);
+  assert.match(value.text, /truncated/);
+  assert.match(value.text, /截断于第 1 行/);
+
+  const multi = projectContext(store, 'src/cjk.js', {
+    scope: 'proj:bytes', root, budget: 5000, includeCode: true,
+    startLine: 2, endLine: 3, maxLines: 3, maxBytes: 256,
+  });
+  const multiRef = multi.refs.find(item => item.type === 'code');
+  assert.equal(multiRef.endLine, 3);
+  assert.equal(multiRef.bytes, 256);
+  assert.equal(multiRef.truncated, true);
+
+  const file = path.join(root, 'src', 'cjk.js');
+  writeFileSync(file, readFileSync(file, 'utf8').replace('汉', '字'));
+  const stale = projectContext(store, 'src/cjk.js', {
+    scope: 'proj:bytes', root, budget: 5000, includeCode: true, startLine: 1, endLine: 1,
+  });
+  const staleRef = stale.refs.find(item => item.type === 'code');
+  assert.equal(staleRef.stale, true);
+  assert.notEqual(staleRef.actualSha, staleRef.sha);
+});
+
+test('directory card detects a brand-new file and mtime-only changes settle after one sync', () => {
+  const root = fixture();
+  const store = db();
+  indexProject(store, root, { scope: 'proj:fixture', ctags: false });
+  writeFileSync(path.join(root, 'src', 'added.js'), 'export const addedValue = 42;\n');
+  const added = projectContext(store, 'dir:src', { scope: 'proj:fixture', root, budget: 5000 });
+  assert.ok(added.sync, 'a new file must trigger a sync');
+  assert.ok(added.sync.parsed >= 1);
+  assert.ok(store.prepare("SELECT COUNT(*) AS n FROM code_files WHERE scope = ? AND path = 'src/added.js'").get('proj:fixture').n);
+
+  const file = path.join(root, 'src', 'auth.js');
+  const before = statSync(file);
+  utimesSync(file, new Date(before.atimeMs + 2000), new Date(before.mtimeMs + 2000));
+  const touched = projectContext(store, 'module:root', { scope: 'proj:fixture', root, budget: 5000 });
+  assert.ok(touched.sync, 'mtime-only change must trigger one sync');
+  assert.equal(touched.sync.parsed, 0);
+  assert.ok(touched.sync.touched >= 1);
+  const settled = projectContext(store, 'module:root', { scope: 'proj:fixture', root, budget: 5000 });
+  assert.equal(settled.sync, null);
+});
+
+test('symbol search keeps exact names before candidate truncation in all, symbol and const modes', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'omni-project-symbols-'));
+  mkdirSync(path.join(root, 'src'), { recursive: true });
+  writeFileSync(path.join(root, 'package.json'), JSON.stringify({ name: 'symbol-fixture' }));
+  const exports = [];
+  for (let i = 0; i < 45; i += 1) exports.push(`export const aTarget${i} = ${i};`);
+  exports.push('export const targetName = 1;');
+  writeFileSync(path.join(root, 'src', 'targets.js'), `${exports.join('\n')}\n`);
+  const store = db();
+  indexProject(store, root, { scope: 'proj:symbols', ctags: false });
+  for (const kind of ['all', 'symbol', 'const']) {
+    const value = projectSearch(store, 'targetName', { scope: 'proj:symbols', root, kind, limit: 1 });
+    assert.equal(value.symbols[0]?.name, 'targetName', kind);
+  }
 });
