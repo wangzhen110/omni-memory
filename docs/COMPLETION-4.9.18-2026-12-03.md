@@ -89,6 +89,14 @@ Node 24 首轮 `install-smoke` 因 npx 的 Node 目录没有相邻 `npm-cli.js` 
 - 派生索引失败必须可见。
 - bind/configureStore 显式契约与宣传脚本绝对路径为已知代价，留待后续版本集中治理。
 
+## 发布与部署
+
+- **GitHub**：代码提交 `59a57b5`，文档/证据提交 `4cb8d22`，已推送 `main`；标签 `v4.9.18` 指向 `59a57b5`。
+- **Release**：已创建 `v4.9.18` Release，上传 `omni-update-manifest-v2.json`；`verify-release.mjs` 校验签名、package hash 与 launcher hash 全部一致。
+- **签名清单**：schema `omni-update-manifest-v2`，commit `59a57b5a707b1fc6471e8f620dfbe02855cc1d9c`，package hash `52a2694f…`，launcher hash `d7ba3e76…`（15360 bytes）。
+- **云主机**：`/home/user/omni-memory-vm` 已快进到 `4cb8d22`，`npm ci --ignore-scripts` 安装 23 个包；`npm run doctor` 报 4.9.18、schema 23、DB integrity ok，0 错误 2 警告（headless 无 7788/Windows 启动器，属预期）。
+- **本机 7788**：`OmniMemory7788` 计划任务已切到 `omni-serve-7788-d7ba3e76.exe`；`/health` 返回 `version=4.9.18`、`tools=30`；`hosts/cli.mjs doctor` 为 0 错误 0 警告（http v4.9.18、launcher 已绑定）。
+
 ## 取舍与遗留
 
 - **OM-50 缓做**：把 40+ bind 与 20+ 状态清理改成自动注册会动到宿主装配核心，回归面大且没有现时故障；本版只把契约写进 DESIGN 与报告，后续如新增宿主再集中重构。
