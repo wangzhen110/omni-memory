@@ -2,8 +2,8 @@
 
 | 项 | 值 |
 |---|---|
-| 文档版本 | 4.9.14 |
-| 插件版本 | 4.9.14 |
+| 文档版本 | 4.9.15 |
+| 插件版本 | 4.9.15 |
 | 状态 | 已评审（本文为开发与验收的**唯一依据**） |
 | 目标平台 | DSH 0.2.2-rc.3 原生插件（Desktop，Windows 11，Node 22.23.2，`engines >=22.13`）；MCP / HTTP / OpenAPI / CLI 宿主通用 |
 | 最后更新 | 2026-12-02 |
@@ -84,7 +84,7 @@
 | FR-44 | 读取记忆时版本提醒 | `memory_context`（MCP/CLI）与 `/omni-memory/packet` 读取时检查云端 `main/package.json`；发现更高版本时在返回文本顶部提示“云端有新版，是否更新由用户决定”，不命令 AI 自动执行；成功结果缓存 30 分钟，失败 5 分钟，Contents API 与 raw 回退共享 2.5s 总预算，检查失败不阻塞记忆读取；缓存回读校验版本结构与 TTL，失败不保留旧远端版本；并发读取用跨进程单飞锁只发一次请求 | ✅ 已实现（3.11.6；`lib/version-check.mjs`） |
 | FR-45 | 产品化入口与诊断 | `/hub` 非等宽档案索引（记忆库/检索/关系图/项目/接入/状态，横向索引行而不是六卡网格）与 `/m` 手机端纸质底稿式只读搜索；`/star-map.html` 保留既有星图；`omni doctor` 只读诊断 Node、数据目录、SQLite 完整性、语义资产、HTTP、计划任务；`npm run setup` 先验证官方 Release 的 Ed25519 清单、签名 commit、干净工作树与启动器 SHA-256，再安装/创建计划任务；`setup:dev` 只做同提交哈希自洽；默认 dry-run，`--apply --start` 才落盘与启动 | ✅ 已实现（4.0.1 产品化入口；4.1.0 重绘 `/hub` 与 `/m`；4.1.1 手机读数改为单行；`hosts/shared/doctor.mjs`、`scripts/install.mjs`、`scripts/verify-release.mjs`） |
 | FR-46 | 开源发布与公共验证 | OSI 许可证 AGPL-3.0-only + 商业例外；贡献/安全/行为准则/治理文件；`npm run demo` 隔离演示；`npm run qa` 跑黄金集与 120 例质量套件；`verify:release` 与 `setup --require-release` 共用发布验签逻辑 | ✅ 已实现（4.0.1；`LICENSE`、`LICENSING.md`、`scripts/demo.mjs`、`scripts/qa.mjs`、`docs/QUICKSTART.md`） |
-| FR-47 | 项目代码索引 | 任意项目一条命令建立可增量重建的模块/符号/API/依赖索引；索引是派生缓存，源码始终权威；查询返回 `sourceRef`、行号、`sha`、`stale`；与 note/fact 的决策/历史/坑合并；不存源码正文 | ✅ 已实现（4.6.0，schema 20，ADR-032） |
+| FR-47 | 项目代码索引 | 任意项目一条命令建立可增量重建的模块/符号/API/依赖索引；索引是派生缓存，源码始终权威；查询返回 `sourceRef`、行号、`sha`、`stale`；与 note/fact 的决策/历史/坑合并；不存源码正文 | ✅ 已实现（4.6.0，schema 20，ADR-032；4.9.15 增模块记忆卡与按需切片） |
 | FR-48 | HTTP 信任边界与工具作用域 | 所有 HTTP 路由先校验 loopback，再拒绝缺失或伪造 Host；只读 `/omni-memory/*` 与面板同规则，403 返回 `error`；`/export` 只接受 GET；HTTP `/tool` 省略 `scope` 时继承服务启动的项目/会话层，显式 `scope` 优先；`project_search` 的 `limit` 限定为 1..80 的整数；跨 scope 审计失败写 stderr；`OMNI_TEST_*` 钩子仅在 `OMNI_TEST_MODE=1` 且处于 Node 测试运行器时生效 | ✅ 已实现（4.6.1/4.6.2；`hosts/shared/http-guard.mjs`、`lib/read-routes.mjs`、`lib/project-index.mjs`） |
 | FR-49 | 事件索引与结构化时间检索 | 每条 note/chunk 写入时派生一条事件元组（参与人、被提及人、what、when_at、when_text、地点、类型、置信度），抽取不调模型；`memory_search(mode="events")` 支持 `participants`/`eventTypes`/`timeRange` 过滤并返回真实日期；`mode="hybrid"` 先按事件定位、对 owner 原文回填、再用 `ranked` 补足预算（默认 22 条），事件摘要只作指针；`ranked` 命中附 `eventAt`/`anchorAt`/`resolvedAt`/`participants`；参与人与提及按整名精确匹配；相对时间保留锚点并折算 `resolved_at`；中文日期/相对时间可解析；中文参与人收紧为“姓氏+名字/对话说话人”，过滤字段名与英文技术词；中文无后缀城市与点/斜杠日期可抽取；中文事件类型线索可分类；事件池先按相关度排序再截断；事件表可删可重建，`npm run memory:events` 回填存量，`--rebuild` 在规则变更后重抽全部活行；hybrid 先取与 4.9.4 相同的事件优先预算成员，再按 `ranked` 排名排序；事件 owner 继承 ranked 排名、事件-only 后置，`hits` 与 `citationRank`/`citationOrder` 同序（4.9.6，见 `docs/COMPLETION-4.9.6-2026-12-01.md`） | ✅ 已实现（4.9.3，schema 23；`lib/event-extract.mjs`、`lib/event-index.mjs`、`lib/tool-definitions.mjs`；准确率见 `docs/ACCURACY-4.9.1-2026-12-01.md`；cat1/3/4 泛化见 `docs/COMPLETION-4.9.4-2026-12-01.md`；ranked-first 见 `docs/COMPLETION-4.9.6-2026-12-01.md`） |
 | FR-50 | MCP 默认项目识别与调用时切换 | MCP 启动先看 cwd 是否有 `.omni-project` / `.omni/project.json`：有则以 cwd 项目为准，指向其他项目的 `OMNI_PROJECT_DIR` 被忽略并在 stderr 记一行；cwd 无身份时才用 `OMNI_PROJECT_DIR`，再向上最多 12 层查找项目身份，最后允许 `.git` 根回退；都找不到时只开 global，不创建 `proj:<basename>#hash` 伪项目；`memory_context` 始终返回实际 `scope` 与实际 `scopeSource`，未识别时文本提示“未识别项目，回退 global”；可选 `cwd` 在调用时解析项目层，宿主切换工作区无需重启进程；`attach:false` 仍注册 `memory_context` / `memory_rules` | ✅ 已实现（4.9.7；`hosts/shared/project-root.mjs`、`hosts/shared/boot.mjs`、`hosts/mcp/bin.mjs`、`hosts/shared/context-tool.mjs`；`test/mcp.test.mjs` 覆盖无身份、A/B 切换与过期 `OMNI_PROJECT_DIR`） |
@@ -108,6 +108,8 @@
 | FR-68 | scope 与 cwd 同时出现时的代码校验 | 两者项目键一致时以 cwd 检出校验文件；只传 scope 时继续使用索引根；两者不一致时保留显式 scope，来源明确提示 cwd 键不一致，且不生成可能误导的代码包 | ✅ 已实现（4.9.10；`hosts/shared/context-tool.mjs` `resolveScope`；`test/review-4.9.9.test.mjs` OM-19） |
 | FR-69 | 超长 scope 不得挤掉召回正文与不匹配提示 | `memory_context` 对显式 scope、范围来源与命中 scope 的展示都应用长度预算（范围 260 字符、命中 90 字符）；“项目键不一致，未用于代码校验”固定放在标签头部，不能被头尾裁剪吃掉；最终文本保持在 1800 字符预算内，`hits` 必须与可见命中一致，长项目键不得让正文、证据或不匹配原因消失 | ✅ 已实现（4.9.11；`hosts/shared/context-tool.mjs` `scopeSection`/`hitLine`；`test/review-4.9.10.test.mjs` OM-20） |
 | FR-70 | 嵌套 Git 检出的父身份与子检出不得错配 | 项目位置解析一次返回 `{key,root,source}`：有效 `.omni-project` / `.omni/project.json` 身份优先于 `.git` 根，子目录的独立 `.git` 不得抢在有效父身份之前；损坏身份但存在 Git 根时回退 Git 根，键与来源一致；`memory_context` 用同一解析结果决定 scope、代码校验根与 `stale`，父 scope + 子 cwd 键不一致时不得声称匹配或用子检出校验父代码 | ✅ 已实现（4.9.11；`lib/store.mjs` `projectLocationFromCwd`/`resolveProjectLocation`；`hosts/shared/project-root.mjs` `nearestProjectRoot`；`hosts/shared/context-tool.mjs` `resolveScope`；`test/review-4.9.10.test.mjs` OM-21） |
+| FR-71 | 模块记忆卡与按需代码切片 | `project_context` 对 `module:` / `dir:` / `code:` / 路径 / 符号 / route 输出固定段位：新鲜度、身份、负责、入口与公开面、代码位置、关系（imports / imported by / tests）、变更影响、历史与原因、怎么改；`includeCode`、`startLine`、`endLine`、`maxLines`、`maxBytes` 从已索引源码按行读取切片，带行号、`sha`、`actualSha`、`stale`、`truncated`、`totalLines`；路径必须真实位于项目根内，源码不写入 SQLite | ✅ 已实现（4.9.15；`lib/project-index.mjs`、`lib/tool-definitions.mjs`、`lib/read-routes.mjs`、`hosts/cli.mjs`；专项 31 项） |
+| FR-72 | 项目检索归一化与模块锁定增量 | 查询同时归一化 camelCase / snake_case / kebab-case 并按 token OR 取候选，精确符号 > 路径/模块 > 签名 > 摘要，同文件非精确符号最多 3 条；`dir:` 同时参与检索、上下文与影响面；模块锁定时若发现 stale 先做一次增量同步，已最新不重复扫描；索引扫描只读可索引扩展名并跳过隐藏/生成目录 | ✅ 已实现（4.9.15；`lib/project-index.mjs`、`lib/project-adapters/js.mjs`；扫描 572 files / 1,635 symbols / 32 APIs / 1,002 edges / 287ms；20 题 top1 100%、MRR 1.000、p95 26–27ms） |
 
 ### 1.2 非功能需求
 
@@ -122,7 +124,7 @@
 | NFR-07 | 失败隔离 | 任一子系统（FTS/路由/注入）失效不得导致会话不可用 | 满足（全部 try/catch + 可选降级） |
 | NFR-08 | 隐私 | 所有数据仅存本机 `$DSH_HOME/memory/omni.db`；HTTP 仅 loopback，且浏览器跨站写请求被 Origin 校验拦截；默认不上传 | 部分满足：数据库未加密，loopback HTTP 仍依赖本机进程边界，未做进程级鉴权（ADR-017）。内置本地语义在进程内推理，不联网；显式配置 `OMNI_EMBED_URL`/远程 `OMNI_EMBED_PROVIDER` 会外发嵌入文本，配置 `OMNI_RERANK_*` 会外发查询与候选正文，均需用户自行选择可信端点 |
 | NFR-09 | 可卸载 | 卸载插件后不残留运行中的监听；数据文件保留由用户决定 | 满足（3.11.8 起提供 `install-launcher.mjs` / `uninstall-launcher.mjs`，卸载任务与监听，默认保留数据） |
-| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 670/670（100%，TAP 真值门） |
+| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 676/676（100%，TAP 真值门） |
 | NFR-11 | 界面本地化 | 中英词典注册，切换语言无需重载插件 | 已实现（词典 + 订阅重渲染） |
 | NFR-12 | 多进程并发 | 同机 N 个宿主进程共用一个库，同时读写不丢数据、不报锁错 | 全量用例含 6 进程并发用例；写入等待上限 5s（ADR-028） |
 | NFR-13 | 测试临时目录可回收 | `npm test` 结束后不遗留 `omni*` 临时沙箱；异常退出的目录可按运行归属回收，历史无标记目录只预览 | 已实现（4.9.13；每进程独占 `omni-run-*` 根 + 标记 + 存活判定；自动清理只删已退出自有沙箱，`--include-legacy` 显式确认才处理历史目录；Node 22/24 全量前后 `omni*` 均为 0） |
@@ -513,17 +515,18 @@ score = 0.6 × 文本分 + 0.2 × 权重分 + 0.2 × 时效分 + 经验状态分
 - `term` 为空 → 返回空集（不查询）。
 - 任一层抛错 → 该层记 0 条，其余层照常（软降级）。
 
-### 6.14 项目代码索引（v4.6.0）
+### 6.14 项目代码索引（v4.6.0 → v4.9.15）
 
 - **定位**：源码是权威，索引只是可重建缓存。索引回答“模块负责什么、函数在哪、签名是什么、接口契约是什么、改它会波及谁”；note/fact 回答“为什么、历史、坑”。两者用同一个项目 scope 合并，不互相替代。
 - **表**：schema 20 新增 `code_files`、`code_symbols`、`code_apis`、`code_modules`、`code_edges` 五张派生表。只存路径、行号、签名、短摘要、`sourceRef`、`sha256`，**不存源码正文**。
-- **扫描**：跳过 `.git`、`node_modules`、构建产物与二进制；按扩展名选择适配器。模块优先由 manifest（`package.json`、`go.mod`、`Cargo.toml`、`pyproject.toml`、`pom.xml`、`build.gradle`、`pubspec.yaml`、`.csproj`）划分；monorepo 子包各自成模块，无 manifest 时按顶层源目录。
-- **适配器**：JS/TS 覆盖导出、函数、类、方法、`export {}`、`export ... from`、CommonJS、`import/require/import()`，以及 Express/Koa/Fastify、`route({method,url})`、装饰器、Next.js `app/**/route.ts` 与 `pages/api/**`；OpenAPI/Swagger JSON+YAML 解析 paths、operationId、tags、auth、request/response、errors、`components.schemas`；GraphQL SDL 把 Query/Mutation/Subscription 字段转为 API；其他语言走 generic 声明/导入/常见路由，`ctags` 模式可用 universal-ctags JSON 增强。
+- **扫描**：只读可索引扩展名（代码/规范/文档/manifest），不再先读媒体文件；跳过 `.git`、`node_modules`、构建产物、二进制、隐藏目录（保留 `.github`）和 `site-packages`、`virtualenv`、`venv` 等生成目录。模块优先由 manifest（`package.json`、`go.mod`、`Cargo.toml`、`pyproject.toml`、`pom.xml`、`build.gradle`、`pubspec.yaml`、`.csproj`）划分；monorepo 子包各自成模块，无 manifest 时按顶层源目录。`OMNI_INDEX_DEBUG=1` 或 `{debug:true}` 输出 schema/scan/modules/parsed/rows/edges/commit 阶段计时。
+- **适配器**：JS/TS 覆盖导出、函数、类、方法、`export {}`、`export ... from`、CommonJS、`import/require/import()`，以及 Express/Koa/Fastify、`route({method,url})`、装饰器、Next.js `app/**/route.ts` 与 `pages/api/**`；本项目 `add({ kind:'exact', path:'/omni-memory/...', handler })` 形态也解析为 API，method 从 handler 的 `!== 'GET'/'POST'` 推断、默认 GET，注释行跳过；OpenAPI/Swagger JSON+YAML 解析 paths、operationId、tags、auth、request/response、errors、`components.schemas`；GraphQL SDL 把 Query/Mutation/Subscription 字段转为 API；其他语言走 generic 声明/导入/常见路由，`ctags` 模式可用 universal-ctags JSON 增强。
 - **增量**：先比 `mtime_ms + bytes`，相同且已知 sha 时仍重读文件比对 sha，捕获“内容变了但 stat 未变”的漂移；未变文件不解析。变更文件只替换自己的符号/API/出边，不误删其他文件指向它的入边；删除文件时清理该文件全部行与相关边。
 - **stale/missing**：查询时用当前文件 stamp 对比索引记录，内容或存在性变化标 `stale`/`missing`，不假装索引仍准确。
-- **查询面**：CLI（`index`、`project status/search/context/impact/sync`）、5 个 `project_*` MCP 工具、5 条 `/omni-memory/project/*` HTTP 路由、`/project` 页面。`project_search` 返回精确字段与 `sourceRef`；`project_context` 输出有预算的模块/文件/符号/API 包；`project_impact` 走反向静态 import BFS，并附模块 tests 边与直接 import 的测试文件。
+- **查询面**：CLI（`index`、`project status/search/context/impact/sync`）、5 个 `project_*` MCP 工具、5 条 `/omni-memory/project/*` HTTP 路由、`/project` 页面。`project_search` 归一化 camelCase/snake_case/kebab-case 并按 token OR 取候选，精确优先；`project_context` 输出模块记忆卡（`module:` / `dir:` / `code:` / 路径 / 符号 / route），可选 `includeCode` 按行读取源码切片；`project_impact` 走反向静态 import BFS，支持 `dir:`，并附模块 tests 边与直接 import 的测试文件。
+- **关系与历史**：模块卡的关系边只用索引里的 imports / imported by / tests；“历史与原因”按 notes 文本匹配路径，匹配不到时明确为空，不编造叙事；“怎么改”只列真实测试、入口与影响面。
 - **与记忆合并**：`memory_context` 在 query 命中项目引用时追加项目包，预算取 `min(900, 1800)`；显式项目 scope 的 `buildMemoryPacket` 也追加项目包，约占总预算 45%（上限 1000）。项目包每条带 `sourceRef`、行号、`sha`、`stale`。空结果分支保留 `project:null`，不静默跳过。
-- **预算**：1,000 文件冷索引 <30s、热增量 <2s、精确查询 p95 <50ms；专项 24 项覆盖 schema、适配器、增量、删除、sha 漂移、查询、上下文、影响面、monorepo、状态和性能。
+- **预算**：1,000 文件冷索引 <30s；4.9.15 本仓库 572 files 全量 287ms、增量约 300ms；20 题基准 top1 100%、top5 100%、MRR 1.000、p95 26–27ms。专项 31 项覆盖 schema、适配器、增量、删除、sha 漂移、查询、上下文、模块卡、代码切片、自动同步、影响面、monorepo、状态和性能。
 
 ### 6.15 HTTP 信任边界收口（v4.6.1 → v4.6.2）
 
@@ -820,6 +823,7 @@ score = 0.6 × 文本分 + 0.2 × 权重分 + 0.2 × 时效分 + 经验状态分
 - 想省钱又怕误判：`auto`，只让模型复核规则没把握的（约三分之一写入）。
 - 完全离线/隐私敏感：`off` + `OMNI_DISABLE_VECTOR=1`，只保留词面与规则。
 - 复核太慢导致层归属"跳动"可见：把 `OMNI_SCOPE_JUDGE` 改 `auto`，或把 `OMNI_JUDGE_MODEL` 固定成更快的模型。
+
 
 
 

@@ -2,7 +2,7 @@
 
 > **让 AI 不再失忆的本地长期记忆底稿。** 换模型、换宿主、重启之后，记忆还在：转录留底，笔记可校验，事实会失效，星图把关系连起来。
 
-[![tests](https://img.shields.io/badge/tests-670%2F670-brightgreen)](#测试与指标)
+[![tests](https://img.shields.io/badge/tests-676%2F676-brightgreen)](#测试与指标)
 [![node](https://img.shields.io/badge/node-%3E%3D22.13-8de1ff)](#本地安装开发者)
 [![license](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
@@ -67,7 +67,7 @@ npm run serve
 
 ## 核心能力
 
-- **项目代码索引（v4.6.0）**：`omni index --dir <项目>` 一条命令建立可增量重建的模块、符号、API 与依赖索引；源码始终是权威，索引只是缓存。`project_search` / `project_context` / `project_impact` 精确回答“函数在哪、签名是什么、接口契约是什么、改它会波及谁”，并与 note/fact 里“为什么、历史、坑”合并（详见下方「项目代码索引」）
+- **项目代码索引（v4.6.0，4.9.15 模块卡）**：`omni index --dir <项目>` 一条命令建立可增量重建的模块、符号、API 与依赖索引；源码始终是权威，索引只是缓存。`project_search` / `project_context` / `project_impact` 精确回答“函数在哪、签名是什么、接口契约是什么、改它会波及谁”，`project_context` 还能给出模块记忆卡（职责、入口、关系、影响、历史、怎么改）并按行读取源码切片；与 note/fact 里“为什么、历史、坑”合并（详见下方「项目代码索引」）
 - **混合检索**：词面（FTS5 trigram + 中文二元索引）+ 语义优先（内置 BGE-small-zh int8，512 维；语义不可用或空结果时用 hashed/远程向量兜底）+ 图游走，RRF 融合排序；可选 cross-encoder rerank（Jina / Cohere / SiliconFlow / 自建兼容端点），只对 top-20 候选做 0..1 归一化后混合，exact problemKey 命中始终优先
 - **会话自动捕获**：`memory_ingest` 把任意宿主的对话轮次落成转录与待审候选；候选先 pending，`memory_candidate` 接受后才成为正式笔记，不让人写库成为唯一入口
 - **经验巩固**：`memory_consolidate` 按 `problemKey` 把多条活跃笔记压成带来源链的摘要；默认 dry-run，应用时只写 `superseded_by`，不删除原行
@@ -93,14 +93,20 @@ npm run serve
 node hosts/cli.mjs index --dir D:\xiangmu\全息记忆          # 建立或增量重建
 node hosts/cli.mjs project status --dir D:\xiangmu\全息记忆  # 文件/符号/API/stale
 node hosts/cli.mjs project search login --dir D:\xiangmu\全息记忆
-node hosts/cli.mjs project impact lib/project-index.mjs --dir D:\xiangmu\全息记忆
+node hosts/cli.mjs project context dir:lib --dir D:\xiangmu\全息记忆 --code
+node hosts/cli.mjs project impact dir:lib --dir D:\xiangmu\全息记忆
 ```
 
+- **模块记忆卡**：`project_context` 接受 `module:`、`dir:`、`code:`、路径、符号或 route，固定输出身份、负责、入口与公开面、代码位置、关系（imports / imported by / tests）、变更影响、历史与原因、怎么改、新鲜度；目录 ref（如 `dir:lib`）聚合同目录文件与导出符号，裸目录路径也可用。
+- **按需代码切片**：`project_context` 的 `includeCode` / `startLine` / `endLine` / `maxLines` / `maxBytes` 从源码读回带行号原文，附 `sha`、`actualSha`、`stale`、`truncated`、`totalLines`；源码不写入 SQLite，始终以磁盘为准。
+- **检索排序**：camelCase / snake_case / kebab-case 归一化为多词查询；精确符号 > 路径/模块 > 签名 > 摘要，同文件去重、导出加权；`PROJECT_*` 这类 token 不会再被字母序挤掉。
+- **新鲜度**：模块卡顶部标 `stale` / `missing`/未索引；锁定模块时自动做一次增量同步，已是最新则不重复扫描。
 - **schema 20 五张派生表**：`code_files`、`code_symbols`、`code_apis`、`code_modules`、`code_edges`；不存源码正文，只存路径、行号、签名、短摘要和 sha256。
-- **适配器**：JS/TS 导出、函数、类、方法、导入与 Express/Koa/Fastify/Next/装饰器路由；OpenAPI/Swagger JSON+YAML；GraphQL SDL；Python/Go/Rust/Java/Kotlin/C#/PHP/Ruby/GDScript/Lua/Swift/Dart 走 generic，可选 universal-ctags 增强。
+- **扫描与适配器**：只读可索引扩展名，跳过隐藏目录、`site-packages`、`venv` 等生成目录；JS/TS 导出、函数、类、方法、导入与 Express/Koa/Fastify/Next/装饰器路由；OpenAPI/Swagger JSON+YAML；GraphQL SDL；Python/Go/Rust/Java/Kotlin/C#/PHP/Ruby/GDScript/Lua/Swift/Dart 走 generic，可选 universal-ctags 增强。
 - **增量与漂移**：mtime+size 未变时仍比对 sha，内容变了会被识别；删除的文件在下次同步清理；查询时按当前文件 stamp 标 `stale`/`missing`。
 - **四个入口**：CLI、5 个 `project_*` MCP 工具（`project_sync` / `project_search` / `project_context` / `project_status` / `project_impact`）、5 条 `/omni-memory/project/*` HTTP 路由、`/project` 页面。
 - **与记忆合并**：`memory_context` 命中项目引用时追加有预算的项目包；每条结论带 `sourceRef`、行号、`sha` 和 `stale`，需要“为什么/历史/坑”时再回 note/fact。
+- **专项基准**：`npm run bench:code` 用内存 SQLite 对当前仓库跑 20 题模块/符号/路径/路由/影响面/新鲜度基准，输出 top1、top5、MRR 与 p95；4.9.15 基线为 20/20、top1 100%、top5 100%、MRR 1.000、p95 26–27ms。
 
 ## 事件层：把“记录”拆成“谁、做了什么、何时、何地”
 
@@ -139,7 +145,7 @@ node hosts/cli.mjs search "2018 面试" --mode events --participants Jon
 
 ```bash
 cd /path/to/omni-memory
-npm test          # 670 个用例，TAP 真值汇总
+npm test          # 676 个用例，TAP 真值汇总
 npm run check     # 语法、文档计数与模型资产完整性校验
 npm run verify    # npm test + npm run check，发布前真值门
 ```
@@ -291,7 +297,7 @@ node hosts/cli.mjs context --query "当前任务"   # 给 hooks 拼上下文用
 
 ## 测试与指标
 
-- 自动化用例：**670 / 670 通过**（TAP 真值汇总，`npm run verify` 拒绝失败/取消的测试；Node 22.22.2 与 Node 24.22.3 各跑全量）
+- 自动化用例：**676 / 676 通过**（TAP 真值汇总，`npm run verify` 拒绝失败/取消的测试；Node 22.22.2 与 Node 24.22.3 各跑全量）
 - 检索延迟（本机复核，**3.12.1/3.12.2 数据**；Node 22.23.2；标准 bench 已改为 global scope 并断言真实命中）：10,000 行 p95 ≈ **2.4ms**；100,000 行 ≈ 2.4ms；1,000,000 行 ≈ 6.0ms；1M + 5 万向量 + 100 万 bigram ≈ **129.8ms**（固定旧边界 226.9ms；3.12.1 自适应收紧窗口/采样，3.12.2 修正为按可召回行数判定，见 ADR-020）
 - 3.11.x 发布基准（`bench/release.mjs`，隔离临时库，无向量压力，5 次中位数，DSH 后台运行）：100k 写入 **4.4–4.6ms** / `/list` 96.4–99.1ms / `/overview` 187.2–193.0ms / 检索 2.8–3.2ms / 稳态打开 10.6ms；1M 写入 **4.6ms** / `/list` 966.4–976.2ms / `/overview` 2026–2136ms / 检索 2.8–2.9ms / 稳态打开 46.5ms。高负载复跑会慢 1.1–2.3 倍，文档给区间；1M 面板全库统计超出 300ms 交互预算，检索与写入不受影响。原始值、迁移与机器信息见 [发布基准](docs/BENCH-3.11.0-2026-11-22.md)
 - 3.12.0 新增：100k 短笔记 10M 字符检索 p95 **6.9ms**；10k 长笔记 10M 字符 p95 **27.4ms**；120 条确定性质量用例 **120/120**；LoCoMo session 粒度 evidence recall@10 **0.7134**（检索层，不是官方 QA）。完整方法与边界见 [基准与质量实测](docs/BENCHMARKS.md)。
@@ -406,6 +412,8 @@ https://github.com/wangzhen110/omni-memory · AGPL-3.0-only
 https://github.com/wangzhen110/omni-memory/issues/new?template=commercial-license.yml
 
 **备用渠道**：64271785@qq.com（标题请注明「商业例外 + 用途」）
+
+
 
 
 

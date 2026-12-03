@@ -2,6 +2,28 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.15] — 2026-12-03
+
+### 新增
+- **模块记忆卡**：`project_context` 支持 `module:`、`dir:`（含裸目录路径）、`code:`、符号与 route；固定输出新鲜度、身份、负责、入口与公开面、代码位置、关系（imports / imported by / tests）、变更影响、历史与原因、怎么改。目录模块聚合目录下文件、导出符号、API、反向 import、测试与历史 note。
+- **按需代码切片**：`project_context` 新增 `includeCode` / `startLine` / `endLine` / `maxLines` / `maxBytes`，从已索引源码按行读回带行号、`sha`、`actualSha`、`stale`、`truncated`、`totalLines` 的代码；源码不写入 SQLite。CLI `project context` 与 HTTP `/project/context` 同步接入。
+- **20 题项目代码检索基准**：新增 `bench/project-code-memory.mjs` 与 `npm run bench:code`，内存 SQLite、不写生产库；覆盖精确符号、多词、真实路由、模块卡、目录卡、代码切片、未知引用、目录穿越、影响面与新鲜度。当前基线 20/20、top1 100%、top5 100%、MRR 1.000、p95 26–27ms。
+
+### 改进
+- **检索排序**：camelCase / snake_case / kebab-case 归一化，token OR 取候选；精确符号 > 路径/模块 > 签名 > 摘要，同文件非精确符号最多 3 条，导出加权；`project_search` 上限从 80 提升到 200，候选池按 token 取 `limit*40`，`PROJECT_*` 不再被字母序挤出。
+- **真实路由解析**：`lib/project-adapters/js.mjs` 识别本项目 `add({ kind, path, handler })` 形态，method 从 handler 的 `!== 'GET'/'POST'` 推断、默认 GET；注释行跳过。真实索引 API 从 6 个测试 fixture 提升到 32 个。
+- **影响面**：`project_impact` 支持 `dir:`，展开目录内所有文件后聚合反向 import、模块与测试。
+- **新鲜度**：模块锁定时若发现 stale，先做一次增量同步；模块卡顶部显示 stale/missing/未索引。
+
+### 修复
+- **索引扫描假死**：旧扫描器按 `MAX_FILES=20,000` 先读入所有扩展名，工作区 `宣传视频/.ttsenv/Lib/site-packages` 的 Python 虚拟环境占 36,687 文件，导致 20k 大事务长时间不返回。现只读可索引扩展名，并跳过隐藏目录、`site-packages`、`virtualenv`、`venv` 等生成目录（保留 `.github`）；本仓库全量从卡死恢复到 572 files / 1,635 symbols / 32 APIs / 1,002 edges / 287ms。新增 `OMNI_INDEX_DEBUG=1` 阶段日志。
+- **注释误索引**：对象路由解析跳过注释行，避免把源码注释里的 `add({ path })` 当成 API。
+
+### 验证
+- **专项**：`test/project-index.test.mjs` **31/31** 通过，覆盖目录模块卡、代码切片、多词检索、目录影响面、真实路由/注释回归、stale 模块自动增量同步。
+- **基准**：`npm run bench:code` 20/20，top1 100%、top5 100%、MRR 1.000、p95 26–27ms。
+- **全量**：Node 22.22.2 与 Node 24.22.3 各 **676/676** 通过；Node 22 `512,075.7018ms`，Node 24 `584,137.6468ms`；Node 24 全量前后 `omni*` 为 0，Node 22 运行前已有 97 个历史夹具、运行后清理至 0、本次净增 0。证据：`docs/COMPLETION-4.9.15-2026-12-03.md`。
+
 ## [4.9.14] — 2026-12-03
 
 ### 修复
@@ -2058,6 +2080,7 @@ OMNI_EMBED_TIMEOUT_MS=10000
 - SQLite schema（chunks/notes/facts/entities/edges/meta）+ FTS5 trigram。
 - 5 个模型工具：write / search / profile / timeline / forget。
 - 中文二元切分与分层打分。
+
 
 
 

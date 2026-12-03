@@ -499,19 +499,19 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 
 ### 5.27 project_search
 参数：`query`（符号/模块/路径/路由/API 名）、`scope`、`root`（用于计算 stale）、`kind`（all/symbol/api/module/file 或 function/class 等）、`path`（路径子串）、`module`、`method`、`limit`（每类上限 80，下限 1；负数/非数回退默认，超大值钳到 80）。
-作用：精确优先查询派生索引。返回 `modules[]`、`symbols[]`、`apis[]`、`files[]`，每个结果带 `path`、`line`、`sha`、`stale`、`sourceRef`。需要“为什么/历史/坑”时回 `memory_search`。
+作用：精确优先查询派生索引，支持 camelCase / snake_case / kebab-case 归一化与多词 OR。返回 `modules[]`、`symbols[]`、`apis[]`、`files[]`，每个结果带 `path`、`line`、`sha`、`stale`、`sourceRef`；精确符号、路径/模块、签名、摘要按层级加权，同文件非精确符号最多 3 条。需要“为什么/历史/坑”时回 `memory_search`。
 
 ### 5.28 project_context
-参数：`ref` 必填（`module:key`、`code:path#Lx`、`spec:...`、路径、符号名或 HTTP route）、`scope`、`root`、`budget`（默认 1800，最大 4000）。
-作用：给一个模块/文件/符号/API 输出有预算的上下文：职责、公开面、签名、接口契约、依赖、测试与 `sourceRef`/行号/`sha`/`stale`。不替代 note/fact 的叙事。
+参数：`ref` 必填（`module:key`、`dir:路径`、`code:path#Lx`、`spec:...`、路径、符号名或 HTTP route）、`scope`、`root`、`budget`（默认 1800，最大 4000）、`includeCode`（默认 false）、`startLine`、`endLine`、`maxLines`（默认 120，最大 400）、`maxBytes`（默认 32768，最大 131072）、`sync`（默认 true；锁定模块时若发现 stale 先增量同步一次）。
+作用：输出模块记忆卡，固定包含新鲜度、身份、负责、入口与公开面、代码位置、关系（imports / imported by / tests）、变更影响、历史与原因、怎么改；`dir:` 聚合同目录文件与导出符号。`includeCode` 从源码按行读回带行号、`sha`、`actualSha`、`stale`、`truncated`、`totalLines` 的代码切片；源码不写入数据库。
 
 ### 5.29 project_status
 参数：`scope`、`root`（默认索引领取的 root）。
 作用：返回 `{ok, scope, root, counts{files,modules,symbols,apis,edges}, stale, missing, indexedAt}`。stale/missing 由当前文件与索引记录对比得出，不是列。
 
 ### 5.30 project_impact
-参数：`ref` 必填（`module:key`、路径、符号名或 HTTP route）、`scope`、`root`、`depth`（反向 import 深度，默认 4，最大 8）。
-作用：改它会波及谁。返回 `{ok, targets, files, modules, importers, tests, stale}`；走反向静态 import BFS，并附模块 tests 边与直接 import 的测试文件。第一版只覆盖静态 import/tests，不是运行时调用图。
+参数：`ref` 必填（`module:key`、`dir:路径`、路径、符号名或 HTTP route）、`scope`、`root`、`depth`（反向 import 深度，默认 4，最大 8）。
+作用：改它会波及谁。返回 `{ok, targets, files, modules, importers, tests, stale}`；走反向静态 import BFS，并附模块 tests 边与直接 import 的测试文件；`dir:` 会展开目录内所有文件再聚合。第一版只覆盖静态 import/tests，不是运行时调用图。
 
 ---
 
@@ -545,7 +545,7 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 | `/consolidate` | POST | `problemKey` `scope` `minNotes` `apply` | 按问题指纹巩固笔记 |
 | `/project/status` | GET | `root`/`cwd` `scope` | `{ok, root, scope, counts{files,modules,symbols,apis,edges}, stale, missing, indexedAt}` |
 | `/project/search` | GET | `q` `root` `scope` `kind` `path` `module` `method` `limit` | 模块/文件/符号/API 结果，带 `path`、`line`、`sha`、`stale`、`sourceRef` |
-| `/project/context` | GET | `ref`（必填）`root` `scope` `budget` | 有预算的项目上下文；带 `sourceRef`、行号、`sha`、`stale` |
+| `/project/context` | GET | `ref`（必填）`root` `scope` `budget` `includeCode` `startLine` `endLine` `maxLines` `maxBytes` | 模块记忆卡；可选按行代码切片，带 `sourceRef`、行号、`sha`、`stale` |
 | `/project/impact` | GET | `ref`（必填）`root` `scope` `depth` | `{ok, targets, files, modules, importers, tests, stale}` |
 | `/project/sync` | POST | body `root`（必填）`scope` `full` `ctags` `gitCommit`；header `x-omni-csrf: 1` | `{files,parsed,unchanged,removed,symbols,apis,modules,edges,durationMs}` |
 | `/forget` | POST | `kind` `id`（body 或 query） | 墓碑化 |
@@ -650,7 +650,7 @@ project  show --dir <项目>
 project  status|search|context|impact|sync --dir <项目> [...]
          status  files/modules/symbols/apis/edges/stale/missing
          search  <query> [--kind] [--path] [--module] [--method] [--limit]
-         context <ref> [--budget]
+         context <ref> [--budget] [--code] [--start] [--end] [--max-lines] [--max-bytes]
          impact  <ref> [--depth]
          sync    别名于 omni index
 scope-alias --from <旧proj键> --to <新proj键> [--apply]
