@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, statSync, utimesSync, readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, statSync, utimesSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -674,4 +674,123 @@ test('symbol search keeps exact names before candidate truncation in all, symbol
     const value = projectSearch(store, 'targetName', { scope: 'proj:symbols', root, kind, limit: 1 });
     assert.equal(value.symbols[0]?.name, 'targetName', kind);
   }
+});
+
+test('a directory read failure preserves the existing index and reports the failed path', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'omni-project-scan-'));
+  mkdirSync(path.join(root, 'src'), { recursive: true });
+  writeFileSync(path.join(root, 'package.json'), JSON.stringify({ name: 'scan-fixture' }));
+  const source = path.join(root, 'src', 'fixture.js');
+  writeFileSync(source, 'export function preserved() { return 1; }\n');
+  const store = db();
+  const scope = 'proj:scan';
+  indexProject(store, root, { scope, ctags: false });
+  const before = statSync(source);
+  utimesSync(source, new Date(before.atimeMs + 2000), new Date(before.mtimeMs + 2000));
+  const io = {
+    readdirSync(dir, options) {
+      if (path.resolve(dir) === path.resolve(root, 'src')) {
+        const error = new Error('permission denied');
+        error.code = 'EACCES';
+        throw error;
+      }
+      return readdirSync(dir, options);
+    },
+  };
+  const value = projectContext(store, 'dir:src', { scope, root, budget: 4000, io });
+  assert.equal(value.ok, true);
+  assert.equal(value.sync, null);
+  assert.equal(value.syncError.ok, false);
+  assert.match(value.text, /自动同步已跳过/);
+  assert.ok(value.syncError.scanErrors.some(item => item.path === 'src' && item.code === 'EACCES'));
+  assert.equal(store.prepare("SELECT COUNT(*) AS n FROM code_files WHERE scope = ? AND path = 'src/fixture.js'").get(scope).n, 1);
+  assert.equal(store.prepare("SELECT COUNT(*) AS n FROM code_symbols WHERE scope = ? AND path = 'src/fixture.js'").get(scope).n, 1);
+
+  const recovered = projectContext(store, 'dir:src', { scope, root, budget: 4000 });
+  assert.ok(recovered.sync, 'a complete scan should settle the pending mtime change');
+  assert.equal(store.prepare("SELECT COUNT(*) AS n FROM code_files WHERE scope = ? AND path = 'src/fixture.js'").get(scope).n, 1);
+  rmSync(source);
+  const removed = indexProject(store, root, { scope, ctags: false });
+  assert.equal(removed.removed, 1);
+  assert.equal(store.prepare("SELECT COUNT(*) AS n FROM code_files WHERE scope = ? AND path = 'src/fixture.js'").get(scope).n, 0);
+  assert.equal(store.prepare("SELECT COUNT(*) AS n FROM code_symbols WHERE scope = ? AND path = 'src/fixture.js'").get(scope).n, 0);
+});
+
+test('code refs describe only the lines visible inside the card budget and mark line-limit truncation', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'omni-project-budget-'));
+  mkdirSync(path.join(root, 'src'), { recursive: true });
+  writeFileSync(path.join(root, 'package.json'), JSON.stringify({ name: 'budget-fixture' }));
+  const longLine = `export const long = '${'x'.repeat(390)}';`;
+  writeFileSync(path.join(root, 'src', 'fixture.mjs'), `${longLine}\nexport function alpha() { return 1; }\nexport function beta() { return 2; }\nexport function gamma() { return 3; }\n`);
+  const store = db();
+  const scope = 'proj:budget';
+  indexProject(store, root, { scope, ctags: false });
+  const optionBase = { scope, root, includeCode: true, startLine: 1, endLine: 4, maxLines: 4, maxBytes: 4096 };
+  for (const budget of [400, 650]) {
+    const value = projectContext(store, 'src/fixture.mjs', { ...optionBase, budget });
+    const ref = value.refs.find(item => item.type === 'code');
+    assert.ok(ref, `budget ${budget} must keep a code ref`);
+    assert.equal(ref.selectedEndLine, 4);
+    assert.equal(ref.truncated, true);
+    assert.ok(ref.bytes <= 4096);
+    assert.equal((value.text.match(/```/g) ?? []).length % 2, 0, 'fences must be paired');
+  }
+  const limited = projectContext(store, 'src/fixture.mjs', { ...optionBase, budget: 5000, maxLines: 1 });
+  const limitedRef = limited.refs.find(item => item.type === 'code');
+  assert.equal(limitedRef.startLine, 1);
+  assert.equal(limitedRef.endLine, 1);
+  assert.equal(limitedRef.selectedEndLine, 4);
+  assert.equal(limitedRef.visibleLines, 1);
+  assert.equal(limitedRef.truncated, true);
+  const full = projectContext(store, 'src/fixture.mjs', { ...optionBase, budget: 5000 });
+  const fullRef = full.refs.find(item => item.type === 'code');
+  assert.equal(fullRef.endLine, 4);
+  assert.equal(fullRef.visibleLines, 4);
+  assert.equal(fullRef.truncated, false);
+});
+
+test('an added import target refreshes reverse dependencies and a removal restores the package edge', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'omni-project-imports-'));
+  mkdirSync(path.join(root, 'src'), { recursive: true });
+  writeFileSync(path.join(root, 'package.json'), JSON.stringify({ name: 'imports-fixture' }));
+  writeFileSync(path.join(root, 'src', 'consumer.js'), "import { helper } from './helper.js';\nexport const useHelper = () => helper();\n");
+  const store = db();
+  const scope = 'proj:imports';
+  indexProject(store, root, { scope, ctags: false });
+  assert.ok(store.prepare("SELECT COUNT(*) AS n FROM code_edges WHERE scope = ? AND src = 'code:src/consumer.js' AND dst = 'pkg:./helper.js'").get(scope).n >= 1);
+
+  writeFileSync(path.join(root, 'src', 'helper.js'), 'export function helper() { return 1; }\n');
+  const added = projectContext(store, 'dir:src', { scope, root, budget: 5000 });
+  assert.ok(added.sync, 'the new file must trigger an incremental sync');
+  assert.ok(added.sync.reimported >= 1);
+  const impact = projectImpact(store, 'src/helper.js', { scope, root });
+  assert.equal(impact.ok, true);
+  assert.ok(impact.importers.includes('src/consumer.js'));
+  assert.ok(store.prepare("SELECT COUNT(*) AS n FROM code_edges WHERE scope = ? AND src = 'code:src/consumer.js' AND dst = 'code:src/helper.js'").get(scope).n >= 1);
+
+  rmSync(path.join(root, 'src', 'helper.js'));
+  const removed = projectContext(store, 'dir:src', { scope, root, budget: 5000 });
+  assert.ok(removed.sync, 'the removed target must trigger an incremental sync');
+  assert.equal(removed.sync.removed, 1);
+  assert.ok(store.prepare("SELECT COUNT(*) AS n FROM code_edges WHERE scope = ? AND src = 'code:src/consumer.js' AND dst = 'pkg:./helper.js'").get(scope).n >= 1);
+  assert.equal(store.prepare("SELECT COUNT(*) AS n FROM code_edges WHERE scope = ? AND src = 'code:src/consumer.js' AND dst = 'code:src/helper.js'").get(scope).n, 0);
+});
+
+test('an unchanged directory card reads each target source once and ignores indexed files outside the target', () => {
+  const root = fixture();
+  const store = db();
+  const scope = 'proj:io';
+  indexProject(store, root, { scope, ctags: false });
+  const reads = new Map();
+  const io = {
+    readFileSync(file) {
+      reads.set(file, (reads.get(file) ?? 0) + 1);
+      return readFileSync(file);
+    },
+  };
+  const value = projectContext(store, 'dir:src', { scope, root, budget: 4000, io });
+  assert.equal(value.sync, null);
+  assert.equal(reads.get(path.join(root, 'src', 'app.js')) ?? 0, 1);
+  assert.equal(reads.get(path.join(root, 'src', 'auth.js')) ?? 0, 1);
+  assert.equal(reads.get(path.join(root, 'test', 'app.test.js')) ?? 0, 0);
 });

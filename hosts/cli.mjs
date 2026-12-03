@@ -632,10 +632,16 @@ async function commandIndex() {
     full: flags.full === true,
     ctags: flags['no-ctags'] !== true,
   });
-  if (flags.json === true) {
-    process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+  if (flags.json === true) process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+  if (!report.ok) {
+    if (flags.json !== true) {
+      const details = (report.scanErrors ?? []).slice(0, 5).map(item => `${item.path} (${item.code})`).join(' · ');
+      process.stderr.write(`index skipped: ${report.error || 'scan incomplete'}${details ? ` · ${details}` : ''}\n`);
+    }
+    process.exitCode = 1;
     return;
   }
+  if (flags.json === true) return;
   process.stdout.write(`indexed ${report.files} files (${report.parsed} parsed, ${report.unchanged} unchanged, ${report.removed} removed) · ${report.modules} modules · ${report.symbols} symbols · ${report.apis} APIs · ${report.edges} edges · ${report.durationMs}ms\n`);
   process.stdout.write(`scope ${report.scope} · root ${report.root}\n`);
 }
