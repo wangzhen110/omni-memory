@@ -16,7 +16,7 @@
  */
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
@@ -97,6 +97,7 @@ function run(command, args, options = {}) {
       stdout: execFileSync(command, args, {
         encoding: 'utf8',
         maxBuffer: 8 * 1024 * 1024,
+        timeout: 30_000,
         ...options,
       }).trim(),
     };
@@ -158,16 +159,24 @@ export function applyLockPathForRepo(repo) {
 function acquireApplyLock(repo) {
   const lockPath = applyLockPathForRepo(repo);
   mkdirSync(path.dirname(lockPath), { recursive: true });
+  const content = `${JSON.stringify({ pid: process.pid, startedAt: new Date().toISOString() })}\n`;
   for (let attempt = 0; attempt < 2; attempt += 1) {
+    let fd;
     try {
-      const fd = openSync(lockPath, 'wx', 0o600);
+      // Create and fill under the exclusive `wx` handle. A separate
+      // open-then-write left an empty lock visible to a concurrent process.
+      fd = openSync(lockPath, 'wx', 0o600);
+      writeSync(fd, content);
+      fsyncSync(fd);
       closeSync(fd);
-      writeFileSync(lockPath, `${JSON.stringify({ pid: process.pid, startedAt: new Date().toISOString() })}\n`, {
-        encoding: 'utf8',
-        mode: 0o600,
-      });
+      fd = undefined;
       return lockPath;
     } catch (error) {
+      if (fd !== undefined) {
+        try { closeSync(fd); } catch { /* already closed */ }
+        // We created this inode but failed before the content was durable.
+        try { unlinkSync(lockPath); } catch { /* another owner may have removed it */ }
+      }
       if (error?.code !== 'EEXIST') throw error;
       // A killed updater leaves a lock behind. Recover only after it is clearly
       // stale; a live updater may legitimately take longer than a few minutes.
@@ -329,6 +338,7 @@ function gitBlob(dir, commit, file) {
       data: execFileSync(GIT, ['show', `${commit}:${file}`], {
         cwd: dir,
         maxBuffer: 32 * 1024 * 1024,
+        timeout: 30_000,
       }),
     };
   } catch (error) {

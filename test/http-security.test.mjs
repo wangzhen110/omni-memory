@@ -319,30 +319,23 @@ test('malformed and oversized bodies are contained; server stays healthy', async
   assert.equal(bad.status, 400);
   assert.equal((await bad.json()).error?.code, -32700);
 
-  // 超大 body：超过 readBody 的 4MB 上限。真实实现是 reject 后 req.destroy()，
-  // 因此客户端可能收到 4xx，也可能直接被断连；两种都算受控，只要服务不崩。
-  let oversizeOutcome = 'no-response';
-  try {
-    const big = await fetch(`${base}/mcp`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        jsonrpc: '2.0', id: 9, method: 'tools/call',
-        params: { name: 'memory_write', arguments: { kind: 'note', text: 'x'.repeat(4 * 1024 * 1024 + 64) } },
-      }),
-      signal: timed(),
-    });
-    oversizeOutcome = `HTTP ${big.status}`;
-    assert.ok(big.status >= 400 && big.status < 500, `超大 body 应返回 4xx，实际 ${big.status}`);
-  } catch (err) {
-    oversizeOutcome = `connection dropped: ${err.name}: ${err.message}`;
-    assert.match(String(err.message), /(?:fetch failed|socket|terminated|reset|aborted|closed)/i);
-  }
+  // 超大 body：超过 readBody 的 4MB 上限。现在 REST/MCP 共用 readBodyText：
+  // 超限返回 413 并 drain，不再直接 destroy 连接。
+  const big = await fetch(`${base}/mcp`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      jsonrpc: '2.0', id: 9, method: 'tools/call',
+      params: { name: 'memory_write', arguments: { kind: 'note', text: 'x'.repeat(4 * 1024 * 1024 + 64) } },
+    }),
+    signal: timed(),
+  });
+  assert.equal(big.status, 413);
+  assert.equal((await big.json()).error?.code, -32600);
 
   // 关键断言：服务没崩，健康路由照常 200。
   const health = await fetch(`${base}/health`, { signal: timed() });
   assert.equal(health.status, 200);
   assert.equal((await health.json()).ok, true);
-
-  t.diagnostic(`超大 body 结果：${oversizeOutcome}（实现为超限即断连，非显式 4xx）`);
+  t.diagnostic('超大 body 结果：HTTP 413，连接保持可复用');
 });

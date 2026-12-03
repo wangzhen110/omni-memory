@@ -10,8 +10,8 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import path from 'node:path';
+import { resolveHome } from '../../lib/home.mjs';
 import { nearestProjectRoot, projectRootSource } from '../shared/project-root.mjs';
 
 // node:sqlite still emits an ExperimentalWarning on Node 22/23. It is harmless,
@@ -47,7 +47,7 @@ const projectSource = useExplicit
 if (explicitProject && cwdIdentity && path.resolve(cwdIdentity) !== explicitProject) {
   log(`ignored OMNI_PROJECT_DIR=${explicitProject}; cwd belongs to ${cwdIdentity}`);
 }
-const home = process.env.OMNI_HOME || process.env.DSH_HOME || path.join(homedir(), '.dsh');
+const home = resolveHome();
 const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 
 const { bootHost } = await import('../shared/boot.mjs');

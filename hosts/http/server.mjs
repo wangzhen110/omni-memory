@@ -23,6 +23,7 @@ import { bootHost } from '../shared/boot.mjs';
 import { hostHeaderAllowed, isLoopback, sameOrigin } from '../shared/http-guard.mjs';
 import { createProtocol, RULES_URI } from '../mcp/server.mjs';
 import { RULES_TEXT } from '../shared/rules.mjs';
+import { readBodyText } from '../../lib/http-body.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, 'web');
@@ -78,21 +79,7 @@ function mcpMutationAllowed(req) {
 }
 
 function readBody(req, limit = 4 * 1024 * 1024) {
-  return new Promise((resolve, reject) => {
-    let size = 0;
-    const parts = [];
-    req.on('data', chunk => {
-      size += chunk.length;
-      if (size > limit) {
-        reject(new Error('request body too large'));
-        req.destroy();
-        return;
-      }
-      parts.push(chunk);
-    });
-    req.on('end', () => resolve(Buffer.concat(parts).toString('utf8')));
-    req.on('error', reject);
-  });
+  return readBodyText(req, limit);
 }
 
 export async function startHttpServer({
@@ -180,7 +167,12 @@ export async function startHttpServer({
     try {
       payload = JSON.parse(await readBody(req));
     } catch (err) {
-      sendJson(res, 400, { jsonrpc: '2.0', id: null, error: { code: -32700, message: `invalid JSON: ${err.message}` } });
+      const tooLarge = err?.code === 'body_too_large' || err?.status === 413;
+      sendJson(res, tooLarge ? 413 : 400, {
+        jsonrpc: '2.0',
+        id: null,
+        error: { code: tooLarge ? -32600 : -32700, message: tooLarge ? 'request body too large' : `invalid JSON: ${err.message}` },
+      });
       return;
     }
 

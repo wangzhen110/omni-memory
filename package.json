@@ -1,6 +1,6 @@
 {
   "name": "@local/omni-memory",
-  "version": "4.9.17",
+  "version": "4.9.18",
   "private": true,
   "type": "module",
   "description": "Omni Memory for any AI host: append-only transcripts, bi-temporal facts, self-verifying notes, hybrid retrieval, zero-config local semantic recall, project scoping and an interactive star map. Native DSH plugin, with MCP, HTTP, OpenAPI and CLI adapters.",
@@ -53,20 +53,21 @@
     "bench:golden": "node bench/golden.mjs",
     "bench:scale": "node bench/scale.mjs",
     "bench:quality": "node bench/quality.mjs",
+    "bench:code": "node bench/project-code-memory.mjs",
     "bench:public": "node bench/public-retrieval.mjs",
     "bench:public:fetch": "node bench/fetch-public.mjs",
     "bench:qa": "node bench/locomo-qa.mjs",
     "check": "node scripts/check-docs.mjs && node scripts/check-client-hooks.mjs && node scripts/check-syntax.mjs && node scripts/check-client-load.mjs && node scripts/check-semantic-assets.mjs && node scripts/check-launcher.mjs && node -e \"['package.json','locale/zh.json','locale/en.json'].forEach(f=>JSON.parse(require('fs').readFileSync(f,'utf8')))\" && node scripts/check-update-log.mjs && node scripts/check-product-retrieval.mjs && node scripts/check-retrieval-gate.mjs",
     "check:product": "node scripts/check-product-retrieval.mjs",
     "check:docs": "node scripts/check-docs.mjs",
+    "check:release": "node scripts/check-docs.mjs --release",
     "check:update-log": "node scripts/check-update-log.mjs",
     "check:launcher": "node scripts/check-launcher.mjs",
     "check:retrieval": "node scripts/check-retrieval-gate.mjs",
     "install:launcher": "node scripts/install-launcher.mjs",
     "uninstall:launcher": "node scripts/uninstall-launcher.mjs",
     "update-log": "node scripts/update-log.mjs",
-    "memory:events": "node scripts/backfill-events.mjs",
-    "bench:code": "node bench/project-code-memory.mjs"
+    "memory:events": "node scripts/backfill-events.mjs"
   },
   "exports": {
     ".": "./index.js",
@@ -104,7 +105,12 @@
     "!docs/复核报告-*.md",
     "!docs/整改复核报告-*.md",
     "!docs/全面体检报告-*.md",
-    "!docs/AUDIT-*.md",
+    "!docs/AUDIT-2*.md",
+    "!docs/AUDIT-TOOLING-*.md",
+    "!docs/AUDIT-TOOLS-*.md",
+    "!docs/AUDIT-YASA-*.md",
+    "!docs/REVIEW-*.md",
+    "!docs/*REVIEW-*.md",
     "!docs/WEB-UI-*.md",
     "!docs/PRODUCTION-READINESS-*.md",
     "!docs/EXTERNAL-ENV-DEPENDENCIES-*.md",
@@ -131,6 +137,8 @@
     }
   },
   "devDependencies": {
-    "fast-check": "^4.10.3"
+    "fast-check": "^4.10.3",
+    "ffmpeg-static": "^5.3.0",
+    "playwright-core": "^1.65.2"
   }
 }

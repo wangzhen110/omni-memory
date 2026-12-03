@@ -10,10 +10,10 @@
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync, rmSync } from 'node:fs';
-import { homedir } from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { resolveHome } from '../lib/home.mjs';
 
 const UPDATE_LAUNCHER_PATH = 'scripts/launchers/omni-serve-7788.exe';
 const UPDATE_PACKAGE_NAME = '@local/omni-memory';
@@ -23,7 +23,7 @@ const GIT_CANDIDATES = [process.env.GIT_BIN, 'C:\\Program Files\\Git\\cmd\\git.e
 const GIT = GIT_CANDIDATES.find(candidate => candidate === 'git' || existsSync(candidate)) || 'git';
 const SCHTASKS = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'schtasks.exe');
 const POWERSHELL = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
-const DEFAULT_HOME = process.env.OMNI_HOME || process.env.DSH_HOME || path.join(homedir(), '.dsh');
+const DEFAULT_HOME = resolveHome();
 const DEFAULT_TASK = process.env.OMNI_SERVICE_TASK || 'OmniMemory7788';
 
 function run(command, args, options = {}) {

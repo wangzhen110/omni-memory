@@ -14,11 +14,14 @@ const GIT = ['C:\\Program Files\\Git\\cmd\\git.exe', 'git'].find(candidate => ca
 
 function runIn(dir, args = [], extraEnv = {}) {
   const state = path.join(dir, 'state.json');
+  // Never inherit the developer's real DSH home. Both names are set because
+  // daily-sync and the store resolve OMNI_HOME before DSH_HOME.
+  const home = path.join(dir, 'home');
   const result = spawnSync(process.execPath, [SCRIPT, '--dir', dir, '--state', state, ...args], {
     cwd: dir,
     encoding: 'utf8',
     timeout: 10_000,
-    env: { ...process.env, ...extraEnv },
+    env: { ...process.env, OMNI_HOME: home, DSH_HOME: home, ...extraEnv },
   });
   return {
     code: result.status,

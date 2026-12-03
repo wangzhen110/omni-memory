@@ -7,11 +7,14 @@
  * human spec output, and this script refuses to ship unless the run really
  * passed every test it started.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const file = path.resolve(root, process.argv[2] || '.test-results.tap');
+const args = process.argv.slice(2);
+const positional = args.filter(arg => !arg.startsWith('--'));
+const file = path.resolve(root, positional[0] || '.test-results.tap');
+const requireFresh = !args.includes('--no-fresh');
 
 let text;
 try {
@@ -65,6 +68,44 @@ if (cancelled !== 0) {
 if (pass + skipped + todo !== tests) {
   console.error(`TAP counts do not add up: pass ${pass} + skipped ${skipped} + todo ${todo} != tests ${tests}`);
   process.exit(1);
+}
+
+if (requireFresh) {
+  const newest = { file: '', mtime: 0 };
+  const visit = directory => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      if (entry.name === 'node_modules' || entry.name === '.git' || entry.name === 'models') continue;
+      const absolute = path.join(directory, entry.name);
+      if (entry.isDirectory()) {
+        visit(absolute);
+        continue;
+      }
+      if (!/\.(?:mjs|js|json)$/.test(entry.name) && absolute !== path.join(root, 'package.json')) continue;
+      const mtime = statSync(absolute).mtimeMs;
+      if (mtime > newest.mtime) {
+        newest.file = path.relative(root, absolute).replaceAll('\\', '/');
+        newest.mtime = mtime;
+      }
+    }
+  };
+  for (const entry of ['lib', 'test', 'scripts', 'hosts']) {
+    const directory = path.join(root, entry);
+    if (existsSync(directory)) visit(directory);
+  }
+  for (const entry of ['package.json', 'index.js', 'client.js']) {
+    const absolute = path.join(root, entry);
+    if (!existsSync(absolute)) continue;
+    const mtime = statSync(absolute).mtimeMs;
+    if (mtime > newest.mtime) {
+      newest.file = entry;
+      newest.mtime = mtime;
+    }
+  }
+  const tapMtime = statSync(file).mtimeMs;
+  if (tapMtime < newest.mtime) {
+    console.error(`TAP is older than ${newest.file}; run \`npm test\` again before trusting this result`);
+    process.exit(1);
+  }
 }
 
 console.log(`ok   TAP truth gate: ${pass} passed, ${skipped} skipped, 0 failed (${tests} total)`);

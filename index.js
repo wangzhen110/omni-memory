@@ -20,8 +20,8 @@
 import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomUUID } from 'node:crypto';
 import { appendFileSync, chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import path from 'node:path';
+import { resolveHome } from './lib/home.mjs';
 import { DIM, embedText, dot, toBlob, fromBlob, tokenize } from './lib/embed.mjs';
 import { backendConfig, embedRemote } from './lib/embed-provider.mjs';
 import { extractCandidateTexts } from './lib/capture-rules.mjs';
@@ -33,11 +33,13 @@ import { bindRouteRuntime, registerRoutes } from './lib/read-routes.mjs';
 import { bindToolRuntime, defineTools } from './lib/tool-definitions.mjs';
 import { parseEventAt, inferEventAt, normalizeTimeRange } from './lib/time-range.mjs';
 import { hostHeaderAllowed, isLoopback, mutationAllowed } from './hosts/shared/http-guard.mjs';
+import { readJsonBody } from './lib/http-body.mjs';
 
 import { currentPackageVersion, DSH_HOME, DB_FILE, PROFILE_BUDGET, PROFILE_CACHE_MS, MIN_WRITE_CONTENT_CHARS, contentCharCount, MAX_CAPTURE_CHARS, store, localToolDefinitions, HTTP_TOOL_ALLOWLIST, prepareCached, SCOPE_GLOBAL, cwdBySession, projectByAgent, projectKeyFromCwd, normalizeWorkspaceLabel, discoverWorkspaces, normalizeScopeInput, httpScope, decideScope, newScopeFlag, resolveProjectKey, ensureProjectAlias, lastJudge, pickJudgeRoute, enqueueJudge, currentProject, AUTO_RECALL_TTL_MS, lastUserByAgent, recallByAgent, lastInjection, autoRecallEnabled, now, hash, findNoteByTextIndex, openStore, hostCtx, CJK_BIGRAM, reindexBigrams, pendingVectors, vectorDropped, vectorLastDropAt, metaGet, metaSet, ensureRemoteDim, upsertVector, backfillRemoteBatch, flushPendingVectors, activeVectorDim, SEMANTIC_BATCH, SEMANTIC_MIN_COSINE, semanticState, noteSemanticFailure, clearSemanticFailure, releaseSemanticLease, dropDerivedIndexes, reindexRow, flushSemanticPending, semanticStatus, reindexSemantic, backfillVectors, transaction, acquireLease, releaseLease, forgetMemory, snapshotStore, exportBackup, importBackup, restoreMemory, insertChunk, ingestTranscript, listNoteCandidates, consolidateProblemNotes, reviewNoteCandidate, bindStoreRuntime, configureStore, setHostCtx, setLastInjection, closeStore, currentStoreEpoch, entityCache } from './lib/store.mjs';
 export * from './lib/store.mjs';
+export { readJsonBody };
 
-configureStore(process.env.OMNI_HOME || process.env.DSH_HOME || path.join(homedir(), '.dsh'));
+configureStore(resolveHome());
 
 import { queryTerms, scopeClause, writeScopeForTool, auditCrossScope, rank, canonicalEntity, linkEntity, relationCardinality, setRelationCardinality, SOLUTION_STATUSES, normalizeProblemKey, solutionStatusOf, solutionFields, feedbackFields, searchProblemKey, textBlock, dreamRun, dreamProposals, dreamReplace, dreamRollback, buildSearchResult, markContradictions, lastSearchProfile, runSearch, enumerateByTime } from './lib/search.mjs';
 export * from './lib/search.mjs';
@@ -328,76 +330,6 @@ function json(res, status, body) {
   res.setHeader('content-type', 'application/json; charset=utf-8');
   res.setHeader('cache-control', 'no-store');
   res.end(JSON.stringify(body));
-}
-
-/** Read a small JSON request body; never trusts its size or shape. */
-function httpBodyError(code, message, status = 400) {
-  const error = new Error(message);
-  error.code = code;
-  error.status = status;
-  return error;
-}
-
-// Exported so the strict/non-strict matrix can be unit tested without a socket.
-export function readJsonBody(req, limit = 8192, options = {}) {
-  const strict = options.strict === true;
-  const allowMissing = options.allowMissing !== false;
-  return new Promise((resolve, reject) => {
-    if (!req || typeof req.on !== 'function' || req.complete === true || req.readable === false) {
-      if (strict && !allowMissing) {
-        reject(httpBodyError('body_unavailable', 'request body is not readable', 400));
-      } else {
-        resolve({});
-      }
-      return;
-    }
-    const chunks = [];
-    let size = 0;
-    let settled = false;
-    const fail = (code, message, status = 400) => {
-      if (settled) return;
-      settled = true;
-      if (strict) reject(httpBodyError(code, message, status));
-      else resolve({});
-    };
-    const done = () => {
-      if (settled) return;
-      const bytes = Buffer.concat(chunks);
-      if (!bytes.length) {
-        fail('body_empty', 'request body is empty', 400);
-        return;
-      }
-      settled = true;
-      let parsed;
-      try {
-        parsed = JSON.parse(bytes.toString('utf8'));
-      } catch {
-        if (strict) reject(httpBodyError('body_invalid_json', 'request body must be valid JSON', 400));
-        else resolve({});
-        return;
-      }
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        if (strict) reject(httpBodyError('body_invalid_object', 'request body must be a JSON object', 400));
-        else resolve({});
-        return;
-      }
-      resolve(parsed);
-    };
-    req.on('data', chunk => {
-      if (settled) return;
-      const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk));
-      chunks.push(buffer);
-      size += buffer.length;
-      if (size > limit) {
-        fail('body_too_large', `request body exceeds ${limit} bytes`, 413);
-        if (typeof req.resume === 'function') {
-          try { req.resume(); } catch { /* best effort drain */ }
-        }
-      }
-    });
-    req.on('end', done);
-    req.on('error', () => fail('body_unavailable', 'request body could not be read', 400));
-  });
 }
 
 /**

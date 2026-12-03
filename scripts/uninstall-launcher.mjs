@@ -11,12 +11,12 @@
  * uninstalled by mistake.
  */
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import { homedir } from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { resolveHome } from '../lib/home.mjs';
 
 const SCHTASKS = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'schtasks.exe');
-const DEFAULT_HOME = process.env.OMNI_HOME || process.env.DSH_HOME || path.join(homedir(), '.dsh');
+const DEFAULT_HOME = resolveHome();
 const DEFAULT_TASK = process.env.OMNI_SERVICE_TASK || 'OmniMemory7788';
 const EXE_PATTERN = /^omni-serve-7788(?:-[0-9a-f]{8})?\.exe$/i;
 

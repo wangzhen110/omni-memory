@@ -7,10 +7,13 @@
  * fails `npm run check` when the two disagree, so drift cannot ship silently.
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { designTestHookMatches } from '../lib/design-contract.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
+const releaseGate = process.argv.includes('--release') || process.env.OMNI_RELEASE_GATE === '1';
 const tapArg = process.argv.indexOf('--tap');
 const tapArgValue = tapArg >= 0 ? process.argv[tapArg + 1] : undefined;
 if (tapArg >= 0 && !tapArgValue) {
@@ -174,20 +177,73 @@ check('DESIGN test hook matches child-only contract',
   designTestHookMatches(design),
   'DESIGN must say the test hook accepts only child / child-vN and is not a security boundary');
 
+// A deleted report left five dead links in the published README/UPDATES. Check
+// local Markdown links in every doc that ships with the package, so a future
+// cleanup cannot silently leave a 404 behind.
+function checkLocalLinks(label, file) {
+  const text = read(file);
+  const missing = [];
+  for (const match of text.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
+    let target = match[1].trim();
+    if (!target || /^(?:[a-z]+:|#)/i.test(target)) continue;
+    target = target.split('#')[0];
+    if (!target) continue;
+    const resolved = target.startsWith('/')
+      ? path.join(root, target)
+      : path.resolve(path.dirname(path.join(root, file)), target);
+    if (!existsSync(resolved)) missing.push(target);
+  }
+  check(`${label} local links resolve`, missing.length === 0, `missing: ${missing.join(', ')}`);
+}
+for (const file of ['README.md', 'AGENTS.md', 'docs/UPDATES.md', 'docs/AUDIT-CHECKLIST.md', 'hosts/mcp/README.md']) {
+  checkLocalLinks(file, file);
+}
+
 // Reports used to hand-copy measurements from a different run. Once a release
 // has a tracked TAP evidence file, the completion report must quote those
 // exact lines, so a number cannot drift away from the archived artifact.
+// Missing evidence is a release-gate failure, not a silent skip.
 const evidenceFile = `docs/evidence/${pkg.version}.json`;
-if (existsSync(path.join(root, evidenceFile))) {
+const completion = readdirSync(path.join(root, 'docs'))
+  .find(name => name.startsWith(`COMPLETION-${pkg.version}-`) && name.endsWith('.md'));
+const completionText = completion ? read(`docs/${completion}`) : '';
+if (!existsSync(path.join(root, evidenceFile))) {
+  check('completion report quotes archived TAP evidence', false, `${evidenceFile} is missing; run scripts/tap-evidence.mjs`);
+} else {
   const evidence = JSON.parse(read(evidenceFile));
-  const completion = readdirSync(path.join(root, 'docs'))
-    .find(name => name.startsWith(`COMPLETION-${pkg.version}-`) && name.endsWith('.md'));
-  const completionText = completion ? read(`docs/${completion}`) : '';
   const required = [evidence.summaryLine, evidence.durationLine, ...(evidence.adrLines ?? []), evidence.indexLine]
     .filter(Boolean);
   check('completion report quotes archived TAP evidence',
     Boolean(completion) && required.every(line => completionText.includes(line)),
     `completion report must quote ${evidenceFile} exactly (${required.length} line(s))`);
+  if (existsSync(tapFile)) {
+    const tapHash = createHash('sha256').update(readFileSync(tapFile)).digest('hex');
+    check('archived TAP evidence matches the TAP on disk', tapHash === evidence.tapSha256,
+      `${evidenceFile}.tapSha256 does not match ${path.relative(root, tapFile)}`);
+  }
+  let head = null;
+  try {
+    head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+  } catch { /* a source archive without .git still gets the quote check */ }
+  if (releaseGate && head && evidence.commitSha) {
+    let ancestor = false;
+    try {
+      execFileSync('git', ['merge-base', '--is-ancestor', evidence.commitSha, head], { cwd: root, stdio: 'ignore' });
+      ancestor = true;
+    } catch { ancestor = false; }
+    check('TAP evidence commit is an ancestor of HEAD', ancestor,
+      `${evidenceFile}.commitSha=${evidence.commitSha} is not an ancestor of ${head}`);
+    if (ancestor) {
+      let changed = '';
+      try {
+        changed = execFileSync('git', ['diff', '--name-only', `${evidence.commitSha}..${head}`, '--', 'package.json', 'lib', 'test', 'scripts', 'hosts'], {
+          cwd: root,
+          encoding: 'utf8',
+        }).trim();
+      } catch { changed = 'git diff failed'; }
+      check('no source changed after the TAP evidence commit', changed === '', `source changed after evidence: ${changed.split('\n').slice(0, 8).join(', ')}`);
+    }
+  }
 }
 
 check('stdio and HTTP initialize use RULES_TEXT',

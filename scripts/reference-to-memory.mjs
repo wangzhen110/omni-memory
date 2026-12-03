@@ -15,10 +15,10 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
+import { resolveHome } from '../lib/home.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DOC = path.join(ROOT, 'docs', 'REFERENCE.md');
@@ -73,7 +73,7 @@ function slug(title) {
   return title.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 40) || 'section';
 }
 
-process.env.OMNI_HOME = process.env.OMNI_HOME || process.env.DSH_HOME || '';
+process.env.OMNI_HOME = resolveHome();
 // Empty string is falsy, so index.js falls back to ~/.dsh — which is exactly the
 // same default this script would pick. Kept explicit so the intent is visible.
 
@@ -152,7 +152,7 @@ if (!dryRun) {
   // Retire notes from earlier versions of this manual. Without this, editing a
   // section leaves the old wording searchable forever and the store slowly fills
   // with contradictory documentation.
-  const home = process.env.OMNI_HOME || process.env.DSH_HOME || path.join(homedir(), '.dsh');
+  const home = resolveHome();
   const db = new DatabaseSync(path.join(home, 'memory', 'omni.db'));
   const stale = db.prepare(
     "SELECT id FROM notes WHERE source LIKE 'docs/REFERENCE.md#%' AND deleted_at IS NULL"

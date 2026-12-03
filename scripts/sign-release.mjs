@@ -16,9 +16,9 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolveHome } from '../lib/home.mjs';
 import { parseVersion } from '../lib/daily-sync.mjs';
 import { signUpdateManifest, UPDATE_KEY_ID, UPDATE_LAUNCHER_PATH, UPDATE_MANIFEST_SCHEMA, UPDATE_MANIFEST_SCHEMA_V1, UPDATE_PACKAGE_NAME } from '../lib/update-signature.mjs';
 
@@ -44,7 +44,7 @@ function parseArgs(argv) {
     launcher: UPDATE_LAUNCHER_PATH,
     out: null,
     key: process.env.OMNI_UPDATE_SIGNING_KEY
-      || path.join(process.env.OMNI_HOME || process.env.DSH_HOME || path.join(homedir(), '.dsh'), 'omni-update-signing-key.pem'),
+      || path.join(resolveHome(), 'omni-update-signing-key.pem'),
     issuedAt: new Date().toISOString(),
   };
   for (let index = 0; index < argv.length; index += 1) {

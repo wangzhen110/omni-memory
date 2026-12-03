@@ -14,11 +14,11 @@
  * service checks are GETs to loopback.
  */
 import { existsSync, readFileSync, statSync, accessSync, constants } from 'node:fs';
-import { homedir } from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
+import { resolveHome } from '../../lib/home.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const MIN_NODE = '22.13.0';
@@ -31,11 +31,6 @@ const SEMANTIC_FILES = [
   ['lib/vendor/tokenizers.min.mjs', 10 * 1024],
 ];
 
-
-function resolveHome(value) {
-  if (value) return path.resolve(String(value));
-  return path.resolve(process.env.OMNI_HOME || process.env.DSH_HOME || path.join(homedir(), '.dsh'));
-}
 
 function versionParts(value) {
   return String(value)
@@ -68,6 +63,7 @@ function run(command, args, options = {}) {
       stdout: execFileSync(command, args, {
         encoding: 'utf8',
         maxBuffer: 8 * 1024 * 1024,
+        timeout: 30_000,
         windowsHide: true,
         ...options,
       }).trim(),
