@@ -2,6 +2,20 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.17] — 2026-12-03
+
+### 修复
+- **OM-31 P1 目录读取失败清空索引**：`walkFiles` 返回 `{files, missing, errors, complete}`；目录/文件 `EACCES` 等非 `ENOENT` 错误记入 `scanErrors` 并标记扫描不完整。`indexProject` 在清空 scope 前返回 `{ok:false, error:'project scan incomplete; index left unchanged', scanComplete:false, scanErrors}`，不删除任何已索引文件；`project_context` 自动同步遇到不完整扫描时跳过同步、保留原索引，卡顶列出失败路径。
+- **OM-32 P2 卡片预算截断后的 code ref 失真**：`appendCode` 预留 closing fence；预算放不下围栏时输出“预算不足，未展示源码”，不留未闭合 Markdown。`readCodeSlice` 区分请求范围与可见范围，`codeSliceRef` 的 `startLine`/`endLine`/`bytes`/`visibleLines` 只描述卡片内实际可见行，新增 `selectedStartLine`/`selectedEndLine`/`selectedBytes`；`truncated` 合并源码与展示截断；显式 `endLine` 超过 `maxLines`、或 `maxLines` 截断长文件时均标记截断。
+- **OM-33 P2 新增 import 目标不刷新反向依赖**：文件集合新增/删除时，对未修改但含 import 的文件重解析依赖，只重建这些文件的 imports 边；新增 `helper.js` 后 `projectImpact` 立即看到 `consumer.js`，删除后恢复 package 边；报告新增 `reimported`。
+- **OM-34 P2 目录卡重复读文件**：`projectContext` 先解析目标，自动同步只检查目标子树；inventory 对已索引路径只做 metadata，未知新文件才读正文；新增 `cache`/`stampCached` 复用一次调用内的 stamp。未变 `dir:src` 读卡时每个目标文件只读一次，目标目录外已索引文件不读。
+- **文档口径**：`COMPLETION-4.9.16` 的“schema 仍为 20”改为“代码索引 schema 仍为 20”，与库 schema 23 区分。
+
+### 验证
+- **专项**：`test/project-index.test.mjs` **39/39** 通过；OM-19 联合复跑 **43/43**。
+- **基准**：`npm run bench:code` 20/20，top1 100%、top5 100%、MRR 1.000、p95 27ms；索引 577 files / 1,755 symbols / 34 APIs / 1,057 edges / 313ms。
+- **全量**：Node 22.22.2 **684/684**，511,703.1455ms；Node 24.22.3 结果与证据见 `docs/COMPLETION-4.9.17-2026-12-03.md`。
+
 ## [4.9.16] — 2026-12-03
 
 ### 修复

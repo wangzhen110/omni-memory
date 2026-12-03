@@ -1,6 +1,6 @@
 # 全息记忆 · 机理与接口参考
 
-> 版本 4.9.16 · 更新日期 2026-12-03 · 依据源码与真实 schema v20 核对
+> 版本 4.9.17 · 更新日期 2026-12-03 · 依据源码与真实 schema v20 核对
 >
 > **给 AI 的用法**：这份文档按「先原理、后接口、最后剧本」组织。第一次接触时读第 1、2、9 章即可开工；要精确调用某个工具，直接跳到第 9 章对应小节。若这份文档已同步进记忆库（`omni memory:sync`），也可以先用 `memory_search` 搜"全息记忆 接口"定位。
 
@@ -495,7 +495,7 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 
 ### 5.26 project_sync
 参数：`root`（项目目录；默认宿主工作目录，别名 `cwd`）、`scope`（默认由 root 解析）、`full`（默认 false；true 清空该 scope 后全量重扫）、`ctags`（默认 true；false 跳过 ctags 增强）、`gitCommit`（可选，给扫描文件打 commit sha）。
-作用：为一个 checkout 建立可增量重建的代码索引。返回 `{ok, root, scope, files, parsed, unchanged, removed, symbols, apis, modules, edges, durationMs}`。只存路径、行号、签名、API 契约、短摘要与 sha256，不存源码正文。
+作用：为一个 checkout 建立可增量重建的代码索引。返回 `{ok, root, scope, files, parsed, unchanged, touched, reimported, removed, symbols, apis, modules, edges, scanComplete, scanErrors, durationMs}`。扫描不完整（目录/文件 `EACCES` 等非 `ENOENT` 错误）时返回 `{ok:false, error:'project scan incomplete; index left unchanged', scanComplete:false, scanErrors}`，在清空 scope 前退出，现有索引保持不变。只存路径、行号、签名、API 契约、短摘要与 sha256，不存源码正文。
 
 ### 5.27 project_search
 参数：`query`（符号/模块/路径/路由/API 名）、`scope`、`root`（用于计算 stale）、`kind`（all/symbol/api/module/file 或 function/class/const 等；`symbol` 表示全部符号类型）、`path`（路径子串）、`module`、`method`、`limit`（每类上限 80，下限 1；负数/非数回退默认，超大值钳到 80）。
@@ -503,7 +503,7 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 
 ### 5.28 project_context
 参数：`ref` 必填（`module:key`、`dir:路径`、`code:path#Lx`、`spec:...`、路径、符号名或 HTTP route）、`scope`、`root`、`budget`（默认 1800，最大 8000）、`includeCode`（默认 false）、`startLine`、`endLine`、`maxLines`（默认 120，最大 400）、`maxBytes`（默认 32768，最小 256，最大 131072）、`sync`（默认 true；锁定模块时若发现 stale 或新增文件先增量同步一次）。
-作用：输出模块记忆卡，固定包含新鲜度、身份、负责、入口与公开面、代码位置、关系（imports / imported by / tests）、变更影响、历史与原因、怎么改；`dir:` 聚合同目录文件与导出符号。`includeCode` 从源码按行读回带行号、`sha`、`actualSha`、`stale`、`truncated`、`totalLines`、`bytes` 的代码切片；`maxBytes` 按 UTF-8 源字节计（选中行内容 + 行间换行，不含显示行号前缀），超限可截断行内内容，`endLine` 为实际最后一行；源码不写入数据库。`root` 与已登记索引根不一致时返回 `rootMismatch:true`，保留原索引并提示，不自动改索引根；新鲜度按请求根计算，索引与代码读取仍用已绑定根；显式 `project sync --root` 才切换。仅 mtime/bytes 变化而 sha 未变时只更新索引时间戳（`touched`），下一次不再重复同步。
+作用：输出模块记忆卡，固定包含新鲜度、身份、负责、入口与公开面、代码位置、关系（imports / imported by / tests）、变更影响、历史与原因、怎么改；`dir:` 聚合同目录文件与导出符号。`includeCode` 从源码按行读回带行号、`sha`、`actualSha`、`stale`、`truncated`、`totalLines`、`bytes` 的代码切片；`maxBytes` 按 UTF-8 源字节计（选中行内容 + 行间换行，不含显示行号前缀），超限可截断行内内容。代码 ref 的 `startLine`/`endLine`/`bytes`/`visibleLines` 只描述卡片预算内实际可见的行，`selectedStartLine`/`selectedEndLine`/`selectedBytes` 保留请求范围；`truncated` 是源码截断与展示截断的并集；无可见行时 `endLine=startLine-1`、`bytes=0`、`visibleLines=0`。源码不写入数据库。`root` 与已登记索引根不一致时返回 `rootMismatch:true`，保留原索引并提示，不自动改索引根；新鲜度按请求根计算，索引与代码读取仍用已绑定根；显式 `project sync --root` 才切换。仅 mtime/bytes 变化而 sha 未变时只更新索引时间戳（`touched`），下一次不再重复同步。自动同步扫描不完整时返回 `syncError:{ok:false, error, scanErrors}`，跳过 `indexProject` 并在卡片顶部列出失败路径；原索引保留。同一路径在一次调用内只读一次正文，目标目录外已索引文件不读。
 
 ### 5.29 project_status
 参数：`scope`、`root`（默认索引领取的 root）。
@@ -545,9 +545,9 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 | `/consolidate` | POST | `problemKey` `scope` `minNotes` `apply` | 按问题指纹巩固笔记 |
 | `/project/status` | GET | `root`/`cwd` `scope` | `{ok, root, scope, counts{files,modules,symbols,apis,edges}, stale, missing, indexedAt}` |
 | `/project/search` | GET | `q` `root` `scope` `kind` `path` `module` `method` `limit` | 模块/文件/符号/API 结果，带 `path`、`line`、`sha`、`stale`、`sourceRef` |
-| `/project/context` | GET | `ref`（必填）`root` `scope` `budget` `includeCode` `startLine` `endLine` `maxLines` `maxBytes` | 模块记忆卡；可选按行代码切片，带 `sourceRef`、行号、`sha`、`actualSha`、`stale`、`truncated`、`totalLines`、`bytes`；跨检出返回 `rootMismatch` |
+| `/project/context` | GET | `ref`（必填）`root` `scope` `budget` `includeCode` `startLine` `endLine` `maxLines` `maxBytes` | 模块记忆卡；可选按行代码切片，带 `sourceRef`、可见行号、`sha`、`actualSha`、`stale`、`truncated`、`totalLines`、`bytes`、`visibleLines`、`selectedStartLine`、`selectedEndLine`、`selectedBytes`；跨检出返回 `rootMismatch`；扫描不完整返回 `syncError` 并保留原索引 |
 | `/project/impact` | GET | `ref`（必填）`root` `scope` `depth` | `{ok, targets, files, modules, importers, tests, stale}` |
-| `/project/sync` | POST | body `root`（必填）`scope` `full` `ctags` `gitCommit`；header `x-omni-csrf: 1` | `{files,parsed,unchanged,removed,symbols,apis,modules,edges,durationMs}` |
+| `/project/sync` | POST | body `root`（必填）`scope` `full` `ctags` `gitCommit`；header `x-omni-csrf: 1` | `{ok,files,parsed,unchanged,touched,reimported,removed,symbols,apis,modules,edges,scanComplete,scanErrors,durationMs}`；扫描不完整返回 409 且索引不变 |
 | `/forget` | POST | `kind` `id`（body 或 query） | 墓碑化 |
 
 响应统一带 `ok`。错误为 `{ ok: false, error }`。
