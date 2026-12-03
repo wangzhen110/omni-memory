@@ -77,9 +77,9 @@
 
 ### 3.4 门禁与运行态
 
-- `npm run check`：exit 0，`676 tests (TAP), 28 core tools / 30 MCP tools, 26 routes, 15 OpenAPI paths, 32 ADRs, version 4.9.15`；`documentation is consistent`，产品门、检索门与更新记录门通过。日志 `C:\Users\Administrator\AppData\Local\Temp\check-4.9.15-local.log`。
-- 本机 7788：待重启后复核 `/health` 与 doctor。
-- 云主机：待同步后跑全量。
+- `npm run check`：exit 0，`676 tests (TAP), 28 core tools / 30 MCP tools, 26 routes, 15 OpenAPI paths, 32 ADRs, version 4.9.15`；`documentation is consistent`，产品门、检索门与更新记录门通过。日志 `C:\Users\Administrator\AppData\Local\Temp\check-4.9.15-local-final2.log`。
+- 本机 7788：`npm run setup:dev` 已安装并启动 4.9.15；`/health` 返回 `{"ok":true,"version":"4.9.15","project":"proj:全息记忆#30534c","sessionId":"host-c59dd223","tools":30}`；doctor 0 错误 0 警告；库 `C:\Users\Administrator\.dsh\memory\omni.db` 49.7 MiB、schema 23。HTTP `/omni-memory/project/context` 带 `root` 与 `includeCode=1&maxLines=2` 返回 `ok=true`、`chars=1742`、`stale=0`，并自动增量同步 149ms。安装提交 `d225d895bb89a8c5454bc4bd98f1e7a9d9c0c3eb`，启动器 `C:\Users\Administrator\.dsh\omni-serve-7788-d7ba3e76.exe`。
+- 云主机 `vm`（Linux，Node v22.23.4 / npm 10.9.9）已拉取到 `d225d89`：`npm test` exit 0，676 tests / **671 pass / 0 fail / 5 skipped**（Linux 跳过的平台相关用例），114,408.0414ms，`/tmp` 的 `omni*` 前后均为 0；`npm run check` exit 0，`676 tests (TAP), 28 core tools / 30 MCP tools, 26 routes, 15 OpenAPI paths, 32 ADRs, version 4.9.15`，`documentation is consistent`，更新记录覆盖 275 commits；`npm run bench:code` top1 100%、top5 100%、MRR 1.000、p95 51ms，索引 561 files / 1,625 symbols / 34 APIs / 967 edges / 1,199ms（少于本机是因为云主机无本机未跟踪文件）。日志 `/tmp/npm-test-4.9.15-vm.log`、`/tmp/check-4.9.15-vm.log`、`/tmp/bench-4.9.15-vm.log`。
 
 ## 四、设计契约
 
@@ -116,9 +116,10 @@
 - 代码/测试/基准：`lib/project-index.mjs`、`lib/project-adapters/js.mjs`、`lib/tool-definitions.mjs`、`lib/read-routes.mjs`、`hosts/cli.mjs`、`test/project-index.test.mjs`、`bench/project-code-memory.mjs`。
 - 文档：`README.md`、`docs/DESIGN.md`、`docs/REFERENCE.md`、`docs/CHANGELOG.md`、本报告、`docs/UPDATES.md`。
 - 代码提交：**`f878a48`** — `feat: add module memory cards and code slices (4.9.15)`。
-- 文档与更新记录提交：发布后回填。
-- 本机 7788：待重启后回填。
-- 云主机：待同步后回填。
+- 文档与更新记录提交：**`17bcf2a`** — `docs: record 4.9.15 module memory cards release`；**`d225d89`** — `docs: update per-commit update log for 4.9.15`。
+- 本机 7788：已安装并启动 4.9.15，安装提交 `d225d89`，`/health` 与 doctor 通过，HTTP 代码切片实测通过。
+- 云主机：已同步到 `d225d89`，`npm test` 671 pass / 0 fail / 5 skipped，`npm run check` 与 `npm run bench:code` 通过；工程完整版本已就位。
+- 发布基线：`main` / `origin/main` 为 `d225d89`；本报告回填提交在此之后单独推送。
 
 ## 七、复现命令
 
