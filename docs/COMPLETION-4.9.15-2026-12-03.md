@@ -118,7 +118,7 @@
 - 代码提交：**`f878a48`** — `feat: add module memory cards and code slices (4.9.15)`。
 - 文档与更新记录提交：**`17bcf2a`** — `docs: record 4.9.15 module memory cards release`；**`d225d89`** — `docs: update per-commit update log for 4.9.15`。
 - 本机 7788：已安装并启动 4.9.15，安装提交 `d225d89`，`/health` 与 doctor 通过，HTTP 代码切片实测通过。
-- 云主机：已同步到 `d225d89`，`npm test` 671 pass / 0 fail / 5 skipped，`npm run check` 与 `npm run bench:code` 通过；工程完整版本已就位。
+- 云主机：已同步到发布代码基线 `d225d89`，并随后同步本报告回填提交；`npm test` 671 pass / 0 fail / 5 skipped，`npm run check` 与 `npm run bench:code` 通过；工程完整版本已就位。
 - 发布基线：`main` / `origin/main` 为 `d225d89`；本报告回填提交在此之后单独推送。
 
 ## 七、复现命令
