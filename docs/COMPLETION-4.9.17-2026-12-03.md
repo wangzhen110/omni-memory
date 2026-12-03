@@ -135,9 +135,10 @@ TAP 证据行：
 
 ### 3.4 门禁、运行态与云主机
 
-- 本机 `npm run check`：**exit 0**，`684 tests (TAP), 28 core tools / 30 MCP tools, 26 routes, 15 OpenAPI paths, 32 ADRs, version 4.9.17`；`update log covers 285 recorded commit hashes`；`product-gate OK`；`retrieval-gate OK`（session recall@10=0.7458、nDCG=0.5704；turn recall@10=0.5198）。日志：`C:\Users\Administrator\AppData\Local\Temp\check-4.9.17-local2.log`。
-- 7788 运行态：发布后升级到 4.9.17，核对 `30 MCP tools`、`proj:全息记忆#30534c`、库 `C:\Users\Administrator\.dsh\memory\omni.db`。
-- 云主机 `/home/user/omni-memory-vm`：推送后同步到同一提交，跑 `npm test` 与 `npm run check`，结果回填于本节。
+- 本机 `npm run check`：**exit 0**，`684 tests (TAP), 28 core tools / 30 MCP tools, 26 routes, 15 OpenAPI paths, 32 ADRs, version 4.9.17`；`update log covers 285 recorded commit hashes`；`product-gate OK`；`retrieval-gate OK`（session recall@10=0.7438、nDCG=0.5702；turn recall@10=0.5198）。日志：`C:\Users\Administrator\AppData\Local\Temp\check-4.9.17-final-local.log`。
+- 本机 7788：`npm run setup:dev` 安装并启动 4.9.17，安装提交 `02a909d7e0bede21bc210038340cd0ceeba9b283`；`/health` 返回 `{"ok":true,"version":"4.9.17","project":"proj:全息记忆#30534c","sessionId":"host-c59dd223","tools":30}`；doctor **0 错误 / 0 警告**；库 `C:\Users\Administrator\.dsh\memory\omni.db` **50.1 MiB、schema 23、2407 notes / 61 facts**。
+- 本机 HTTP 实测：`dir:lib` + `includeCode=1&maxLines=2&budget=8000` 的首个 code ref 为 `endLine=2`、`visibleLines=2`、`selectedEndLine=2`、`truncated=true`；显式 `ref=lib/store.mjs&startLine=1&endLine=4&maxLines=1&budget=8000` 返回 `endLine=1`、`selectedEndLine=4`、`bytes=41`、`visibleLines=1`、`truncated=true`，可见范围不再越界。
+- 云主机 `/home/user/omni-memory-vm`：同步到 `02a909d`，Node v22.23.4；`npm test` 为 `684 tests / 679 pass / 0 fail / 5 skipped`，`121476.825556ms`，exit 0（日志 `/tmp/npm-test-4.9.17-vm.log`）；`npm run check` exit 0，`684 tests (TAP), 28 core tools / 30 MCP tools, 26 routes, 15 OpenAPI paths, 32 ADRs, version 4.9.17`，`retrieval-gate SKIP`（未拉公开基准），日志 `/tmp/check-4.9.17-vm.log`；`npm run bench:code` 20/20，563 files / 1,632 symbols / 34 APIs / 969 edges / 1,473ms，p95 57ms。
 
 ## 四、设计契约
 
@@ -160,9 +161,10 @@ TAP 证据行：
 ## 六、发布落地
 
 - 代码提交：`7abec28`（`fix: harden project index scan and card slices (4.9.17)`）。
+- 文档与报告提交：`02a909d`（`docs: update per-commit update log for 4.9.17`）。
 - 版本：`package.json` / `package-lock.json` / `docs/DESIGN.md` / `docs/REFERENCE.md` 均为 **4.9.17**。
-- 文档提交与最终推送：见 `git log` 与 `docs/UPDATES.md` 的 4.9.17 记录。
-- 云主机与 7788 的最终证据在本报告 §3.4 回填后，再打最终收口提交。
+- GitHub：`main` 已推送到 `02a909d`，本机 `origin/main` 与 `HEAD` 一致。
+- 本机 7788 已安装并运行 4.9.17；云主机已同步 `02a909d` 并跑完测试与门禁。最终 `HEAD` 以 `git log` / `origin/main` 为准。
 
 ## 七、复现命令
 
