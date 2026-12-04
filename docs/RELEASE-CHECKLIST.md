@@ -35,19 +35,24 @@
 
 归档一律“先写 `$env:TEMP` 再 copy”，JSON 无 BOM。
 
-## 4 每次发版必跑（4 条 npm 命令 + 1 条前置脚本）
+## 4 每次发版必跑（5 条 npm 命令 + 1 个前置脚本）
 
 ```
 npm test                       # 全量；TAP 落到 .test-results.tap
 node scripts/tap-evidence.mjs  # 前置脚本，写 docs/evidence/<版本>.json（含 commitSha / tapSha256）
 npm run check                  # 必须在最终 HEAD exit 0
-npm run verify:release -- --tag <版本>
+git push origin main && git push origin v<版本>
+npm run release:publish -- --version <版本> --commit <sha> --tag v<版本> --notes-file <说明>
+                               # 内部先跑 check:release，失败即不签名、不上传
+npm run verify:release -- --tag v<版本>
 npm run setup
 ```
 
+`release:publish` 是唯一发布动作；不要再手工先跑 `sign-release.mjs` 再单独上传资产，否则 gate 会被绕过。`check:release` 依赖归档 TAP 哈希，不能在普通 CI 或 tag checkout 上跑：CI 的 `npm test` 会重写 TAP 字节。
+
 `npm run check` 必须在**最终 HEAD**上 exit 0，而不是在某个中间提交上。实践教训（4.6.20）：push 会改写提交 SHA，若 `docs/UPDATES.md` 记的是本地 SHA，远端新克隆一跑就红。正确顺序是 push 之后 `git fetch && git reset --hard origin/main`，再 `npm run update-log` 并提交这一条，最后在最终 HEAD 复跑 `npm run check`。update-log 提交本身不进 `UPDATES.md`，所以不必无限重跑。
 
-四条 npm 命令都过、且最终 HEAD 的 check exit 0，才允许写“已发布”。
+五条 npm 命令都过、且最终 HEAD 的 check exit 0，才允许写“已发布”。
 
 ## 5 完成报告不许写死最终 HEAD
 

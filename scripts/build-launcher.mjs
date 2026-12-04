@@ -102,7 +102,7 @@ function compileOnce(label) {
       `/r:${SYSTEM_MANAGEMENT}`,
       `/out:${output}`,
       SOURCE,
-    ], { encoding: 'utf8', windowsHide: true });
+    ], { encoding: 'utf8', windowsHide: true, timeout: 120_000 });
     if (result.status !== 0) {
       throw new Error(`csc failed with ${result.status}: ${String(result.stderr || result.stdout).trim()}`);
     }

@@ -2,6 +2,23 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.20] — 2026-12-04
+
+### 修复
+- **N-04 P1 MCP 批量被拒绝**：`readJsonBody` 新增 `allowArray`，仅 `/mcp` 开启；2 条 JSON-RPC 请求返回 2 条 reply，空批与嵌套数组返回 `-32600`，REST 仍拒绝数组。
+- **E2 P1 发布门无调用方**：新增 `scripts/publish-release.mjs` 与 `npm run release:publish`，固定 `check:release → sign-release → GitHub Release/资产上传`；gate 失败不签名、不上传。新增 `release-verify` workflow，在 Release 发布后用 `verify:release` 复核 manifest。
+- **N-01 P1 本地日边界**：`MIN_MS/MAX_MS` 各放宽一天，日期构造仍限定 1900–2199；UTC+8 的 `1900-01-01`、UTC-5 的 `2199-12-31` 均可解析，`2200-01-01` 仍拒绝。
+- **N-02/N-03 P2 锁隔离残留与释放竞态**：新增 `cleanupStaleApplyLocks` 清扫 30 分钟以上的 `.stale-*`；隔离锁还原改为无覆盖 `link + unlink`；release 在 ENOENT 时保留 token，确认删除自己的锁后才清空。
+- **P-01 P2 时区集成缺口**：新增 `memory_timeline` 与 `memory_search` 的东八区 01:00 集成断言。
+- **P-02 P2 证据自述**：`docs/evidence/4.9.18.json` 补 `tapArchived:false` 与 `verification`；README 改为当前版本仅发布工作站可复核。
+- **P-03/P-04/P-05 P2 门禁视野**：`.omni-project` 进入源码 diff 白名单；release 要求 evidence 已跟踪且与 HEAD 一致；链接扫描只排除真正不打包的 `AUDIT-2*/TOOLING/TOOLS/YASA`，`AUDIT-CHECKLIST.md` 恢复检查。
+- **P-06/P-07 P2 超时与文档口径**：`build-launcher`、`check-launcher`、`check-retrieval-gate`、`check-syntax`、`qa` 增加超时；DESIGN 6.26/6.28 修正 REST 错误码口径，完成报告三处措辞更正。
+- **C/G P2 门禁静默**：release 下 TAP 缺失即 FAIL；干净检出无 TAP 时用 README 声明数并打印 `counts unverified`，有 TAP 时声明数仍是下界。
+- **P3-04**：`noteDerivedFailure` 注释改为 `derivedLastError`。
+
+### 验证
+- 新增 `test/review-4.9.20.test.mjs`、MCP batch 回归、锁隔离清扫回归；双 Node 全量与发布结果见 `docs/COMPLETION-4.9.20-2026-12-04.md`。
+
 ## [4.9.19] — 2026-12-04
 
 ### 修复

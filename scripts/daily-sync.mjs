@@ -16,7 +16,7 @@
  */
 import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
+import { closeSync, existsSync, fsyncSync, linkSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
@@ -158,6 +158,42 @@ export function applyLockPathForRepo(repo) {
 }
 
 /**
+ * Put a quarantined lock back without ever overwriting a newer owner. `rename`
+ * on POSIX replaces the target silently, so a restore could delete the lock a
+ * second updater just created. `link` + `unlink` is an atomic no-overwrite
+ * restore and leaves the quarantine for the sweeper if the path is taken.
+ */
+function restoreQuarantine(quarantine, lockPath) {
+  try {
+    linkSync(quarantine, lockPath);
+  } catch {
+    return false;
+  }
+  try { unlinkSync(quarantine); } catch { /* the sweeper removes a leftover name */ }
+  return true;
+}
+
+/** Remove quarantine files left behind when a process died between rename and unlink. */
+export function cleanupStaleApplyLocks(lockPath, now = Date.now(), maxAgeMs = 30 * 60 * 1000) {
+  const directory = path.dirname(lockPath);
+  const prefix = `${path.basename(lockPath)}.stale-`;
+  let removed = 0;
+  let names;
+  try { names = readdirSync(directory); } catch { return 0; }
+  for (const name of names) {
+    if (!name.startsWith(prefix)) continue;
+    const candidate = path.join(directory, name);
+    try {
+      const info = statSync(candidate);
+      if (now - info.mtimeMs <= maxAgeMs) continue;
+      unlinkSync(candidate);
+      removed += 1;
+    } catch { /* another process may be restoring or removing it */ }
+  }
+  return removed;
+}
+
+/**
  * Move a stale lock aside and re-check it before deleting. This closes the
  * read-then-unlink race where a new owner takes the path between the stale
  * check and the delete: the replacement has a fresh mtime and is renamed back.
@@ -168,18 +204,19 @@ function removeStaleApplyLock(lockPath, expectedOwner) {
   try {
     const moved = statSync(quarantine);
     if (Date.now() - moved.mtimeMs <= 30 * 60 * 1000) {
-      try { renameSync(quarantine, lockPath); } catch { /* leave it for the owner */ }
+      restoreQuarantine(quarantine, lockPath);
       return false;
     }
     let owner = null;
     try { owner = JSON.parse(readFileSync(quarantine, 'utf8')); } catch { /* empty lock */ }
-    if (expectedOwner && Number(owner?.pid) !== Number(expectedOwner.pid)) {
-      try { renameSync(quarantine, lockPath); } catch { /* leave it for the owner */ }
+    if (expectedOwner && (Number(owner?.pid) !== Number(expectedOwner.pid)
+      || String(owner?.token ?? '') !== String(expectedOwner.token ?? ''))) {
+      restoreQuarantine(quarantine, lockPath);
       return false;
     }
     try { unlinkSync(quarantine); return true; } catch { return false; }
   } catch {
-    try { renameSync(quarantine, lockPath); } catch { /* leave it for the owner */ }
+    restoreQuarantine(quarantine, lockPath);
     return false;
   }
 }
@@ -187,6 +224,9 @@ function removeStaleApplyLock(lockPath, expectedOwner) {
 function acquireApplyLock(repo) {
   const lockPath = applyLockPathForRepo(repo);
   mkdirSync(path.dirname(lockPath), { recursive: true });
+  // A kill between the stale-lock rename and its unlink used to leave a
+  // `.stale-*` file forever. Sweep old quarantines before contending.
+  cleanupStaleApplyLocks(lockPath);
   const token = randomUUID();
   const content = `${JSON.stringify({ pid: process.pid, token, startedAt: new Date().toISOString() })}\n`;
   for (let attempt = 0; attempt < 2; attempt += 1) {
@@ -226,15 +266,17 @@ function acquireApplyLock(repo) {
 
 function releaseApplyLock(lockPath) {
   if (!lockPath) return;
+  let owner;
   try {
-    const owner = JSON.parse(readFileSync(lockPath, 'utf8'));
-    if (Number(owner?.pid) !== process.pid || owner?.token !== applyLockToken) return;
+    owner = JSON.parse(readFileSync(lockPath, 'utf8'));
   } catch {
-    // Never unlink a lock we cannot prove is ours; a new owner may have replaced
-    // the path while this process was shutting down.
-    if (existsSync(lockPath)) return;
+    // ENOENT means another process quarantined our lock. Do not clear the
+    // process token here: if it later restores the lock, the exit handler must
+    // still be able to prove ownership instead of unlinking an empty path.
+    return;
   }
-  try { unlinkSync(lockPath); } catch { /* already removed */ }
+  if (Number(owner?.pid) !== process.pid || owner?.token !== applyLockToken) return;
+  try { unlinkSync(lockPath); } catch { return; }
   applyLockToken = null;
 }
 

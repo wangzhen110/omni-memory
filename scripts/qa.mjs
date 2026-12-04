@@ -28,6 +28,7 @@ function run(name, args) {
     encoding: 'utf8',
     windowsHide: true,
     stdio: json ? ['ignore', 'pipe', 'pipe'] : 'inherit',
+    timeout: 900_000,
   });
   const elapsedMs = Date.now() - started;
   if (result.status !== 0) {

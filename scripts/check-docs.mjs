@@ -100,8 +100,21 @@ let declaredTests = 0;
 for (const file of readdirSync(path.join(root, 'test')).filter(name => name.endsWith('.test.mjs'))) {
   declaredTests += (readFileSync(path.join(root, 'test', file), 'utf8').match(/^test\(/gm) ?? []).length;
 }
+const documentedTests = (() => {
+  const match = /\*\*(\d+) \/ \1 通过\*\*/.exec(readme);
+  return match ? Number(match[1]) : null;
+})();
 const tap = readTapSummary();
-const tests = tap?.tests ?? declaredTests;
+// A clean checkout without a TAP has only 691 top-level declarations while the
+// README reports 695 (four subtests). Treating 691 as the count made a plain
+// `npm run check` fail before any test ran. Without TAP, use the documented
+// count and say it is unverified; the declaration count stays a lower bound
+// only when TAP is present.
+const tests = tap && !tap.invalid ? tap.tests : (documentedTests ?? declaredTests);
+const countsVerified = Boolean(tap && !tap.invalid);
+if (!countsVerified) {
+  console.log(`warn test counts are unverified without a TAP file; using ${documentedTests ? 'README' : 'declared'} count ${tests}`);
+}
 
 const failures = [];
 const check = (label, ok, detail) => {
@@ -128,6 +141,10 @@ check('DESIGN core tool count', design.includes(`${tools.length} 个插件工具
 check('CHANGELOG has current version', new RegExp(`## \\[${pkg.version.replaceAll('.', '\\.')}\\]`).test(changelog), `CHANGELOG has no ${pkg.version} entry`);
 check('TAP summary is complete', !tap?.invalid,
   'TAP file exists but has no # tests summary; refusing to fall back to declared test count');
+if (!tap && documentedTests !== null) {
+  check('README test count covers declared tests', documentedTests >= declaredTests,
+    `README says ${documentedTests}, but ${declaredTests} top-level test declarations exist`);
+}
 
 // TAP is the truth for pass/fail, but a smaller TAP can also mean a whole test
 // file failed to load and was never seen by the runner. Keep the declaration
@@ -199,7 +216,9 @@ function checkLocalLinks(label, file) {
 // from the package and may legitimately point at files that were never
 // published, so scanning them would fail every release for the wrong reason.
 function isExcludedDoc(file) {
-  return /^docs\/(?:REVIEW-|.*REVIEW-|AUDIT-|WEB-UI-|PRODUCTION-READINESS-|EXTERNAL-ENV-DEPENDENCIES-|OPTIMIZATION-BACKLOG-|GOAL-|GAP-REVIEW-|INTEGRATION-PROBE-|RECHECK-|复核报告-|整改复核报告-|全面体检报告-)/.test(file);
+  // Match the package.json `files` exclusions, not every AUDIT-* file:
+  // docs/AUDIT-CHECKLIST.md ships in the tarball and its links must resolve.
+  return /^docs\/(?:REVIEW-|.*REVIEW-|AUDIT-2|AUDIT-TOOLING-|AUDIT-TOOLS-|AUDIT-YASA-|WEB-UI-|PRODUCTION-READINESS-|EXTERNAL-ENV-DEPENDENCIES-|OPTIMIZATION-BACKLOG-|GOAL-|GAP-REVIEW-|INTEGRATION-PROBE-|RECHECK-|复核报告-|整改复核报告-|全面体检报告-)/.test(file);
 }
 
 function shippedMarkdownFiles() {
@@ -248,10 +267,36 @@ if (!existsSync(path.join(root, evidenceFile))) {
   // would make every CI run fail after it regenerated the file. The hash binds
   // the archived evidence to the archived TAP only at release time; normal CI
   // still validates completeness and counts from the fresh TAP.
-  if (releaseGate && existsSync(tapFile)) {
-    const tapHash = createHash('sha256').update(readFileSync(tapFile)).digest('hex');
-    check('archived TAP evidence matches the TAP on disk', tapHash === evidence.tapSha256,
-      `${evidenceFile}.tapSha256 does not match ${path.relative(root, tapFile)}`);
+  if (releaseGate) {
+    if (!existsSync(tapFile)) {
+      check('archived TAP evidence matches the TAP on disk', false,
+        `${path.relative(root, tapFile)} is missing; a release cannot be verified without the archived TAP`);
+    } else {
+      const tapHash = createHash('sha256').update(readFileSync(tapFile)).digest('hex');
+      check('archived TAP evidence matches the TAP on disk', tapHash === evidence.tapSha256,
+        `${evidenceFile}.tapSha256 does not match ${path.relative(root, tapFile)}`);
+    }
+  }
+  if (releaseGate) {
+    // The evidence file itself is a trust anchor. If it can be edited in the
+    // worktree (or left untracked) after the evidence commit, syncing
+    // tapSha256 and the report's quoted lines would turn every check green
+    // without a new test run. Require it to be tracked and byte-identical to
+    // the committed version.
+    let tracked = true;
+    let dirty = '';
+    try {
+      execFileSync('git', ['ls-files', '--error-unmatch', evidenceFile], {
+        cwd: root, stdio: 'ignore', timeout: 30_000,
+      });
+    } catch { tracked = false; }
+    try {
+      dirty = execFileSync('git', ['diff', '--name-only', 'HEAD', '--', evidenceFile], {
+        cwd: root, encoding: 'utf8', timeout: 30_000,
+      }).trim();
+    } catch { dirty = 'git diff failed'; }
+    check('TAP evidence file is committed and unchanged', tracked && dirty === '',
+      `${evidenceFile} must be committed and byte-identical to HEAD${dirty ? ` (dirty: ${dirty})` : ''}`);
   }
   let head = null;
   try {
@@ -276,7 +321,7 @@ if (!existsSync(path.join(root, evidenceFile))) {
       if (ancestor) {
         const sourcePaths = [
           'package.json', 'package-lock.json', 'index.js', 'client.js', 'lib', 'test', 'scripts',
-          'hosts', 'models', 'locale', 'cordis.patch.yml', 'icon.svg', 'Dockerfile', '.github',
+          'hosts', 'models', 'locale', 'cordis.patch.yml', 'icon.svg', 'Dockerfile', '.github', '.omni-project',
         ];
         let changed = '';
         try {

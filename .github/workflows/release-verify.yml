@@ -1,0 +1,24 @@
+name: release-verify
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The manifest names a commit on main; a tag-only shallow checkout
+          # cannot resolve it for the package/launcher hash checks.
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: install dependencies
+        run: npm ci --ignore-scripts
+      - name: verify the published manifest against main
+        run: npm run verify:release -- --tag "${{ github.event.release.tag_name }}"

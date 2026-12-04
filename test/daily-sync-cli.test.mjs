@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { applyLockPathForRepo } from '../scripts/daily-sync.mjs';
+import { applyLockPathForRepo, cleanupStaleApplyLocks } from '../scripts/daily-sync.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SCRIPT = path.join(ROOT, 'scripts', 'daily-sync.mjs');
@@ -127,6 +127,30 @@ test('daily-sync refuses a second apply while the lock is held', t => {
     const result = runIn(dir, ['--apply'], { OMNI_HOME: home });
     assert.equal(result.code, 2);
     assert.equal(result.json.action, 'already-running');
+  } finally {
+    if (previousHome === undefined) delete process.env.OMNI_HOME;
+    else process.env.OMNI_HOME = previousHome;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('daily-sync sweeps old lock quarantines but keeps fresh ones', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'omni-daily-sync-stale-'));
+  const home = path.join(dir, 'home');
+  const previousHome = process.env.OMNI_HOME;
+  try {
+    process.env.OMNI_HOME = home;
+    const lock = applyLockPathForRepo(dir);
+    mkdirSync(path.dirname(lock), { recursive: true });
+    const old = `${lock}.stale-111-dead`;
+    const fresh = `${lock}.stale-222-live`;
+    writeFileSync(old, '{"pid":111}\n');
+    writeFileSync(fresh, '{"pid":222}\n');
+    const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
+    utimesSync(old, twoHoursAgo, twoHoursAgo);
+    assert.equal(cleanupStaleApplyLocks(lock), 1);
+    assert.equal(existsSync(old), false);
+    assert.equal(existsSync(fresh), true);
   } finally {
     if (previousHome === undefined) delete process.env.OMNI_HOME;
     else process.env.OMNI_HOME = previousHome;

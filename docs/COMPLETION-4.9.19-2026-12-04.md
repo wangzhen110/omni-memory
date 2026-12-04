@@ -26,7 +26,7 @@
 | R-07 | P2 | 链接检查只覆盖 5 个文件；`DESIGN`、`PUBLIC-QA`、`QUICKSTART` 仍有 4 条断链 | 修 | 递归扫描发布包内全部 Markdown（排除内部 REVIEW/AUDIT 与 vendored model card）；修 4 条相对路径，当前 0 broken |
 | R-08 | P2 | 安装 smoke / Dockerfile 未带 `--ignore-scripts`；`reference-to-memory` 有过时 HOME 注释；OM-50 措辞过强 | 修文档 | 两条安装命令补 `--ignore-scripts`；删除过时注释；OM-50 改为“评审建议重构，本版裁决缓做，验收项顺延” |
 | R-09 | P2 | `localDateKey(NaN)` 与 R-03 双路命中 | 并入 R-03 | 同 R-03，不单列代码改动 |
-| R-10 | P2 | 派生索引 `lastError` 与语义 worker 共用会被覆盖；两处 `catch` 仍纯静默 | 修 | `indexBigrams`、`backfillBigrams`、hashed `backfillVectors` 接入 `noteDerivedFailure`；`no such table` 仍按预期忽略 |
+| R-10 | P2 | 派生索引 `lastError` 与语义 worker 共用会被覆盖；两处 `catch` 仍纯静默 | 修 | `indexBigrams`、`backfillBigrams`、hashed `backfillVectors` 接入 `noteDerivedFailure`；新接入路径不再过滤 `no such table`，仅既存两处保留忽略 |
 | R-11 | P2 | `check:release` 只比已提交历史，脏工作树的源码改动不被发现 | 修 | 增加 `git status --porcelain` 对白名单路径的检查，未提交源码直接失败 |
 | R-12 | P2 | 无 `.git` 时 `git rev-parse HEAD` 失败被 `catch{}` 吞掉，release 模式可空门通过 | 修 | release 模式取不到 HEAD 显式 FAIL；祖先/源码/工作树检查不再静默跳过 |
 | R-13 | P2 | apply 锁先读 pid 再 `unlink`，陈旧锁被新 owner 抢占后会误删新锁 | 修 | 锁内容加随机 token；释放校验 pid+token；陈旧锁先 rename 到隔离名，复核 mtime/owner，发现新 owner 则还原，最后才删除 |
@@ -52,7 +52,7 @@
 - `test/review-4.9.19.test.mjs`：本地日窗口、跨月/跨年、本地 01:00 归属、非法日键、UNC/POSIX、派生错误有界、fractional env，**6/6 通过**。
 - `test/event-time.test.mjs` + `test/event-index.test.mjs`：**29/29 通过**。
 - `test/gates-4.6.4.test.mjs`：**9/9 通过**，含“普通 check-docs 不绑定归档 TAP 哈希”。
-- `test/http-security.test.mjs`：MCP 空体/坏 JSON/4MB 超限用例通过。
+- `test/http-security.test.mjs`：MCP 坏 JSON/4MB 超限用例通过；空体断言在 `test/entry-body-4.6.7.test.mjs:79`。
 - 5 文件联合定向 **53/53 通过**（review、event-time、event-index、gates、http-security）。
 
 ### 双 Node 全量
@@ -101,8 +101,8 @@ Node 22 全量在提交 `27f6970` 上重跑，TAP 与 `docs/evidence/4.9.19.json
 - **R-13 保留 30 分钟 TTL**：隔离 rename 解决删除竞态，但 TTL 仍是“陈旧”的唯一判据；跨机时钟偏差场景需后续用锁内容时间戳进一步收紧。
 - **R-15 只补同步子进程**：未把所有异步 `spawn` 统一包装，避免扩大改动面；已有 30s/60s 超时覆盖发布与安装主链。
 - **R-16 不统一 limit**：REST 64KB 是既有契约，MCP 4MB 是批量需要；强行统一会破坏 REST 兼容性，因此统一的是读取器与错误映射，不统一上限。
-- **R-17 正则仍不是路径解析器**：目标是 scope 判定的保守提示，不是文件系统校验；普通文本含 `/` 仍可能被提示为绝对路径，但没有盘符/UNC 前缀时置信度较低。
-- **无 TAP 的独立 `npm run check`**：正式发布流程要求先 `npm test` 生成 TAP 再 `check`；全新克隆若直接 `npm run check`，`check-docs` 会以静态声明下界 691 对比 README 695，产生 4 条 README/DESIGN mismatch。该缺口不影响带 TAP 的 CI 与发布链，已登记为 4.9.20 候选，不在 4.9.19 内用文档降级掩盖。
+- **R-17 正则仍不是路径解析器**：目标是 scope 判定的保守提示，不是文件系统校验；普通文本含 `/` 仍可能被提示为绝对路径，单段 POSIX 路径按 0.85 计入项目信号，不能被描述成“低置信度”。
+- **无 TAP 的独立 `npm run check`**：正式发布流程要求先 `npm test` 生成 TAP 再 `check`；全新克隆若直接 `npm run check`，`check-docs` 会以静态声明下界 691 对比 README 695，产生 4 条 README/DESIGN mismatch。该缺口不影响带 TAP 的 CI 与发布链，4.9.20 已改为无 TAP 时使用 README 声明数并打印 `counts unverified`，有 TAP 时声明数仍是下界。
 
 ## 证据
 

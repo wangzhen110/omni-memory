@@ -1,6 +1,8 @@
 {
   "version": "4.9.18",
   "tap": ".test-results.tap",
+  "tapArchived": false,
+  "verification": "self-reported from the TAP at capture time; the bytes were overwritten by the 4.9.19 run before this note was added, so the hash cannot be replayed",
   "tapSha256": "89920d41826e8a1d42006282bda869f0f9193b18932b024275e3f330a3b661ed",
   "tapBytes": 137829,
   "commitSha": "59a57b5",

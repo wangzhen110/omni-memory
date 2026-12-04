@@ -48,6 +48,7 @@ function run(args) {
     cwd: ROOT,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
+    timeout: 900_000,
   });
   if (result.status !== 0) {
     const tail = String(result.stderr ?? '').trim().split('\n').slice(-6).join('\n');

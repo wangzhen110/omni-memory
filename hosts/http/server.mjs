@@ -164,7 +164,7 @@ export async function startHttpServer({
       // MCP batches legitimately carry a larger body than REST capture, so the
       // byte cap stays 4MB here and 64KB on the write routes. The reader and
       // error contract are the same; only the limit differs.
-      payload = await readJsonBody(req, 4 * 1024 * 1024, { strict: true, allowMissing: false });
+      payload = await readJsonBody(req, 4 * 1024 * 1024, { strict: true, allowMissing: false, allowArray: true });
     } catch (err) {
       const tooLarge = err?.code === 'body_too_large' || err?.status === 413;
       const invalidObject = err?.code === 'body_invalid_object';
@@ -174,7 +174,7 @@ export async function startHttpServer({
         error: {
           code: tooLarge || invalidObject ? -32600 : -32700,
           message: tooLarge ? 'request body too large'
-            : invalidObject ? 'request body must be a JSON object'
+            : invalidObject ? 'request body must be a JSON object or batch array'
               : `invalid JSON: ${err?.message ?? 'request body could not be read'}`,
         },
       });
@@ -182,12 +182,16 @@ export async function startHttpServer({
     }
 
     const batch = Array.isArray(payload);
+    if (batch && payload.length === 0) {
+      sendJson(res, 400, { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'empty batch' } });
+      return;
+    }
     const messages = batch ? payload : [payload];
     counters.mcpMessages += messages.length;
     const replies = [];
 
     for (const message of messages) {
-      if (!message || typeof message !== 'object') {
+      if (!message || typeof message !== 'object' || Array.isArray(message)) {
         replies.push({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'invalid request' } });
         continue;
       }

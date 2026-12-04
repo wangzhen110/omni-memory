@@ -23,6 +23,7 @@ const result = spawnSync(process.execPath, [BUILD, '--check'], {
   cwd: ROOT,
   encoding: 'utf8',
   windowsHide: true,
+  timeout: 180_000,
 });
 if (result.status !== 0) {
   console.error(String(result.stderr || result.stdout || 'launcher build check failed').trim());

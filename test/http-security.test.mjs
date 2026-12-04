@@ -308,6 +308,46 @@ test('forged Host cannot authenticate a matching Origin', async () => {
   assert.equal(mcp.status, 403, 'MCP must not accept a forged Host either');
 });
 
+test('JSON-RPC batches reach the MCP handler as arrays', async (t) => {
+  const batch = await fetch(`${base}/mcp`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify([
+      { jsonrpc: '2.0', id: 101, method: 'tools/list' },
+      { jsonrpc: '2.0', id: 102, method: 'tools/list' },
+    ]),
+    signal: timed(),
+  });
+  assert.equal(batch.status, 200);
+  const replies = await batch.json();
+  assert.ok(Array.isArray(replies), 'a batch request must return a batch response');
+  assert.deepEqual(replies.map(reply => reply.id), [101, 102]);
+  assert.ok(replies.every(reply => Array.isArray(reply.result?.tools) && reply.result.tools.length > 0));
+
+  // An empty batch is an invalid request, not a 202 with no body. A nested
+  // array element is likewise invalid and must not be handed to the protocol.
+  const empty = await fetch(`${base}/mcp`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: '[]',
+    signal: timed(),
+  });
+  assert.equal(empty.status, 400);
+  assert.equal((await empty.json()).error?.code, -32600);
+
+  const nested = await fetch(`${base}/mcp`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify([[{ jsonrpc: '2.0', id: 103, method: 'tools/list' }]]),
+    signal: timed(),
+  });
+  assert.equal(nested.status, 200);
+  const nestedReplies = await nested.json();
+  assert.equal(nestedReplies.length, 1);
+  assert.equal(nestedReplies[0].error?.code, -32600);
+  t.diagnostic('MCP batch 结果：两条请求返回两条 reply，空批与嵌套数组均拒绝');
+});
+
 test('malformed and oversized bodies are contained; server stays healthy', async (t) => {
   // 畸形 JSON：/mcp 明确返回 -32700 的受控错误。
   const bad = await fetch(`${base}/mcp`, {

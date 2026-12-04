@@ -34,11 +34,12 @@ for (const relative of FILES) {
   const result = spawnSync(process.execPath, ['--check', path.join(ROOT, relative)], {
     encoding: 'utf8',
     windowsHide: true,
+    timeout: 30_000,
   });
   if (result.status !== 0) {
     failures.push({
       file: relative,
-      error: String(result.stderr || result.stdout || `node --check exited ${result.status}`).trim(),
+      error: String(result.error?.message || result.stderr || result.stdout || `node --check exited ${result.status}`).trim(),
     });
   }
 }
