@@ -658,7 +658,7 @@ score = 0.6 × 文本分 + 0.2 × 权重分 + 0.2 × 时效分 + 经验状态分
 - **平台一致性**：scope 判定不依赖 `C:`/`D:` 盘符字面量，改用盘符/UNC/POSIX（含单段 `/tmp`）绝对路径正则；`OMNI_HOME || DSH_HOME || ~/.dsh` 统一由 `lib/home.mjs` 解析。
 - **数值与超时**：语义 batch、embed batch、后端 timeout/batch/retries、rerank timeout、检索 expand seeds/boost 都走有界解析，非法值回退默认；`doctor`、`daily-sync`、发布/安装子进程默认 30s 超时，`npm test` 保留 180s。
 - **请求体单实现**：REST 与 MCP 共用 `lib/http-body.mjs`；REST 写入 64KB、MCP 单请求 4MB，超限统一 HTTP 413 并 drain，不再 `req.destroy()`；MCP 显式开启 `allowArray` 接收 JSON-RPC batch，REST 仍只接受对象。MCP 入口把超限与形态错误映射为 JSON-RPC `-32600`、坏 JSON 为 `-32700`；REST 读路由保持 `{ok:false,error}`，不伪造 JSON-RPC 错误码。strict 模式下真实流错误仍是 `body_unavailable/400`，只有预检不可读且 `allowMissing` 才退化为 `{}`。
-- **失败可见**：派生索引（FTS、事件、向量回填、semantic backfill、bigram）写入失败写 stderr 并更新独立的 `derivedLastError`（截断 2000 字），不能覆盖语义 worker 的 `lastError`；`no such table` 仍按预期忽略。
+- **失败可见**：派生索引（FTS、事件、向量回填、semantic backfill、bigram）写入失败写 stderr 并更新独立的 `derivedLastError`（截断 2000 字），不能覆盖语义 worker 的 `lastError`；`no such table` 仅既存两处按预期忽略，新接入的派生失败记录不静默过滤。
 - **已知代价（不在本版重构）**：`index.js` 手工 bind 的 40+ 符号与 `configureStore` 的 20+ 状态清理仍是显式契约，新增绑定/全局状态必须同步清单；`宣传视频/` 的绝对路径是未跟踪开发脚本，不进入发布包。两项均记录在完成报告，留待后续版本集中治理。
 
 ### 6.27 4.9.18 复核收口（4.9.19）
