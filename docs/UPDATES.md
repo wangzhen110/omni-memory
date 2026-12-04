@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 294 次提交；更新记录自身的提交不计入列表。
+> 共 295 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,7 @@
 
 ## 2026-12-04
 
+- 14:35:17 `b6cbff05` — docs(4.9.20): refresh update log — [提交](https://github.com/wangzhen110/omni-memory/commit/b6cbff05bdfdf6e88e6ae4f30766bb6b1521abd1)
 - 14:34:59 `9d001be1` — docs(4.9.20): archive VM and release evidence, add delivery summary — [提交](https://github.com/wangzhen110/omni-memory/commit/9d001be11cac40784df65634eb7b271a02382d03)
 - 14:27:18 `3785fb58` — docs(4.9.20): record Node 24, code benchmark and pack results — [提交](https://github.com/wangzhen110/omni-memory/commit/3785fb58d34e2aa45a90a5af62161a37b8623fcc)
 - 14:17:30 `67363095` — docs(4.9.20): archive TAP evidence and completion report — [提交](https://github.com/wangzhen110/omni-memory/commit/673630953aa51af855a14cb88d7b50e286d4e9f3)
