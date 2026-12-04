@@ -87,12 +87,12 @@ Node 22 全量在提交 `27f6970` 上重跑，TAP 与 `docs/evidence/4.9.19.json
 
 ## 发布与部署
 
-- **GitHub**：代码提交 `27f6970`，将推送 `main`；标签 `v4.9.19` 指向该提交。
-- **Release**：将上传 `omni-update-manifest-v2.json`，并用 `scripts/verify-release.mjs` 复核 package/launcher 哈希与签名。
-- **签名清单**：package hash 与 launcher hash 以 `sign-release.mjs` 实际输出为准；launcher 未改，仍为 `d7ba3e7696b2113c24c2f22f8f535b27ae38e7dd5e6cf5f7df237d0d4bb6dce4`。
-- **云主机**：`/home/user/omni-memory-vm` 快进到本轮 docs 提交，`npm ci --ignore-scripts` 后跑 doctor；预期 0 错误 2 警告（headless 无 7788、Windows 启动器）。
-- **本机 7788**：计划任务 `OmniMemory7788` 保持 `omni-serve-7788-d7ba3e76.exe`；重启后 `/health` 应为 `version=4.9.19`、`tools=30`，doctor 0 错误 0 警告。
-- **部署结果**：发布完成后在本文末尾追加实际 SHA、manifest 哈希、云主机 HEAD、7788 health 与 doctor 输出。
+- **GitHub**：`main` 已推送至 `34da33c`（代码 `27f6970` + docs `8d6e3e7` + update-log `34da33c`）；标签 `v4.9.19` 指向代码提交 `27f69706aef4789cc70a2015d5bbf6698c833f3b`。
+- **Release**：已创建 `v4.9.19`，release_id `468555818`，地址 `https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.19`；资产 `omni-update-manifest-v2.json`，asset_id `829863320`，632 bytes。
+- **签名清单**：package hash `f1561b20d59af10100fadf7469839139bd542333894d75c12fd1cdf20b49cfc2`；launcher 未改，仍为 `d7ba3e7696b2113c24c2f22f8f535b27ae38e7dd5e6cf5f7df237d0d4bb6dce4`（15360 bytes）。`scripts/verify-release.mjs --tag v4.9.19` 返回 `OK: signature, package hash, and launcher hash are consistent`。
+- **云主机**：`/home/user/omni-memory-vm` 已快进到 `34da33c`；`npm test` 为 **695 tests / 690 pass / 0 fail / 5 skipped**（Windows 启动器 2 项、locomo 数据缺失 2 项、大小写路径 1 项按设计跳过），`duration_ms 118164.417207`；`check-test-results` 与 `npm run check` 通过，doctor 0 错误 2 警告（headless 无 7788、Windows 启动器）。
+- **本机 7788**：计划任务 `OmniMemory7788` 保持 `omni-serve-7788-d7ba3e76.exe`；重启后 `/health` 为 `version=4.9.19`、`tools=30`、`project=proj:全息记忆#30534c`；`/omni-memory/status`、`/overview`、`/search?q=4.9.19&limit=3` 均正常；doctor 0 错误 0 警告（DB 50.2 MiB / schema 23 / 2413 notes / 61 facts）。
+- **部署结果**：代码、docs、tag、Release、manifest、云主机、7788 与证据链均已落地；记忆回写与合并汇总见同日发版汇总。
 
 ## 取舍与遗留
 
@@ -102,6 +102,7 @@ Node 22 全量在提交 `27f6970` 上重跑，TAP 与 `docs/evidence/4.9.19.json
 - **R-15 只补同步子进程**：未把所有异步 `spawn` 统一包装，避免扩大改动面；已有 30s/60s 超时覆盖发布与安装主链。
 - **R-16 不统一 limit**：REST 64KB 是既有契约，MCP 4MB 是批量需要；强行统一会破坏 REST 兼容性，因此统一的是读取器与错误映射，不统一上限。
 - **R-17 正则仍不是路径解析器**：目标是 scope 判定的保守提示，不是文件系统校验；普通文本含 `/` 仍可能被提示为绝对路径，但没有盘符/UNC 前缀时置信度较低。
+- **无 TAP 的独立 `npm run check`**：正式发布流程要求先 `npm test` 生成 TAP 再 `check`；全新克隆若直接 `npm run check`，`check-docs` 会以静态声明下界 691 对比 README 695，产生 4 条 README/DESIGN mismatch。该缺口不影响带 TAP 的 CI 与发布链，已登记为 4.9.20 候选，不在 4.9.19 内用文档降级掩盖。
 
 ## 证据
 
