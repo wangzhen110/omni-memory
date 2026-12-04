@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 290 次提交；更新记录自身的提交不计入列表。
+> 共 294 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,10 @@
 
 ## 2026-12-04
 
+- 14:34:59 `9d001be1` — docs(4.9.20): archive VM and release evidence, add delivery summary — [提交](https://github.com/wangzhen110/omni-memory/commit/9d001be11cac40784df65634eb7b271a02382d03)
+- 14:27:18 `3785fb58` — docs(4.9.20): record Node 24, code benchmark and pack results — [提交](https://github.com/wangzhen110/omni-memory/commit/3785fb58d34e2aa45a90a5af62161a37b8623fcc)
+- 14:17:30 `67363095` — docs(4.9.20): archive TAP evidence and completion report — [提交](https://github.com/wangzhen110/omni-memory/commit/673630953aa51af855a14cb88d7b50e286d4e9f3)
+- 14:16:43 `b6ab7095` — fix(4.9.20): close MCP batch, release gate and time/lock edges — [提交](https://github.com/wangzhen110/omni-memory/commit/b6ab70955ab28dea9c923e09c6263aa28c78ed01)
 - 09:22:51 `2670ea8b` — docs(release): record 4.9.19 signed update manifest — [提交](https://github.com/wangzhen110/omni-memory/commit/2670ea8b91f17fa564c980f310476de07649e1c9)
 - 09:21:32 `902ea9b6` — docs(release): record 4.9.19 deployment results and merged summary — [提交](https://github.com/wangzhen110/omni-memory/commit/902ea9b6a141e7ce3834f511318f4ccd7bfa0a62)
 - 08:59:51 `8d6e3e74` — docs(release): record 4.9.19 review closure, evidence and deployment notes — [提交](https://github.com/wangzhen110/omni-memory/commit/8d6e3e74e08d2cca7e162bf0c0348256a69636b0)
