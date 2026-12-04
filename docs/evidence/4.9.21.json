@@ -1,0 +1,25 @@
+{
+  "version": "4.9.21",
+  "tap": ".test-results.tap",
+  "tapSha256": "f430478ad63899c9a0d2c7b7735a051a80d6710004a5ae1cf2246ad1e6e69fe3",
+  "tapBytes": 164677,
+  "commitSha": "b9a9742b567b234efe4d66a890ced1b4d94bd9ba",
+  "commitShaSource": "Node 22 full-suite run on committed code b9a9742, archived before the docs/evidence commit",
+  "capturedAt": "2026-12-04T16:05:00.000Z",
+  "summary": {
+    "tests": 707,
+    "pass": 707,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "summaryLine": "707 tests / 707 pass / 0 fail / 0 cancelled / 0 skipped",
+  "summaryLineNote": "derived from the # tests/# pass/# fail/# cancelled/# skipped lines; not a literal TAP line",
+  "durationLine": "# duration_ms 504687.2865",
+  "adrLines": [
+    "# 10k rows: seed=495ms p95=56.5ms max=57.3ms hitTotal=200 total=1800ms",
+    "# 100k rows: seed=5322ms p95=71.4ms max=73.7ms hitTotal=200 total=6998ms"
+  ],
+  "indexLine": "# 1000-file cold 211ms · warm 161ms · budget 2000ms"
+}
