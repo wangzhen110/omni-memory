@@ -2,6 +2,26 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.19] — 2026-12-04
+
+### 修复
+- **R-01 P1 CI 必红**：TAP 哈希只在 `check:release` 校验；普通 CI 重跑 `npm test` 后不再拿新 TAP 与冻结 evidence 比对，`test → check-test-results → check` 恢复可绿。
+- **R-02 P1 早期失败漏关**：`openStore` 的 busy_timeout / WAL / synchronous / journal_size_limit / meta 建表全部纳入 try，任一 `db.exec` 抛错都先关 `DatabaseSync` 再重抛。
+- **R-03 P1 时间口径残留**：`memory_timeline` 渲染、`timeRange` 输出、事件 `date` 全部改用宿主本地日历日；日期型 `eventAt` / `timeRange` 以本地日界解析，`to` 取次日本地零点减 1ms；`localDateKey(NaN)` 回退 1970-01-01，不再产生 `NaN-NaN-NaN`。
+- **R-17 P1 UNC 正则回归**：绝对路径正则修正为 `[^\\\s/]`，覆盖 `\\server\share`、`//server/share`、`/tmp`、`D:/x`，补 UNC 与单段 POSIX 回归。
+- **R-04/R-10 P2 派生错误无界与字段共用**：新增独立的 `derivedLastError` / `derivedFailureCount` / `derivedLastFailureAt`，单条截断 2000 字；bigram 写入/回填、hashed 向量回填的 catch 接入 `noteDerivedFailure`，不再静默。
+- **R-05 P2 4.9.17 证据不可自证**：`docs/evidence/4.9.17.json` 标记 `tapArchived:false`，新增 `docs/evidence/README.md` 说明该 TAP 已被 4.9.18 覆盖、只能自述；4.9.18 完成报告加更正说明。
+- **R-06/R-11/R-12 P2 发布门禁缺口**：`check:release` 的源码 diff 白名单补 `index.js`/`client.js`/`models`/`locale`/`package-lock.json`/`cordis.patch.yml`/`icon.svg`，并检查工作树未提交改动；无 `.git` 取不到 HEAD 时显式 FAIL。
+- **R-07 P2 全包链接检查**：`check-docs` 扫描发布包内全部 Markdown（排除内部审计/评审文档与 vendored model card），修 DESIGN / PUBLIC-QA / QUICKSTART 的 4 条相对断链，当前全仓 0 broken。
+- **R-13 P2 apply 锁删除竞态**：锁内容增加 owner token；release 必须 pid+token 匹配；清理陈旧锁改为先 rename 到隔离名、重新校验 mtime/owner，发现是新 owner 则改名还原，避免删新锁。
+- **R-14 P2 检索 env 漏网**：`OMNI_SEARCH_EXPAND_SEEDS` 走 `boundedInt`，`OMNI_SEARCH_EXPAND_BOOST` 新增 `boundedNumber`，非法值不再产生 NaN 空切片。
+- **R-16 P2 请求体粒度**：`serveMcp` 直接复用 `readJsonBody`（strict、4MB），统一 JSON-RPC 错误映射；REST 保持 64KB 与既有 strict/lenient 语义，DESIGN 明确列出两条路径的 limit。
+- **R-08 P2 文档口径**：安装 smoke 与 Dockerfile 补 `--ignore-scripts`；删除 `reference-to-memory` 过时 HOME 注释；4.9.18 报告 OM-50 改为“评审建议重构、本版裁决缓做、验收顺延”。
+
+### 验证
+- 新增 `test/review-4.9.19.test.mjs`，覆盖本地日窗口、跨月/跨年、NaN 日键、UNC/POSIX、派生错误有界、fractional env；`gates-4.6.4` 增加“普通 check 不绑定 fresh TAP 哈希”。
+- 全量、基准、离线安装、云主机与 7788 结果见 `docs/COMPLETION-4.9.19-2026-12-04.md`。
+
 ## [4.9.18] — 2026-12-03
 
 ### 修复

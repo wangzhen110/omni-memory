@@ -5,6 +5,8 @@
   "tapBytes": 137775,
   "commitSha": "cc8fa64",
   "commitShaSource": "post-hoc archive of the 4.9.17 Node24 TAP retained on disk",
+  "tapArchived": false,
+  "verification": "self-reported; the 4.9.17 TAP bytes were overwritten by the 4.9.18 run and are not in git history",
   "capturedAt": "2026-12-03T07:21:57.956Z",
   "summary": {
     "tests": 684,

@@ -2,8 +2,8 @@
 
 | 项 | 值 |
 |---|---|
-| 文档版本 | 4.9.18 |
-| 插件版本 | 4.9.18 |
+| 文档版本 | 4.9.19 |
+| 插件版本 | 4.9.19 |
 | 状态 | 已评审（本文为开发与验收的**唯一依据**） |
 | 目标平台 | DSH 0.2.2-rc.3 原生插件（Desktop，Windows 11，Node 22.23.2，`engines >=22.13`）；MCP / HTTP / OpenAPI / CLI 宿主通用 |
 | 最后更新 | 2026-12-03 |
@@ -125,7 +125,7 @@
 | NFR-07 | 失败隔离 | 任一子系统（FTS/路由/注入）失效不得导致会话不可用 | 满足（全部 try/catch + 可选降级） |
 | NFR-08 | 隐私 | 所有数据仅存本机 `$DSH_HOME/memory/omni.db`；HTTP 仅 loopback，且浏览器跨站写请求被 Origin 校验拦截；默认不上传 | 部分满足：数据库未加密，loopback HTTP 仍依赖本机进程边界，未做进程级鉴权（ADR-017）。内置本地语义在进程内推理，不联网；显式配置 `OMNI_EMBED_URL`/远程 `OMNI_EMBED_PROVIDER` 会外发嵌入文本，配置 `OMNI_RERANK_*` 会外发查询与候选正文，均需用户自行选择可信端点 |
 | NFR-09 | 可卸载 | 卸载插件后不残留运行中的监听；数据文件保留由用户决定 | 满足（3.11.8 起提供 `install-launcher.mjs` / `uninstall-launcher.mjs`，卸载任务与监听，默认保留数据） |
-| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 688/688（100%，TAP 真值门） |
+| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 695/695（100%，TAP 真值门） |
 | NFR-11 | 界面本地化 | 中英词典注册，切换语言无需重载插件 | 已实现（词典 + 订阅重渲染） |
 | NFR-12 | 多进程并发 | 同机 N 个宿主进程共用一个库，同时读写不丢数据、不报锁错 | 全量用例含 6 进程并发用例；写入等待上限 5s（ADR-028） |
 | NFR-13 | 测试临时目录可回收 | `npm test` 结束后不遗留 `omni*` 临时沙箱；异常退出的目录可按运行归属回收，历史无标记目录只预览 | 已实现（4.9.13；每进程独占 `omni-run-*` 根 + 标记 + 存活判定；自动清理只删已退出自有沙箱，`--include-legacy` 显式确认才处理历史目录；Node 22/24 全量前后 `omni*` 均为 0） |
@@ -164,7 +164,7 @@
 | ADR-014 | 归属判断机制 | 显式优先 + 措辞规则 + 保守落项目；检索默认当前项目 | [ADR/014-scope-judgement.md](ADR/014-scope-judgement.md) |
 | ADR-015 | 模型复核归类 | 规则先落层，`llm` 后台复核并纠偏；失败保留规则 | [ADR/015-model-scope-judge.md](ADR/015-model-scope-judge.md) |
 | ADR-016 | 星图实现 | Canvas 2D 手写投影，零依赖；拖拽/缩放/惯性/自转 | [ADR/016-star-map.md](ADR/016-star-map.md) |
-| ADR-017 | HTTP 写入安全与默认隐私 | 写操作只接受 POST；Origin/CSRF 校验；模型复核默认关闭；队列有界 | [ADR/017-http-security.md](ADR/017-http-security.md) |
+| ADR-017 | HTTP 写入安全与默认隐私 | 写操作只接受 POST；Origin/CSRF 校验；模型复核默认关闭；队列有界 | [ADR/017-http-security-and-review-fixes.md](ADR/017-http-security-and-review-fixes.md) |
 | ADR-028 | 多进程并发 | busy_timeout + BEGIN IMMEDIATE + 事务内去重 + meta 租约 | [ADR/028-multi-process-concurrency.md](ADR/028-multi-process-concurrency.md) |
 | ADR-029 | 零配置本地语义 | BGE-small-zh int8 + ONNX Runtime WASM 随包；独立 `semantic_vectors`；后台回填 | [ADR/029-bundled-semantic.md](ADR/029-bundled-semantic.md) |
 | ADR-030 | 语义索引生命周期 | 版本化待处理项、遗忘/替代 GC、队列丢弃计数、失败退避、短租约续期与强制重算 | [ADR/030-semantic-lifecycle.md](ADR/030-semantic-lifecycle.md) |
@@ -650,16 +650,30 @@ score = 0.6 × 文本分 + 0.2 × 权重分 + 0.2 × 时效分 + 经验状态分
 
 4.9.17 发布前体检的 4 条 P1 与可落地的 P2 在本版收口，行为契约如下：
 
-- **依赖分区**：运行时 `dependencies` 为空；`ffmpeg-static`、`playwright-core` 只在 `devDependencies`，仅供未跟踪的 `宣传视频/` 工具链使用。发布包不包含宣传脚本，安装回归用 `npm ci --ignore-scripts`，不得因安装触发 ffmpeg 二进制下载。
-- **证据链必填**：当前版本的 `docs/evidence/<version>.json` 缺失即 FAIL；`completion` 必须逐字引用证据中的 TAP 摘要、duration 与索引基准行；有 TAP 时校验 `tapSha256`。`check:release` 额外校验证据提交是 HEAD 祖先且证据提交后 `lib/test/scripts/hosts/package.json` 无源码变更；普通 CI/PR 只跑默认检查，避免要求每个 PR 预先提交证据。
+- **依赖分区**：运行时 `dependencies` 为空；`ffmpeg-static`、`playwright-core` 只在 `devDependencies`，仅供未跟踪的 `宣传视频/` 工具链使用。发布包不包含宣传脚本，安装回归与 Docker 均用 `--ignore-scripts`，不得因安装触发 ffmpeg 二进制下载。
+- **证据链必填**：当前版本的 `docs/evidence/<version>.json` 缺失即 FAIL；`completion` 必须逐字引用证据中的 TAP 摘要、duration 与索引基准行；普通 CI 只校验 TAP 完整性与新鲜度，不比对 evidence 哈希；`check:release` 才校验 `tapSha256`，并额外校验证据提交是 HEAD 祖先、证据提交后 `package.json/package-lock/index.js/client.js/lib/test/scripts/hosts/models/locale/cordis.patch.yml/icon.svg` 无源码变更、工作树无这些路径的未提交改动。普通 CI/PR 不强制预交证据，避免要求每个 PR 预先提交证据。
 - **测试顺序**：CI 先 `npm test`，再 `check-test-results`，最后 `npm run check`；`check-test-results` 默认校验 TAP mtime 不早于 `lib/test/scripts/hosts` 与入口文件，`--no-fresh` 只用于历史归档核对。
-- **资源生命周期**：打开 store 的租约等待失败、迁移/回填失败都必须关闭 `DatabaseSync`；关闭顺序为先释放租约、后关句柄。`daily-sync` apply 锁在同一个 `openSync('wx')` 句柄上 `writeSync` + `fsyncSync`，失败只清理自己创建的 inode。
-- **时间口径**：热力图 SQLite `localtime` 与 `memory_timeline` 的 day/month 分组都以宿主本地日历日为准；`timeGroupKey`/`localDateKey` 不再用 UTC 截断。
-- **平台一致性**：scope 判定不依赖 `C:`/`D:` 盘符字面量，改用盘符/UNC/POSIX 绝对路径正则；`OMNI_HOME || DSH_HOME || ~/.dsh` 统一由 `lib/home.mjs` 解析。
-- **数值与超时**：语义 batch、embed batch、后端 timeout/batch/retries、rerank timeout 都走有界整数解析，非法值回退默认；`doctor`、`daily-sync` 的外部命令默认 30s 超时，`npm test` 保留 180s。
-- **请求体单实现**：REST 与 MCP 共用 `lib/http-body.mjs`；超限统一 413 + JSON-RPC `-32600`，不再 `req.destroy()`；strict 模式下真实流错误仍是 `body_unavailable/400`，只有预检不可读且 `allowMissing` 才退化为 `{}`。
-- **失败可见**：派生索引（FTS、事件、向量回填、semantic backfill）写入失败写 stderr 并更新 `semanticState.lastError`；`no such table` 仍按预期忽略。
+- **资源生命周期**：打开 store 的租约等待失败、迁移/回填失败都必须关闭 `DatabaseSync`；`PRAGMA`/`meta` 建表等早期 `db.exec` 失败也先关句柄再重抛。关闭顺序为先释放租约、后关句柄。`daily-sync` apply 锁在同一个 `openSync('wx')` 句柄上 `writeSync` + `fsyncSync`，失败只清理自己创建的 inode。
+- **时间口径**：热力图 SQLite `localtime`、`memory_timeline` 的日期渲染、`timeRange` 输出、事件 `date` 与 day/month 分组统一以宿主本地日历日为准；日期型窗口按本地日界解析，`to` 取次日本地零点减 1ms；`timeGroupKey`/`localDateKey` 不再用 UTC 截断。
+- **平台一致性**：scope 判定不依赖 `C:`/`D:` 盘符字面量，改用盘符/UNC/POSIX（含单段 `/tmp`）绝对路径正则；`OMNI_HOME || DSH_HOME || ~/.dsh` 统一由 `lib/home.mjs` 解析。
+- **数值与超时**：语义 batch、embed batch、后端 timeout/batch/retries、rerank timeout、检索 expand seeds/boost 都走有界解析，非法值回退默认；`doctor`、`daily-sync`、发布/安装子进程默认 30s 超时，`npm test` 保留 180s。
+- **请求体单实现**：REST 与 MCP 共用 `lib/http-body.mjs`；REST 写入 64KB、MCP 批量 4MB，超限统一 413 + JSON-RPC `-32600`，不再 `req.destroy()`；strict 模式下真实流错误仍是 `body_unavailable/400`，只有预检不可读且 `allowMissing` 才退化为 `{}`。
+- **失败可见**：派生索引（FTS、事件、向量回填、semantic backfill、bigram）写入失败写 stderr 并更新独立的 `derivedLastError`（截断 2000 字），不能覆盖语义 worker 的 `lastError`；`no such table` 仍按预期忽略。
 - **已知代价（不在本版重构）**：`index.js` 手工 bind 的 40+ 符号与 `configureStore` 的 20+ 状态清理仍是显式契约，新增绑定/全局状态必须同步清单；`宣传视频/` 的绝对路径是未跟踪开发脚本，不进入发布包。两项均记录在完成报告，留待后续版本集中治理。
+
+### 6.27 4.9.18 复核收口（4.9.19）
+
+4.9.18 的独立复核发现门禁与时间/路径仍有残留，本版按以下契约收口：
+
+- **TAP 哈希分层**：普通 CI 只校验 TAP 完整性、计划行、计数与新鲜度，不把新生成的 TAP 与 evidence 哈希比对；`check:release` 才校验 `tapSha256`、evidence 提交祖先、证据后源码 diff 与工作树干净。`check:release` 在没有 `.git` 或取不到 HEAD 时显式失败，不再静默跳过。
+- **源码 diff 白名单**：`package.json`、`package-lock.json`、`index.js`、`client.js`、`lib`、`test`、`scripts`、`hosts`、`models`、`locale`、`cordis.patch.yml`、`icon.svg`、`Dockerfile`、`.github`。证据提交后任一白名单路径的已提交或未提交改动都会失败。
+- **本地日历日**：日期型 `eventAt`、`timeRange` 的起止、`memory_timeline` 渲染、事件 `date`、enumerate 分组与热力图统一用宿主本地日历日；`to` 为日期时取次日本地零点减 1ms；非法毫秒回退 `1970-01-01`，不得输出 `NaN-NaN-NaN`。
+- **绝对路径**：scope 判定正则同时覆盖 Windows 盘符、UNC（反斜杠与正斜杠）、POSIX 多段与单段绝对路径；普通文本不因 `/` 误命中。
+- **派生错误**：`semanticState.lastError` 只由语义 worker 写入；所有其他派生索引失败写 `derivedLastError`（截断 2000 字）、`derivedFailureCount`、`derivedLastFailureAt`，不得互相覆盖。
+- **apply 锁**：锁内容带 `pid + token`；释放必须 owner 匹配；清理陈旧锁用隔离名 rename 后复核 mtime/owner，新 owner 的文件必须还原，不得直接 unlink。
+- **请求体**：REST 写入上限 64KB，MCP 批量上限 4MB；两者共用 `lib/http-body.mjs` 的 strict 读取与 413 语义，REST 的 lenient 端点保持历史返回。
+- **证据可复核性**：当前版本 evidence 必须能对上 TAP；历史版本无法归档时在 JSON 与本目录 README 标注 `tapArchived:false`，报告不得把自述值写成可独立复核。
+
 
 ## 7. 运行时可观测性
 

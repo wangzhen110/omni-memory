@@ -1,6 +1,6 @@
 # 全息记忆 · 机理与接口参考
 
-> 版本 4.9.18 · 更新日期 2026-12-03 · 依据源码与真实 schema v20 核对
+> 版本 4.9.19 · 更新日期 2026-12-04 · 依据源码与真实 schema v20 核对
 >
 > **给 AI 的用法**：这份文档按「先原理、后接口、最后剧本」组织。第一次接触时读第 1、2、9 章即可开工；要精确调用某个工具，直接跳到第 9 章对应小节。若这份文档已同步进记忆库（`omni memory:sync`），也可以先用 `memory_search` 搜"全息记忆 接口"定位。
 
@@ -408,7 +408,7 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 - `offset` number，默认 0，0..100；`ranked` 模式下跳过前面已排序的候选，`enumerate` 模式下跳过前面的分组
 - `cwd` string，可选；按工作目录解析项目层，CLI `--dir` 用它
 - `scope` string，可选；`all` 表示跨所有项目
-- `timeRange` object，可选（4.8.0 起）：事件时间闭区间 `{from, to}`，两端可省；日期写法同 `eventAt`，支持 `2023年5月8日` / `2023-05-08`，只写日期时 `to` 覆盖当天整天。行的 `resolved_at` 为空时回退到 `when_at`，再为空才回退到写入时间 `ts`（并在语义上说清是回退）。给了 `timeRange` 默认走 `enumerate`
+- `timeRange` object，可选（4.8.0 起）：事件时间闭区间 `{from, to}`，两端可省；日期写法同 `eventAt`，支持 `2023年5月8日` / `2023-05-08`，只写日期时按宿主本地日历日解析，`to` 覆盖当天整天（次日本地零点减 1ms）。行的 `resolved_at` 为空时回退到 `when_at`，再为空才回退到写入时间 `ts`（并在语义上说清是回退）。给了 `timeRange` 默认走 `enumerate`
 - `mode` string，可选（4.8.0 起）：`ranked`（默认，按相关度）|`enumerate`（按事件时间，不做相关度截断，用于“那段时间我做过什么”这类列表题）|`events`（4.9.0 起，查派生事件索引：谁、做了什么、何时、何地；每条命中带 `date`）|`hybrid`（当前 main，事件定位 + owner 原文回填 + ranked 补足；用于谁/何时/先后/多少等事实题）。`enumerate` 缺 `timeRange` 直接报错；`events` 只给 `timeRange` 也合法；`hybrid` 默认 22 条，事件 `what` 只作指针，答案用回填的 `text`
 - `participants` string[]，可选（4.9.0 起）：按参与人过滤。`events` 模式下是主过滤条件（对 `participants` / `mentions` 的 JSON 数组逐值精确匹配，并匹配 `speaker`）；`ranked` 模式下是末端软过滤，只保留事件字段里出现该整名的命中。`Ann` 不会命中 `Anna`
 - `eventTypes` string[]，可选（4.9.0 起，`events` 专用）：`action|state_change|achievement|plan|social|routine`

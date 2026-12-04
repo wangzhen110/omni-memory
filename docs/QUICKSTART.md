@@ -73,7 +73,7 @@ npm run setup:dev
 
 `setup:dev` 只校验同提交的启动器 SHA-256，不验发布签名，不适合陌生用户。
 
-详细信任边界见 [`docs/INSTALL-RELEASE.md`](docs/INSTALL-RELEASE.md)。
+详细信任边界见 [`docs/INSTALL-RELEASE.md`](INSTALL-RELEASE.md)。
 
 ## 4. 验证发布物
 
@@ -95,7 +95,7 @@ npm run mcp        # MCP stdio
 npm run omni -- --help
 ```
 
-MCP 客户端把 `command` 指向 `node`，参数指向本仓库的 `hosts/mcp/bin.mjs`。HTTP 与 OpenAPI 见 [`docs/REFERENCE.md`](docs/REFERENCE.md)。
+MCP 客户端把 `command` 指向 `node`，参数指向本仓库的 `hosts/mcp/bin.mjs`。HTTP 与 OpenAPI 见 [`docs/REFERENCE.md`](REFERENCE.md)。
 
 ## 6. 跨机备份与恢复
 

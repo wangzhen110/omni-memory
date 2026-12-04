@@ -48,7 +48,7 @@ quality 120:
   forget-restore    30/30
 ```
 
-这些数字是**功能基线**，不是性能承诺。不同 CPU、磁盘、Node 版本会改变耗时；语料只有 20 条，recall 1.000 不代表大规模开放域检索也满分。大规模与 1M 行边界见 [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md)。
+这些数字是**功能基线**，不是性能承诺。不同 CPU、磁盘、Node 版本会改变耗时；语料只有 20 条，recall 1.000 不代表大规模开放域检索也满分。大规模与 1M 行边界见 [`docs/BENCHMARKS.md`](BENCHMARKS.md)。
 
 ## 结果怎么读
 
