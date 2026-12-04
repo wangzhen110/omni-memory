@@ -28,7 +28,7 @@ const DEFAULT_TASK = process.env.OMNI_SERVICE_TASK || 'OmniMemory7788';
 
 function run(command, args, options = {}) {
   try {
-    return { ok: true, stdout: execFileSync(command, args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, windowsHide: true, ...options }).trim() };
+    return { ok: true, stdout: execFileSync(command, args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, windowsHide: true, timeout: 30_000, ...options }).trim() };
   } catch (error) {
     return { ok: false, stdout: String(error?.stdout ?? '').trim(), stderr: String(error?.stderr ?? error?.message ?? error).trim() };
   }
@@ -53,7 +53,7 @@ function runBuffer(command, args, options = {}) {
   try {
     return {
       ok: true,
-      stdout: decodeWindowsOutput(execFileSync(command, args, { encoding: 'buffer', maxBuffer: 16 * 1024 * 1024, windowsHide: true, ...options })),
+      stdout: decodeWindowsOutput(execFileSync(command, args, { encoding: 'buffer', maxBuffer: 16 * 1024 * 1024, windowsHide: true, timeout: 30_000, ...options })),
       stderr: '',
     };
   } catch (error) {
@@ -66,7 +66,7 @@ function runBuffer(command, args, options = {}) {
 }
 
 function gitShow(repo, commit, file) {
-  return execFileSync(GIT, ['show', `${commit}:${file}`], { cwd: repo, maxBuffer: 64 * 1024 * 1024 });
+  return execFileSync(GIT, ['show', `${commit}:${file}`], { cwd: repo, maxBuffer: 64 * 1024 * 1024, timeout: 60_000 });
 }
 
 function sha256(buffer) {

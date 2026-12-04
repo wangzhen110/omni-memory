@@ -195,7 +195,35 @@ function checkLocalLinks(label, file) {
   }
   check(`${label} local links resolve`, missing.length === 0, `missing: ${missing.join(', ')}`);
 }
-for (const file of ['README.md', 'AGENTS.md', 'docs/UPDATES.md', 'docs/AUDIT-CHECKLIST.md', 'hosts/mcp/README.md']) {
+// Only shipped Markdown is checked. Internal review/audit reports are excluded
+// from the package and may legitimately point at files that were never
+// published, so scanning them would fail every release for the wrong reason.
+function isExcludedDoc(file) {
+  return /^docs\/(?:REVIEW-|.*REVIEW-|AUDIT-|WEB-UI-|PRODUCTION-READINESS-|EXTERNAL-ENV-DEPENDENCIES-|OPTIMIZATION-BACKLOG-|GOAL-|GAP-REVIEW-|INTEGRATION-PROBE-|RECHECK-|复核报告-|整改复核报告-|全面体检报告-)/.test(file);
+}
+
+function shippedMarkdownFiles() {
+  const files = new Set();
+  const skip = name => name === 'node_modules' || name === '.git' || name === 'test' || name === 'bench' || name === '宣传视频' || name === '.workbuddy';
+  const visit = (absolute, relative) => {
+    for (const entry of readdirSync(absolute, { withFileTypes: true })) {
+      if (skip(entry.name)) continue;
+      const next = relative ? `${relative}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) visit(path.join(absolute, entry.name), next);
+      else if (entry.name.endsWith('.md')) files.add(next);
+    }
+  };
+  for (const file of ['README.md', 'AGENTS.md', 'LICENSING.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CODE_OF_CONDUCT.md', 'GOVERNANCE.md', 'ATTRIBUTION.md']) {
+    if (existsSync(path.join(root, file))) files.add(file);
+  }
+  for (const directory of ['docs', 'hosts', 'lib', 'scripts']) {
+    const absolute = path.join(root, directory);
+    if (existsSync(absolute)) visit(absolute, directory);
+  }
+  return [...files].filter(file => !isExcludedDoc(file)).sort();
+}
+
+for (const file of shippedMarkdownFiles()) {
   checkLocalLinks(file, file);
 }
 
@@ -216,32 +244,55 @@ if (!existsSync(path.join(root, evidenceFile))) {
   check('completion report quotes archived TAP evidence',
     Boolean(completion) && required.every(line => completionText.includes(line)),
     `completion report must quote ${evidenceFile} exactly (${required.length} line(s))`);
-  if (existsSync(tapFile)) {
+  // A fresh `npm test` necessarily changes the TAP bytes, so a hash check here
+  // would make every CI run fail after it regenerated the file. The hash binds
+  // the archived evidence to the archived TAP only at release time; normal CI
+  // still validates completeness and counts from the fresh TAP.
+  if (releaseGate && existsSync(tapFile)) {
     const tapHash = createHash('sha256').update(readFileSync(tapFile)).digest('hex');
     check('archived TAP evidence matches the TAP on disk', tapHash === evidence.tapSha256,
       `${evidenceFile}.tapSha256 does not match ${path.relative(root, tapFile)}`);
   }
   let head = null;
   try {
-    head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
-  } catch { /* a source archive without .git still gets the quote check */ }
-  if (releaseGate && head && evidence.commitSha) {
-    let ancestor = false;
-    try {
-      execFileSync('git', ['merge-base', '--is-ancestor', evidence.commitSha, head], { cwd: root, stdio: 'ignore' });
-      ancestor = true;
-    } catch { ancestor = false; }
-    check('TAP evidence commit is an ancestor of HEAD', ancestor,
-      `${evidenceFile}.commitSha=${evidence.commitSha} is not an ancestor of ${head}`);
-    if (ancestor) {
-      let changed = '';
+    head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', timeout: 30_000 }).trim();
+  } catch { /* handled below in release mode */ }
+  if (releaseGate && !head) {
+    check('release gate has git metadata', false,
+      'git rev-parse HEAD failed; an evidence commit cannot be checked from a source archive');
+  }
+  if (releaseGate && head) {
+    check('TAP evidence names a commit', Boolean(evidence.commitSha), `${evidenceFile}.commitSha is missing`);
+    if (evidence.commitSha) {
+      let ancestor = false;
       try {
-        changed = execFileSync('git', ['diff', '--name-only', `${evidence.commitSha}..${head}`, '--', 'package.json', 'lib', 'test', 'scripts', 'hosts'], {
-          cwd: root,
-          encoding: 'utf8',
-        }).trim();
-      } catch { changed = 'git diff failed'; }
-      check('no source changed after the TAP evidence commit', changed === '', `source changed after evidence: ${changed.split('\n').slice(0, 8).join(', ')}`);
+        execFileSync('git', ['merge-base', '--is-ancestor', evidence.commitSha, head], {
+          cwd: root, stdio: 'ignore', timeout: 30_000,
+        });
+        ancestor = true;
+      } catch { ancestor = false; }
+      check('TAP evidence commit is an ancestor of HEAD', ancestor,
+        `${evidenceFile}.commitSha=${evidence.commitSha} is not an ancestor of ${head}`);
+      if (ancestor) {
+        const sourcePaths = [
+          'package.json', 'package-lock.json', 'index.js', 'client.js', 'lib', 'test', 'scripts',
+          'hosts', 'models', 'locale', 'cordis.patch.yml', 'icon.svg', 'Dockerfile', '.github',
+        ];
+        let changed = '';
+        try {
+          changed = execFileSync('git', ['diff', '--name-only', `${evidence.commitSha}..${head}`, '--', ...sourcePaths], {
+            cwd: root, encoding: 'utf8', timeout: 30_000,
+          }).trim();
+        } catch { changed = 'git diff failed'; }
+        check('no source changed after the TAP evidence commit', changed === '', `source changed after evidence: ${changed.split('\n').slice(0, 8).join(', ')}`);
+        let worktree = '';
+        try {
+          worktree = execFileSync('git', ['status', '--porcelain', '--', ...sourcePaths], {
+            cwd: root, encoding: 'utf8', timeout: 30_000,
+          }).trim();
+        } catch { worktree = 'git status failed'; }
+        check('release worktree has no source changes', worktree === '', `dirty source paths: ${worktree.split('\n').slice(0, 8).join(', ')}`);
+      }
     }
   }
 }

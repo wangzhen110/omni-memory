@@ -14,7 +14,7 @@
  * It deliberately refuses to update a dirty tracked tree. Untracked docs are
  * allowed; `git merge --ff-only` will still stop if a remote file would collide.
  */
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync, writeSync } from 'node:fs';
 import path from 'node:path';
@@ -149,6 +149,7 @@ function writeState(file, state) {
 // two invocations with different state files reset the same tree underneath
 // each other; keying by the resolved repository removes that bypass.
 let applyLockPath = null;
+let applyLockToken = null;
 
 export function applyLockPathForRepo(repo) {
   const resolved = realpathSync(repo);
@@ -156,10 +157,38 @@ export function applyLockPathForRepo(repo) {
   return path.join(path.dirname(defaultStatePath()), `omni-daily-sync-${key}.apply.lock`);
 }
 
+/**
+ * Move a stale lock aside and re-check it before deleting. This closes the
+ * read-then-unlink race where a new owner takes the path between the stale
+ * check and the delete: the replacement has a fresh mtime and is renamed back.
+ */
+function removeStaleApplyLock(lockPath, expectedOwner) {
+  const quarantine = `${lockPath}.stale-${process.pid}-${randomUUID()}`;
+  try { renameSync(lockPath, quarantine); } catch { return false; }
+  try {
+    const moved = statSync(quarantine);
+    if (Date.now() - moved.mtimeMs <= 30 * 60 * 1000) {
+      try { renameSync(quarantine, lockPath); } catch { /* leave it for the owner */ }
+      return false;
+    }
+    let owner = null;
+    try { owner = JSON.parse(readFileSync(quarantine, 'utf8')); } catch { /* empty lock */ }
+    if (expectedOwner && Number(owner?.pid) !== Number(expectedOwner.pid)) {
+      try { renameSync(quarantine, lockPath); } catch { /* leave it for the owner */ }
+      return false;
+    }
+    try { unlinkSync(quarantine); return true; } catch { return false; }
+  } catch {
+    try { renameSync(quarantine, lockPath); } catch { /* leave it for the owner */ }
+    return false;
+  }
+}
+
 function acquireApplyLock(repo) {
   const lockPath = applyLockPathForRepo(repo);
   mkdirSync(path.dirname(lockPath), { recursive: true });
-  const content = `${JSON.stringify({ pid: process.pid, startedAt: new Date().toISOString() })}\n`;
+  const token = randomUUID();
+  const content = `${JSON.stringify({ pid: process.pid, token, startedAt: new Date().toISOString() })}\n`;
   for (let attempt = 0; attempt < 2; attempt += 1) {
     let fd;
     try {
@@ -170,6 +199,7 @@ function acquireApplyLock(repo) {
       fsyncSync(fd);
       closeSync(fd);
       fd = undefined;
+      applyLockToken = token;
       return lockPath;
     } catch (error) {
       if (fd !== undefined) {
@@ -181,11 +211,13 @@ function acquireApplyLock(repo) {
       // A killed updater leaves a lock behind. Recover only after it is clearly
       // stale; a live updater may legitimately take longer than a few minutes.
       try {
-        if (Date.now() - statSync(lockPath).mtimeMs > 30 * 60 * 1000) {
-          unlinkSync(lockPath);
-          continue;
+        const info = statSync(lockPath);
+        if (Date.now() - info.mtimeMs > 30 * 60 * 1000) {
+          let owner = null;
+          try { owner = JSON.parse(readFileSync(lockPath, 'utf8')); } catch { /* empty lock */ }
+          if (removeStaleApplyLock(lockPath, owner)) continue;
         }
-      } catch { /* the owner may have removed it between stat and unlink */ }
+      } catch { /* the owner may have removed it between stat and rename */ }
       return null;
     }
   }
@@ -196,9 +228,14 @@ function releaseApplyLock(lockPath) {
   if (!lockPath) return;
   try {
     const owner = JSON.parse(readFileSync(lockPath, 'utf8'));
-    if (Number(owner?.pid) !== process.pid) return;
-  } catch { /* empty or already removed: fall through to unlink */ }
+    if (Number(owner?.pid) !== process.pid || owner?.token !== applyLockToken) return;
+  } catch {
+    // Never unlink a lock we cannot prove is ours; a new owner may have replaced
+    // the path while this process was shutting down.
+    if (existsSync(lockPath)) return;
+  }
   try { unlinkSync(lockPath); } catch { /* already removed */ }
+  applyLockToken = null;
 }
 
 process.on('exit', () => releaseApplyLock(applyLockPath));

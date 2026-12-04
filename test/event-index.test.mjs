@@ -8,6 +8,7 @@ import { boot } from './helpers.mjs';
 import { extractEvent, resolveRelativeDate } from '../lib/event-extract.mjs';
 import { backfillEvents, closeStore, eventStats, openStore, SCHEMA_VERSION, searchEvents } from '../lib/store.mjs';
 import { mergeHybridHits } from '../lib/tool-definitions.mjs';
+import { localDateKey } from '../lib/time-range.mjs';
 
 const call = async (app, name, args) => {
   const envelope = await app.call(name, args);
@@ -23,12 +24,12 @@ test('extractEvent reads the tuple out of a transcript turn', () => {
   assert.deepEqual(event.participants, ['Caroline', 'Jon']);
   assert.deepEqual(event.mentions, ['Jon']);
   assert.ok(event.mentions.includes('Jon'));
-  assert.equal(new Date(event.whenAt).toISOString().slice(0, 10), '2023-07-09');
+  assert.equal(localDateKey(event.whenAt), '2023-07-09');
   assert.equal(event.whenKind, 'relative');
   assert.equal(event.whenText, 'yesterday');
   // The stored anchor is the recording day; the shifted day is only produced on
   // explicit request, never by overwriting the anchor.
-  assert.equal(new Date(resolveRelativeDate(event.whenAt, event.whenText)).toISOString().slice(0, 10), '2023-07-08');
+  assert.equal(localDateKey(resolveRelativeDate(event.whenAt, event.whenText)), '2023-07-08');
   assert.equal(event.type, 'state_change');
   assert.ok(!event.what.startsWith('Caroline:'), 'speaker prefix is stripped from what');
   assert.ok(event.confidence >= 0.7);
@@ -38,13 +39,13 @@ test('Chinese dates, relative time and cued names become an event tuple', () => 
   const anchored = extractEvent('2023年5月8日和张三去北京开会', { eventAt: Date.UTC(2023, 4, 9) });
   assert.equal(anchored.whenKind, 'absolute');
   assert.equal(anchored.whenText, '2023年5月8日');
-  assert.equal(new Date(anchored.whenAt).toISOString().slice(0, 10), '2023-05-08');
+  assert.equal(localDateKey(anchored.whenAt), '2023-05-08');
   assert.ok(anchored.participants.includes('张三'));
 
   const relative = extractEvent('昨天和李四一起吃饭', { eventAt: Date.UTC(2023, 4, 9) });
   assert.equal(relative.whenKind, 'relative');
   assert.equal(relative.whenText, '昨天');
-  assert.equal(new Date(resolveRelativeDate(relative.whenAt, relative.whenText)).toISOString().slice(0, 10), '2023-05-08');
+  assert.equal(localDateKey(resolveRelativeDate(relative.whenAt, relative.whenText)), '2023-05-08');
   assert.ok(relative.participants.includes('李四'));
 
   const today = extractEvent('今天和小王去公园', { eventAt: Date.UTC(2023, 4, 9) });
@@ -101,7 +102,7 @@ test('dotted and slashed dates are accepted as event dates', () => {
     const event = extractEvent(`${stamp} 发布 4.9.3`);
     assert.equal(event.whenKind, 'absolute');
     assert.equal(event.whenText, stamp);
-    assert.equal(new Date(event.whenAt).toISOString().slice(0, 10), '2026-12-01');
+    assert.equal(localDateKey(event.whenAt), '2026-12-01');
   }
 });
 
@@ -128,13 +129,13 @@ test('schema 23 creates the events table and writes one tuple per note', async (
     const row = s.db.prepare('SELECT * FROM events WHERE kind = ? AND owner_id = ?').get('note', note.id);
     assert.ok(row, 'event tuple exists for the note');
     assert.equal(row.event_type, 'state_change');
-    assert.equal(new Date(row.when_at).toISOString().slice(0, 10), '2023-07-09');
+    assert.equal(localDateKey(row.when_at), '2023-07-09');
 
     const found = await call(app, 'memory_search', { mode: 'events', query: 'learning marketing', scope: 'global' });
     assert.equal(found.mode, 'events');
     assert.equal(found.hits.length, 1);
     assert.equal(found.hits[0].date, '2023-07-08');
-    assert.equal(new Date(found.hits[0].anchorAt).toISOString().slice(0, 10), '2023-07-09');
+    assert.equal(localDateKey(found.hits[0].anchorAt), '2023-07-09');
     assert.equal(found.hits[0].resolvedAt != null, true);
     assert.equal(found.hits[0].ownerId, note.id);
     assert.ok(found.hits[0].what.includes('learning marketing'));
@@ -224,7 +225,7 @@ test('participant facet also narrows ranked hits, and eventAt rides along', asyn
     });
     const hit = await call(app, 'memory_search', { query: 'moved to Berlin', participants: ['Melanie'], scope: 'global' });
     assert.equal(hit.hits.length, 1);
-    assert.equal(new Date(hit.hits[0].eventAt).toISOString().slice(0, 10), '2023-05-09');
+    assert.equal(localDateKey(hit.hits[0].eventAt), '2023-05-09');
     assert.deepEqual(hit.hits[0].participants, ['Melanie', 'Caroline']);
   } finally {
     await app.close?.();

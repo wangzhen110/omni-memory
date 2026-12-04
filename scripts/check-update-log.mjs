@@ -20,7 +20,7 @@ const gitCandidates = [
 const git = gitCandidates.find((candidate) => candidate === 'git' || existsSync(candidate)) || 'git';
 
 function run(args) {
-  return execFileSync(git, args, { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 }).trim();
+  return execFileSync(git, args, { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024, timeout: 30_000 }).trim();
 }
 
 const logPath = resolve(root, 'docs/UPDATES.md');

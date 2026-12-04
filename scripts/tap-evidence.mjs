@@ -58,7 +58,7 @@ const commitSha = (() => {
   const explicit = arg('--commit');
   if (explicit) return explicit.trim();
   try {
-    return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+    return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', timeout: 30_000 }).trim();
   } catch {
     return null;
   }

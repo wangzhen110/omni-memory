@@ -319,7 +319,7 @@ test('malformed and oversized bodies are contained; server stays healthy', async
   assert.equal(bad.status, 400);
   assert.equal((await bad.json()).error?.code, -32700);
 
-  // 超大 body：超过 readBody 的 4MB 上限。现在 REST/MCP 共用 readBodyText：
+  // 超大 body：超过 readJsonBody 的 4MB 上限。现在 REST/MCP 共用 lib/http-body.mjs：
   // 超限返回 413 并 drain，不再直接 destroy 连接。
   const big = await fetch(`${base}/mcp`, {
     method: 'POST',

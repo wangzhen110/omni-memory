@@ -74,8 +74,8 @@ function slug(title) {
 }
 
 process.env.OMNI_HOME = resolveHome();
-// Empty string is falsy, so index.js falls back to ~/.dsh — which is exactly the
-// same default this script would pick. Kept explicit so the intent is visible.
+// resolveHome() already returns an absolute path; keep the explicit assignment
+// so child imports see the same home even when the variable was unset.
 
 const { bootHost } = await import(pathToFileURL(path.join(ROOT, 'hosts', 'shared', 'boot.mjs')).href);
 const booted = await bootHost({ workdir: ROOT });

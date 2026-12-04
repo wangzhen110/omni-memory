@@ -22,7 +22,7 @@ const EXE_PATTERN = /^omni-serve-7788(?:-[0-9a-f]{8})?\.exe$/i;
 
 function run(command, args) {
   try {
-    return { ok: true, stdout: execFileSync(command, args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }).trim() };
+    return { ok: true, stdout: execFileSync(command, args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, timeout: 30_000 }).trim() };
   } catch (error) {
     return { ok: false, stdout: String(error?.stdout ?? '').trim(), stderr: String(error?.stderr ?? error?.message ?? error).trim() };
   }

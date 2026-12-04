@@ -99,7 +99,7 @@ function runGit(repo, args) {
   const candidates = [process.env.GIT_BIN, 'C:\\Program Files\\Git\\cmd\\git.exe', 'git'].filter(Boolean);
   const git = candidates.find(candidate => candidate === 'git' || existsSync(candidate));
   if (!git) throw new Error('git not found; install Git or set GIT_BIN');
-  return execFileSync(git, args, { cwd: repo, encoding: 'utf8', windowsHide: true, maxBuffer: 16 * 1024 * 1024 }).trim();
+  return execFileSync(git, args, { cwd: repo, encoding: 'utf8', windowsHide: true, maxBuffer: 16 * 1024 * 1024, timeout: 30_000 }).trim();
 }
 
 async function verifyOfficialRelease(repo, commit) {

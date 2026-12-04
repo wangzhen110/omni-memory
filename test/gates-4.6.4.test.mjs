@@ -1,6 +1,6 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
@@ -35,6 +35,19 @@ ${Array.from({ length: count }, (_, i) => `ok ${i + 1} - case ${i + 1}`).join('\
 # skipped 0
 # duration_ms 1
 `;
+
+function declaredTestCount() {
+  return readdirSync(path.join(root, 'test'))
+    .filter(name => name.endsWith('.test.mjs'))
+    .reduce((total, name) => total + (readFileSync(path.join(root, 'test', name), 'utf8').match(/^test\(/gm) ?? []).length, 0);
+}
+
+// The static count misses tests declared inside loops; use the published count
+// for this gate, while check-docs keeps the static count as a lower bound.
+function documentedTestCount() {
+  const match = readFileSync(path.join(root, 'README.md'), 'utf8').match(/tests-(\d+)%2F/);
+  return match ? Number(match[1]) : declaredTestCount();
+}
 
 test('check-test-results accepts a complete TAP summary', () => {
   const result = run('check-test-results.mjs', [tapFile(valid())]);
@@ -81,6 +94,12 @@ test('check-docs refuses an explicit --tap path that does not exist', () => {
   const result = run('check-docs.mjs', ['--tap', path.join(dir, 'missing.tap')]);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /TAP file missing:/);
+});
+
+test('check-docs normal mode does not bind a fresh TAP to the archived hash', () => {
+  const result = run('check-docs.mjs', ['--tap', tapFile(valid(documentedTestCount()))]);
+  assert.equal(result.status, 0, result.stderr + result.stdout);
+  assert.doesNotMatch(result.stdout + result.stderr, /archived TAP evidence matches/);
 });
 
 test('DESIGN test hook contract rejects the old wording and accepts the current one', () => {

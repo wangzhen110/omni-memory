@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { boot } from './helpers.mjs';
+import { localDateKey } from '../lib/time-range.mjs';
 
 const call = async (app, name, args) => {
   const envelope = await app.call(name, args);
@@ -65,7 +66,7 @@ test('timeRange implies enumerate; mode=ranked still filters by event time', asy
     });
     assert.equal(ranked.mode, 'ranked');
     assert.deepEqual(ranked.hits.map(hit => hit.id), [note.id]);
-    assert.equal(new Date(ranked.hits[0].at).toISOString().slice(0, 10), '2023-08-14');
+    assert.equal(localDateKey(ranked.hits[0].at), '2023-08-14');
 
     const outside = await call(app, 'memory_search', {
       query: '露营 玉米',
@@ -216,7 +217,7 @@ test('a fact written with eventAt uses it as valid_from and is enumerable', asyn
     const hit = window.groups[0].hits[0];
     assert.equal(hit.kind, 'fact');
     assert.equal(hit.id, fact.id);
-    assert.equal(new Date(hit.at).toISOString().slice(0, 10), '2023-05-08');
+    assert.equal(localDateKey(hit.at), '2023-05-08');
   } finally {
     await app.close?.();
   }

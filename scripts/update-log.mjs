@@ -23,6 +23,7 @@ function run(args) {
     cwd: root,
     encoding: 'utf8',
     maxBuffer: 8 * 1024 * 1024,
+    timeout: 30_000,
   }).trim();
 }
 

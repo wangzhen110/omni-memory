@@ -23,7 +23,7 @@ import { bootHost } from '../shared/boot.mjs';
 import { hostHeaderAllowed, isLoopback, sameOrigin } from '../shared/http-guard.mjs';
 import { createProtocol, RULES_URI } from '../mcp/server.mjs';
 import { RULES_TEXT } from '../shared/rules.mjs';
-import { readBodyText } from '../../lib/http-body.mjs';
+import { readJsonBody } from '../../lib/http-body.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WEB_DIR = path.join(HERE, 'web');
@@ -76,10 +76,6 @@ function mcpMutationAllowed(req) {
   if (String(req.headers?.['x-omni-csrf'] ?? '') === '1') return true;
   const type = String(req.headers?.['content-type'] ?? '').split(';')[0].trim().toLowerCase();
   return type === 'application/json';
-}
-
-function readBody(req, limit = 4 * 1024 * 1024) {
-  return readBodyText(req, limit);
 }
 
 export async function startHttpServer({
@@ -165,13 +161,22 @@ export async function startHttpServer({
 
     let payload;
     try {
-      payload = JSON.parse(await readBody(req));
+      // MCP batches legitimately carry a larger body than REST capture, so the
+      // byte cap stays 4MB here and 64KB on the write routes. The reader and
+      // error contract are the same; only the limit differs.
+      payload = await readJsonBody(req, 4 * 1024 * 1024, { strict: true, allowMissing: false });
     } catch (err) {
       const tooLarge = err?.code === 'body_too_large' || err?.status === 413;
+      const invalidObject = err?.code === 'body_invalid_object';
       sendJson(res, tooLarge ? 413 : 400, {
         jsonrpc: '2.0',
         id: null,
-        error: { code: tooLarge ? -32600 : -32700, message: tooLarge ? 'request body too large' : `invalid JSON: ${err.message}` },
+        error: {
+          code: tooLarge || invalidObject ? -32600 : -32700,
+          message: tooLarge ? 'request body too large'
+            : invalidObject ? 'request body must be a JSON object'
+              : `invalid JSON: ${err?.message ?? 'request body could not be read'}`,
+        },
       });
       return;
     }

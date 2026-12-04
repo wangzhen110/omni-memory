@@ -86,13 +86,14 @@ function parseArgs(argv) {
 }
 
 function git(args, cwd) {
-  return execFileSync(GIT, args, { cwd, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).trim();
+  return execFileSync(GIT, args, { cwd, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, timeout: 30_000 }).trim();
 }
 
 function packageAtCommit(repo, commit) {
   const raw = execFileSync(GIT, ['show', `${commit}:package.json`], {
     cwd: repo,
     maxBuffer: 32 * 1024 * 1024,
+    timeout: 30_000,
   });
   const text = raw.toString('utf8').replace(/^\uFEFF/, '');
   const pkg = JSON.parse(text);
@@ -103,6 +104,7 @@ function fileAtCommit(repo, commit, file) {
   return execFileSync(GIT, ['show', `${commit}:${file}`], {
     cwd: repo,
     maxBuffer: 64 * 1024 * 1024,
+    timeout: 60_000,
   });
 }
 
@@ -115,7 +117,7 @@ function assertPrivateKeyPermissions(keyPath) {
   if (process.platform === 'win32') {
     let acl;
     try {
-      acl = execFileSync('C:\\Windows\\System32\\icacls.exe', [keyPath], { encoding: 'utf8' });
+      acl = execFileSync('C:\\Windows\\System32\\icacls.exe', [keyPath], { encoding: 'utf8', timeout: 30_000 });
     } catch (error) {
       throw new Error(`cannot verify signing key ACL: ${error.message}`);
     }

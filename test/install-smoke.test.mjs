@@ -239,7 +239,7 @@ test('installed package works outside the repository layout', { timeout: 300_000
     try {
       await execFileAsync(
         process.execPath,
-        [npmCli, 'install', tarball, '--no-save', '--omit=dev', '--no-audit', '--no-fund'],
+        [npmCli, 'install', tarball, '--no-save', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund'],
         { cwd: consumerDir, maxBuffer: 16 * 1024 * 1024, timeout: 180_000 },
       );
     } catch (err) {
