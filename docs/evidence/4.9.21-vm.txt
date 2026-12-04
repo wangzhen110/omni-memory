@@ -1,0 +1,7 @@
+HEAD=dff0958faf459d28c8ed65525643e37c3710d07a
+dff0958 docs(4.9.21): archive TAP, pack and completion evidence
+TAP_SHA256=523a4e11f68edd3146948df3b64b25fe5509efc49667f56efa547e6f96355d80
+TAP_BYTES=161927
+TAP_FILE=docs/evidence/4.9.21-vm.tap
+TEST_SUMMARY=tests 707 / pass 702 / fail 0 / cancelled 0 / skipped 5 / duration_ms 110461.372564
+DOCTOR=ok:true status:warn version:4.9.21 node:22.23.4 counts ok=6 warn=2 fail=0
