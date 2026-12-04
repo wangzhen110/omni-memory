@@ -1,0 +1,30 @@
+GET https://api.github.com/repos/wangzhen110/omni-memory/releases/tags/v4.9.21
+release_id=468840186
+tag_name=v4.9.21
+target_commitish=b9a9742b567b234efe4d66a890ced1b4d94bd9ba
+draft=False
+prerelease=False
+url=https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.21
+
+GET https://api.github.com/repos/wangzhen110/omni-memory/releases/468840186/assets
+asset_id=831080754
+name=omni-update-manifest-v2.json
+size=632
+state=uploaded
+digest=sha256:cc11378a2dea94e8bca33697b7e3dd610a7b7a405f52a0662c97b9f70d0c3f2e
+
+$ npm run verify:release -- --tag v4.9.21
+
+
+> @local/omni-memory@4.9.21 verify:release
+> node scripts/verify-release.mjs --tag v4.9.21
+
+Release v4.9.21  https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.21
+  schema       omni-update-manifest-v2
+  version      4.9.21
+  commit       b9a9742b567b234efe4d66a890ced1b4d94bd9ba
+  key          omni-ed25519-2026-01  76:f3:5c:2d:c5:d6:f7:7e:a8:4d:9b:03:26:c0:7f:fc:d5:94:70:50:8c:bf:c4:41:75:a5:59:c1:67:a9:10:f1
+  package.json 2f7974a35db455cec5271dbb1f22c0b27da478adb83860790ced6c209071f111
+  launcher     d7ba3e7696b2113c24c2f22f8f535b27ae38e7dd5e6cf5f7df237d0d4bb6dce4  15360 bytes
+OK: signature, package hash, and launcher hash are consistent
+

@@ -30,11 +30,12 @@ Node 22 / Node 24 全量：
 
 - `707 tests / 707 pass / 0 fail / 0 cancelled / 0 skipped`
 - `# duration_ms 504687.2865`（Node 22）
+- `# duration_ms 571332.4754`（Node 24）
 - `# 10k rows: seed=495ms p95=56.5ms max=57.3ms hitTotal=200 total=1800ms`
 - `# 100k rows: seed=5322ms p95=71.4ms max=73.7ms hitTotal=200 total=6998ms`
 - `# 1000-file cold 211ms · warm 161ms · budget 2000ms`
 
-云主机：完整 TAP 归档为 `docs/evidence/4.9.21-vm.tap`，摘要 `4.9.21-vm.txt`；本机 7788 运行态与 Release 原始输出见 `4.9.21-release-api.txt`。
+云主机：`dff0958` 上 `707 tests / 702 pass / 0 fail / 5 skipped`，完整 TAP 归档为 `docs/evidence/4.9.21-vm.tap`，摘要 `4.9.21-vm.txt`；本机 7788 已重启验证 `version=4.9.21`、30 tools、doctor 8/8 ok。`npm run check:release` exit 0，`npm run verify:release -- --tag v4.9.21` 校验签名、package hash、launcher hash 一致；Release 原始回执见 `4.9.21-release-api.txt`。
 
 ## 主要取舍
 
@@ -47,5 +48,8 @@ Node 22 / Node 24 全量：
 
 - 代码：`b9a9742b567b234efe4d66a890ced1b4d94bd9ba`
 - 证据/报告：本提交（`docs/evidence/4.9.21.json` 与本文同提交）
+- tag：`v4.9.21`（指向 `b9a9742`）
+- Release：id `468840186`，https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.21
+- Release 资产：`omni-update-manifest-v2.json` id `831080754`，632 bytes，sha256 `cc11378a2dea94e8bca33697b7e3dd610a7b7a405f52a0662c97b9f70d0c3f2e`
 - 汇总：`docs/全息记忆-4.9.21-发版汇总-2026-12-04.md`
 - 证据：`docs/evidence/4.9.21.json`、`4.9.21-vm.tap`、`4.9.21-vm.txt`、`4.9.21-pack.json`、`4.9.21-release-api.txt`
