@@ -27,10 +27,11 @@
 ## 验证
 
 - **Node 22.23.2 全量**：700 tests / 700 pass / 0 fail / 0 cancelled / 0 skipped，`# duration_ms 497350.7124`；TAP `tapSha256=7862a3bbcb3c56580e4a94ab07832296aa3bb2305fbc41d2805063932cb3cbc2`，162649 bytes。
-- **Node 24 全量**：PENDING。
+- **Node 24.23.0 全量**：700 tests / 700 pass / 0 fail / 0 cancelled / 0 skipped，`# duration_ms 569651.1771`。
 - **定向**：`http-security` 新增 MCP batch（2 条 reply、空批/嵌套数组拒绝）；`review-4.9.20` 三条（双时区边界、timeline/search 东八区 01:00、release gate 失败不签名）；`daily-sync-cli` 新增隔离锁清扫。
 - **门禁**：`npm run check` 在 `b6ab709` 上 exit 0，`documentation is consistent`；`check-syntax` 97 files；`check-launcher` 输出 `d7ba3e76…`、15360 bytes；`check-retrieval-gate` recall@10 session 0.7424 / turn 0.5218。
-- **代码检索基准**：PENDING。
+- **代码检索基准**：20/20，top1 100.0%、top5 100.0%、MRR 1.000、p95 36ms。
+- **打包**：`npm pack --dry-run` 368 files / 22811409 bytes；`docs/AUDIT-CHECKLIST.md` 在包内，`REVIEW-*` 0 个。
 - **云主机**：PENDING。
 - **发布**：PENDING。
 
