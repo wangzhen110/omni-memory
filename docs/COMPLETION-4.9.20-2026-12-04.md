@@ -32,7 +32,7 @@
 - **定向**：`http-security` 新增 MCP batch（2 条 reply、空批/嵌套数组拒绝）；`review-4.9.20` 三条（双时区边界、timeline/search 东八区 01:00、release gate 失败不签名）；`daily-sync-cli` 新增隔离锁清扫。
 - **门禁**：`npm run check` 在 `b6ab709` 上 exit 0，`documentation is consistent`；`check-syntax` 97 files；`check-launcher` 输出 `d7ba3e76…`、15360 bytes；`check-retrieval-gate` recall@10 session 0.7424 / turn 0.5218。
 - **代码检索基准**：20/20，top1 100.0%、top5 100.0%、MRR 1.000、p95 36ms。
-- **打包**：`npm pack --dry-run` 368 files / 22811409 bytes；`docs/AUDIT-CHECKLIST.md` 在包内，`REVIEW-*` 0 个。
+- **打包**：干净 worktree `b6ab709` 复跑 `npm pack --dry-run --json` 为 408 files / 22900570 bytes，原始输出归档 `docs/evidence/4.9.20-pack.json`；原报的 368 files / 22811409 bytes 无法在干净检出复现，已作废。`docs/AUDIT-CHECKLIST.md` 在包内，`REVIEW-*` 0 个。
 - **云主机**：`/home/user/omni-memory-vm` 已快进到 `3785fb5`；Node 22.23.4；`npm test` 为 **700 tests / 695 pass / 0 fail / 5 skipped**，`duration_ms 112381.894496`；TAP `tapSha256=1d7f67a880354b5e5ef249113b495697b55f652d889e8aaf418e45e738d7188f`、159924 bytes；doctor 6 ok / 2 warn / 0 fail（headless 无 7788 与 Windows 启动器）。
 - **本机 7788**：`OmniMemory7788` 重启后 `/health` 为 `version=4.9.20`、`tools=30`、`project=proj:全息记忆#30534c`；`/omni-memory/status`、`/overview`、`/search` 正常；doctor **8 项全 ok**，DB 50.2 MiB / schema 23 / 2415 notes / 61 facts。
 - **发布**：tag `v4.9.20` → `b6ab709`；Release `468772402`，资产 `omni-update-manifest-v2.json` id `830820073`、632 bytes；`npm run verify:release -- --tag v4.9.20` 输出 `OK: signature, package hash, and launcher hash are consistent`；package hash `1d9b8b02…`、launcher `d7ba3e76…` / 15360 bytes。

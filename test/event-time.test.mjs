@@ -129,6 +129,15 @@ test('invalid dates and inverted windows are rejected instead of stored', async 
       () => app.call('memory_write', { kind: 'note', text: '随便写点有内容的东西', eventAt: '昨天', scope: 'global' }),
       /eventAt/,
     );
+    // Numeric epoch must use the same calendar range as date strings. The old
+    // path only checked the widened millisecond bounds, so the two UTC edge
+    // days (1899-12-31 and 2200-01-01) slipped through.
+    for (const eventAt of [Date.UTC(1899, 11, 31), Date.UTC(2200, 0, 1)]) {
+      await assert.rejects(
+        () => app.call('memory_write', { kind: 'note', text: `边界外的时间戳 ${eventAt}`, eventAt, scope: 'global' }),
+        /eventAt/,
+      );
+    }
     await assert.rejects(
       () => app.call('memory_search', { timeRange: { from: '2024-01-01', to: '2023-01-01' }, scope: 'global' }),
       /timeRange/,

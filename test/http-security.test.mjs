@@ -250,6 +250,25 @@ test('non-loopback POST mutation is refused before any data change', async () =>
   assert.equal((await search(marker)).length, 1, 'note 必须仍可召回，数据未被改动');
 });
 
+test('REST write routes reject a JSON array end-to-end', async () => {
+  const marker = `rest-array-${Date.now()}`;
+  const response = await fetch(`${base}/omni-memory/ingest?text=${encodeURIComponent(marker)}`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-omni-csrf': '1',
+      origin: `http://127.0.0.1:${ctx.port}`,
+    },
+    body: JSON.stringify([{ text: marker }]),
+    signal: timed(),
+  });
+  assert.equal(response.status, 400, 'a JSON array must be rejected by the REST strict reader');
+  const body = await response.json();
+  assert.equal(body.ok, false);
+  assert.match(body.error, /request body must be a JSON object$/);
+  assert.equal((await search(marker)).length, 0, 'a rejected array must not ingest anything');
+});
+
 test('CSRF/Origin variants: only same-origin plus x-omni-csrf mutates', async () => {
   const marker = `csrf-${Date.now()}`;
   const id = await writeNote(marker);

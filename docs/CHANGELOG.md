@@ -2,6 +2,25 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.21] — 2026-12-04
+
+### 修复
+- **E2-a/P2 发布入口旁路**：`publish-release` 改为可导入的 `publishRelease()`，闸门固定为 `check-docs --release`；`--commit` 必须等于 `docs/evidence/<version>.json` 的 `commitSha`，且该提交到 HEAD 之间源码不得变化；`UPDATE-SIGNING.md` 只保留 `release:publish` 入口，不再教手工签名/上传。
+- **E2-b/P2 发布与资产竞态**：Release 先以 draft 创建，签名清单上传成功后才 PATCH 为 published；`release-verify.yml` 注入 `GITHUB_TOKEN`、等待资产出现后再验签。
+- **E2-c/P2 tag 传播与 tag 指向**：创建 Release 带 `target_commitish`，404/422 做短重试并转 GET/PATCH；`verify-release` 新增 tag ref 解析（含 annotated tag），要求 tag 指向的提交等于清单 `commit`。
+- **E2-d/P2 检查对象与签名对象分离**：发布脚本把 evidence `commitSha`、`--commit` 与当前 HEAD 绑定，`check:release` 同时拒绝 evidence 提交后的源码变化；`check-docs` 的 git 调用统一走 `lib/git-bin.mjs`。
+- **QA-04/P2 门禁失败零上传回归**：新增非 `--skip-upload` 单元测试，gate 失败时 fetch 调用数为 0、无 manifest；另覆盖 draft→upload→publish 顺序、404 重试与旧资产保留。
+- **C-01/P2 数字 epoch 边界**：`parseEventAt` 对数字与纯数字字符串增加 UTC 年份检查，`1899-12-31`、`2200-01-01` 的 epoch 均拒绝，字符串路径行为不变。
+- **C-02/P2 fetch 超时**：`publish-release` 的 GitHub API 与资产上传全部使用 `AbortSignal.timeout`，超时错误明确报出。
+- **QA-01/QA-02/P2 证据**：4.9.19 evidence 补 `tapArchived:false`/`verification` 并写入 README 例外段；归档云主机完整 TAP `docs/evidence/4.9.20-vm.tap`（159924B，`1d7f67a8…`）。
+- **QA-03/P2 pack 数字**：在 `b6ab709` 干净 worktree 复跑 `npm pack --dry-run --json`，归档 `docs/evidence/4.9.20-pack.json`；实测 408 files / 22900570 bytes，旧汇总的 368/22811409 与脏工作树 413/22913052 均不再引用。
+- **P-04/P2 evidence 不可变**：`check:release` 要求 evidence 文件恰好只有一条提交历史，阻止后续 docs 提交改写信任锚。
+- **P-05/P2 models 链接盲区**：链接扫描纳入 `models/`，修复 `models/bge-small-zh-v1.5/MODEL-CARD.md` 的 3 处本地断链。
+- **P3 C-03/C-04/QA-05/QA-06**：资产替换先上传临时名、成功后再删旧名并改名；`qa`/`build-launcher` 保留 `result.error.message`；新增 REST 写路由拒绝 JSON 数组的端到端回归；`check-docs` 注释与 696/700 口径同步为 703 声明/707 TAP。
+
+### 验证
+- 双 Node 全量与发布结果见 `docs/COMPLETION-4.9.21-2026-12-04.md`。
+
 ## [4.9.20] — 2026-12-04
 
 ### 修复

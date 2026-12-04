@@ -51,24 +51,23 @@ v1 字段与 v2 相同，但没有 `launcherPath` / `launcherSha256`，`schema` 
 
 ## 发布流程
 
+唯一入口是 `npm run release:publish`。它把闸门、签名、上传和发布串成一个事务，不再提供手工签名或手工上传的步骤。
+
 1. 确认 `package.json` 版本、`package.json.omni.launcher.sha256`、测试数、CHANGELOG 当前版本一致，`npm test` 与 `npm run check` 通过。
-2. 提交并推送 `main`，记录最终提交 SHA。启动器二进制必须已在该提交里。
-3. 生成 v2 清单：
+2. 提交并推送 `main`，把该提交写进 `docs/evidence/<version>.json` 的 `commitSha`；启动器二进制必须已在该提交里。证据提交本身不能再改源码，`check:release` 会检查 `commitSha..HEAD` 之间没有源码变化。
+3. 推送证据提交后，在发布机上执行：
 
-   ```bash
-   node scripts/sign-release.mjs --version 3.11.8 --commit <sha> --tag v3.11.8
+   ```powershell
+   $env:GITHUB_TOKEN = "<token>"
+   npm run release:publish -- --version 4.9.21 --commit <sha> --notes-file docs/RELEASE-NOTES-4.9.21.md
    ```
 
-   默认读取 `~/.dsh/omni-update-signing-key.pem`，输出 `omni-update-manifest-v2.json`。启动器哈希从 `<sha>:scripts/launchers/omni-serve-7788.exe` 读取，不信任工作树。
-4. 可选生成 v1 兼容清单：
+   脚本依次执行 `check-docs --release`、`sign-release`、创建 **draft** Release、上传签名清单、PATCH 为 published。`--commit` 必须等于证据里的 `commitSha`；闸门失败时不会签名，也不会发出任何 GitHub 请求。
+4. 预检可用 `--skip-upload`：仍跑闸门和签名，但不创建 Release；它不能替代正式发布。
+5. 发布后跑 `npm run verify:release -- --tag v4.9.21`，确认清单签名、tag 指向的提交、`package.json` 哈希与启动器哈希一致；再对下载的 exe 跑 `--launcher <path>`。它只读，不移动 HEAD、不安装、不重启。
+6. 在旧版本 checkout 上先跑 `node scripts/daily-sync.mjs --check`，确认返回 `update-available`；再跑 `--apply` 验证真实更新。`--check` 只比较版本，不读取也不验证签名；签名校验只在 `--apply` 发生。成功后才考虑 `--restart`。
 
-   ```bash
-   node scripts/sign-release.mjs --version 3.11.8 --commit <sha> --tag v3.11.8 --schema v1 --out omni-update-manifest.json
-   ```
-
-5. 创建 `v3.11.8` tag 和 GitHub Release，把 v2 清单作为主资产上传；需要兼容旧客户端时同时上传 v1 清单。建议同时上传 `omni-serve-7788.exe` 资产，方便用户用 `--launcher` 本地比对。清单不放进 git 仓库：它包含 commit，如果又提交进仓库，会形成“清单包含 commit、commit 又包含清单”的循环哈希。
-6. 发布后先跑 `npm run verify:release -- --tag v3.11.8`，确认清单签名、`package.json` 哈希与启动器哈希一致；再对下载的 exe 跑 `--launcher <path>`。它只读，不移动 HEAD、不安装、不重启。
-7. 在旧版本 checkout 上先跑 `node scripts/daily-sync.mjs --check`，确认返回 `update-available`；再跑 `--apply` 验证真实更新。`--check` 只比较版本，不读取也不验证签名；签名校验只在 `--apply` 发生。成功后才考虑 `--restart`。
+Release 先以 draft 创建，签名清单上传成功后才发布，因此 `release: published` workflow 不会在资产缺失时启动；workflow 另有资产等待循环和 `GITHUB_TOKEN`，用于容忍 GitHub 的短暂传播延迟。
 
 ## `--apply` 的拒绝条件
 

@@ -3,6 +3,8 @@
   "tap": ".test-results.tap",
   "tapSha256": "9037eb8ef1f89dabb9d8f71e6dddf890dc3ca1342bc653b2559a59c14bef39a0",
   "tapBytes": 161165,
+  "tapArchived": false,
+  "verification": "self-reported from the retained .test-results.tap at capture time; the TAP bytes were overwritten before an archived copy was committed and cannot be independently re-hashed",
   "commitSha": "27f6970",
   "commitShaSource": "Node 22 full-suite run on committed code 27f6970, archived before the docs commit",
   "capturedAt": "2026-12-04T00:45:02.124Z",

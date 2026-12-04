@@ -20,5 +20,20 @@ jobs:
           cache: npm
       - name: install dependencies
         run: npm ci --ignore-scripts
+      - name: wait for the signed manifest asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 30); do
+            if gh api "repos/${{ github.repository }}/releases/tags/${{ github.event.release.tag_name }}" \
+              --jq '.assets[].name' | grep -qx 'omni-update-manifest-v2.json'; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "signed manifest asset did not appear within 5 minutes" >&2
+          exit 1
       - name: verify the published manifest against main
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: npm run verify:release -- --tag "${{ github.event.release.tag_name }}"

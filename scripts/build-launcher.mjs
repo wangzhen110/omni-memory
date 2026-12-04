@@ -104,7 +104,8 @@ function compileOnce(label) {
       SOURCE,
     ], { encoding: 'utf8', windowsHide: true, timeout: 120_000 });
     if (result.status !== 0) {
-      throw new Error(`csc failed with ${result.status}: ${String(result.stderr || result.stdout).trim()}`);
+      const detail = result.error?.message || String(result.stderr || result.stdout).trim() || 'no output';
+      throw new Error(`csc failed with ${result.status}: ${detail}`);
     }
     const bytes = readFileSync(output);
     return normalizePe(bytes);

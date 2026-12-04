@@ -19,14 +19,12 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolveHome } from '../lib/home.mjs';
+import { GIT } from '../lib/git-bin.mjs';
 import { parseVersion } from '../lib/daily-sync.mjs';
 import { signUpdateManifest, UPDATE_KEY_ID, UPDATE_LAUNCHER_PATH, UPDATE_MANIFEST_SCHEMA, UPDATE_MANIFEST_SCHEMA_V1, UPDATE_PACKAGE_NAME } from '../lib/update-signature.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_REPO = path.resolve(SCRIPT_DIR, '..');
-const GIT = [process.env.GIT_BIN, 'C:\\Program Files\\Git\\cmd\\git.exe', 'git']
-  .filter(Boolean)
-  .find(candidate => candidate === 'git' || existsSync(candidate)) || 'git';
 
 function argValue(argv, index, name) {
   const value = argv[index + 1];
@@ -219,6 +217,8 @@ function main() {
 try {
   main();
 } catch (error) {
-  console.log(JSON.stringify({ ok: false, error: String(error?.message ?? error) }));
+  const message = String(error?.message ?? error);
+  console.error(`::error::sign-release: ${message}`);
+  console.log(JSON.stringify({ ok: false, error: message }));
   process.exitCode = 2;
 }

@@ -176,6 +176,22 @@ export async function verifyRelease(options = {}) {
     throw new Error(`manifest schema is ${signed.schema}`);
   }
 
+  // A release's tag_name alone does not prove the tag points at the signed
+  // commit: a lightweight tag can be moved after signing. Resolve the ref to a
+  // commit (dereferencing an annotated tag) and bind it to the manifest.
+  const tagRef = await request(`${API_ROOT}/git/ref/tags/${encodeURIComponent(tag)}`, { fetchImpl, token });
+  let tagObject = tagRef?.object;
+  if (tagObject?.type === 'tag' && tagObject.url) {
+    const annotated = await request(tagObject.url, { fetchImpl, token });
+    tagObject = annotated?.object;
+  }
+  if (tagObject?.type !== 'commit' || !/^[0-9a-f]{40}$/i.test(text(tagObject.sha))) {
+    throw new Error(`tag ${tag} does not resolve to a commit`);
+  }
+  if (text(tagObject.sha).toLowerCase() !== signed.commit.toLowerCase()) {
+    throw new Error(`tag ${tag} points at ${tagObject.sha}, but the signed commit is ${signed.commit}`);
+  }
+
   const packageBytes = await fileAtCommit('package.json', signed.commit, { fetchImpl, token });
   const packageHash = sha256(packageBytes);
   if (packageHash !== signed.packageJsonSha256) {
@@ -223,6 +239,7 @@ export async function verifyRelease(options = {}) {
     schema: signed.schema,
     version: signed.version,
     commit: signed.commit,
+    tagCommit: tagObject.sha.toLowerCase(),
     keyId: verdict.keyId,
     keyFingerprint: verdict.keyFingerprint,
     packageJsonSha256: signed.packageJsonSha256,

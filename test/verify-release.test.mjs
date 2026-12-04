@@ -58,7 +58,7 @@ function contentResponse(bytes) {
   return jsonResponse({ encoding: 'base64', content: bytes.toString('base64') });
 }
 
-function mockFetch({ manifest: signed, packageBytes = PACKAGE_BYTES, launcherBytes = LAUNCHER_BYTES } = {}) {
+function mockFetch({ manifest: signed, packageBytes = PACKAGE_BYTES, launcherBytes = LAUNCHER_BYTES, tagCommit = COMMIT, annotated = false } = {}) {
   return async url => {
     if (url.includes('/releases/tags/')) {
       return jsonResponse({
@@ -66,6 +66,16 @@ function mockFetch({ manifest: signed, packageBytes = PACKAGE_BYTES, launcherByt
         html_url: `https://github.com/wangzhen110/omni-memory/releases/tag/${TAG}`,
         assets: [{ name: 'omni-update-manifest-v2.json', url: MANIFEST_URL }],
       });
+    }
+    if (url.includes('/git/ref/tags/')) {
+      if (!annotated) return jsonResponse({ ref: `refs/tags/${TAG}`, object: { type: 'commit', sha: tagCommit } });
+      return jsonResponse({
+        ref: `refs/tags/${TAG}`,
+        object: { type: 'tag', sha: 'c'.repeat(40), url: 'https://api.github.com/repos/wangzhen110/omni-memory/git/tags/1' },
+      });
+    }
+    if (annotated && url.endsWith('/git/tags/1')) {
+      return jsonResponse({ object: { type: 'commit', sha: tagCommit } });
     }
     if (url === MANIFEST_URL) return jsonResponse(signed);
     if (url.includes('/contents/package.json?')) return contentResponse(packageBytes);
@@ -88,6 +98,29 @@ test('verify-release accepts a signed release and checks the bound package/launc
   assert.equal(result.packageJsonSha256, hash(PACKAGE_BYTES));
   assert.equal(result.launcherSha256, hash(LAUNCHER_BYTES));
   assert.equal(result.launcher.bytes, LAUNCHER_BYTES.length);
+});
+
+test('verify-release rejects a tag that points at a different commit', async () => {
+  await assert.rejects(
+    verifyRelease({
+      tag: TAG,
+      fetchImpl: mockFetch({ manifest: signedManifest(), tagCommit: 'b'.repeat(40) }),
+      publicKeyPem,
+      keyId: KEY_ID,
+    }),
+    /tag v3\.12\.3 points at b{40}, but the signed commit is a{40}/,
+  );
+});
+
+test('verify-release dereferences an annotated tag before comparing commits', async () => {
+  const result = await verifyRelease({
+    tag: TAG,
+    fetchImpl: mockFetch({ manifest: signedManifest(), annotated: true }),
+    publicKeyPem,
+    keyId: KEY_ID,
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.tagCommit, COMMIT);
 });
 
 test('verify-release rejects a tampered manifest even when the release endpoint is healthy', async () => {

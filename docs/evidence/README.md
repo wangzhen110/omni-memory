@@ -10,13 +10,15 @@ also checks the TAP hash when `--release` is used. Normal CI intentionally does
 not compare the hash: `npm test` regenerates `.test-results.tap`, so its bytes
 change on every run.
 
-## 4.9.17 / 4.9.18 exceptions
+## 4.9.17 / 4.9.18 / 4.9.19 exceptions
 
-The 4.9.17 and 4.9.18 archives are marked `"tapArchived": false`. Their TAP
-bytes were overwritten by the next full-suite run before the evidence file was
-added, and `git log --all -- '*4.9.17*.tap'` / `'*4.9.18*.tap'` find no archived
-copy. The values in both JSON files are self-reported from the retained file at
-capture time; they cannot be re-hashed or independently replayed.
+The 4.9.17, 4.9.18 and 4.9.19 archives are marked `"tapArchived": false`. Their
+TAP bytes were overwritten by the next full-suite run before the evidence file
+was added, and `git log --all -- '*4.9.17*.tap'` / `'*4.9.18*.tap'` /
+`'*4.9.19*.tap'` find no archived copy. The values in those JSON files are
+self-reported from the retained file at capture time; they cannot be re-hashed
+or independently replayed. 4.9.19 also carries an explicit `verification`
+sentence naming that limitation.
 
 The current release's evidence can be checked against `.test-results.tap` only
 on the release workstation: `check:release` compares the hash before the next

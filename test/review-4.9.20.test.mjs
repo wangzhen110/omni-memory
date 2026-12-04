@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -86,18 +86,194 @@ test('memory_timeline and memory_search render and filter a local 01:00 note', (
   assert.match(String(result.firstLabel ?? ''), /2026-01-01/, 'the enumerate group must use the local day');
 });
 
-test('the release wrapper refuses to sign when the release gate fails', () => {
+test('publish-release gate failure never creates a manifest or calls GitHub, even without --skip-upload', async () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'omni-release-gate-'));
+  const evidence = path.join(dir, 'docs', 'evidence');
+  mkdirSync(evidence, { recursive: true });
+  writeFileSync(path.join(evidence, '9.9.9.json'), JSON.stringify({ commitSha: 'a'.repeat(40) }));
+  let fetches = 0;
   try {
-    const result = spawnSync(process.execPath, [
-      path.join(ROOT, 'scripts', 'publish-release.mjs'),
-      '--dir', dir, '--version', '9.9.9', '--skip-upload',
-    ], { cwd: ROOT, encoding: 'utf8', timeout: 120_000, windowsHide: true });
-    assert.equal(result.status, 1);
-    assert.match(`${result.stdout}${result.stderr}`, /\[publish\] release gate/);
+    const { publishRelease } = await import('../scripts/publish-release.mjs');
+    await assert.rejects(
+      publishRelease({
+        workdir: dir,
+        version: '9.9.9',
+        commit: 'a'.repeat(40),
+        repo: 'owner/repo',
+        token: 'test-token',
+      }, {
+        verifyCommit: () => {},
+        runGate: () => { throw new Error('gate failed'); },
+        signRelease: () => { throw new Error('sign must not run after a failed gate'); },
+        fetchImpl: async () => { fetches += 1; throw new Error('network must not be touched'); },
+        sleep: async () => {},
+      }),
+      /gate failed/,
+    );
+    assert.equal(fetches, 0, 'a failed gate must not reach any GitHub call');
     assert.equal(existsSync(path.join(dir, 'omni-update-manifest-v2.json')), false,
       'a failed gate must not produce a signed manifest');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('publish-release drafts first, uploads the asset, then publishes', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'omni-release-order-'));
+  const evidence = path.join(dir, 'docs', 'evidence');
+  mkdirSync(evidence, { recursive: true });
+  writeFileSync(path.join(evidence, '9.9.9.json'), JSON.stringify({ commitSha: 'a'.repeat(40) }));
+  const manifest = path.join(dir, 'omni-update-manifest-v2.json');
+  writeFileSync(manifest, '{}');
+  const calls = [];
+  try {
+    const { publishRelease } = await import('../scripts/publish-release.mjs');
+    const result = await publishRelease({
+      workdir: dir,
+      version: '9.9.9',
+      commit: 'a'.repeat(40),
+      repo: 'owner/repo',
+      token: 'test-token',
+    }, {
+      verifyCommit: () => {},
+      runGate: () => {},
+      signRelease: () => ({ ok: true, manifest }),
+      fetchImpl: async (url, init = {}) => {
+        calls.push({ url, method: init.method, body: init.body ? JSON.parse(init.body) : null });
+        if (url.endsWith('/releases/tags/v9.9.9')) return jsonResponse({ message: 'Not Found' }, 404);
+        if (url.endsWith('/releases') && init.method === 'POST') {
+          return jsonResponse({ id: 7, tag_name: 'v9.9.9', draft: true, html_url: 'https://example.test/r/7' });
+        }
+        if (url.includes('/releases/7/assets?per_page=')) return jsonResponse([]);
+        if (url.includes('/releases/7/assets?name=')) {
+          return jsonResponse({ id: 8, name: 'omni-update-manifest-v2.json', size: 2 });
+        }
+        if (url.endsWith('/releases/7') && init.method === 'PATCH') {
+          return jsonResponse({ id: 7, tag_name: 'v9.9.9', draft: false, html_url: 'https://example.test/r/7' });
+        }
+        return jsonResponse({ message: `unexpected ${init.method} ${url}` }, 500);
+      },
+      sleep: async () => {},
+    });
+    assert.equal(result.ok, true);
+    assert.equal(result.uploaded.id, 8);
+    const create = calls.find(call => call.method === 'POST' && call.url.endsWith('/releases'));
+    assert.equal(create.body.draft, true, 'the release must start as a draft');
+    assert.equal(create.body.target_commitish, 'a'.repeat(40));
+    const upload = calls.findIndex(call => call.url.includes('uploads.github.com'));
+    const publish = calls.findIndex(call => call.method === 'PATCH' && call.url.endsWith('/releases/7'));
+    assert.ok(upload > 0, 'the manifest must be uploaded');
+    assert.ok(publish > upload, 'the release must be published only after the asset upload');
+    assert.deepEqual(calls[publish].body, { draft: false });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('publish-release refuses a commit that differs from the evidence commit', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'omni-release-commit-'));
+  const evidence = path.join(dir, 'docs', 'evidence');
+  mkdirSync(evidence, { recursive: true });
+  writeFileSync(path.join(evidence, '9.9.9.json'), JSON.stringify({ commitSha: 'a'.repeat(40) }));
+  try {
+    const { publishRelease } = await import('../scripts/publish-release.mjs');
+    await assert.rejects(
+      publishRelease({ workdir: dir, version: '9.9.9', commit: 'b'.repeat(40) }, {
+        runGate: () => { throw new Error('gate must not run'); },
+      }),
+      /does not match evidence/,
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('publish-release retries a 404 release create and pins target_commitish', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'omni-release-404-'));
+  const evidence = path.join(dir, 'docs', 'evidence');
+  mkdirSync(evidence, { recursive: true });
+  writeFileSync(path.join(evidence, '9.9.9.json'), JSON.stringify({ commitSha: 'a'.repeat(40) }));
+  const manifest = path.join(dir, 'omni-update-manifest-v2.json');
+  writeFileSync(manifest, '{}');
+  let creates = 0;
+  try {
+    const { publishRelease } = await import('../scripts/publish-release.mjs');
+    const result = await publishRelease({
+      workdir: dir, version: '9.9.9', commit: 'a'.repeat(40), repo: 'owner/repo', token: 't',
+    }, {
+      verifyCommit: () => {},
+      runGate: () => {},
+      signRelease: () => ({ ok: true, manifest }),
+      sleep: async () => {},
+      fetchImpl: async (url, init = {}) => {
+        if (url.endsWith('/releases/tags/v9.9.9')) return jsonResponse({ message: 'Not Found' }, 404);
+        if (url.endsWith('/releases') && init.method === 'POST') {
+          creates += 1;
+          if (creates === 1) return jsonResponse({ message: 'Not Found' }, 404);
+          const body = JSON.parse(init.body);
+          assert.equal(body.target_commitish, 'a'.repeat(40));
+          return jsonResponse({ id: 7, tag_name: 'v9.9.9', draft: true, html_url: 'https://example.test/r/7' });
+        }
+        if (url.includes('/releases/7/assets?per_page=')) return jsonResponse([]);
+        if (url.includes('/releases/7/assets?name=')) return jsonResponse({ id: 8, name: 'omni-update-manifest-v2.json', size: 2 });
+        if (url.endsWith('/releases/7') && init.method === 'PATCH') {
+          return jsonResponse({ id: 7, tag_name: 'v9.9.9', draft: false, html_url: 'https://example.test/r/7' });
+        }
+        return jsonResponse({ message: `unexpected ${init.method} ${url}` }, 500);
+      },
+    });
+    assert.equal(result.ok, true);
+    assert.equal(creates, 2, 'a 404 during tag propagation must be retried once');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a failed asset upload never deletes the previous signed manifest', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'omni-release-asset-'));
+  const evidence = path.join(dir, 'docs', 'evidence');
+  mkdirSync(evidence, { recursive: true });
+  writeFileSync(path.join(evidence, '9.9.9.json'), JSON.stringify({ commitSha: 'a'.repeat(40) }));
+  const manifest = path.join(dir, 'omni-update-manifest-v2.json');
+  writeFileSync(manifest, '{}');
+  let deletes = 0;
+  try {
+    const { publishRelease } = await import('../scripts/publish-release.mjs');
+    await assert.rejects(
+      publishRelease({
+        workdir: dir, version: '9.9.9', commit: 'a'.repeat(40), repo: 'owner/repo', token: 't',
+      }, {
+        verifyCommit: () => {},
+        runGate: () => {},
+        signRelease: () => ({ ok: true, manifest }),
+        fetchImpl: async (url, init = {}) => {
+          if (url.endsWith('/releases/tags/v9.9.9')) {
+            return jsonResponse({ id: 7, tag_name: 'v9.9.9', draft: true, html_url: 'https://example.test/r/7' });
+          }
+          if (url.includes('/releases/7/assets?per_page=')) {
+            return jsonResponse([{ id: 9, name: 'omni-update-manifest-v2.json' }]);
+          }
+          if (url.includes('uploads.github.com') && init.method === 'POST') {
+            return jsonResponse({ message: 'upload failed' }, 500);
+          }
+          if (url.includes('/releases/7/assets/') && init.method === 'DELETE') {
+            deletes += 1;
+            return new Response(null, { status: 204 });
+          }
+          return jsonResponse({ message: `unexpected ${init.method} ${url}` }, 500);
+        },
+      }),
+      /asset upload failed/,
+    );
+    assert.equal(deletes, 0, 'the old asset must survive a failed replacement upload');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'content-type': 'application/json' },
+  });
+}

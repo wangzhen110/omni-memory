@@ -37,6 +37,7 @@ function run(name, args) {
       ok: false,
       elapsedMs,
       status: result.status,
+      error: result.error?.message ?? '',
       stdout: result.stdout ? result.stdout.slice(-4000) : '',
       stderr: result.stderr ? result.stderr.slice(-4000) : '',
     };
@@ -57,7 +58,7 @@ if (json) {
 } else {
   console.log('QA FAIL');
   for (const check of checks) {
-    console.log(`  ${check.name}: ${check.ok ? 'ok' : `exit ${check.status}`}`);
+    console.log(`  ${check.name}: ${check.ok ? 'ok' : `exit ${check.status}${check.error ? ` (${check.error})` : ''}`}`);
     if (check.stderr) console.log(check.stderr);
   }
 }

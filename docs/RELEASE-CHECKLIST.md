@@ -41,9 +41,9 @@
 npm test                       # 全量；TAP 落到 .test-results.tap
 node scripts/tap-evidence.mjs  # 前置脚本，写 docs/evidence/<版本>.json（含 commitSha / tapSha256）
 npm run check                  # 必须在最终 HEAD exit 0
-git push origin main && git push origin v<版本>
-npm run release:publish -- --version <版本> --commit <sha> --tag v<版本> --notes-file <说明>
-                               # 内部先跑 check:release，失败即不签名、不上传
+git push origin main
+npm run release:publish -- --version <版本> --commit <sha> --notes-file <说明>
+                               # 内部先跑 check:release，失败即不签名、不上传；tag 由 Release 创建/绑定
 npm run verify:release -- --tag v<版本>
 npm run setup
 ```

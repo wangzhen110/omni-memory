@@ -11,6 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { designTestHookMatches } from '../lib/design-contract.mjs';
+import { GIT } from '../lib/git-bin.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const releaseGate = process.argv.includes('--release') || process.env.OMNI_RELEASE_GATE === '1';
@@ -105,8 +106,8 @@ const documentedTests = (() => {
   return match ? Number(match[1]) : null;
 })();
 const tap = readTapSummary();
-// A clean checkout without a TAP has only 691 top-level declarations while the
-// README reports 695 (four subtests). Treating 691 as the count made a plain
+// A clean checkout without a TAP has only 703 top-level declarations while the
+// README reports 707 (four subtests). Treating 703 as the count made a plain
 // `npm run check` fail before any test ran. Without TAP, use the documented
 // count and say it is unverified; the declaration count stays a lower bound
 // only when TAP is present.
@@ -235,7 +236,7 @@ function shippedMarkdownFiles() {
   for (const file of ['README.md', 'AGENTS.md', 'LICENSING.md', 'CONTRIBUTING.md', 'SECURITY.md', 'CODE_OF_CONDUCT.md', 'GOVERNANCE.md', 'ATTRIBUTION.md']) {
     if (existsSync(path.join(root, file))) files.add(file);
   }
-  for (const directory of ['docs', 'hosts', 'lib', 'scripts']) {
+  for (const directory of ['docs', 'hosts', 'lib', 'scripts', 'models']) {
     const absolute = path.join(root, directory);
     if (existsSync(absolute)) visit(absolute, directory);
   }
@@ -286,21 +287,32 @@ if (!existsSync(path.join(root, evidenceFile))) {
     let tracked = true;
     let dirty = '';
     try {
-      execFileSync('git', ['ls-files', '--error-unmatch', evidenceFile], {
+      execFileSync(GIT, ['ls-files', '--error-unmatch', evidenceFile], {
         cwd: root, stdio: 'ignore', timeout: 30_000,
       });
     } catch { tracked = false; }
     try {
-      dirty = execFileSync('git', ['diff', '--name-only', 'HEAD', '--', evidenceFile], {
+      dirty = execFileSync(GIT, ['diff', '--name-only', 'HEAD', '--', evidenceFile], {
         cwd: root, encoding: 'utf8', timeout: 30_000,
       }).trim();
     } catch { dirty = 'git diff failed'; }
     check('TAP evidence file is committed and unchanged', tracked && dirty === '',
       `${evidenceFile} must be committed and byte-identical to HEAD${dirty ? ` (dirty: ${dirty})` : ''}`);
+    // A committed evidence file can still be rewritten by a later docs commit
+    // and the gate above would stay green. Bind the trust anchor to the one
+    // commit that created it: evidence is written once, then read-only.
+    let evidenceHistory = [];
+    try {
+      evidenceHistory = execFileSync(GIT, ['log', '--format=%H', '--', evidenceFile], {
+        cwd: root, encoding: 'utf8', timeout: 30_000,
+      }).trim().split('\n').filter(Boolean);
+    } catch { evidenceHistory = []; }
+    check('TAP evidence file was created once and never rewritten', evidenceHistory.length === 1,
+      `${evidenceFile} must have exactly one commit in its history, found ${evidenceHistory.length}`);
   }
   let head = null;
   try {
-    head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', timeout: 30_000 }).trim();
+    head = execFileSync(GIT, ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', timeout: 30_000 }).trim();
   } catch { /* handled below in release mode */ }
   if (releaseGate && !head) {
     check('release gate has git metadata', false,
@@ -311,7 +323,7 @@ if (!existsSync(path.join(root, evidenceFile))) {
     if (evidence.commitSha) {
       let ancestor = false;
       try {
-        execFileSync('git', ['merge-base', '--is-ancestor', evidence.commitSha, head], {
+        execFileSync(GIT, ['merge-base', '--is-ancestor', evidence.commitSha, head], {
           cwd: root, stdio: 'ignore', timeout: 30_000,
         });
         ancestor = true;
@@ -325,14 +337,14 @@ if (!existsSync(path.join(root, evidenceFile))) {
         ];
         let changed = '';
         try {
-          changed = execFileSync('git', ['diff', '--name-only', `${evidence.commitSha}..${head}`, '--', ...sourcePaths], {
+          changed = execFileSync(GIT, ['diff', '--name-only', `${evidence.commitSha}..${head}`, '--', ...sourcePaths], {
             cwd: root, encoding: 'utf8', timeout: 30_000,
           }).trim();
         } catch { changed = 'git diff failed'; }
         check('no source changed after the TAP evidence commit', changed === '', `source changed after evidence: ${changed.split('\n').slice(0, 8).join(', ')}`);
         let worktree = '';
         try {
-          worktree = execFileSync('git', ['status', '--porcelain', '--', ...sourcePaths], {
+          worktree = execFileSync(GIT, ['status', '--porcelain', '--', ...sourcePaths], {
             cwd: root, encoding: 'utf8', timeout: 30_000,
           }).trim();
         } catch { worktree = 'git status failed'; }
