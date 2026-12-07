@@ -2,8 +2,8 @@
 
 | 项 | 值 |
 |---|---|
-| 文档版本 | 4.9.26 |
-| 插件版本 | 4.9.26 |
+| 文档版本 | 4.9.27 |
+| 插件版本 | 4.9.27 |
 | 状态 | 已评审（本文为开发与验收的**唯一依据**） |
 | 目标平台 | DSH 0.2.2-rc.3 原生插件（Desktop，Windows 11，Node 22.23.2，`engines >=22.13`）；MCP / HTTP / OpenAPI / CLI 宿主通用 |
 | 最后更新 | 2026-12-07 |
@@ -745,6 +745,15 @@ score = 0.6 × 文本分 + 0.2 × 权重分 + 0.2 × 时效分 + 经验状态分
 - **门禁文案与接受集一致**：`assertStableNodePath()` 仍拒绝 `%LOCALAPPDATA%` 下除 `Programs\nodejs` 外的 Node；错误提示改为明确接受 `%LOCALAPPDATA%\Programs\nodejs` 或 `%LOCALAPPDATA%` 之外目录，不再承诺未实现的“版本管理器”路径。
 - **审查文档归属**：`docs/REVIEW-4.9.14…4.9.20.md` 纳入版本控制；`package.json` 的 `files` 已用 `!docs/REVIEW-*.md` 排除，发布包不增大。
 - **仍缓做**：`#7` 移除 `ffmpeg-static` / `playwright-core`（用户本地 `宣传视频/` 工具链仍用，`.npmrc ignore-scripts=true` 已阻断安装下载）；`#8` 拆 `lib/store.mjs`（3,900+ 行、200+ 导出，需独立多版本重构）；`#13` docs 体量压缩（196 个 md、CHANGELOG 240 KB，需单独治理）；`#15` / `#16` / `#18` 维持报告认可的理由。
+
+### 6.35 4.9.26 复核 M4 收口（4.9.27）
+
+4.9.26 复核报告第一次用真机执行测试，发现 `hardenBackupDirectory()` 直接读取 `USERNAME` / `USERDOMAIN`；服务、计划任务或 `CreateProcess` 子进程缺少这些变量时，Windows 导出记忆会在写文件前整体失败。4.9.27 只修这条 P2 及其测试环境依赖：
+
+- **principal 解析顺序**：`resolveBackupPrincipal(options)` 先看调用方显式传入的 `options.principal`，再回退 `os.userInfo().username`，最后才用 `USERDOMAIN\USERNAME`；三者都取不到才抛错。`hardenBackupDirectory(dir, options)` 接受同一参数，`exportBackup()` 把 `options.principal` 透传下去。
+- **icacls 路径**：服务/沙箱进程的 `PATH` 可能不含 `System32`；优先执行 `%SystemRoot%\System32\icacls.exe`，不存在时才退回 PATH 查找，避免“身份解析成功但系统工具找不到”。
+- **测试不再依赖环境**：`test/review-4.9.23.test.mjs` 在 Windows 用例中删除 `USERNAME` / `USERDOMAIN`，断言 `os.userInfo()` 能给出回退值，再用该 principal 执行 ACL 加固；显式 `principal` 注入也做断言。定向 6 pass / 0 fail。
+- **仍缓做**：#7、#8、#13、#15、#16、#18 的裁决不变；M4 关闭后，4.9.26 复核账的未关闭项只剩这 6 条（2 条部分修 + 4 条开放），均为结构性/清洁度项。
 
 ## 7. 运行时可观测性
 

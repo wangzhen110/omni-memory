@@ -9,7 +9,7 @@ import path from 'node:path';
 import { createProjectIndexSchema } from '../lib/project-schema.mjs';
 import { ctagsCandidateFiles, indexProject } from '../lib/project-index.mjs';
 import { describeHeadDelta } from '../scripts/release-delta.mjs';
-import { hardenBackupDirectory, projectByAgent } from '../lib/store.mjs';
+import { hardenBackupDirectory, projectByAgent, resolveBackupPrincipal } from '../lib/store.mjs';
 
 function projectDb() {
   const db = new DatabaseSync(':memory:');
@@ -74,17 +74,28 @@ test('session and agent caches are bounded', () => {
   }
 });
 
-test('Windows backup ACL hardening removes inherited readers', { skip: process.platform !== 'win32' }, () => {
+test('Windows backup ACL hardening survives a missing USERNAME', { skip: process.platform !== 'win32' }, () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'omni-backup-acl-'));
-  const file = path.join(dir, 'snapshot.json');
+  const oldUser = process.env.USERNAME;
+  const oldDomain = process.env.USERDOMAIN;
   try {
-    writeFileSync(file, '{}\n');
-    hardenBackupDirectory(dir);
-    const acl = execFileSync('icacls', [file], { encoding: 'utf8', windowsHide: true });
+    writeFileSync(path.join(dir, 'snapshot.json'), '{}\n');
+    delete process.env.USERNAME;
+    delete process.env.USERDOMAIN;
+    const resolved = resolveBackupPrincipal();
+    assert.ok(resolved.length > 0, 'os.userInfo() must provide a fallback principal');
+    assert.equal(resolveBackupPrincipal({ principal: ' TEST\\backup ' }), 'TEST\\backup');
+    hardenBackupDirectory(dir, { principal: resolved });
+    const icacls = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'icacls.exe');
+    const acl = execFileSync(icacls, [path.join(dir, 'snapshot.json')], { encoding: 'utf8', windowsHide: true });
     assert.doesNotMatch(acl, /CodexSandboxUsers/i, 'sandbox readers must not remain on the backup file');
     assert.doesNotMatch(acl, /BUILTIN\\Users|Authenticated Users/i, 'generic local users must not remain on the backup file');
-    assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), {});
+    assert.deepEqual(JSON.parse(readFileSync(path.join(dir, 'snapshot.json'), 'utf8')), {});
   } finally {
+    if (oldUser === undefined) delete process.env.USERNAME;
+    else process.env.USERNAME = oldUser;
+    if (oldDomain === undefined) delete process.env.USERDOMAIN;
+    else process.env.USERDOMAIN = oldDomain;
     rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });

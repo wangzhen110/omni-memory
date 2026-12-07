@@ -2,6 +2,16 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.27] — 2026-12-07
+
+### 修复
+- **Windows 备份 ACL 不再依赖 `USERNAME`**：`hardenBackupDirectory()` 的 principal 解析改为“显式 `principal` → `os.userInfo().username` → `USERDOMAIN\USERNAME`”，只有三者都取不到才失败；`exportBackup()` 支持透传 `principal`。修复服务/计划任务/子进程缺少登录环境变量时“导出记忆直接报 ACL 错误”的 P2（复核 M4）。
+- **icacls 系统路径解析**：服务或沙箱进程的 `PATH` 可能不含 `System32`，优先使用 `%SystemRoot%\System32\icacls.exe`，找不到才退回 PATH。
+- **ACL 测试去环境依赖**：Windows 用例删除 `USERNAME` / `USERDOMAIN` 后验证 `os.userInfo()` 回退，并用解析出的 principal 执行加固；显式 `principal` 注入同时纳入断言。
+
+### 验证
+- 真机复现旧报错；`test/review-4.9.23.test.mjs` 6/6 通过。双 Node 全量与云主机全量见 `docs/COMPLETION-4.9.27-2026-12-07.md`。
+
 ## [4.9.26] — 2026-12-07
 
 ### 修复
