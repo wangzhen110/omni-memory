@@ -7,15 +7,25 @@
  * `scripts/install.mjs` installs the launcher declared by the signed Release
  * manifest, so the checkout must be the signed commit — otherwise a stale or
  * unrelated tree could be paired with a signed binary. The one delta that is
- * safe to tolerate is documentation added after the release: it cannot change
- * the launcher, its hash, or the package hash. Everything else (src, tests,
- * config, scripts, workflows) still forces `git checkout <tag>`.
+ * safe to tolerate is documentation added after the release and the generated
+ * release-metadata JSON: neither can change the launcher, its hash, or the
+ * package hash. Everything else (src, tests, config, scripts, workflows) still
+ * forces `git checkout <tag>`.
  *
  * The decision is computed with git, not with a path allowlist string, so a
  * rename out of `docs/` shows up as a non-doc path and is refused.
  */
 
 export const DOCS_ROOT = 'docs/';
+// The signed release manifest is generated after the release commit and is
+// committed as release evidence. It is not part of the installed bytes: the
+// installer reads the manifest from the Release API, never from the worktree.
+// Allowing exactly these root files keeps `main` installable after a release
+// without weakening the source/test/config delta check.
+export const RELEASE_METADATA = new Set([
+  'omni-update-manifest-v2.json',
+  'omni-update-manifest.json',
+]);
 
 const REASONS = {
   same: 'head-is-release',
@@ -67,7 +77,7 @@ export function describeHeadDelta(runGit, repo, base, head) {
   }
   const files = changed.split('\n').map(line => line.trim()).filter(Boolean);
   if (files.length === 0) return { allowed: false, reason: REASONS.empty, commits: ahead, files };
-  const stray = files.filter(file => !file.startsWith(DOCS_ROOT));
+  const stray = files.filter(file => !file.startsWith(DOCS_ROOT) && !RELEASE_METADATA.has(file));
   if (stray.length) {
     return { allowed: false, reason: REASONS.nonDocs, commits: ahead, files: stray };
   }

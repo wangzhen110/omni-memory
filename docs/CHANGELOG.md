@@ -2,6 +2,22 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.23] — 2026-12-07
+
+### 修复
+- **P1 写入体严格解析**：`/consolidate`、`/candidate`、`/dream/*`、`/restore`、`/forget`、`/project/sync` 的 JSON body 改为 `strict:true`；畸形 JSON 返回 400，不再静默当成空对象执行。
+- **P1 ctags 输入边界**：只把内置解析器未覆盖的语言文件用 `-L -` 交给 ctags，移除 `-R .` 全树扫描；ctags 不可用时报告 `degraded:true`/`degradedReasons:["ctags-unavailable"]`。
+- **P1 备份 ACL**：Windows 导出前用 `icacls` 去掉备份目录的继承读者，只保留当前用户、SYSTEM、Administrators；失败即导出失败。生产备份目录已现场加固。
+- **P1 发布链**：`release-delta` 允许发布后提交的 `omni-update-manifest-v2.json`；`publish-release` 在签名前创建/校验本地 tag，`main` 不再因发布后元数据提交而无法走官方安装。
+- **P2 进程内缓存与路由诊断**：四个 session/agent Map 加 1024 上限；路由注册失败计入 `routes.failed/errors` 并标记 `degraded`。
+- **P2 HTTP 边界**：写路由错误统一 `publicError()`；非 loopback `OMNI_HTTP_BIND` 强制回落 `127.0.0.1` 并告警；judge 超时定时器在 `finally` 清理。
+- **P2 供应链**：`.npmrc` 默认 `ignore-scripts=true`；`.dockerignore` 排除 `宣传视频/` 与临时测试输出；`.workbuddy/` 停止跟踪。
+- **P3 兼容性**：明确缓做 store 拆分、docs 白名单、默认版本外联、`lastSearchProfile` 会话隔离、launcher 错误契约统一与 locale 重命名，理由见 DESIGN 6.31。
+
+### 验证
+- 新增 `test/review-4.9.23.test.mjs` 与 REST 畸形 body 用例；TAP 总数 715。
+- 双 Node 全量、云主机、打包与发布结果见 `docs/COMPLETION-4.9.23-2026-12-07.md`。
+
 ## [4.9.22] — 2026-12-07
 
 ### 修复

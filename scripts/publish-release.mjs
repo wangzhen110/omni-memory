@@ -109,6 +109,19 @@ function verifyCommit(repo, commit, head) {
   if (changed) throw new Error(`source changed after the signed commit: ${changed.split('\n').slice(0, 8).join(', ')}`);
 }
 
+function ensureLocalTag(repo, tag, commit) {
+  const existing = git(repo, ['tag', '--list', tag]).trim();
+  if (existing) {
+    const at = git(repo, ['rev-parse', `${tag}^{commit}`]).trim();
+    if (at.toLowerCase() !== commit.toLowerCase()) {
+      throw new Error(`local tag ${tag} points at ${at}, expected ${commit}`);
+    }
+    return { created: false, tag, commit };
+  }
+  git(repo, ['tag', tag, commit]);
+  return { created: true, tag, commit };
+}
+
 function signRelease(repo, version, tag, commit) {
   const raw = runNode(repo, [
     'scripts/sign-release.mjs', '--version', version, '--tag', tag, '--commit', commit,
@@ -264,6 +277,9 @@ export async function publishRelease(options = {}, deps = {}) {
   }
   if (deps.verifyCommit) deps.verifyCommit(repoDir, commit);
   else verifyCommit(repoDir, commit, git(repoDir, ['rev-parse', 'HEAD']));
+  const localTag = deps.ensureLocalTag
+    ? deps.ensureLocalTag(repoDir, tag, commit)
+    : (deps.verifyCommit ? null : ensureLocalTag(repoDir, tag, commit));
 
   // The gate is not advisory. Running it here, after the TAP evidence commit and
   // before signing, is the only place the archived hash is meaningful.
@@ -278,7 +294,7 @@ export async function publishRelease(options = {}, deps = {}) {
   console.log(`[publish] signed ${signed.manifest}`);
 
   if (options.skipUpload) {
-    return { ok: true, gate: true, signed, uploaded: null, release: null };
+    return { ok: true, gate: true, signed, localTag, uploaded: null, release: null };
   }
   if (!options.token) throw new Error('GITHUB_TOKEN or GH_TOKEN is required for upload (or pass --skip-upload)');
   if (!existsSync(signed.manifest)) throw new Error(`signed manifest not found: ${signed.manifest}`);
@@ -299,6 +315,7 @@ export async function publishRelease(options = {}, deps = {}) {
     ok: true,
     gate: true,
     signed,
+    localTag,
     release: { id: release.id, tag: release.tag_name, url: release.html_url, draft: release.draft },
     uploaded: asset,
   };

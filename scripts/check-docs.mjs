@@ -106,8 +106,8 @@ const documentedTests = (() => {
   return match ? Number(match[1]) : null;
 })();
 const tap = readTapSummary();
-// A clean checkout without a TAP has only 704 top-level declarations while the
-// README reports 708 (four subtests). Treating 704 as the count made a plain
+// A clean checkout without a TAP has only 711 top-level declarations while the
+// README reports 715 (four subtests). Treating 711 as the count made a plain
 // `npm run check` fail before any test ran. Without TAP, use the documented
 // count and say it is unverified; the declaration count stays a lower bound
 // only when TAP is present.

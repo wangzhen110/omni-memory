@@ -86,6 +86,11 @@ export async function startHttpServer({
   log = message => console.error(`[omni-http] ${message}`),
 } = {}) {
   const startedAt = Date.now();
+  const loopbackBinds = new Set(['127.0.0.1', '::1', 'localhost']);
+  if (!loopbackBinds.has(String(bind))) {
+    log(`refusing non-loopback bind ${bind}; listening on 127.0.0.1`);
+    bind = '127.0.0.1';
+  }
   const counters = { requests: 0, errors: 0, mcpRequests: 0, mcpMessages: 0 };
   const routes = [];
   const webServer = {

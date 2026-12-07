@@ -2,8 +2,8 @@
 
 | 项 | 值 |
 |---|---|
-| 文档版本 | 4.9.22 |
-| 插件版本 | 4.9.22 |
+| 文档版本 | 4.9.23 |
+| 插件版本 | 4.9.23 |
 | 状态 | 已评审（本文为开发与验收的**唯一依据**） |
 | 目标平台 | DSH 0.2.2-rc.3 原生插件（Desktop，Windows 11，Node 22.23.2，`engines >=22.13`）；MCP / HTTP / OpenAPI / CLI 宿主通用 |
 | 最后更新 | 2026-12-07 |
@@ -125,7 +125,7 @@
 | NFR-07 | 失败隔离 | 任一子系统（FTS/路由/注入）失效不得导致会话不可用 | 满足（全部 try/catch + 可选降级） |
 | NFR-08 | 隐私 | 所有数据仅存本机 `$DSH_HOME/memory/omni.db`；HTTP 仅 loopback，且浏览器跨站写请求被 Origin 校验拦截；默认不上传 | 部分满足：数据库未加密，loopback HTTP 仍依赖本机进程边界，未做进程级鉴权（ADR-017）。内置本地语义在进程内推理，不联网；显式配置 `OMNI_EMBED_URL`/远程 `OMNI_EMBED_PROVIDER` 会外发嵌入文本，配置 `OMNI_RERANK_*` 会外发查询与候选正文，均需用户自行选择可信端点 |
 | NFR-09 | 可卸载 | 卸载插件后不残留运行中的监听；数据文件保留由用户决定 | 满足（3.11.8 起提供 `install-launcher.mjs` / `uninstall-launcher.mjs`，卸载任务与监听，默认保留数据） |
-| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 708/708（100%，TAP 真值门） |
+| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 715/715（100%，TAP 真值门） |
 | NFR-11 | 界面本地化 | 中英词典注册，切换语言无需重载插件 | 已实现（词典 + 订阅重渲染） |
 | NFR-12 | 多进程并发 | 同机 N 个宿主进程共用一个库，同时读写不丢数据、不报锁错 | 全量用例含 6 进程并发用例；写入等待上限 5s（ADR-028） |
 | NFR-13 | 测试临时目录可回收 | `npm test` 结束后不遗留 `omni*` 临时沙箱；异常退出的目录可按运行归属回收，历史无标记目录只预览 | 已实现（4.9.13；每进程独占 `omni-run-*` 根 + 标记 + 存活判定；自动清理只删已退出自有沙箱，`--include-legacy` 显式确认才处理历史目录；Node 22/24 全量前后 `omni*` 均为 0） |
@@ -706,6 +706,20 @@ score = 0.6 × 文本分 + 0.2 × 权重分 + 0.2 × 时效分 + 经验状态分
 - **可复现构建**：启动器源码、二进制、`package.json.omni.launcher.sha256` 同步更新；`check-launcher` 仍做两次编译哈希比对。
 - **测试口径**：新增 1 个 Windows-only 回归，TAP 总数从 707 增至 708；README/DESIGN/check-docs 注释同步。
 
+### 6.31 审查报告加固（4.9.23）
+
+4.9.23 处理 2026-12-07 独立审查报告。报告以 4.9.22 发布前的工作树为基线，部分发布链结论已被 4.9.22 收口；本版只把仍成立的缺陷写入契约。
+
+- **写入体严格解析**：`/consolidate`、`/candidate`、`/dream/*`、`/restore`、`/forget`、`/project/sync` 的 JSON body 走 `strict:true`；畸形 JSON 返回 400，不再被当作空对象继续执行。允许 query-only 的端点保留 `allowMissing`，但不会吞掉 parse/stream 错误。
+- **ctags 输入边界**：只把内置解析器未覆盖的语言文件通过 `-L -` 交给 ctags，不再用 `-R .` 扫描整个检出；Windows 上 `.` 不再被解释成盘符根。ctags 不可用时报告 `degraded:true` 与 `degradedReasons:["ctags-unavailable"]`，不把“符号为空”伪装成成功。
+- **备份 ACL**：Windows 导出前用 `icacls` 移除备份目录的继承 ACE，只保留当前用户、SYSTEM、Administrators；失败则导出失败，不返回一个仍可被同机其他账户读取的路径。
+- **发布链**：`release-delta` 允许 `omni-update-manifest-v2.json` 作为发布后元数据差集；`publish-release` 在签名前创建/校验本地 tag。官方 `setup:dry:release` 不再因发布后 manifest 提交而拒绝 `main`。
+- **进程内缓存**：session/agent 四个 Map 改为 1024 上限的 LRU；路由注册失败计入 `routes.failed/errors`，状态为 `degraded`，不再只留一条“registered”。
+- **HTTP 边界**：非 loopback 的 `OMNI_HTTP_BIND` 在监听前被降回 `127.0.0.1` 并记录警告；写路由错误统一经 `publicError()` 去掉路径、SQLite 与堆栈细节。
+- **供应链**：`.npmrc` 默认 `ignore-scripts=true`；`.dockerignore` 排除本地 `宣传视频/` 与临时测试输出；`.workbuddy/` 不再跟踪。
+- **明确缓做**：`store.mjs` 拆分、`docs` 白名单化、默认版本外联策略、`lastSearchProfile` 会话隔离、launcher 错误契约统一、locale 文件重命名。前两项是大范围结构改造，后四项是诊断/兼容性或产品策略变更，均不影响本版 P1 收口，留待单独版本。
+- **测试口径**：新增 6 个 `review-4.9.23` 用例与 1 个 REST 畸形 body 用例，TAP 总数从 708 增至 715；Linux 上 Windows ACL 用例 skip。
+
 ## 7. 运行时可观测性
 
 | 信号 | 位置 | 用途 |
@@ -887,10 +901,3 @@ score = 0.6 × 文本分 + 0.2 × 权重分 + 0.2 × 时效分 + 经验状态分
 - 想省钱又怕误判：`auto`，只让模型复核规则没把握的（约三分之一写入）。
 - 完全离线/隐私敏感：`off` + `OMNI_DISABLE_VECTOR=1`，只保留词面与规则。
 - 复核太慢导致层归属"跳动"可见：把 `OMNI_SCOPE_JUDGE` 改 `auto`，或把 `OMNI_JUDGE_MODEL` 固定成更快的模型。
-
-
-
-
-
-
-

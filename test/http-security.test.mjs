@@ -367,6 +367,21 @@ test('JSON-RPC batches reach the MCP handler as arrays', async (t) => {
   t.diagnostic('MCP batch 结果：两条请求返回两条 reply，空批与嵌套数组均拒绝');
 });
 
+test('mutating REST routes reject malformed JSON instead of treating it as empty', async () => {
+  for (const target of ['/omni-memory/consolidate', '/omni-memory/project/sync']) {
+    const response = await fetch(`${base}${target}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-omni-csrf': '1' },
+      body: '{"problemKey":',
+      signal: timed(),
+    });
+    assert.equal(response.status, 400, `${target} must reject malformed JSON`);
+    const payload = await response.json();
+    assert.equal(payload.ok, false);
+    assert.match(String(payload.error), /invalid request body|valid JSON/i);
+  }
+});
+
 test('malformed and oversized bodies are contained; server stays healthy', async (t) => {
   // 畸形 JSON：/mcp 明确返回 -32700 的受控错误。
   const bad = await fetch(`${base}/mcp`, {

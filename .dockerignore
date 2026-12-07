@@ -12,3 +12,9 @@ docs
 *.db-shm
 omni-update-manifest.json
 omni-update-signing-key.pem
+
+# Local-only video assets and temporary test output
+宣传视频
+.test-*
+.test-results*
+.check-*
