@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 320 次提交；更新记录自身的提交不计入列表。
+> 共 325 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,11 @@
 
 ## 2026-12-07
 
+- 16:01:30 `3a2861f2` — docs: record 4.9.26 release, 7788, and VM evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/3a2861f2167e834682b4fa7447302c3eb2d27d1c)
+- 15:56:51 `af90a00c` — docs: archive 4.9.26 pack and release API evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/af90a00cfc7ff51d3e4cbd1d9ab05b8b339f42d6)
+- 15:54:52 `fc9ffefb` — release: sign 4.9.26 manifest — [提交](https://github.com/wangzhen110/omni-memory/commit/fc9ffefb2611de5941e31b9c587f4e3d5f55955a)
+- 15:54:01 `c71579f3` — docs: add 4.9.26 release notes — [提交](https://github.com/wangzhen110/omni-memory/commit/c71579f35222fefca5a177335f6ebba55538d300)
+- 15:53:22 `dd8a42f9` — docs: archive 4.9.26 TAP evidence and completion report — [提交](https://github.com/wangzhen110/omni-memory/commit/dd8a42f952c6079f92f67508c97fe0386447e5c6)
 - 15:51:02 `4dba381d` — docs: update commit log for 4.9.26 — [提交](https://github.com/wangzhen110/omni-memory/commit/4dba381d11237edeb03125d6996c95e8894bb31d)
 - 15:50:43 `b7d29804` — docs: update commit log for 4.9.26 — [提交](https://github.com/wangzhen110/omni-memory/commit/b7d2980483c4ee62d91d39b9cdb8829d2c3ccb53)
 - 15:30:30 `2e587b34` — fix: bound launcher cleanup and align node gate message — [提交](https://github.com/wangzhen110/omni-memory/commit/2e587b34b02b348d45e65d6e7c96ba549fa5685b)
