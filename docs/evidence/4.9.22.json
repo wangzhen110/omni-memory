@@ -1,0 +1,25 @@
+{
+  "version": "4.9.22",
+  "tap": ".test-results.tap",
+  "tapSha256": "0310548b3054064e07ef3bb7b2842f1e6e5450966397b92a76c47f9d1daa304b",
+  "tapBytes": 165070,
+  "commitSha": "5c316d53cd4d8cf46c2bc343c61873c6a64c450a",
+  "commitShaSource": "Node 22 full suite on committed code 5c316d5; 2 workers because the host caps a foreground command at 300s",
+  "capturedAt": "2026-12-07T03:02:46.902Z",
+  "summary": {
+    "tests": 708,
+    "pass": 708,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "summaryLine": "708 tests / 708 pass / 0 fail / 0 cancelled / 0 skipped",
+  "summaryLineNote": "derived from the # tests/# pass/# fail/# cancelled/# skipped lines; not a literal TAP line",
+  "durationLine": "# duration_ms 254953.6427",
+  "adrLines": [
+    "# 10k rows: seed=492ms p95=37.5ms max=38ms hitTotal=200 total=1378ms",
+    "# 100k rows: seed=5508ms p95=69.2ms max=75.6ms hitTotal=200 total=6893ms"
+  ],
+  "indexLine": "# 1000-file cold 236ms · warm 199ms · budget 2000ms"
+}
