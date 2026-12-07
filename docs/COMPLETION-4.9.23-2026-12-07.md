@@ -77,7 +77,7 @@ Node 22 全量 TAP：
 
 Node 24 全量：`715 tests / 715 pass / 0 fail / 0 cancelled / 0 skipped`，`# duration_ms 78182.0008`，exit 0。
 
-云主机全量（`/home/user/omni-memory-vm`，提交 `b1e2d7e`，串行）：`715 tests / 708 pass / 0 fail / 0 cancelled / 7 skipped`，`# duration_ms 116270.234969`。7 条 skip 为 Windows-only 用例，非失败。
+云主机全量（`/home/user/omni-memory-vm`，提交 `b1e2d7e`，串行）：`715 tests / 708 pass / 0 fail / 0 cancelled / 7 skipped`，`# duration_ms 116270.234969`；TAP 163,764 bytes，sha256 `f329dc9cd0e340d1d8681685f546ab9da93706902966155f854020f7ceb9d4fd`。7 条 skip 为 Windows-only 用例，非失败。
 
 其他归档测量：
 
@@ -111,7 +111,7 @@ Node 24 全量：`715 tests / 715 pass / 0 fail / 0 cancelled / 0 skipped`，`# 
 - `npm run setup` 首次遇到一次 `fetch failed`（GitHub API 瞬时网络错误，服务未变更）；原命令重试通过并完成 4.9.23 安装。
 - 7788 运行态：`/health` 返回 `ok=true`、`version=4.9.23`、`tools=30`；`/omni-memory/status` 的 `routes.status=registered`、`count=26`、`failed=0`。
 - 备份目录 ACL：仅 `BUILTIN\Administrators`、`NT AUTHORITY\SYSTEM`、`PC-20261022JWAL\Administrator`，无继承沙箱账户。
-- `docs/UPDATES.md` 与发版汇总待生成。
+- `docs/UPDATES.md` 与 `docs/全息记忆-4.9.23-发版汇总-2026-12-07.md` 已生成并推送。
 
 ## 7. 产物
 
