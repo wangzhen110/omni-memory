@@ -2,6 +2,14 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.25] — 2026-12-07
+
+### 修复
+- **跨平台测试可移植性**：`install-launcher` 的托管 Node 判断不再依赖 `path.sep`，统一把 Windows/POSIX 分隔符归一化为 `/` 后再匹配 `sandbox_runtime/bases` 与 `.workbuddy/binaries/node/versions`；修复 4.9.24 新增用例在 Linux 上误报的问题。Windows 行为不变。
+
+### 验证
+- 双 Node 全量与云主机全量见 `docs/COMPLETION-4.9.25-2026-12-07.md`。
+
 ## [4.9.24] — 2026-12-07
 
 ### 修复

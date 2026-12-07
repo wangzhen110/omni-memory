@@ -26,9 +26,12 @@ const POWERSHELL = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32'
 const DEFAULT_HOME = resolveHome();
 const DEFAULT_TASK = process.env.OMNI_SERVICE_TASK || 'OmniMemory7788';
 const LAUNCHER_FILE = /^omni-serve-7788-[0-9a-f]{8}\.exe$/i;
+// Match both Windows and POSIX separators. The launcher is Windows-only, but
+// the path policy is also exercised by the Linux CI runner; relying on
+// `path.sep` made the same Windows path pass on Windows and fail on Linux.
 const MANAGED_NODE_MARKERS = [
-  `${path.sep}sandbox_runtime${path.sep}bases${path.sep}`,
-  `${path.sep}.workbuddy${path.sep}binaries${path.sep}node${path.sep}versions${path.sep}`,
+  '/sandbox_runtime/bases/',
+  '/.workbuddy/binaries/node/versions/',
 ];
 
 /**
@@ -38,19 +41,21 @@ const MANAGED_NODE_MARKERS = [
  * standalone Node installs or version managers are accepted.
  */
 export function unstableNodePathReason(nodePath, env = process.env) {
-  const resolved = path.resolve(String(nodePath || ''));
+  const normalize = value => path.resolve(String(value || '')).replaceAll('\\', '/');
+  const resolved = normalize(nodePath);
   const localAppData = String(env.LOCALAPPDATA || '').trim();
   if (localAppData) {
-    const base = path.resolve(localAppData);
-    if (resolved === base || resolved.startsWith(`${base}${path.sep}`)) {
-      const standalone = path.join(base, 'Programs', 'nodejs');
-      if (resolved !== standalone && !resolved.startsWith(`${standalone}${path.sep}`)) {
+    const base = normalize(localAppData);
+    if (resolved === base || resolved.startsWith(`${base}/`)) {
+      const standalone = `${base}/Programs/nodejs`;
+      if (resolved !== standalone && !resolved.startsWith(`${standalone}/`)) {
         return 'it lives under LOCALAPPDATA, which is owned by a third-party app';
       }
     }
   }
+  const lower = resolved.toLowerCase();
   for (const marker of MANAGED_NODE_MARKERS) {
-    if (resolved.toLowerCase().includes(marker.toLowerCase())) {
+    if (lower.includes(marker)) {
       return 'it lives in an application-managed runtime directory';
     }
   }
