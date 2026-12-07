@@ -2,12 +2,19 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 299 次提交；更新记录自身的提交不计入列表。
+> 共 303 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
 - [3.9.0 完成报告](./COMPLETION-2026-11-21.md)
 - [3.9.1 完成报告](./COMPLETION-2026-11-21.md)
+
+## 2026-12-07
+
+- 11:17:41 `4ad5d0ce` — docs(4.9.22): record release and runtime evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/4ad5d0ce769142da8b8dd262ba65f89b987edaba)
+- 11:16:05 `79ec0d29` — docs(4.9.22): record VM, pack and runtime evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/79ec0d29651aafb80308799f2a28c5556bc13f09)
+- 11:07:35 `a4eb71ff` — docs: add 4.9.22 completion and TAP evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/a4eb71ff2876a91c9439fca817414ef28c50d96e)
+- 10:38:14 `5c316d53` — fix: resolve installed Node when sidecar path is stale — [提交](https://github.com/wangzhen110/omni-memory/commit/5c316d53cd4d8cf46c2bc343c61873c6a64c450a)
 
 ## 2026-12-04
 
