@@ -7,6 +7,7 @@
 - **备份 ACL 身份回退**：`hardenBackupDirectory()` 按“显式 `principal` → `os.userInfo().username` → `USERDOMAIN\USERNAME`”解析当前用户，只有三者都取不到才报错；`exportBackup()` 支持透传 `principal`。服务、计划任务或 `CreateProcess` 子进程缺少登录环境变量时，导出记忆不再整体失败。
 - **icacls 路径解析**：优先执行 `%SystemRoot%\System32\icacls.exe`，避免服务/沙箱进程的 `PATH` 不含 `System32` 时出现 `spawnSync icacls ENOENT`。
 - **测试去环境依赖**：Windows ACL 用例删除 `USERNAME` / `USERDOMAIN` 后验证 `os.userInfo()` 回退，并用解析出的 principal 执行加固；显式注入路径同时覆盖。
+- **证据脚本 git 解析**：`tap-evidence` 复用项目统一的 `GIT` 解析器，避免 `PATH` 不含 Git 时把当前 HEAD 误记为 `unresolved`。
 
 ## 升级说明
 

@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync, mkdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
+import { GIT } from '../lib/git-bin.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const arg = name => {
@@ -58,7 +59,7 @@ const commitSha = (() => {
   const explicit = arg('--commit');
   if (explicit) return explicit.trim();
   try {
-    return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', timeout: 30_000 }).trim();
+    return execFileSync(GIT, ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', timeout: 30_000 }).trim();
   } catch {
     return null;
   }

@@ -753,6 +753,7 @@ score = 0.6 × 文本分 + 0.2 × 权重分 + 0.2 × 时效分 + 经验状态分
 - **principal 解析顺序**：`resolveBackupPrincipal(options)` 先看调用方显式传入的 `options.principal`，再回退 `os.userInfo().username`，最后才用 `USERDOMAIN\USERNAME`；三者都取不到才抛错。`hardenBackupDirectory(dir, options)` 接受同一参数，`exportBackup()` 把 `options.principal` 透传下去。
 - **icacls 路径**：服务/沙箱进程的 `PATH` 可能不含 `System32`；优先执行 `%SystemRoot%\System32\icacls.exe`，不存在时才退回 PATH 查找，避免“身份解析成功但系统工具找不到”。
 - **测试不再依赖环境**：`test/review-4.9.23.test.mjs` 在 Windows 用例中删除 `USERNAME` / `USERDOMAIN`，断言 `os.userInfo()` 能给出回退值，再用该 principal 执行 ACL 加固；显式 `principal` 注入也做断言。定向 6 pass / 0 fail。
+- **证据脚本 git 解析**：`scripts/tap-evidence.mjs` 改用 `lib/git-bin.mjs` 的统一 `GIT` 解析，避免发布工作站/沙箱的 `PATH` 不含 Git 时把“有 HEAD”误记为 `unresolved`；测试用 `GIT_BIN` 指向非 git 可执行文件覆盖失败分支。
 - **仍缓做**：#7、#8、#13、#15、#16、#18 的裁决不变；M4 关闭后，4.9.26 复核账的未关闭项只剩这 6 条（2 条部分修 + 4 条开放），均为结构性/清洁度项。
 
 ## 7. 运行时可观测性

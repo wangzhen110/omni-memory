@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { GIT } from '../lib/git-bin.mjs';
 
 // 4.6.22: the archived evidence must carry the TAP's own bytes hash, and the
 // commit label plus its provenance must come from the generation call instead
@@ -46,7 +47,7 @@ test('tap-evidence records the TAP byte hash so the archive can be re-verified',
 
 test('tap-evidence defaults the commit label to the current HEAD and says so', () => {
   const evidence = run([]);
-  const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+  const head = execFileSync(GIT, ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
   assert.equal(evidence.commitSha, head);
   assert.equal(evidence.commitShaSource, 'git rev-parse HEAD');
   assert.match(evidence.commitSha, /^[0-9a-f]{40}$/);
@@ -66,9 +67,9 @@ test('tap-evidence keeps the plain flag when only --commit is given', () => {
 
 test('tap-evidence records an unresolved commit instead of inventing a SHA', () => {
   // 4.6.22 复核 P2-2: the third value of commitShaSource was never asserted, so
-  // renaming 'unresolved' to anything else stayed green. Trigger this branch by
-  // hiding git from PATH, which is the real shape of a packaged/tarball run.
-  const evidence = run([], { ...process.env, PATH: '' });
+  // renaming 'unresolved' to anything else stayed green. Point GIT_BIN at a
+  // non-git executable so the resolver has a real command that fails.
+  const evidence = run([], { ...process.env, GIT_BIN: process.execPath });
   assert.equal(evidence.commitSha, null);
   assert.equal(evidence.commitShaSource, 'unresolved');
 });
