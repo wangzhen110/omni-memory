@@ -3,7 +3,7 @@
 日期：2026-12-07
 版本：4.9.25
 基线：4.9.24（代码 `d66db1863936f5cce957de320968e3642eeca203`，tag `v4.9.24`）
-状态：Windows 双 Node 验证通过（718/718），发布前 Linux 复跑与运行态回填中
+状态：Windows 双 Node 与 Linux 云主机验证通过，待发布与运行态回填
 
 ## 1. 问题与裁决
 
@@ -34,7 +34,7 @@
 
 - Windows Node 22.23.4 全量：718 tests / 718 pass / 0 fail。
 - Windows Node 24.23.0 全量：718 tests / 718 pass / 0 fail（`# duration_ms 583681.0938`）。
-- Linux 云主机：发布提交后复跑全量，结果回填本节。
+- Linux 云主机（Node v22.23.4，提交 `cd81607` 拉取后复跑）全量：718 tests / 711 pass / 7 skip / 0 fail / 0 cancelled（`# duration_ms 116997.481376`）。
 - 定向回归：`test/install-launcher.test.mjs` 在 Linux 上 3 pass / 1 platform skip / 0 fail。
 
 ## 4. 证据
