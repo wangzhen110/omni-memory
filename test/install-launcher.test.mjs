@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { cleanupOldLaunchers, installLauncherFromCommit, launcherTargetPath, unstableNodePathReason } from '../scripts/install-launcher.mjs';
+import { assertStableNodePath, cleanupOldLaunchers, installLauncherFromCommit, launcherTargetPath, unstableNodePathReason } from '../scripts/install-launcher.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const GIT = ['C:\\Program Files\\Git\\cmd\\git.exe', 'git'].find(candidate => candidate === 'git' || existsSync(candidate)) || 'git';
@@ -29,22 +29,56 @@ test('launcher node validation rejects application-managed runtimes', () => {
   );
   assert.equal(unstableNodePathReason(path.join(local, 'Programs', 'nodejs', 'node.exe'), { LOCALAPPDATA: local }), null);
   assert.equal(unstableNodePathReason('D:\\Tools\\node-v24.23.0-win-x64\\node.exe', { LOCALAPPDATA: local }), null);
+  let message = '';
+  try {
+    assertStableNodePath(path.join(local, 'Doubao', 'node.exe'), { LOCALAPPDATA: local });
+  } catch (error) {
+    message = String(error.message);
+  }
+  assert.match(message, /LOCALAPPDATA/);
+  assert.match(message, /Programs\\nodejs/);
+  assert.doesNotMatch(message, /version manager/);
 });
 
-test('launcher cleanup keeps the current and newest previous build only', () => {
+test('launcher cleanup keeps the current build and removes stale artifacts by age', () => {
   const home = mkdtempSync(path.join(tmpdir(), 'omni-launcher-cleanup-'));
   try {
+    const now = Date.UTC(2026, 11, 7, 12, 0, 0);
+    const day = 24 * 60 * 60 * 1000;
     const current = path.join(home, 'omni-serve-7788-aaaaaaaa.exe');
-    const newest = path.join(home, 'omni-serve-7788-bbbbbbbb.exe');
-    const older = path.join(home, 'omni-serve-7788-cccccccc.exe');
-    for (const file of [current, newest, older]) writeFileSync(file, 'launcher');
-    utimesSync(newest, new Date(2026, 0, 2), new Date(2026, 0, 2));
-    utimesSync(older, new Date(2026, 0, 1), new Date(2026, 0, 1));
-    const result = cleanupOldLaunchers(home, current, { keep: 1 });
-    assert.deepEqual(result.removed, [older]);
-    assert.equal(existsSync(older), false);
-    assert.equal(existsSync(newest), true);
+    const recent = path.join(home, 'omni-serve-7788-bbbbbbbb.exe');
+    const old = path.join(home, 'omni-serve-7788-cccccccc.exe');
+    const stale = [
+      'omni-serve-7788.exe',
+      'omni-serve-7788-launcher.cs',
+      'omni-serve-7788.vbs',
+      'omni-serve-7788-3.9.5-20261123-083535.ps1',
+      'omni-serve-7788.exe.bak-3.11.6-powershell',
+      'omni-serve-7788.ps1.bak-3.11.6-powershell',
+      'omni-serve-7788.log.legacy-20261123-131709',
+      'omni-serve-7788.stderr.log.legacy-20261123-131709',
+      'omni-serve-7788.stdout.log.legacy-20261123-131709',
+    ].map(name => path.join(home, name));
+    const keep = [
+      'omni-serve-7788.json',
+      'omni-serve-7788.log',
+      'notes.txt',
+    ].map(name => path.join(home, name));
+    for (const file of [current, recent, old, ...stale, ...keep]) writeFileSync(file, 'launcher');
+    utimesSync(current, new Date(now - 60 * day), new Date(now - 60 * day));
+    utimesSync(recent, new Date(now - 1 * day), new Date(now - 1 * day));
+    for (const file of [old, ...stale, ...keep]) utimesSync(file, new Date(now - 30 * day), new Date(now - 30 * day));
+    const result = cleanupOldLaunchers(home, current, { maxAgeDays: 7, now });
+    assert.equal(result.maxAgeDays, 7);
+    assert.deepEqual(
+      result.removed.map(file => path.basename(file)).sort(),
+      [old, ...stale].map(file => path.basename(file)).sort(),
+    );
+    assert.equal(existsSync(old), false);
+    assert.equal(existsSync(recent), true);
     assert.equal(existsSync(current), true);
+    for (const file of stale) assert.equal(existsSync(file), false);
+    for (const file of keep) assert.equal(existsSync(file), true);
   } finally {
     rmSync(home, { recursive: true, force: true });
   }

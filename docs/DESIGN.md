@@ -2,8 +2,8 @@
 
 | 项 | 值 |
 |---|---|
-| 文档版本 | 4.9.25 |
-| 插件版本 | 4.9.25 |
+| 文档版本 | 4.9.26 |
+| 插件版本 | 4.9.26 |
 | 状态 | 已评审（本文为开发与验收的**唯一依据**） |
 | 目标平台 | DSH 0.2.2-rc.3 原生插件（Desktop，Windows 11，Node 22.23.2，`engines >=22.13`）；MCP / HTTP / OpenAPI / CLI 宿主通用 |
 | 最后更新 | 2026-12-07 |
@@ -731,11 +731,20 @@ score = 0.6 × 文本分 + 0.2 × 权重分 + 0.2 × 时效分 + 经验状态分
 - **版本探测默认关闭（P2）**：`OMNI_VERSION_CHECK_DISABLED` 未设置时按 `1` 处理；只有显式设为 `0` 才允许 `/packet` 探测。`force` 仍可显式发起一次排障探测；`memory_context` 只读缓存，不发起网络请求。
 - **仓库卫生（P2）**：`.gitignore` 增加 `.test-*`、`.check-*`、`.pack-*`、`.release-*`、`.setup-*`、`.memory-context-*`、`宣传视频/`；发布过程临时产物不再进入 `git status`。
 - **测试口径**：新增启动器 Node 稳定性 1 条、旧版本回收 1 条、版本探测默认关闭 1 条，TAP 总数从 715 增至 718；Linux 上 Windows ACL 用例 skip。
-- **仍缓做**：`ffmpeg-static` / `playwright-core` 仍在 devDependencies（体积优化，不影响运行时）；`~/.dsh` 的 `.bak-*` / `.vbs` legacy 文件保留，卸载器后续单独识别。
+- **仍缓做**：`ffmpeg-static` / `playwright-core` 仍在 devDependencies（体积优化，不影响运行时）；`~/.dsh` 的 `.bak-*` / `.vbs` legacy 文件在 4.9.24 保留，4.9.26 已改为按 7 天窗口清理。
 
 ### 6.33 跨平台测试可移植性（4.9.25）
 
 4.9.24 的 `unstableNodePathReason()` 用 `path.sep` 拼接托管 Node 标记，Windows 本机全绿，但 Linux CI 用 Windows 路径调用时标记变成 `/`、待测路径仍是 `\`，同一条用例误报。4.9.25 把路径分隔符统一归一化为 `/` 后再做 `LOCALAPPDATA` 前缀与托管目录标记匹配；Windows 行为不变，Linux 用例恢复通过。
+
+### 6.34 4.9.25 复核收口（4.9.26）
+
+4.9.25 复核报告确认 P0/P1 归零，剩余问题集中在启动器清理、门禁文案与 docs 归属。4.9.26 只处理可验证、低回归面的部分：
+
+- **启动器清理改为时间窗口**：`cleanupOldLaunchers()` 保留当前目标，删除超过 `maxAgeDays`（默认 7 天）的生成产物；范围包括 `omni-serve-7788.exe` / `omni-serve-7788-<hash>.exe`、`.cs`、`.vbs`、`.ps1`、`.bak-*`、`.legacy-*`。不匹配 sidecar、当前日志与无关文件。旧实现只保留“当前 + 最新一个 hash 二进制”，会让无 hash exe 和 legacy 文件永久驻留。
+- **门禁文案与接受集一致**：`assertStableNodePath()` 仍拒绝 `%LOCALAPPDATA%` 下除 `Programs\nodejs` 外的 Node；错误提示改为明确接受 `%LOCALAPPDATA%\Programs\nodejs` 或 `%LOCALAPPDATA%` 之外目录，不再承诺未实现的“版本管理器”路径。
+- **审查文档归属**：`docs/REVIEW-4.9.14…4.9.20.md` 纳入版本控制；`package.json` 的 `files` 已用 `!docs/REVIEW-*.md` 排除，发布包不增大。
+- **仍缓做**：`#7` 移除 `ffmpeg-static` / `playwright-core`（用户本地 `宣传视频/` 工具链仍用，`.npmrc ignore-scripts=true` 已阻断安装下载）；`#8` 拆 `lib/store.mjs`（3,900+ 行、200+ 导出，需独立多版本重构）；`#13` docs 体量压缩（196 个 md、CHANGELOG 240 KB，需单独治理）；`#15` / `#16` / `#18` 维持报告认可的理由。
 
 ## 7. 运行时可观测性
 

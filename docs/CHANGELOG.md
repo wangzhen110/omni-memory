@@ -2,6 +2,15 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.26] — 2026-12-07
+
+### 修复
+- **启动器清理覆盖完整生命周期**：`cleanupOldLaunchers()` 从“保留当前 + 最新 1 个 hash 二进制”改为“保留当前目标 + 清理超过 7 天的生成产物”；覆盖 hash/无 hash exe、`.cs`、`.vbs`、`.ps1`、`.bak-*`、`.legacy-*`，sidecar、当前日志和无关文件不动。
+- **Node 门禁文案与判定对齐**：安装失败提示不再承诺“版本管理器路径”，明确只接受 `%LOCALAPPDATA%\Programs\nodejs` 或 `%LOCALAPPDATA%` 之外目录；判定逻辑不变。
+
+### 验证
+- 双 Node 全量与云主机全量见 `docs/COMPLETION-4.9.26-2026-12-07.md`。
+
 ## [4.9.25] — 2026-12-07
 
 ### 修复

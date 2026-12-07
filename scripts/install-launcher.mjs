@@ -25,7 +25,8 @@ const SCHTASKS = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 
 const POWERSHELL = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
 const DEFAULT_HOME = resolveHome();
 const DEFAULT_TASK = process.env.OMNI_SERVICE_TASK || 'OmniMemory7788';
-const LAUNCHER_FILE = /^omni-serve-7788-[0-9a-f]{8}\.exe$/i;
+const LAUNCHER_BINARY = /^omni-serve-7788(?:-[0-9a-f]{8})?\.exe$/i;
+const LAUNCHER_ARTIFACT = /^(?:omni-serve-7788(?:[.-].*)?\.(?:cs|vbs|ps1)|omni-serve-7788.*\.(?:bak|legacy)-)/i;
 // Match both Windows and POSIX separators. The launcher is Windows-only, but
 // the path policy is also exercised by the Linux CI runner; relying on
 // `path.sep` made the same Windows path pass on Windows and fail on Linux.
@@ -67,7 +68,7 @@ export function assertStableNodePath(nodePath, env = process.env) {
   if (reason) {
     throw new Error(
       `refusing to bind the 7788 service to ${path.resolve(String(nodePath))}: ${reason}. `
-      + 'Install a standalone Node 22.13+ (or a version manager) and rerun setup with that node.exe.',
+      + 'Install a standalone Node 22.13+ into %LOCALAPPDATA%\\Programs\\nodejs or any directory outside %LOCALAPPDATA%, then rerun setup with that node.exe.',
     );
   }
   return path.resolve(String(nodePath));
@@ -75,37 +76,47 @@ export function assertStableNodePath(nodePath, env = process.env) {
 
 /**
  * Content-addressed binaries are intentionally immutable, but previous
- * versions still consume disk after an upgrade. Keep the current target plus
- * the newest previous build; remove older hash-named launchers only.
+ * versions still consume disk after an upgrade. Keep the current target and
+ * remove generated launcher artifacts older than `maxAgeDays` (default 7):
+ * hash/plain executables, legacy `.cs`/`.vbs`/`.ps1` sources, `.bak-*` and
+ * `.legacy-*` files. The sidecar, current logs and unrelated user files are
+ * never touched.
  */
 export function cleanupOldLaunchers(home, currentTarget, options = {}) {
   const dir = path.resolve(home);
-  const keep = Math.max(1, Number(options.keep ?? 1) || 1);
+  const rawMaxAge = Number(options.maxAgeDays ?? 7);
+  const maxAgeDays = Number.isFinite(rawMaxAge) && rawMaxAge >= 0 ? rawMaxAge : 7;
+  const rawNow = Number(options.now);
+  const now = Number.isFinite(rawNow) ? rawNow : Date.now();
+  const cutoffMs = now - maxAgeDays * 24 * 60 * 60 * 1000;
   const current = path.basename(path.resolve(String(currentTarget || ''))).toLowerCase();
-  if (!existsSync(dir)) return { kept: [], removed: [], errors: [] };
-  const candidates = readdirSync(dir)
-    .filter(name => LAUNCHER_FILE.test(name) && name.toLowerCase() !== current)
-    .map(name => {
-      const file = path.join(dir, name);
-      try {
-        return { file, name, mtimeMs: statSync(file).mtimeMs };
-      } catch {
-        return null;
-      }
-    })
-    .filter(Boolean)
-    .sort((a, b) => b.mtimeMs - a.mtimeMs);
+  if (!existsSync(dir)) return { maxAgeDays, cutoffMs, kept: [], removed: [], errors: [] };
+  const kept = [];
   const removed = [];
   const errors = [];
-  for (const item of candidates.slice(keep)) {
+  for (const name of readdirSync(dir)) {
+    if (name.toLowerCase() === current) continue;
+    if (!LAUNCHER_BINARY.test(name) && !LAUNCHER_ARTIFACT.test(name)) continue;
+    const file = path.join(dir, name);
+    let info;
     try {
-      rmSync(item.file, { force: true });
-      removed.push(item.file);
+      info = statSync(file);
     } catch (error) {
-      errors.push({ file: item.file, error: String(error?.message ?? error) });
+      errors.push({ file, error: String(error?.message ?? error) });
+      continue;
+    }
+    if (info.mtimeMs >= cutoffMs) {
+      kept.push(file);
+      continue;
+    }
+    try {
+      rmSync(file, { force: true });
+      removed.push(file);
+    } catch (error) {
+      errors.push({ file, error: String(error?.message ?? error) });
     }
   }
-  return { kept: candidates.slice(0, keep).map(item => item.file), removed, errors };
+  return { maxAgeDays, cutoffMs, kept, removed, errors };
 }
 
 function run(command, args, options = {}) {

@@ -51,9 +51,9 @@ node scripts/install-launcher.mjs --apply --restart
 - 提交里的 `package.json` 名称是 `@local/omni-memory`；
 - `package.json.omni.launcher.path` 等于 `scripts/launchers/omni-serve-7788.exe`；
 - `package.json.omni.launcher.sha256` 等于该提交里启动器字节的 SHA-256。
-- `node` 必须是独立安装的 Node 22.13+（或版本管理器路径）；`%LOCALAPPDATA%` 下第三方应用运行时、豆包 `sandbox_runtime\bases`、`.workbuddy\binaries\node\versions` 会被拒绝，避免客户端升级换 hash 目录后计划任务找不到解释器。`daily-sync` 可用 `OMNI_SERVICE_NODE` 指定服务解释器。
+- `node` 必须是独立安装的 Node 22.13+，放在 `%LOCALAPPDATA%\Programs\nodejs` 或 `%LOCALAPPDATA%` 之外的目录；`%LOCALAPPDATA%` 下其他路径（含版本管理器默认目录）、豆包 `sandbox_runtime\bases`、`.workbuddy\binaries\node\versions` 会被拒绝，避免客户端升级换 hash 目录后计划任务找不到解释器。`daily-sync` 可用 `OMNI_SERVICE_NODE` 指定服务解释器。
 
-`daily-sync --apply` 在 v2 清单验签、merge、syntax、测试和版本校验全部通过后会自动调用同一安装逻辑。运行中的 exe 不会被覆盖；任务 action 切换后，下一次启动才使用新二进制。安装器保留当前和最新一个旧的内容寻址 exe 供回滚，更早的 hash 启动器自动回收；`.bak-*`、`.vbs` 等 legacy 文件不自动删除。
+`daily-sync --apply` 在 v2 清单验签、merge、syntax、测试和版本校验全部通过后会自动调用同一安装逻辑。运行中的 exe 不会被覆盖；任务 action 切换后，下一次启动才使用新二进制。安装器保留当前目标，并清掉超过 7 天的旧 hash/无 hash exe、`.cs`、`.vbs`、`.ps1`、`.bak-*`、`.legacy-*` 产物；sidecar、当前日志和无关文件不动。
 
 ## 可复现构建
 
