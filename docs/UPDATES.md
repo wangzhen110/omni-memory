@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 307 次提交；更新记录自身的提交不计入列表。
+> 共 313 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,12 @@
 
 ## 2026-12-07
 
+- 14:29:24 `3a2d4c5f` — docs: record 4.9.25 Linux full test — [提交](https://github.com/wangzhen110/omni-memory/commit/3a2d4c5f0dfabd1fdf5549636c7787caf6cac7aa)
+- 14:26:58 `cd81607b` — docs: add 4.9.25 completion and TAP evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/cd81607b6b5f1932b57ad22001237769c44a52b3)
+- 14:02:22 `6af3571e` — fix: make launcher node policy cross-platform — [提交](https://github.com/wangzhen110/omni-memory/commit/6af3571efc1ecd2e0771c6b9c36ef21960b0d626)
+- 13:57:15 `6551b7e6` — docs: record 4.9.24 release manifest — [提交](https://github.com/wangzhen110/omni-memory/commit/6551b7e6aeb8941f058941dbb4f32d2b012e559d)
+- 13:55:57 `7228c0e6` — test: archive 4.9.24 TAP evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/7228c0e6c671e8ba821629705c251dd2f18f235f)
+- 13:55:44 `d66db186` — fix: 4.9.24 review hardening — [提交](https://github.com/wangzhen110/omni-memory/commit/d66db1863936f5cce957de320968e3642eeca203)
 - 12:02:59 `faa42a47` — docs(4.9.23): finalize release summary and update log — [提交](https://github.com/wangzhen110/omni-memory/commit/faa42a477a3d06cea2ea2af3893ccb9ec0392757)
 - 11:58:00 `00f7ae3d` — docs(4.9.23): record release evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/00f7ae3d474ff7939dd184a765f530d8b3ec9334)
 - 11:53:06 `b1e2d7e3` — test: archive 4.9.23 TAP evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/b1e2d7e374ad35f55ed745c2d265bb2967b894b8)
