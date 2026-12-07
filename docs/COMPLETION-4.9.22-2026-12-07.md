@@ -28,6 +28,24 @@ Node 24 全量（同一代码提交，3 workers）：
 
 定向回归：`node --test test/install-launcher.test.mjs test/launcher-node-fallback.test.mjs` → `3/3 pass`；`npm run check:launcher` → `{"ok":true,"checked":true,"sha256":"39710f857a1b2c7e60421be0ae7acece2b1f73e632b229fd4fe80f0c3e635e38","bytes":17408}`。
 
+云主机（`/home/user/omni-memory-vm`，代码提交 `5c316d5`，串行全量）：
+
+- `708 tests / 702 pass / 0 fail / 0 cancelled / 6 skipped`
+- `# duration_ms 119509.378679`
+- 完整 TAP：`docs/evidence/4.9.22-vm.tap`，162,188 bytes，sha256 `d91d879b5e933e614ff558c55f2f7ba8a4029389bbdc3da4f8a8d303ae3c8fe3`
+- doctor：`0 errors / 2 warnings`（http 未启动、Windows 启动器不适用），版本 4.9.22、schema 23
+
+打包（干净 worktree `5c316d5`）：
+
+- `npm pack --dry-run --json`：424 files / 22,995,827 bytes，`unpackedSize` 59,015,008
+- 原始输出：`docs/evidence/4.9.22-pack.json`
+
+本机 7788：
+
+- 启动器已切换到 `C:\Users\Administrator\.dsh\omni-serve-7788-39710f85.exe`，计划任务 `OmniMemory7788` 运行中。
+- `/health`：`ok=true`、`version=4.9.22`、`tools=30`、`project=proj:全息记忆#30534c`。
+- doctor：8/8 ok，数据库 51.5 MiB、schema 23、2,457 notes / 63 facts。
+
 ## 证据
 
 - Node 22 TAP evidence：`docs/evidence/4.9.22.json`，`tapSha256 0310548b3054064e07ef3bb7b2842f1e6e5450966397b92a76c47f9d1daa304b`，`tapBytes` 见文件。

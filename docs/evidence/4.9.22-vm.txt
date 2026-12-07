@@ -1,0 +1,7 @@
+HEAD=a4eb71ff2876a91c9439fca817414ef28c50d96e
+a4eb71f docs: add 4.9.22 completion and TAP evidence
+TAP_SHA256=d91d879b5e933e614ff558c55f2f7ba8a4029389bbdc3da4f8a8d303ae3c8fe3
+TAP_BYTES=162188
+TAP_FILE=docs/evidence/4.9.22-vm.tap
+TEST_SUMMARY=tests 708 / pass 702 / fail 0 / cancelled 0 / skipped 6 / duration_ms 119509.378679
+DOCTOR=ok:true status:warn version:4.9.22 node:22.23.4 counts ok=6 warn=2 fail=0
