@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 326 次提交；更新记录自身的提交不计入列表。
+> 共 330 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,10 @@
 
 ## 2026-12-07
 
+- 21:19:26 `8ec60047` — release: sign 4.9.27 manifest — [提交](https://github.com/wangzhen110/omni-memory/commit/8ec600471a6bd934879d3fb41510b20ce23210cc)
+- 21:18:04 `7d105491` — docs: archive 4.9.27 TAP and VM evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/7d1054913aa9d7b6314e9d2c0c5c6a960bc61c22)
+- 21:01:41 `3321672a` — test: resolve git for TAP evidence without PATH — [提交](https://github.com/wangzhen110/omni-memory/commit/3321672a266a474adab479c5a8c37cb13d3698ac)
+- 17:37:49 `3c2a0fd1` — fix: resolve Windows backup ACL principal without USERNAME — [提交](https://github.com/wangzhen110/omni-memory/commit/3c2a0fd1b0b28f115053f6a4f743c5c02a9f64b4)
 - 16:03:39 `46310e43` — docs: finalize 4.9.26 release summary — [提交](https://github.com/wangzhen110/omni-memory/commit/46310e430b99333370758ef535fe7bc08cac82b1)
 - 16:01:30 `3a2861f2` — docs: record 4.9.26 release, 7788, and VM evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/3a2861f2167e834682b4fa7447302c3eb2d27d1c)
 - 15:56:51 `af90a00c` — docs: archive 4.9.26 pack and release API evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/af90a00cfc7ff51d3e4cbd1d9ab05b8b339f42d6)

@@ -74,3 +74,13 @@ Linux 云主机（Node v22.23.4，HEAD `3321672`）：
 TAP sha256 `8bdeb6d37f7cf0c006d95f8665761d87519a0943bf3e56b4db98049211771b0b`，166,113 bytes，绑定代码提交 `3321672a266a474adab479c5a8c37cb13d3698ac`。
 
 云主机证据：`docs/evidence/4.9.27-vm.txt`，HEAD `3321672a266a474adab479c5a8c37cb13d3698ac`，Node `22.23.4`，718 tests / 711 pass / 7 skip / 0 fail，`duration_ms 116816.191584`。
+
+## 5. 发布与运行态
+
+- tag `v4.9.27` 指向代码提交 `3321672a266a474adab479c5a8c37cb13d3698ac`。
+- GitHub Release id `472326635`，URL `https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.27`；签名资产 `omni-update-manifest-v2.json` id `845651985`，632 bytes。
+- `npm run verify:release -- --tag v4.9.27` 输出 `OK: signature, package hash, and launcher hash are consistent`；manifest key `omni-ed25519-2026-01`，package.json SHA-256 `146d256e720ebb45474af4cee04daff259864b09aa6a3045a36ee0390929e2c8`，launcher SHA-256 `39710f857a1b2c7e60421be0ae7acece2b1f73e632b229fd4fe80f0c3e635e38`、17,408 bytes。
+- 打包证据：`docs/evidence/4.9.27-pack.json`，`entryCount=461`、`size=23096713`、`unpackedSize=59533563`；Release API 原始返回见 `docs/evidence/4.9.27-release-api.txt`。
+- 本机 7788 已安装 4.9.27：sidecar `C:\Users\Administrator\.dsh\omni-serve-7788.json` 的 `node` 为 `D:\Tools\node-v24.23.0-win-x64\node.exe`；计划任务 `OmniMemory7788` action 为 `C:\Users\Administrator\.dsh\omni-serve-7788-39710f85.exe`；`/health` 返回 `ok=true`、`version=4.9.27`、`tools=30`；`/omni-memory/status` 返回 `routes.status=registered`、26 条路由、0 失败。
+- `scripts/install.mjs --apply --start --require-release` 的 doctor 结果：Node 24.23.0、数据库 51.6 MiB / schema 23 / 2461 notes / 68 facts、HTTP 127.0.0.1:7788 up、launcher 任务与 dsh-plugin 全部通过（0 错误、0 警告）。
+- 发布后 `main` 追加了签名清单提交 `8ec6004` 与后续 docs 提交；Release/tag 仍指向代码提交 `3321672`，安装器按发布提交取对象，不取 docs-only 后代。
