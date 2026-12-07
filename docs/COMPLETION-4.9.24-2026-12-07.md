@@ -130,4 +130,4 @@
 # 1000-file cold 190ms · warm 166ms · budget 2000ms
 ```
 
-> 以上 5 行与 `docs/evidence/4.9.24.json` 逐字一致；TAP sha256 `f2b8b99f34a7f9abdb05e716cd2b677cc89043807a79282c1656f5c544bc4a26`，167,082 bytes。采集时 HEAD `592768b`；代码提交后如需重跑，必须重新生成证据并同步本段。
+> 以上 5 行与 `docs/evidence/4.9.24.json` 逐字一致；TAP sha256 `f2b8b99f34a7f9abdb05e716cd2b677cc89043807a79282c1656f5c544bc4a26`，167,082 bytes。证据绑定 4.9.24 代码提交 `d66db1863936f5cce957de320968e3642eeca203`；后续只允许 docs-only 提交。
