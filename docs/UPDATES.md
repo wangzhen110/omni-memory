@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 316 次提交；更新记录自身的提交不计入列表。
+> 共 318 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,8 @@
 
 ## 2026-12-07
 
+- 15:30:30 `2e587b34` — fix: bound launcher cleanup and align node gate message — [提交](https://github.com/wangzhen110/omni-memory/commit/2e587b34b02b348d45e65d6e7c96ba549fa5685b)
+- 15:04:25 `5cdde31d` — docs: track review reports 4.9.14 through 4.9.20 — [提交](https://github.com/wangzhen110/omni-memory/commit/5cdde31d77d06a6e3057b863152822a7ed86a4be)
 - 14:38:41 `d9f1d023` — docs: add 4.9.24 and 4.9.25 release summaries — [提交](https://github.com/wangzhen110/omni-memory/commit/d9f1d023e82e5f87e6a7bdb106f9616710e0bb1e)
 - 14:34:56 `66469ca9` — docs: record 4.9.25 release and runtime evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/66469ca92f59c25554ce37b8040a58586cf021d8)
 - 14:33:14 `d026019c` — docs: record 4.9.25 release manifest — [提交](https://github.com/wangzhen110/omni-memory/commit/d026019ce7023589e36b286dcdca749f6e53876a)
