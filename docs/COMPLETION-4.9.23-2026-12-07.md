@@ -107,8 +107,11 @@ Node 24 全量：`715 tests / 715 pass / 0 fail / 0 cancelled / 0 skipped`，`# 
 - GitHub Release：id `471792170`，`draft=false`，https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.23
 - Release 资产：`omni-update-manifest-v2.json` id `843775617`，632 bytes，digest `sha256:bc1c6ad39a8ed0ed96ab86ad40484fe9dd21b601814207b948bb2e4c25056d50`。
 - `npm run verify:release -- --tag v4.9.23`：签名、`package.json` SHA-256、launcher SHA-256 全部一致；launcher `39710f85…`，17,408 bytes。
-- `npm run setup:dry:release` 在 4.9.23 发布前因 Release 404 失败，属预期；发布后需提交签名 manifest 再复测 `main` 可安装性。
-- 7788 运行态复检、`docs/UPDATES.md` 与发版汇总待执行。
+- `npm run setup:dry:release` 在 4.9.23 发布前因 Release 404 失败，属预期；提交签名 manifest 后复测通过：`HEAD 领先发布提交 2 个 docs-only 提交`，安装对象仍取 `f431e446`，doctor `0 错误 / 0 警告`。
+- `npm run setup` 首次遇到一次 `fetch failed`（GitHub API 瞬时网络错误，服务未变更）；原命令重试通过并完成 4.9.23 安装。
+- 7788 运行态：`/health` 返回 `ok=true`、`version=4.9.23`、`tools=30`；`/omni-memory/status` 的 `routes.status=registered`、`count=26`、`failed=0`。
+- 备份目录 ACL：仅 `BUILTIN\Administrators`、`NT AUTHORITY\SYSTEM`、`PC-20261022JWAL\Administrator`，无继承沙箱账户。
+- `docs/UPDATES.md` 与发版汇总待生成。
 
 ## 7. 产物
 
@@ -130,3 +133,6 @@ Node 24 全量：`715 tests / 715 pass / 0 fail / 0 cancelled / 0 skipped`，`# 
 - `docs/RELEASE-NOTES-4.9.23.md`
 - `scripts/check-docs.mjs`
 - `docs/evidence/4.9.23.json`
+- `docs/evidence/4.9.23-pack.json`
+- `docs/evidence/4.9.23-release-api.txt`
+- `docs/全息记忆-4.9.23-发版汇总-2026-12-07.md`
