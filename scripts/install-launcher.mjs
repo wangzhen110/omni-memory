@@ -9,7 +9,7 @@
  * the old service keeps serving; `--restart` switches the scheduled task.
  */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +25,83 @@ const SCHTASKS = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 
 const POWERSHELL = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
 const DEFAULT_HOME = resolveHome();
 const DEFAULT_TASK = process.env.OMNI_SERVICE_TASK || 'OmniMemory7788';
+const LAUNCHER_FILE = /^omni-serve-7788-[0-9a-f]{8}\.exe$/i;
+const MANAGED_NODE_MARKERS = [
+  `${path.sep}sandbox_runtime${path.sep}bases${path.sep}`,
+  `${path.sep}.workbuddy${path.sep}binaries${path.sep}node${path.sep}versions${path.sep}`,
+];
+
+/**
+ * A scheduled task must survive application upgrades. Node shipped inside a
+ * third-party sandbox changes its hash-named directory when that app updates;
+ * persisting that absolute path guarantees a silent boot failure later. Only
+ * standalone Node installs or version managers are accepted.
+ */
+export function unstableNodePathReason(nodePath, env = process.env) {
+  const resolved = path.resolve(String(nodePath || ''));
+  const localAppData = String(env.LOCALAPPDATA || '').trim();
+  if (localAppData) {
+    const base = path.resolve(localAppData);
+    if (resolved === base || resolved.startsWith(`${base}${path.sep}`)) {
+      const standalone = path.join(base, 'Programs', 'nodejs');
+      if (resolved !== standalone && !resolved.startsWith(`${standalone}${path.sep}`)) {
+        return 'it lives under LOCALAPPDATA, which is owned by a third-party app';
+      }
+    }
+  }
+  for (const marker of MANAGED_NODE_MARKERS) {
+    if (resolved.toLowerCase().includes(marker.toLowerCase())) {
+      return 'it lives in an application-managed runtime directory';
+    }
+  }
+  return null;
+}
+
+export function assertStableNodePath(nodePath, env = process.env) {
+  const reason = unstableNodePathReason(nodePath, env);
+  if (reason) {
+    throw new Error(
+      `refusing to bind the 7788 service to ${path.resolve(String(nodePath))}: ${reason}. `
+      + 'Install a standalone Node 22.13+ (or a version manager) and rerun setup with that node.exe.',
+    );
+  }
+  return path.resolve(String(nodePath));
+}
+
+/**
+ * Content-addressed binaries are intentionally immutable, but previous
+ * versions still consume disk after an upgrade. Keep the current target plus
+ * the newest previous build; remove older hash-named launchers only.
+ */
+export function cleanupOldLaunchers(home, currentTarget, options = {}) {
+  const dir = path.resolve(home);
+  const keep = Math.max(1, Number(options.keep ?? 1) || 1);
+  const current = path.basename(path.resolve(String(currentTarget || ''))).toLowerCase();
+  if (!existsSync(dir)) return { kept: [], removed: [], errors: [] };
+  const candidates = readdirSync(dir)
+    .filter(name => LAUNCHER_FILE.test(name) && name.toLowerCase() !== current)
+    .map(name => {
+      const file = path.join(dir, name);
+      try {
+        return { file, name, mtimeMs: statSync(file).mtimeMs };
+      } catch {
+        return null;
+      }
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.mtimeMs - a.mtimeMs);
+  const removed = [];
+  const errors = [];
+  for (const item of candidates.slice(keep)) {
+    try {
+      rmSync(item.file, { force: true });
+      removed.push(item.file);
+    } catch (error) {
+      errors.push({ file: item.file, error: String(error?.message ?? error) });
+    }
+  }
+  return { kept: candidates.slice(0, keep).map(item => item.file), removed, errors };
+}
 
 function run(command, args, options = {}) {
   try {
@@ -176,9 +253,10 @@ export function installLauncherFromCommit(options = {}) {
   }
   const target = path.resolve(options.target || launcherTargetPath(home, actual));
   const configFile = path.join(home, 'omni-serve-7788.json');
+  const node = assertStableNodePath(options.node || process.execPath);
   const config = {
     repo,
-    node: path.resolve(options.node || process.execPath),
+    node,
     port: Number(options.port || 7788),
     mainLog: path.join(home, 'omni-serve-7788.log'),
     errorLog: path.join(home, 'omni-serve-7788.err.log'),
@@ -213,6 +291,7 @@ export function installLauncherFromCommit(options = {}) {
       manifestHashMatched: Boolean(expectedPackageHash && expectedLauncherHash),
       target,
       configFile,
+      node,
       installed,
       task: taskName,
       noTask,
@@ -255,6 +334,7 @@ export function installLauncherFromCommit(options = {}) {
       };
     }
   }
+  const cleanup = cleanupOldLaunchers(home, target);
   return {
     ok: true,
     dryRun: false,
@@ -264,6 +344,8 @@ export function installLauncherFromCommit(options = {}) {
     manifestHashMatched: Boolean(expectedPackageHash && expectedLauncherHash),
     target,
     configFile,
+    node,
+    cleanup,
     installed: true,
     task: taskName,
     noTask,

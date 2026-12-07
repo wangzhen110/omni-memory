@@ -25,7 +25,7 @@ C:\Users\Administrator\.dsh\omni-serve-7788-<sha8>.exe
 ```json
 {
   "repo": "D:\\xiangmu\\全息记忆",
-  "node": "C:\\Users\\Administrator\\.workbuddy\\binaries\\node\\versions\\22.23.4-6\\node.exe",
+  "node": "D:\\Tools\\node-v24.23.0-win-x64\\node.exe",
   "port": 7788
 }
 ```
@@ -51,8 +51,9 @@ node scripts/install-launcher.mjs --apply --restart
 - 提交里的 `package.json` 名称是 `@local/omni-memory`；
 - `package.json.omni.launcher.path` 等于 `scripts/launchers/omni-serve-7788.exe`；
 - `package.json.omni.launcher.sha256` 等于该提交里启动器字节的 SHA-256。
+- `node` 必须是独立安装的 Node 22.13+（或版本管理器路径）；`%LOCALAPPDATA%` 下第三方应用运行时、豆包 `sandbox_runtime\bases`、`.workbuddy\binaries\node\versions` 会被拒绝，避免客户端升级换 hash 目录后计划任务找不到解释器。`daily-sync` 可用 `OMNI_SERVICE_NODE` 指定服务解释器。
 
-`daily-sync --apply` 在 v2 清单验签、merge、syntax、测试和版本校验全部通过后会自动调用同一安装逻辑。运行中的 exe 不会被覆盖；任务 action 切换后，下一次启动才使用新二进制。旧的内容寻址 exe 保留，需要回滚时把任务 `/TR` 指回旧路径即可。
+`daily-sync --apply` 在 v2 清单验签、merge、syntax、测试和版本校验全部通过后会自动调用同一安装逻辑。运行中的 exe 不会被覆盖；任务 action 切换后，下一次启动才使用新二进制。安装器保留当前和最新一个旧的内容寻址 exe 供回滚，更早的 hash 启动器自动回收；`.bak-*`、`.vbs` 等 legacy 文件不自动删除。
 
 ## 可复现构建
 

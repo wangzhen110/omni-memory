@@ -11,15 +11,16 @@
 
 ## `npm run setup` 的实际顺序
 
-1. `runDoctor` 只读预检：仓库、数据目录、Node、SQLite、端口占用。
-2. 读本地 `package.json` 版本，要求形如 `v4.1.1` 的官方 Release 存在。
-3. 从 `api.github.com` 读取 Release 资产 `omni-update-manifest-v2.json`。
-4. 用内置固定 Ed25519 公钥验签，要求 `tag`、`version`、`commit` 与本地一致。
-5. 通过 GitHub Contents API 读取签名 commit 上的 `package.json` 与 `scripts/launchers/omni-serve-7788.exe`，比对清单中的 SHA-256。
-6. 要求当前 `HEAD` 等于签名 commit。
-7. 要求 `git status --porcelain --untracked-files=no` 为空。
-8. 安装内容寻址启动器，写侧车配置，重启/创建计划任务。
-9. 再跑一次 `doctor`，HTTP 健康检查失败则命令失败。
+1. 检查 `engines.node >=22.13`；低于该版本直接失败，不写盘。
+2. `runDoctor` 只读预检：仓库、数据目录、Node、SQLite、端口占用。
+3. 读本地 `package.json` 版本，要求形如 `v4.1.1` 的官方 Release 存在。
+4. 从 `api.github.com` 读取 Release 资产 `omni-update-manifest-v2.json`。
+5. 用内置固定 Ed25519 公钥验签，要求 `tag`、`version`、`commit` 与本地一致。
+6. 通过 GitHub Contents API 读取签名 commit 上的 `package.json` 与 `scripts/launchers/omni-serve-7788.exe`，比对清单中的 SHA-256。
+7. 要求当前 `HEAD` 等于签名 commit。
+8. 要求 `git status --porcelain --untracked-files=no` 为空。
+9. 安装内容寻址启动器：拒绝第三方应用托管 Node，写侧车配置，回收更早的 hash 启动器，重启/创建计划任务。
+10. 再跑一次 `doctor`，HTTP 健康检查失败则命令失败。
 
 任何一步失败都在写文件之前退出；已有服务不被覆盖。
 

@@ -34,6 +34,16 @@ import { runDoctor, formatDoctor } from '../hosts/shared/doctor.mjs';
 // `omni doctor` is a user-facing command; keep node:sqlite's experimental
 // warning off stderr. Errors and other warnings still surface.
 process.removeAllListeners('warning');
+
+function assertSetupNode() {
+  const [major, minor] = String(process.versions.node || '').split('.').map(Number);
+  if (!(major > 22 || (major === 22 && minor >= 13))) {
+    throw new Error(
+      `Node ${process.versions.node} is below engines.node >=22.13.0; `
+      + 'install a standalone Node 22.13+ (or a version manager) before running setup.',
+    );
+  }
+}
 process.on('warning', warning => {
   if (warning && warning.name !== 'ExperimentalWarning') console.error(`[omni] ${warning.message ?? warning}`);
 });
@@ -188,6 +198,7 @@ async function main() {
   };
 
   try {
+    assertSetupNode();
     const preflight = await runDoctor({
       repo,
       home,

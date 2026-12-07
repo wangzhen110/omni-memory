@@ -2,8 +2,8 @@
 
 | 项 | 值 |
 |---|---|
-| 文档版本 | 4.9.23 |
-| 插件版本 | 4.9.23 |
+| 文档版本 | 4.9.24 |
+| 插件版本 | 4.9.24 |
 | 状态 | 已评审（本文为开发与验收的**唯一依据**） |
 | 目标平台 | DSH 0.2.2-rc.3 原生插件（Desktop，Windows 11，Node 22.23.2，`engines >=22.13`）；MCP / HTTP / OpenAPI / CLI 宿主通用 |
 | 最后更新 | 2026-12-07 |
@@ -125,7 +125,7 @@
 | NFR-07 | 失败隔离 | 任一子系统（FTS/路由/注入）失效不得导致会话不可用 | 满足（全部 try/catch + 可选降级） |
 | NFR-08 | 隐私 | 所有数据仅存本机 `$DSH_HOME/memory/omni.db`；HTTP 仅 loopback，且浏览器跨站写请求被 Origin 校验拦截；默认不上传 | 部分满足：数据库未加密，loopback HTTP 仍依赖本机进程边界，未做进程级鉴权（ADR-017）。内置本地语义在进程内推理，不联网；显式配置 `OMNI_EMBED_URL`/远程 `OMNI_EMBED_PROVIDER` 会外发嵌入文本，配置 `OMNI_RERANK_*` 会外发查询与候选正文，均需用户自行选择可信端点 |
 | NFR-09 | 可卸载 | 卸载插件后不残留运行中的监听；数据文件保留由用户决定 | 满足（3.11.8 起提供 `install-launcher.mjs` / `uninstall-launcher.mjs`，卸载任务与监听，默认保留数据） |
-| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 715/715（100%，TAP 真值门） |
+| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 718/718（100%，TAP 真值门） |
 | NFR-11 | 界面本地化 | 中英词典注册，切换语言无需重载插件 | 已实现（词典 + 订阅重渲染） |
 | NFR-12 | 多进程并发 | 同机 N 个宿主进程共用一个库，同时读写不丢数据、不报锁错 | 全量用例含 6 进程并发用例；写入等待上限 5s（ADR-028） |
 | NFR-13 | 测试临时目录可回收 | `npm test` 结束后不遗留 `omni*` 临时沙箱；异常退出的目录可按运行归属回收，历史无标记目录只预览 | 已实现（4.9.13；每进程独占 `omni-run-*` 根 + 标记 + 存活判定；自动清理只删已退出自有沙箱，`--include-legacy` 显式确认才处理历史目录；Node 22/24 全量前后 `omni*` 均为 0） |
@@ -719,6 +719,19 @@ score = 0.6 × 文本分 + 0.2 × 权重分 + 0.2 × 时效分 + 经验状态分
 - **供应链**：`.npmrc` 默认 `ignore-scripts=true`；`.dockerignore` 排除本地 `宣传视频/` 与临时测试输出；`.workbuddy/` 不再跟踪。
 - **明确缓做**：`store.mjs` 拆分、`docs` 白名单化、默认版本外联策略、`lastSearchProfile` 会话隔离、launcher 错误契约统一、locale 文件重命名。前两项是大范围结构改造，后四项是诊断/兼容性或产品策略变更，均不影响本版 P1 收口，留待单独版本。
 - **测试口径**：新增 6 个 `review-4.9.23` 用例与 1 个 REST 畸形 body 用例，TAP 总数从 708 增至 715；Linux 上 Windows ACL 用例 skip。
+
+### 6.32 复核报告收口（4.9.24）
+
+4.9.24 处理《全息记忆 4.9.23 复核报告：18 条审查项落地情况》新发现的问题。上一轮 4 条 P1 已逐行验证；本版只处理复核确认仍成立的 4 条新发现，并把版本探测默认值一并收口。
+
+- **服务解释器稳定性（P1）**：`install-launcher` 在写 sidecar 前校验 `node` 绝对路径。`%LOCALAPPDATA%` 下除 `Programs\nodejs` 外的路径、`.workbuddy\binaries\node\versions` 与 `sandbox_runtime\bases` 均拒绝，安装失败并提示安装独立 Node 22.13+。原因：豆包客户端升级会换 hash 目录，计划任务下次登录将找不到解释器。
+- **setup 版本门禁**：`scripts/install.mjs` 在 doctor 预检前检查 `process.versions.node` 是否满足 `engines.node >=22.13`，避免先写文件再在运行期才发现版本不足。
+- **启动器回收（P2）**：安装成功后 `cleanupOldLaunchers()` 只保留当前 `omni-serve-7788-<hash>.exe` 与最新一个旧版本，其余 hash 启动器删除；`.bak-*`、`.vbs` 等 legacy 文件不在自动删除范围，避免误删用户脚本。
+- **备份 ACL 递归（P3）**：`hardenBackupDirectory()` 先执行 `icacls <dir> /T /inheritance:r /grant:r <principal>:F ...` 给目录与全部历史文件显式 ACE，再执行 `icacls <dir> /grant <principal>:(OI)(CI)F ...` 恢复目录继承；只对目录去继承不会回溯修改旧文件。
+- **版本探测默认关闭（P2）**：`OMNI_VERSION_CHECK_DISABLED` 未设置时按 `1` 处理；只有显式设为 `0` 才允许 `/packet` 探测。`force` 仍可显式发起一次排障探测；`memory_context` 只读缓存，不发起网络请求。
+- **仓库卫生（P2）**：`.gitignore` 增加 `.test-*`、`.check-*`、`.pack-*`、`.release-*`、`.setup-*`、`.memory-context-*`、`宣传视频/`；发布过程临时产物不再进入 `git status`。
+- **测试口径**：新增启动器 Node 稳定性 1 条、旧版本回收 1 条、版本探测默认关闭 1 条，TAP 总数从 715 增至 718；Linux 上 Windows ACL 用例 skip。
+- **仍缓做**：`ffmpeg-static` / `playwright-core` 仍在 devDependencies（体积优化，不影响运行时）；`~/.dsh` 的 `.bak-*` / `.vbs` legacy 文件保留，卸载器后续单独识别。
 
 ## 7. 运行时可观测性
 

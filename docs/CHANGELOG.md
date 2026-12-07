@@ -2,6 +2,19 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.24] — 2026-12-07
+
+### 修复
+- **P1 服务解释器稳定性**：`install-launcher` 拒绝把 7788 计划的 `node` 写成 `%LOCALAPPDATA%` 下第三方应用运行时或 `.workbuddy` 托管 Node；命中时安装直接失败并提示安装独立 Node 22.13+。setup 在预检前增加 `engines.node >=22.13` 门禁。
+- **P2 启动器回收**：安装成功后只保留当前二进制和最新一个旧 hash 启动器，其余 `omni-serve-7788-<hash>.exe` 自动删除；不再随每次发布无限堆积。
+- **P3 备份 ACL 递归**：`hardenBackupDirectory()` 先对目录及全部历史备份文件显式授予当前用户/SYSTEM/Administrators，再向目录补继承 ACE，解决旧文件仍带继承读者的问题。
+- **P2 版本探测默认关闭**：`OMNI_VERSION_CHECK_DISABLED` 默认按 `1` 处理，只有显式设为 `0` 才允许 `/packet` 探测 `api.github.com`；`force` 仍可用于显式排障。
+- **P2 仓库卫生**：`.gitignore` 增加 `.test-*`、`.check-*`、`.pack-*`、`.release-*`、`.setup-*`、`.memory-context-*`、`宣传视频/`，并清理本次发布在根目录留下的临时产物。
+
+### 验证
+- 新增启动器 Node 稳定性、旧版本回收、版本探测默认关闭回归；TAP 总数 718。
+- 双 Node 全量、云主机、打包与发布结果见 `docs/COMPLETION-4.9.24-2026-12-07.md`。
+
 ## [4.9.23] — 2026-12-07
 
 ### 修复

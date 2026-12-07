@@ -14,6 +14,7 @@ import { staticAssetName } from '../hosts/http/server.mjs';
 import { installLauncherFromCommit } from '../scripts/install-launcher.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const STABLE_NODE = 'C:\\Program Files\\nodejs\\node.exe';
 
 function tempHome(prefix) {
   return mkdtempSync(path.join(tmpdir(), `${prefix}-`));
@@ -79,6 +80,7 @@ test('launcher dry-run plans a task without writing or creating it', () => {
     const plan = installLauncherFromCommit({
       repo: ROOT,
       home,
+      node: STABLE_NODE,
       task: 'OmniMemoryProductizationTest',
       createTask: true,
       apply: false,
@@ -97,6 +99,7 @@ test('launcher dry-run plans a task without writing or creating it', () => {
     const skip = installLauncherFromCommit({
       repo: ROOT,
       home,
+      node: STABLE_NODE,
       task: 'OmniMemoryProductizationTest',
       createTask: false,
       apply: false,
@@ -114,6 +117,7 @@ test('launcher refuses to guess when the task probe is inconclusive', () => {
     const plan = installLauncherFromCommit({
       repo: ROOT,
       home,
+      node: STABLE_NODE,
       task: 'OmniMemoryProductizationTest',
       createTask: true,
       apply: false,
@@ -126,6 +130,7 @@ test('launcher refuses to guess when the task probe is inconclusive', () => {
     assert.throws(() => installLauncherFromCommit({
       repo: ROOT,
       home,
+      node: STABLE_NODE,
       task: 'OmniMemoryProductizationTest',
       createTask: true,
       apply: true,
@@ -144,6 +149,7 @@ test('noTask never calls the scheduled-task probe', () => {
     const plan = installLauncherFromCommit({
       repo: ROOT,
       home,
+      node: STABLE_NODE,
       task: 'OmniMemoryProductizationTest',
       noTask: true,
       apply: false,

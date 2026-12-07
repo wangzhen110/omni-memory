@@ -24,7 +24,7 @@ test('formatUpdateNotice stays silent unless a newer valid version is known', ()
 });
 
 test('checkForUpdate reads the contents API once and reuses the daily cache', async () => {
-  delete process.env.OMNI_VERSION_CHECK_DISABLED;
+  process.env.OMNI_VERSION_CHECK_DISABLED = '0';
   const home = mkdtempSync(path.join(tmpdir(), 'omni-version-check-'));
   const cachePath = path.join(home, 'cache.json');
   let calls = 0;
@@ -53,7 +53,7 @@ test('checkForUpdate reads the contents API once and reuses the daily cache', as
 });
 
 test('checkForUpdate falls back to raw and never throws on network failure', async () => {
-  delete process.env.OMNI_VERSION_CHECK_DISABLED;
+  process.env.OMNI_VERSION_CHECK_DISABLED = '0';
   const home = mkdtempSync(path.join(tmpdir(), 'omni-version-check-'));
   const cachePath = path.join(home, 'cache.json');
   try {
@@ -87,7 +87,7 @@ test('checkForUpdate falls back to raw and never throws on network failure', asy
 });
 
 test('a cache rewritten by another process is read without a second network call', async () => {
-  delete process.env.OMNI_VERSION_CHECK_DISABLED;
+  process.env.OMNI_VERSION_CHECK_DISABLED = '0';
   const home = mkdtempSync(path.join(tmpdir(), 'omni-version-cross-process-'));
   const cachePath = path.join(home, 'cache.json');
   let calls = 0;
@@ -124,7 +124,7 @@ test('a cache rewritten by another process is read without a second network call
 });
 
 test('concurrent readers share one cross-process probe lock', async () => {
-  delete process.env.OMNI_VERSION_CHECK_DISABLED;
+  process.env.OMNI_VERSION_CHECK_DISABLED = '0';
   const home = mkdtempSync(path.join(tmpdir(), 'omni-version-lock-'));
   const cachePath = path.join(home, 'cache.json');
   let calls = 0;
@@ -222,6 +222,43 @@ test('memory_context reads a cached newer version without a network probe', asyn
     if (originalHome === undefined) delete process.env.OMNI_HOME; else process.env.OMNI_HOME = originalHome;
     if (originalDisabled === undefined) delete process.env.OMNI_VERSION_CHECK_DISABLED; else process.env.OMNI_VERSION_CHECK_DISABLED = originalDisabled;
     delete process.env.OMNI_VERSION_CHECK_TTL_MS;
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test('version check stays off by default and runs only when explicitly enabled', async () => {
+  const home = mkdtempSync(path.join(tmpdir(), 'omni-version-default-off-'));
+  const originalDisabled = process.env.OMNI_VERSION_CHECK_DISABLED;
+  delete process.env.OMNI_VERSION_CHECK_DISABLED;
+  let calls = 0;
+  try {
+    const disabled = await checkForUpdate({
+      localVersion: '3.11.2',
+      cachePath: path.join(home, 'cache.json'),
+      fetchImpl: async () => {
+        calls += 1;
+        throw new Error('default-off must not fetch');
+      },
+    });
+    assert.equal(disabled.disabled, true);
+    assert.equal(calls, 0);
+
+    process.env.OMNI_VERSION_CHECK_DISABLED = '0';
+    const enabled = await checkForUpdate({
+      localVersion: '3.11.2',
+      cachePath: path.join(home, 'cache.json'),
+      force: true,
+      fetchImpl: async () => {
+        calls += 1;
+        return jsonResponse({ content: Buffer.from(JSON.stringify({ version: '3.11.3' })).toString('base64') });
+      },
+    });
+    assert.equal(enabled.ok, true);
+    assert.equal(enabled.source, 'contents-api');
+    assert.equal(calls, 1);
+  } finally {
+    if (originalDisabled === undefined) delete process.env.OMNI_VERSION_CHECK_DISABLED;
+    else process.env.OMNI_VERSION_CHECK_DISABLED = originalDisabled;
     rmSync(home, { recursive: true, force: true });
   }
 });

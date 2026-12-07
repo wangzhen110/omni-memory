@@ -1001,6 +1001,7 @@ async function main() {
         repo,
         commit: verified.manifest.commit,
         task: TASK_NAME,
+        node: process.env.OMNI_SERVICE_NODE || process.execPath,
         apply: true,
         restart: false,
       });

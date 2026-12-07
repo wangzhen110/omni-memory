@@ -16,6 +16,7 @@ const GIT = [process.env.GIT_BIN, 'C:\\Program Files\\Git\\cmd\\git.exe', 'git']
   .find(candidate => candidate === 'git' || existsSync(candidate));
 
 const LAUNCHER_PATH = 'scripts/launchers/omni-serve-7788.exe';
+const STABLE_NODE = 'C:\\Program Files\\nodejs\\node.exe';
 const sha256 = buffer => createHash('sha256').update(buffer).digest('hex');
 
 function git(repo, args) {
@@ -110,6 +111,7 @@ test('install: launcher bytes come from the release commit even when HEAD is ahe
     const plan = installLauncherFromCommit({
       repo: dir,
       home,
+      node: STABLE_NODE,
       commit: release,
       expectedPackageJsonSha256: sha256(gitBytes(dir, `${release}:package.json`)),
       expectedLauncherSha256: sha256(launcher),
