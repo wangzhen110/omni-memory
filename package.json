@@ -1,6 +1,6 @@
 {
   "name": "@local/omni-memory",
-  "version": "4.9.21",
+  "version": "4.9.22",
   "private": true,
   "type": "module",
   "description": "Omni Memory for any AI host: append-only transcripts, bi-temporal facts, self-verifying notes, hybrid retrieval, zero-config local semantic recall, project scoping and an interactive star map. Native DSH plugin, with MCP, HTTP, OpenAPI and CLI adapters.",
@@ -134,7 +134,7 @@
   "omni": {
     "launcher": {
       "path": "scripts/launchers/omni-serve-7788.exe",
-      "sha256": "d7ba3e7696b2113c24c2f22f8f535b27ae38e7dd5e6cf5f7df237d0d4bb6dce4"
+      "sha256": "39710f857a1b2c7e60421be0ae7acece2b1f73e632b229fd4fe80f0c3e635e38"
     }
   },
   "devDependencies": {

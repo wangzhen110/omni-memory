@@ -13,7 +13,8 @@ C:\Users\Administrator\.dsh\omni-serve-7788-<sha8>.exe
 - 读取同目录的 `omni-serve-7788.json` 侧车配置：`repo`、`node`、`port`、`mainLog`、`errorLog`、`stdoutLog`、`stderrLog`、`launcherErrorLog`；
 - 支持 `OMNI_REPO` / `OMNI_NODE` / `OMNI_HTTP_PORT` / `OMNI_MAIN_LOG` 等环境变量覆盖；
 - 用 `ProcessStartInfo.CreateNoWindow = true` 直接启动 `node.exe hosts\cli.mjs serve --port <port>`；
-- 只清理可执行路径等于配置 Node、命令行包含精确 `hosts\cli.mjs`、`serve` 和 `--port <port>` 的旧监听；同端口非 omni 进程一律拒绝启动；
+- 只清理命令行包含精确 `hosts\cli.mjs`、`serve` 和 `--port <port>` 的 Node 旧监听；同端口非 omni 进程一律拒绝启动；
+- 配置的 `node` 不存在时自动解析：先读同版本根目录的 `versions/current`，再找该目录下最新的 `node.exe`，最后回退到常见安装目录和 `PATH`；升级 Node 后不再因旧绝对路径被删除而启动失败；
 - 日志超过 10 MB 时轮转；stdout/stderr 以 UTF-8 分文件写入；
 - node 退出码透传，计划任务保留重启上限 3。
 
@@ -24,7 +25,7 @@ C:\Users\Administrator\.dsh\omni-serve-7788-<sha8>.exe
 ```json
 {
   "repo": "D:\\xiangmu\\全息记忆",
-  "node": "C:\\Users\\Administrator\\.workbuddy\\binaries\\node\\versions\\22.22.2-6\\node.exe",
+  "node": "C:\\Users\\Administrator\\.workbuddy\\binaries\\node\\versions\\22.23.4-6\\node.exe",
   "port": 7788
 }
 ```
@@ -64,8 +65,8 @@ node scripts/check-launcher.mjs          # npm run check 使用的门禁
 `csc` 会写入墙钟 PE 时间戳和随机 .NET Module MVID，构建脚本在编译后把两者归一化，再连续编译两次比对 SHA-256。当前仓库二进制：
 
 ```
-15,360 bytes
-SHA-256 FD7DFA64B8B7554877ADF9642FA4A7B35BD10DAC1F18BFDA14FC15B2F234A276
+17,408 bytes
+SHA-256 39710F857A1B2C7E60421BE0AE7ACECE2B1F73E632B229FD4FE80F0C3E635E38
 ```
 
 编译依赖：`C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe` 与同目录 `System.Management.dll`。非 Windows 环境没有 `csc` 时，门禁会明确跳过，不会假装通过。

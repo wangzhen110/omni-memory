@@ -2,6 +2,17 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.22] — 2026-12-07
+
+### 修复
+- **启动器 Node 路径回退**：侧车配置的 `node` 不存在时，启动器先读同根目录 `versions/current`，再找最新同版本目录，最后回退到常见安装目录与 `PATH`；Node 升级后不再因旧绝对路径被删除而启动失败。
+- **诊断模式**：新增 `--probe-node <file>`，只解析并写出实际 Node 路径，不启动服务，供回归测试和现场排障使用。
+- **启动器重建**：C# 源码与可复现二进制同步更新，`package.json.omni.launcher.sha256` 指向新哈希。
+- **回归与口径**：新增 Windows-only `launcher-node-fallback` 测试；TAP 总数 708，README/DESIGN/check-docs 注释同步。
+
+### 验证
+- `npm run check:launcher`、定向回归、双 Node 全量与发布结果见 `docs/COMPLETION-4.9.22-2026-12-07.md`。
+
 ## [4.9.21] — 2026-12-04
 
 ### 修复

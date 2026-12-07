@@ -26,22 +26,26 @@ class OmniServeLauncher
     private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
     private static readonly object LogLock = new object();
 
-    static int Main()
+    static int Main(string[] args)
     {
         try
         {
             LoadConfig();
+            if (HasArg(args, "--probe-node"))
+            {
+                if (!EnsureNode()) return 1;
+                var output = ValueArg(args, "--probe-node");
+                if (!String.IsNullOrEmpty(output)) File.WriteAllText(output, Node, Utf8);
+                else Console.Out.WriteLine(Node);
+                return 0;
+            }
             Rotate(MainLog);
             Rotate(ErrorLog);
             Rotate(StdoutLog);
             Rotate(StderrLog);
             Rotate(LauncherErrorLog);
 
-            if (!File.Exists(Node))
-            {
-                Log("node not found: " + Node);
-                return 1;
-            }
+            if (!EnsureNode()) return 1;
             if (!Directory.Exists(Repo))
             {
                 Log("repo not found: " + Repo);
@@ -62,6 +66,140 @@ class OmniServeLauncher
             Log(error.ToString());
             return 1;
         }
+    }
+
+    static bool EnsureNode()
+    {
+        if (File.Exists(Node)) return true;
+        var configured = Node;
+        var fallback = FindInstalledNode(configured);
+        if (!String.IsNullOrEmpty(fallback))
+        {
+            Node = fallback;
+            Log("configured node missing: " + configured + "; using " + Node);
+            return true;
+        }
+        Log("node not found: " + configured);
+        return false;
+    }
+
+    // Node is often installed under a versioned directory that is replaced on
+    // upgrade. The config records one absolute executable, so a version bump
+    // used to leave the scheduled task pointing at a deleted file. Resolve the
+    // version file / newest sibling / common install / PATH before giving up.
+    static string FindInstalledNode(string configured)
+    {
+        var versionDir = Path.GetDirectoryName(configured);
+        if (!String.IsNullOrEmpty(versionDir))
+        {
+            var versionsRoot = Path.GetDirectoryName(versionDir);
+            if (!String.IsNullOrEmpty(versionsRoot) && Directory.Exists(versionsRoot))
+            {
+                var current = ReadCurrentNode(versionsRoot);
+                if (!String.IsNullOrEmpty(current)) return current;
+                var newest = NewestSiblingNode(versionsRoot);
+                if (!String.IsNullOrEmpty(newest)) return newest;
+            }
+        }
+
+        var programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        if (!String.IsNullOrEmpty(programFiles))
+        {
+            var candidate = Path.Combine(programFiles, "nodejs", "node.exe");
+            if (File.Exists(candidate)) return candidate;
+        }
+        var programFilesX86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+        if (!String.IsNullOrEmpty(programFilesX86))
+        {
+            var candidate = Path.Combine(programFilesX86, "nodejs", "node.exe");
+            if (File.Exists(candidate)) return candidate;
+        }
+        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        if (!String.IsNullOrEmpty(localAppData))
+        {
+            var candidate = Path.Combine(localAppData, "Programs", "nodejs", "node.exe");
+            if (File.Exists(candidate)) return candidate;
+        }
+
+        var path = Environment.GetEnvironmentVariable("PATH") ?? String.Empty;
+        foreach (var raw in path.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var directory = raw.Trim().Trim('"');
+            if (directory.Length == 0) continue;
+            try
+            {
+                var candidate = Path.Combine(directory, "node.exe");
+                if (File.Exists(candidate)) return candidate;
+            }
+            catch
+            {
+                // Ignore malformed PATH entries and keep looking.
+            }
+        }
+        return null;
+    }
+
+    static string ReadCurrentNode(string versionsRoot)
+    {
+        try
+        {
+            var file = Path.Combine(versionsRoot, "current");
+            if (!File.Exists(file)) return null;
+            var version = File.ReadAllText(file, Utf8).Trim();
+            if (version.Length == 0 || version.Length > 64) return null;
+            if (version.IndexOfAny(new[] { '\\', '/' }) >= 0 || version == "." || version == "..") return null;
+            var candidate = Path.Combine(versionsRoot, version, "node.exe");
+            return File.Exists(candidate) ? candidate : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    static string NewestSiblingNode(string versionsRoot)
+    {
+        try
+        {
+            string best = null;
+            var bestStamp = DateTime.MinValue;
+            foreach (var directory in Directory.GetDirectories(versionsRoot))
+            {
+                var candidate = Path.Combine(directory, "node.exe");
+                if (!File.Exists(candidate)) continue;
+                var stamp = File.GetLastWriteTimeUtc(candidate);
+                if (best == null || stamp > bestStamp)
+                {
+                    best = candidate;
+                    bestStamp = stamp;
+                }
+            }
+            return best;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    static bool HasArg(string[] args, string name)
+    {
+        if (args == null) return false;
+        foreach (var arg in args)
+        {
+            if (String.Equals(arg, name, StringComparison.OrdinalIgnoreCase)) return true;
+        }
+        return false;
+    }
+
+    static string ValueArg(string[] args, string name)
+    {
+        if (args == null) return null;
+        for (var index = 0; index + 1 < args.Length; index += 1)
+        {
+            if (String.Equals(args[index], name, StringComparison.OrdinalIgnoreCase)) return args[index + 1];
+        }
+        return null;
     }
 
     static int RunNode()
