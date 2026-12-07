@@ -1,0 +1,40 @@
+capturedAt=2026-12-07T13:17:18Z
+HEAD=3321672a266a474adab479c5a8c37cb13d3698ac
+LOG=3321672a266a474adab479c5a8c37cb13d3698ac test: resolve git for TAP evidence without PATH
+STATUS_BEGIN
+?? .vm-check-4.9.23.out
+?? .vm-check-4.9.25-closure.exit
+?? .vm-check-4.9.25-closure.out
+?? .vm-check-4.9.26-final.out
+?? .vm-check-final.out
+?? .vm-check-final2.out
+?? .vm-evidence-4.9.25.txt
+?? .vm-test-4.9.23.out
+?? .vm-test-4.9.24.exit
+?? .vm-test-4.9.24.out
+?? .vm-test-4.9.25-closure.exit
+?? .vm-test-4.9.25-closure.out
+?? .vm-test-4.9.25-final.exit
+?? .vm-test-4.9.25-final.out
+?? .vm-test-4.9.25.exit
+?? .vm-test-4.9.25.out
+?? .vm-test-4.9.26.out
+?? .vm-test-4.9.26.tap
+?? .vm-test-4.9.27.out
+?? docs/COMPLETION-4.9.27-2026-12-07.md
+?? docs/evidence/4.9.27-vm.txt
+?? docs/evidence/4.9.27.json
+STATUS_END
+NODE=22.23.4
+NPM=10.9.9
+VERSION=4.9.27
+SOURCE_DIFF_BEGIN
+SOURCE_DIFF_END
+TEST_EXIT=0
+ℹ tests 718
+ℹ pass 711
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 7
+ℹ todo 0
+ℹ duration_ms 116816.191584
