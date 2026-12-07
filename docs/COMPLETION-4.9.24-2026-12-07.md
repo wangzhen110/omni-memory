@@ -4,7 +4,7 @@
 版本：4.9.24
 基线：4.9.23（代码 `f431e44698c738fe0d7469aed73ebeae0bd39d31`，tag `v4.9.23`）
 输入：`全息记忆-审查报告.html`（《全息记忆 4.9.23 复核报告：18 条审查项落地情况》，212,889 bytes，LastWriteTime 2026-12-07 13:11:37）
-状态：验证完成（Node 22 / Node 24 全量 718/718），尚未提交与发布
+状态：已验证、已发布并安装 7788；Linux 可移植性缺陷转入 4.9.25 收口
 
 ## 1. 复核结论
 
@@ -51,7 +51,7 @@
 
 ### 2.3 本机落点
 
-4.9.24 安装时使用独立 Node `D:\Tools\node-v24.23.0-win-x64\node.exe`（v24.23.0）。安装后 sidecar 的 `node` 应指向该路径或另一个稳定安装位置，不能再出现 `sandbox_runtime`。发布验证会重新读取 sidecar 并记录实际值。
+4.9.24 安装时使用独立 Node `D:\Tools\node-v24.23.0-win-x64\node.exe`（v24.23.0）。安装后 sidecar 的 `node` 已指向该路径，不再出现 `sandbox_runtime`。
 
 ## 3. P2：启动器回收
 
@@ -116,7 +116,13 @@
 
 ## 8. 发布与运行态
 
-发布完成后回填：代码提交、tag、Release id、签名资产、launcher SHA-256、7788 `/health`、`/omni-memory/status`、sidecar 实际 node、备份目录 ACL、云主机同步结果。
+- 代码提交 `d66db1863936f5cce957de320968e3642eeca203`；证据提交 `7228c0e6c671e8ba821629705c251dd2f18f235f`；签名清单提交 `6551b7e6aeb8941f058941dbb4f32d2b012e559d`；tag `v4.9.24` 指向 `d66db18`。
+- GitHub Release id `471869573`，URL `https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.24`；签名资产 `omni-update-manifest-v2.json` id `844118952`，632 bytes；`verify:release` 输出 `OK: signature, package hash, and launcher hash are consistent`。
+- launcher SHA-256 `39710f857a1b2c7e60421be0ae7acece2b1f73e632b229fd4fe80f0c3e635e38`、17,408 bytes；manifest package hash `adf4d988430ebbaa801fbc2e2526f6e6313c612e5ead8a2ee4d193c2538086c8`。
+- 本机 7788 安装 4.9.24：sidecar `C:\Users\Administrator\.dsh\omni-serve-7788.json` 的 `node` 为 `D:\Tools\node-v24.23.0-win-x64\node.exe`；计划任务 `OmniMemory7788` action 为 `C:\Users\Administrator\.dsh\omni-serve-7788-39710f85.exe`；`/health` 返回 `ok=true`、`version=4.9.24`、`tools=30`；`/omni-memory/status` 返回 26 条路由、0 失败。
+- 旧启动器回收实测保留 `omni-serve-7788-39710f85.exe`（当前）和 `omni-serve-7788-d7ba3e76.exe`（最新旧版），删除 `omni-serve-7788-fd7dfa64.exe`；`.bak-*`、`.vbs`、`.ps1` 等 legacy 文件保留。
+- 生产备份目录 `C:\Users\Administrator\.dsh\memory\backups` 已再次执行 `hardenBackupDirectory`，根目录与全部历史文件 ACL 主体只剩 `BUILTIN\Administrators`、`NT AUTHORITY\SYSTEM`、`PC-20261022JWAL\Administrator`。
+- 云主机 4.9.24 全量：710 pass / 1 fail / 7 skip；唯一失败是 `launcher node validation rejects application-managed runtimes`，根因是 `path.sep` 在 Linux 下把托管标记拼成 `/`，与 Windows 风格测试路径不匹配。Windows 生产逻辑正常，该可移植性问题转入 4.9.25 修复并以 Linux 全量全绿收口。
 
 ## 9. 证据引用
 

@@ -3,7 +3,7 @@
 日期：2026-12-07
 版本：4.9.25
 基线：4.9.24（代码 `d66db1863936f5cce957de320968e3642eeca203`，tag `v4.9.24`）
-状态：Windows 双 Node 与 Linux 云主机验证通过，待发布与运行态回填
+状态：Windows 双 Node 与 Linux 云主机验证通过，已发布并安装 7788，待云主机最终同步回填
 
 ## 1. 问题与裁决
 
@@ -53,4 +53,10 @@ TAP sha256 `343cf4000e947541db755e4fb48ef2d0ef2f9b4f410138f1d874bf973ef611c9`，
 
 ## 5. 发布与运行态
 
-发布完成后回填：tag、Release id、签名资产、launcher SHA-256、7788 `/health`、`/omni-memory/status`、sidecar 实际 node、云主机同步结果。
+- tag `v4.9.25` 指向代码提交 `6af3571efc1ecd2e0771c6b9c36ef21960b0d626`。
+- GitHub Release id `471895270`，URL `https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.25`；签名资产 `omni-update-manifest-v2.json` id `844225340`，632 bytes。
+- `npm run verify:release -- --tag v4.9.25` 输出 `OK: signature, package hash, and launcher hash are consistent`；manifest key `omni-ed25519-2026-01`，package.json SHA-256 `8dc8a765b29ad02c901f2e4c1bb6e724874991884bef86d10fddd196162d3fdd`，launcher SHA-256 `39710f857a1b2c7e60421be0ae7acece2b1f73e632b229fd4fe80f0c3e635e38`、17,408 bytes。
+- 本机 7788 已安装 4.9.25：sidecar `C:\Users\Administrator\.dsh\omni-serve-7788.json` 的 `node` 为 `D:\Tools\node-v24.23.0-win-x64\node.exe`；计划任务 `OmniMemory7788` action 为 `C:\Users\Administrator\.dsh\omni-serve-7788-39710f85.exe`；`/health` 返回 `ok=true`、`version=4.9.25`、`tools=30`；`/omni-memory/status` 返回 `routes.status=registered`、26 条路由、0 失败。
+- 安装使用独立 Node 直接执行 `scripts/install.mjs --apply --start --require-release`；用豆包沙箱 Node 跑 `npm run setup` 会被 4.9.24 的第三方托管 Node 门禁拒绝，属于预期保护。
+- 打包证据：`docs/evidence/4.9.25-pack.json`，`entryCount=444`，`size=23065449`；发布 API 证据：`docs/evidence/4.9.25-release-api.txt`。
+- 云主机最终同步：拉到发布后 `main`，复跑全量并回填本节。
