@@ -3,7 +3,7 @@
 日期：2026-12-07
 版本：4.9.23
 基线：4.9.22（代码 `5c316d53cd4d8cf46c2bc343c61873c6a64c450a`，tag `v4.9.22`）
-状态：验证中，尚未提交与发布
+状态：已发布（tag `v4.9.23`，Release id `471792170`）
 
 ## 1. 输入与复核口径
 
@@ -77,6 +77,8 @@ Node 22 全量 TAP：
 
 Node 24 全量：`715 tests / 715 pass / 0 fail / 0 cancelled / 0 skipped`，`# duration_ms 78182.0008`，exit 0。
 
+云主机全量（`/home/user/omni-memory-vm`，提交 `b1e2d7e`，串行）：`715 tests / 708 pass / 0 fail / 0 cancelled / 7 skipped`，`# duration_ms 116270.234969`。7 条 skip 为 Windows-only 用例，非失败。
+
 其他归档测量：
 
 ```text
@@ -98,9 +100,15 @@ Node 24 全量：`715 tests / 715 pass / 0 fail / 0 cancelled / 0 skipped`，`# 
 
 ## 6. 门禁与发布
 
-- `npm run check` 在 evidence/完成报告缺失时按设计失败；补齐后重跑。
-- `npm run setup:dry:release` 在脏工作树被拒绝，符合“未提交改动”保护；需在 4.9.23 提交并发布后用干净树复测。
-- Node 24 全量、云主机同步与串行全量、干净 worktree `npm pack --dry-run --json`、tag/Release/验签、7788 运行态复检、`docs/UPDATES.md` 与发版汇总待执行。
+- `npm run check`：exit 0，文档与产品/检索门一并通过。
+- `node scripts/check-docs.mjs --release`：`documentation is consistent`，evidence 提交、祖先关系与干净源码树均通过。
+- 干净 worktree `npm pack --dry-run --json`：435 files / 23,045,024 bytes，`unpackedSize` 59,269,313；未打入 `宣传视频/`、REVIEW 或测试输出。
+- tag `v4.9.23` 指向代码提交 `f431e44698c738fe0d7469aed73ebeae0bd39d31`；本地 tag 由 `publish-release` 创建并已推送远端。
+- GitHub Release：id `471792170`，`draft=false`，https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.23
+- Release 资产：`omni-update-manifest-v2.json` id `843775617`，632 bytes，digest `sha256:bc1c6ad39a8ed0ed96ab86ad40484fe9dd21b601814207b948bb2e4c25056d50`。
+- `npm run verify:release -- --tag v4.9.23`：签名、`package.json` SHA-256、launcher SHA-256 全部一致；launcher `39710f85…`，17,408 bytes。
+- `npm run setup:dry:release` 在 4.9.23 发布前因 Release 404 失败，属预期；发布后需提交签名 manifest 再复测 `main` 可安装性。
+- 7788 运行态复检、`docs/UPDATES.md` 与发版汇总待执行。
 
 ## 7. 产物
 

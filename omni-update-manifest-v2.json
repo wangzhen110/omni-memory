@@ -1,14 +1,14 @@
 {
-  "commit": "5c316d53cd4d8cf46c2bc343c61873c6a64c450a",
-  "issuedAt": "2026-12-07T03:16:39.130Z",
+  "commit": "f431e44698c738fe0d7469aed73ebeae0bd39d31",
+  "issuedAt": "2026-12-07T03:56:50.936Z",
   "keyId": "omni-ed25519-2026-01",
-  "packageJsonSha256": "500f36ac3019cf03261363ed7947876c421454582d5e25f24315383c943c7840",
+  "packageJsonSha256": "d9526b9dbebd9a6c324f438555b50fc92961cfffe939eeaff654cbc50a8e9e07",
   "packageName": "@local/omni-memory",
-  "packageVersion": "4.9.22",
+  "packageVersion": "4.9.23",
   "schema": "omni-update-manifest-v2",
-  "tag": "v4.9.22",
-  "version": "4.9.22",
+  "tag": "v4.9.23",
+  "version": "4.9.23",
   "launcherPath": "scripts/launchers/omni-serve-7788.exe",
   "launcherSha256": "39710f857a1b2c7e60421be0ae7acece2b1f73e632b229fd4fe80f0c3e635e38",
-  "signature": "TIoQvHYHHOUKBqs8Cv+9G9SQ1RyEOfk8pocpYBAq3cucQ/f9FvlnlhNNWEQUnnmpJy4tyR4u/E/3x2/aDb7wDg=="
+  "signature": "Z22N7WJVvso+ANYmNq0dziTYlOQVxS12MB+3MDOu0CYVoRnyX/J6nBr40IcssV6MEo6IuX+gQll1h4cVIZBUDw=="
 }

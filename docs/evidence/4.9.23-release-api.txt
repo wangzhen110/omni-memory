@@ -1,0 +1,232 @@
+[publish] release gate: node scripts/check-docs.mjs --release
+ok   package version equals DESIGN
+ok   README badge test count
+ok   README test count line
+ok   README npm test hint
+ok   DESIGN test reliability
+ok   README ADR count
+ok   DESIGN route list
+ok   README tool count
+ok   README MCP tool count
+ok   MCP README tool count
+ok   MCP README route count
+ok   DESIGN core tool count
+ok   CHANGELOG has current version
+ok   TAP summary is complete
+ok   TAP covers every declared test
+ok   README rules channels share RULES_TEXT
+ok   HOST-ADAPTERS rules channels share RULES_TEXT
+ok   REFERENCE rules channels share RULES_TEXT
+ok   MCP README rules channels share RULES_TEXT
+ok   README drops the never-drift claim
+ok   REFERENCE documents REST /search limit
+ok   REFERENCE assigns persona clear to HTTP only
+ok   no retired OMNI_TEST_KEY_FILE name
+ok   test public key file variable is documented
+ok   OpenAPI path count is consistent
+ok   DESIGN test hook matches child-only contract
+ok   AGENTS.md local links resolve
+ok   ATTRIBUTION.md local links resolve
+ok   CODE_OF_CONDUCT.md local links resolve
+ok   CONTRIBUTING.md local links resolve
+ok   GOVERNANCE.md local links resolve
+ok   LICENSING.md local links resolve
+ok   README.md local links resolve
+ok   SECURITY.md local links resolve
+ok   docs/ACCURACY-4.9.1-2026-12-01.md local links resolve
+ok   docs/ADR/001-storage.md local links resolve
+ok   docs/ADR/002-no-hard-delete.md local links resolve
+ok   docs/ADR/003-capture-path.md local links resolve
+ok   docs/ADR/004-injection.md local links resolve
+ok   docs/ADR/005-ui-seat.md local links resolve
+ok   docs/ADR/006-retrieval-order.md local links resolve
+ok   docs/ADR/007-embedding-backend.md local links resolve
+ok   docs/ADR/008-pluggable-embedding.md local links resolve
+ok   docs/ADR/009-graph-and-contradiction.md local links resolve
+ok   docs/ADR/010-dreaming.md local links resolve
+ok   docs/ADR/011-retention-and-i18n.md local links resolve
+ok   docs/ADR/012-auto-recall-and-footer.md local links resolve
+ok   docs/ADR/013-scope-layers.md local links resolve
+ok   docs/ADR/014-scope-judgement.md local links resolve
+ok   docs/ADR/015-model-scope-judge.md local links resolve
+ok   docs/ADR/016-star-map.md local links resolve
+ok   docs/ADR/017-http-security-and-review-fixes.md local links resolve
+ok   docs/ADR/018-regression-guardrails.md local links resolve
+ok   docs/ADR/019-backup-restore.md local links resolve
+ok   docs/ADR/020-bounded-retrieval.md local links resolve
+ok   docs/ADR/021-dream-manual-confirmation.md local links resolve
+ok   docs/ADR/022-process-auth-and-encryption.md local links resolve
+ok   docs/ADR/023-multi-valued-relations.md local links resolve
+ok   docs/ADR/024-entity-aliases.md local links resolve
+ok   docs/ADR/025-remote-embedding-and-ann.md local links resolve
+ok   docs/ADR/026-persona-settings.md local links resolve
+ok   docs/ADR/027-problem-experience.md local links resolve
+ok   docs/ADR/028-multi-process-concurrency.md local links resolve
+ok   docs/ADR/029-bundled-semantic.md local links resolve
+ok   docs/ADR/030-semantic-lifecycle.md local links resolve
+ok   docs/ADR/031-project-scope-alias.md local links resolve
+ok   docs/ADR/032-project-code-index.md local links resolve
+ok   docs/AUDIT-CHECKLIST.md local links resolve
+ok   docs/BENCH-3.11.0-2026-11-22.md local links resolve
+ok   docs/BENCHMARKS.md local links resolve
+ok   docs/CHANGELOG.md local links resolve
+ok   docs/COMPARISON.md local links resolve
+ok   docs/COMPLETION-2026-11-21.md local links resolve
+ok   docs/COMPLETION-3.9.1-2026-11-21.md local links resolve
+ok   docs/COMPLETION-3.9.2-2026-11-21.md local links resolve
+ok   docs/COMPLETION-3.9.3-2026-11-21.md local links resolve
+ok   docs/COMPLETION-3.9.4-2026-11-21.md local links resolve
+ok   docs/COMPLETION-3.9.5-2026-11-21.md local links resolve
+ok   docs/COMPLETION-4.6.10-2026-11-27.md local links resolve
+ok   docs/COMPLETION-4.6.11-2026-11-27.md local links resolve
+ok   docs/COMPLETION-4.6.12-2026-11-27.md local links resolve
+ok   docs/COMPLETION-4.6.13-2026-11-27.md local links resolve
+ok   docs/COMPLETION-4.6.14-2026-11-27.md local links resolve
+ok   docs/COMPLETION-4.6.15-2026-11-27.md local links resolve
+ok   docs/COMPLETION-4.6.16-2026-11-27.md local links resolve
+ok   docs/COMPLETION-4.6.17-2026-11-27.md local links resolve
+ok   docs/COMPLETION-4.6.18-2026-11-27.md local links resolve
+ok   docs/COMPLETION-4.6.19-2026-11-28.md local links resolve
+ok   docs/COMPLETION-4.6.2-2026-11-26.md local links resolve
+ok   docs/COMPLETION-4.6.20-2026-11-28.md local links resolve
+ok   docs/COMPLETION-4.6.21-2026-11-28.md local links resolve
+ok   docs/COMPLETION-4.6.22-2026-11-28.md local links resolve
+ok   docs/COMPLETION-4.6.3-2026-11-26.md local links resolve
+ok   docs/COMPLETION-4.6.4-2026-11-26.md local links resolve
+ok   docs/COMPLETION-4.6.5-2026-11-26.md local links resolve
+ok   docs/COMPLETION-4.6.6-2026-11-26.md local links resolve
+ok   docs/COMPLETION-4.6.7-2026-11-26.md local links resolve
+ok   docs/COMPLETION-4.6.8-2026-11-27.md local links resolve
+ok   docs/COMPLETION-4.6.9-2026-11-27.md local links resolve
+ok   docs/COMPLETION-4.7.0-2026-11-28.md local links resolve
+ok   docs/COMPLETION-4.7.1-2026-11-29.md local links resolve
+ok   docs/COMPLETION-4.7.2-2026-11-29.md local links resolve
+ok   docs/COMPLETION-4.7.3-2026-11-29.md local links resolve
+ok   docs/COMPLETION-4.8.0-2026-11-29.md local links resolve
+ok   docs/COMPLETION-4.8.1-2026-11-29.md local links resolve
+ok   docs/COMPLETION-4.9.0-2026-11-30.md local links resolve
+ok   docs/COMPLETION-4.9.1-2026-12-01.md local links resolve
+ok   docs/COMPLETION-4.9.10-2026-12-02.md local links resolve
+ok   docs/COMPLETION-4.9.11-2026-12-02.md local links resolve
+ok   docs/COMPLETION-4.9.12-2026-12-02.md local links resolve
+ok   docs/COMPLETION-4.9.13-2026-12-02.md local links resolve
+ok   docs/COMPLETION-4.9.14-2026-12-03.md local links resolve
+ok   docs/COMPLETION-4.9.15-2026-12-03.md local links resolve
+ok   docs/COMPLETION-4.9.16-2026-12-03.md local links resolve
+ok   docs/COMPLETION-4.9.17-2026-12-03.md local links resolve
+ok   docs/COMPLETION-4.9.18-2026-12-03.md local links resolve
+ok   docs/COMPLETION-4.9.19-2026-12-04.md local links resolve
+ok   docs/COMPLETION-4.9.2-2026-12-01.md local links resolve
+ok   docs/COMPLETION-4.9.20-2026-12-04.md local links resolve
+ok   docs/COMPLETION-4.9.21-2026-12-04.md local links resolve
+ok   docs/COMPLETION-4.9.22-2026-12-07.md local links resolve
+ok   docs/COMPLETION-4.9.23-2026-12-07.md local links resolve
+ok   docs/COMPLETION-4.9.3-2026-12-01.md local links resolve
+ok   docs/COMPLETION-4.9.4-2026-12-01.md local links resolve
+ok   docs/COMPLETION-4.9.5-2026-12-01.md local links resolve
+ok   docs/COMPLETION-4.9.6-2026-12-01.md local links resolve
+ok   docs/COMPLETION-4.9.7-2026-12-02.md local links resolve
+ok   docs/COMPLETION-4.9.8-2026-12-02.md local links resolve
+ok   docs/COMPLETION-4.9.9-2026-12-02.md local links resolve
+ok   docs/DESIGN.md local links resolve
+ok   docs/DOCKER.md local links resolve
+ok   docs/EVENT-INDEX-PLAN.md local links resolve
+ok   docs/EVENT-OPTIMIZATION-4.9.1-2026-12-01.md local links resolve
+ok   docs/FIX-3.10.2-DSH-STARTUP-AND-SCOPE.md local links resolve
+ok   docs/HOST-ADAPTERS.md local links resolve
+ok   docs/INSTALL-RELEASE.md local links resolve
+ok   docs/LINUX.md local links resolve
+ok   docs/MATURITY-ASSESSMENT-2026-11-21.md local links resolve
+ok   docs/OPEN-GAPS.md local links resolve
+ok   docs/OPEN-SOURCE-LAUNCH-PLAN.md local links resolve
+ok   docs/PLAN-REMAINING-2026-11-25.md local links resolve
+ok   docs/PROPERTY-TESTING-ROLLOUT-2026-11-21.md local links resolve
+ok   docs/PUBLIC-QA.md local links resolve
+ok   docs/QUICKSTART.md local links resolve
+ok   docs/RECTIFY-CHECK-2026-11-21.md local links resolve
+ok   docs/REFERENCE.md local links resolve
+ok   docs/RELEASE-CHECKLIST.md local links resolve
+ok   docs/RELEASE-NOTES-4.9.21.md local links resolve
+ok   docs/RELEASE-NOTES-4.9.22.md local links resolve
+ok   docs/RELEASE-NOTES-4.9.23.md local links resolve
+ok   docs/REMEDIATION-3.11.0-2026-11-22.md local links resolve
+ok   docs/REMEDIATION-3.11.1-2026-11-22.md local links resolve
+ok   docs/REMEDIATION-BACKLOG.md local links resolve
+ok   docs/RESEARCH-CODE-MEMORY-2026-12-03.md local links resolve
+ok   docs/SILENT-LAUNCHER.md local links resolve
+ok   docs/TEMPORAL-RECALL-V2.md local links resolve
+ok   docs/THREAT-MODEL.md local links resolve
+ok   docs/TIME-SCOPED-RECALL.md local links resolve
+ok   docs/UPDATE-SIGNING.md local links resolve
+ok   docs/UPDATES.md local links resolve
+ok   docs/VERIFY-RELEASE.md local links resolve
+ok   docs/evidence/README.md local links resolve
+ok   docs/experiment-cat2-321-2026-11-30.md local links resolve
+ok   docs/experiment-cat2-time-expand-2026-11-30.md local links resolve
+ok   docs/experiment-event-index-2026-11-30.md local links resolve
+ok   docs/全息记忆-4.7.1-发版汇总-2026-11-29.md local links resolve
+ok   docs/全息记忆-4.7.2-发版汇总-2026-11-29.md local links resolve
+ok   docs/全息记忆-4.7.3-发版汇总-2026-11-29.md local links resolve
+ok   docs/全息记忆-4.8.0-发版汇总-2026-11-29.md local links resolve
+ok   docs/全息记忆-4.8.1-发版汇总-2026-11-29.md local links resolve
+ok   docs/全息记忆-4.9.0-发版汇总-2026-11-30.md local links resolve
+ok   docs/全息记忆-4.9.10-发版汇总-2026-12-02.md local links resolve
+ok   docs/全息记忆-4.9.11-发版汇总-2026-12-02.md local links resolve
+ok   docs/全息记忆-4.9.19-发版汇总-2026-12-04.md local links resolve
+ok   docs/全息记忆-4.9.20-发版汇总-2026-12-04.md local links resolve
+ok   docs/全息记忆-4.9.21-发版汇总-2026-12-04.md local links resolve
+ok   docs/全息记忆-4.9.22-发版汇总-2026-12-07.md local links resolve
+ok   docs/全息记忆-4.9.5-发版汇总-2026-12-01.md local links resolve
+ok   docs/全息记忆-4.9.6-发版汇总-2026-12-01.md local links resolve
+ok   docs/全息记忆-4.9.7-发版汇总-2026-12-02.md local links resolve
+ok   docs/全息记忆-4.9.8-发版汇总-2026-12-02.md local links resolve
+ok   docs/全息记忆-4.9.9-发版汇总-2026-12-02.md local links resolve
+ok   docs/覆盖率重测报告-4.6.7-2026-11-27.md local links resolve
+ok   docs/验证-时间检索架构-2026-11-29.md local links resolve
+ok   hosts/mcp/README.md local links resolve
+ok   models/bge-small-zh-v1.5/MODEL-CARD.md local links resolve
+ok   completion report quotes archived TAP evidence
+ok   archived TAP evidence matches the TAP on disk
+ok   TAP evidence file is committed and unchanged
+ok   TAP evidence file was created once and never rewritten
+ok   TAP evidence names a commit
+ok   TAP evidence commit is an ancestor of HEAD
+ok   no source changed after the TAP evidence commit
+ok   release worktree has no source changes
+ok   stdio and HTTP initialize use RULES_TEXT
+ok   TAP run has no failures
+
+715 tests (TAP), 28 core tools / 30 MCP tools, 26 routes, 15 OpenAPI paths, 32 ADRs, version 4.9.23
+documentation is consistent
+[publish] signed D:\xiangmu\全息记忆\omni-update-manifest-v2.json
+{
+  "ok": true,
+  "gate": true,
+  "signed": {
+    "ok": true,
+    "manifest": "D:\\xiangmu\\全息记忆\\omni-update-manifest-v2.json",
+    "schema": "omni-update-manifest-v2",
+    "version": "4.9.23",
+    "commit": "f431e44698c738fe0d7469aed73ebeae0bd39d31",
+    "tag": "v4.9.23",
+    "packageJsonSha256": "d9526b9dbebd9a6c324f438555b50fc92961cfffe939eeaff654cbc50a8e9e07",
+    "launcherSha256": "39710f857a1b2c7e60421be0ae7acece2b1f73e632b229fd4fe80f0c3e635e38",
+    "signatureBytes": 64
+  },
+  "localTag": {
+    "created": true,
+    "tag": "v4.9.23",
+    "commit": "f431e44698c738fe0d7469aed73ebeae0bd39d31"
+  },
+  "release": {
+    "id": 471792170,
+    "tag": "v4.9.23",
+    "url": "https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.23",
+    "draft": false
+  },
+  "uploaded": {
+    "id": 843775617,
+    "name": "omni-update-manifest-v2.json",
+    "size": 632
+  }
+}
