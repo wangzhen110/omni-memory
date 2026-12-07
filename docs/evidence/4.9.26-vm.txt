@@ -1,0 +1,36 @@
+capturedAt=2026-12-07T07:59:48Z
+HEAD=af90a00cfc7ff51d3e4cbd1d9ab05b8b339f42d6
+LOG=af90a00cfc7ff51d3e4cbd1d9ab05b8b339f42d6 docs: archive 4.9.26 pack and release API evidence
+STATUS_BEGIN
+?? .vm-check-4.9.23.out
+?? .vm-check-4.9.25-closure.exit
+?? .vm-check-4.9.25-closure.out
+?? .vm-check-final.out
+?? .vm-check-final2.out
+?? .vm-evidence-4.9.25.txt
+?? .vm-test-4.9.23.out
+?? .vm-test-4.9.24.exit
+?? .vm-test-4.9.24.out
+?? .vm-test-4.9.25-closure.exit
+?? .vm-test-4.9.25-closure.out
+?? .vm-test-4.9.25-final.exit
+?? .vm-test-4.9.25-final.out
+?? .vm-test-4.9.25.exit
+?? .vm-test-4.9.25.out
+?? .vm-test-4.9.26.out
+?? .vm-test-4.9.26.tap
+?? docs/evidence/4.9.26-vm.txt
+STATUS_END
+NODE=v22.23.4
+NPM=10.9.9
+VERSION=4.9.26
+SOURCE_DIFF_BEGIN
+SOURCE_DIFF_END
+TEST_EXIT=0
+ℹ tests 718
+ℹ pass 711
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 7
+ℹ todo 0
+ℹ duration_ms 119223.212759

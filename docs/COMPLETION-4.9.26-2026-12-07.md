@@ -3,7 +3,7 @@
 日期：2026-12-07
 版本：4.9.26
 基线：4.9.25（代码 `6af3571efc1ecd2e0771c6b9c36ef21960b0d626`，tag `v4.9.25`）
-状态：Windows Node 22 全量通过；Node 24、发布、7788 与云主机待回填
+状态：Windows 双 Node、Linux 云主机、发布、7788 安装与验签均已完成
 
 ## 1. 复核结论与裁决
 
@@ -41,7 +41,7 @@
 
 - Windows Node 22.23.4 全量：718 tests / 718 pass / 0 fail / 0 cancelled / 0 skipped（`# duration_ms 507285.115`）。
 - Windows Node 24.23.0 全量：718 tests / 718 pass / 0 fail / 0 cancelled / 0 skipped（`# duration_ms 582578.1618`）。
-- Linux 云主机：待回填。
+- Linux 云主机（Node v22.23.4，HEAD `af90a00`）：718 tests / 711 pass / 7 skip / 0 fail / 0 cancelled（`# duration_ms 119223.212759`）；`git diff 2e587b3..HEAD -- lib test scripts package.json package-lock.json` 为空，原始落证见 `docs/evidence/4.9.26-vm.txt`。
 - 定向回归：`test/install-launcher.test.mjs` 4 pass / 0 fail。
 
 ## 4. 证据
@@ -57,3 +57,14 @@
 ```
 
 TAP sha256 `c347599959eb12ae39308f81ae8def068122238dbda5f6e13913b3ffa0330952`，167,092 bytes，证据绑定代码提交 `2e587b34b02b348d45e65d6e7c96ba549fa5685b`。
+- 打包证据：`docs/evidence/4.9.26-pack.json`，`entryCount=452`，`size=23083281`，`unpackedSize=59445749`。
+- 发布 API 证据：`docs/evidence/4.9.26-release-api.txt`。
+
+## 5. 发布与运行态
+
+- tag `v4.9.26` 指向代码提交 `2e587b34b02b348d45e65d6e7c96ba549fa5685b`。
+- GitHub Release id `471963445`，URL `https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.26`；签名资产 `omni-update-manifest-v2.json` id `844486618`，632 bytes。
+- `npm run verify:release -- --tag v4.9.26` 输出 `OK: signature, package hash, and launcher hash are consistent`；manifest key `omni-ed25519-2026-01`，package.json SHA-256 `3b4c703511e30b72718da72c8af13d2838db3d6ca48741c7d57cfc56bf43cf30`，launcher SHA-256 `39710f857a1b2c7e60421be0ae7acece2b1f73e632b229fd4fe80f0c3e635e38`、17,408 bytes。
+- 本机 7788 已安装 4.9.26：sidecar `C:\Users\Administrator\.dsh\omni-serve-7788.json` 的 `node` 为 `D:\Tools\node-v24.23.0-win-x64\node.exe`；计划任务 `OmniMemory7788` action 为 `C:\Users\Administrator\.dsh\omni-serve-7788-39710f85.exe`；`/health` 返回 `ok=true`、`version=4.9.26`、`tools=30`；`/omni-memory/status` 返回 `routes.status=registered`、26 条路由、0 失败。
+- 真实 `~/.dsh` 清理结果：安装后只剩当前 `omni-serve-7788-39710f85.exe`、sidecar 和三份当前日志；此前 9 个 2026-11-21 至 11-24 的 `.exe`、`.ps1`、`.cs`、`.vbs`、`.bak-*`、`.legacy-*` 全部清除，N2/M2 不再只是测试通过。
+- 云主机 `/home/user/omni-memory-vm` 已拉到 `af90a00`；Node v22.23.4 全量 718 tests / 711 pass / 7 skip / 0 fail；`git diff 2e587b3..HEAD -- lib test scripts package.json package-lock.json` 为空，原始输出见 `docs/evidence/4.9.26-vm.txt`。后续 main 只追加 docs/证据提交，源码差集保持为空。
