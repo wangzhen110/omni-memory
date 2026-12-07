@@ -1,0 +1,31 @@
+capturedAt=2026-12-07T06:37:12Z
+HEAD=66469ca92f59c25554ce37b8040a58586cf021d8
+LOG=66469ca92f59c25554ce37b8040a58586cf021d8 docs: record 4.9.25 release and runtime evidence
+STATUS_BEGIN
+?? .vm-check-4.9.23.out
+?? .vm-check-final.out
+?? .vm-check-final2.out
+?? .vm-evidence-4.9.25.txt
+?? .vm-test-4.9.23.out
+?? .vm-test-4.9.24.exit
+?? .vm-test-4.9.24.out
+?? .vm-test-4.9.25-closure.exit
+?? .vm-test-4.9.25-closure.out
+?? .vm-test-4.9.25-final.exit
+?? .vm-test-4.9.25-final.out
+?? .vm-test-4.9.25.exit
+?? .vm-test-4.9.25.out
+STATUS_END
+NODE=v22.23.4
+NPM=10.9.9
+VERSION=4.9.25
+SOURCE_DIFF_BEGIN
+SOURCE_DIFF_END
+TEST_EXIT=0
+ℹ tests 718
+ℹ pass 711
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 7
+ℹ todo 0
+ℹ duration_ms 116838.507429

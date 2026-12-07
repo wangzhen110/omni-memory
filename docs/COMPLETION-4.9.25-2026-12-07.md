@@ -3,7 +3,7 @@
 日期：2026-12-07
 版本：4.9.25
 基线：4.9.24（代码 `d66db1863936f5cce957de320968e3642eeca203`，tag `v4.9.24`）
-状态：Windows 双 Node 与 Linux 云主机验证通过，已发布并安装 7788，待云主机最终同步回填
+状态：Windows 双 Node 与 Linux 云主机验证通过，已发布、安装 7788 并完成云主机同步
 
 ## 1. 问题与裁决
 
@@ -34,7 +34,7 @@
 
 - Windows Node 22.23.4 全量：718 tests / 718 pass / 0 fail。
 - Windows Node 24.23.0 全量：718 tests / 718 pass / 0 fail（`# duration_ms 583681.0938`）。
-- Linux 云主机（Node v22.23.4，提交 `cd81607` 拉取后复跑）全量：718 tests / 711 pass / 7 skip / 0 fail / 0 cancelled（`# duration_ms 116997.481376`）。
+- Linux 云主机（Node v22.23.4，在 `66469ca` 上复跑）：718 tests / 711 pass / 7 skip / 0 fail / 0 cancelled（`# duration_ms 116838.507429`）；`git diff 6af3571..66469ca -- lib test scripts package.json package-lock.json` 为空，原始落证见 `docs/evidence/4.9.25-vm.txt`。
 - 定向回归：`test/install-launcher.test.mjs` 在 Linux 上 3 pass / 1 platform skip / 0 fail。
 
 ## 4. 证据
@@ -59,4 +59,4 @@ TAP sha256 `343cf4000e947541db755e4fb48ef2d0ef2f9b4f410138f1d874bf973ef611c9`，
 - 本机 7788 已安装 4.9.25：sidecar `C:\Users\Administrator\.dsh\omni-serve-7788.json` 的 `node` 为 `D:\Tools\node-v24.23.0-win-x64\node.exe`；计划任务 `OmniMemory7788` action 为 `C:\Users\Administrator\.dsh\omni-serve-7788-39710f85.exe`；`/health` 返回 `ok=true`、`version=4.9.25`、`tools=30`；`/omni-memory/status` 返回 `routes.status=registered`、26 条路由、0 失败。
 - 安装使用独立 Node 直接执行 `scripts/install.mjs --apply --start --require-release`；用豆包沙箱 Node 跑 `npm run setup` 会被 4.9.24 的第三方托管 Node 门禁拒绝，属于预期保护。
 - 打包证据：`docs/evidence/4.9.25-pack.json`，`entryCount=444`，`size=23065449`；发布 API 证据：`docs/evidence/4.9.25-release-api.txt`。
-- 云主机最终同步：拉到发布后 `main`，复跑全量并回填本节。
+- 云主机 `/home/user/omni-memory-vm` 落证时 HEAD 为 `66469ca`；`git diff 6af3571..66469ca -- lib test scripts package.json package-lock.json` 为空；Node v22.23.4 全量 718 tests / 711 pass / 7 skip / 0 fail；原始输出见 `docs/evidence/4.9.25-vm.txt`。此后 main 只追加 docs 提交，源码差集保持为空。
