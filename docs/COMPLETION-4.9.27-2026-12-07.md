@@ -83,4 +83,5 @@ TAP sha256 `8bdeb6d37f7cf0c006d95f8665761d87519a0943bf3e56b4db98049211771b0b`，
 - 打包证据：`docs/evidence/4.9.27-pack.json`，`entryCount=461`、`size=23096713`、`unpackedSize=59533563`；Release API 原始返回见 `docs/evidence/4.9.27-release-api.txt`。
 - 本机 7788 已安装 4.9.27：sidecar `C:\Users\Administrator\.dsh\omni-serve-7788.json` 的 `node` 为 `D:\Tools\node-v24.23.0-win-x64\node.exe`；计划任务 `OmniMemory7788` action 为 `C:\Users\Administrator\.dsh\omni-serve-7788-39710f85.exe`；`/health` 返回 `ok=true`、`version=4.9.27`、`tools=30`；`/omni-memory/status` 返回 `routes.status=registered`、26 条路由、0 失败。
 - `scripts/install.mjs --apply --start --require-release` 的 doctor 结果：Node 24.23.0、数据库 51.6 MiB / schema 23 / 2461 notes / 68 facts、HTTP 127.0.0.1:7788 up、launcher 任务与 dsh-plugin 全部通过（0 错误、0 警告）。
+- 云主机最终同步：`/home/user/omni-memory-vm` 已快进到 `main`（含本报告），`git status` clean，`git diff 3321672..HEAD -- lib test scripts package.json package-lock.json` 为空；`check-docs` 输出 `documentation is consistent`；同步证据见 `docs/evidence/4.9.27-vm-sync.txt`。
 - 发布后 `main` 追加了签名清单提交 `8ec6004` 与后续 docs 提交；Release/tag 仍指向代码提交 `3321672`，安装器按发布提交取对象，不取 docs-only 后代。

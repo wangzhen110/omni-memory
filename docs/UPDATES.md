@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 330 次提交；更新记录自身的提交不计入列表。
+> 共 331 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,7 @@
 
 ## 2026-12-07
 
+- 21:23:02 `d0ecf8a4` — docs: publish 4.9.27 release summary and evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/d0ecf8a4ca76da7297e3b063e2a047d99f2d3858)
 - 21:19:26 `8ec60047` — release: sign 4.9.27 manifest — [提交](https://github.com/wangzhen110/omni-memory/commit/8ec600471a6bd934879d3fb41510b20ce23210cc)
 - 21:18:04 `7d105491` — docs: archive 4.9.27 TAP and VM evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/7d1054913aa9d7b6314e9d2c0c5c6a960bc61c22)
 - 21:01:41 `3321672a` — test: resolve git for TAP evidence without PATH — [提交](https://github.com/wangzhen110/omni-memory/commit/3321672a266a474adab479c5a8c37cb13d3698ac)
