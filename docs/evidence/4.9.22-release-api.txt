@@ -1,0 +1,29 @@
+{
+  "release_id": 471766885,
+  "tag": "v4.9.22",
+  "target_commitish": "5c316d53cd4d8cf46c2bc343c61873c6a64c450a",
+  "draft": false,
+  "prerelease": false,
+  "published_at": "2026-12-07T03:16:45Z",
+  "html_url": "https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.22",
+  "upload_url": "https://uploads.github.com/repos/wangzhen110/omni-memory/releases/471766885/assets{?name,label}",
+  "assets": [
+    {
+      "id": 843657866,
+      "name": "omni-update-manifest-v2.json",
+      "size": 632,
+      "digest": "sha256:fe287f291a106f82792c0bebd98d9d8cbb7f22022ad2f6e95c6727fdd72bc9eb",
+      "url": "https://api.github.com/repos/wangzhen110/omni-memory/releases/assets/843657866"
+    }
+  ],
+  "tag_ref": {
+    "sha": "5c316d53cd4d8cf46c2bc343c61873c6a64c450a",
+    "type": "commit",
+    "url": "https://api.github.com/repos/wangzhen110/omni-memory/git/commits/5c316d53cd4d8cf46c2bc343c61873c6a64c450a"
+  },
+  "latest_release": {
+    "id": 471766885,
+    "tag": "v4.9.22",
+    "url": "https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.22"
+  }
+}

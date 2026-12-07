@@ -46,11 +46,23 @@ Node 24 全量（同一代码提交，3 workers）：
 - `/health`：`ok=true`、`version=4.9.22`、`tools=30`、`project=proj:全息记忆#30534c`。
 - doctor：8/8 ok，数据库 51.5 MiB、schema 23、2,457 notes / 63 facts。
 
+## 发布
+
+- tag：`v4.9.22`，指向代码提交 `5c316d53cd4d8cf46c2bc343c61873c6a64c450a`。
+- GitHub Release：id `471766885`，`draft=false`，`target_commitish=5c316d53cd4d8cf46c2bc343c61873c6a64c450a`，https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.22
+- Release 资产：`omni-update-manifest-v2.json` id `843657866`，632 bytes，digest `sha256:fe287f291a106f82792c0bebd98d9d8cbb7f22022ad2f6e95c6727fdd72bc9eb`。
+- `npm run verify:release -- --tag v4.9.22`：signature、package.json hash、launcher hash 一致；launcher `39710f85…`，17,408 bytes。
+- GitHub Latest 已切到 `v4.9.22`。
+
 ## 证据
 
 - Node 22 TAP evidence：`docs/evidence/4.9.22.json`，`tapSha256 0310548b3054064e07ef3bb7b2842f1e6e5450966397b92a76c47f9d1daa304b`，`tapBytes` 见文件。
+- 云主机 TAP：`docs/evidence/4.9.22-vm.tap` 与 `4.9.22-vm.txt`。
+- 打包：`docs/evidence/4.9.22-pack.json`。
+- Release API 回执：`docs/evidence/4.9.22-release-api.txt`。
+- 发版汇总：`docs/全息记忆-4.9.22-发版汇总-2026-12-07.md`。
 - 代码提交：`5c316d53cd4d8cf46c2bc343c61873c6a64c450a`。
-- 证据提交：本提交（`docs/evidence/4.9.22.json` 与本文同提交）。
+- 首次证据提交：`a4eb71f`（Node 22 TAP 与本报告）；VM/pack/Release 证据见后续 docs 提交。
 
 ## 主要取舍
 
