@@ -1,0 +1,11 @@
+capturedAt=2026-12-08T00:48:05Z
+HOST=cloud-vm
+HEAD=f00f7c77fbb0810ca4dd3b036fad295b431c251c
+LOG=f00f7c7 docs: publish 4.9.28 release summary and evidence
+VERSION=4.9.28
+NODE=v22.23.4
+STATUS=clean
+SOURCE_DIFF=empty for lib test scripts package.json package-lock.json against f7c136514f330740ef4f6469dc6bb70772c60372
+DOCS_CHECK=documentation is consistent (with --tap /tmp/4.9.28-vm.tap)
+TAP_SHA256=0d960709029995fbbd20876b9d214fd3e67fd3755b1246697f343c2ab7bc02a5
+NOTE=after this capture only the generated UPDATES.md commit remains; it is docs-only and does not change lib/test/scripts/package files

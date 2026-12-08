@@ -2,12 +2,19 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 332 次提交；更新记录自身的提交不计入列表。
+> 共 336 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
 - [3.9.0 完成报告](./COMPLETION-2026-11-21.md)
 - [3.9.1 完成报告](./COMPLETION-2026-11-21.md)
+
+## 2026-12-08
+
+- 08:47:47 `f00f7c77` — docs: publish 4.9.28 release summary and evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/f00f7c77fbb0810ca4dd3b036fad295b431c251c)
+- 08:46:47 `0051cba8` — release: sign 4.9.28 manifest — [提交](https://github.com/wangzhen110/omni-memory/commit/0051cba8b35dc4331598e6092efa5891857a1a5f)
+- 08:45:49 `9e5e1c53` — docs: archive 4.9.28 TAP and VM evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/9e5e1c537b898d35f905b568fcbcc22b983fbf75)
+- 08:42:31 `f7c13651` — fix: qualify backup principal and label TAP duration for 4.9.28 — [提交](https://github.com/wangzhen110/omni-memory/commit/f7c136514f330740ef4f6469dc6bb70772c60372)
 
 ## 2026-12-07
 

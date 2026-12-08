@@ -88,4 +88,6 @@ TAP sha256 `b90026494370e8af7f22b033ccec1ea785812fa0e4294991e4618bbfda994940`，
 - 打包证据：`docs/evidence/4.9.28-pack.json`，`entryCount=469`、`size=23109705`、`unpackedSize=59611854`；Release API 原始返回见 `docs/evidence/4.9.28-release-api.txt`。
 - 本机 7788 已安装 4.9.28：启动器 `C:\Users\Administrator\.dsh\omni-serve-7788-39710f85.exe`，计划任务 `OmniMemory7788`；`/health` 返回 `ok=true`、`version=4.9.28`、`tools=30`；`/omni-memory/status` 返回 `routes.status=registered`、26 条路由、0 失败。
 - `scripts/install.mjs --apply --start --require-release` 的 doctor 结果：Node 24.23.0、数据库 51.6 MiB / schema 23 / 2462 notes / 69 facts、HTTP 127.0.0.1:7788 up、launcher 任务与 dsh-plugin 全部通过（0 错误、0 警告）；安装器确认 HEAD 领先发布提交 2 个 docs-only 提交，安装对象仍取发布提交 `f7c1365`。
+- 云主机最终同步：`/home/user/omni-memory-vm` 已快进到 `main` 的 `f00f7c77fbb0810ca4dd3b036fad295b431c251c`（含本报告与发版汇总），`git status` clean，`git diff f7c1365..HEAD -- lib test scripts package.json package-lock.json` 为空，`check-docs --tap /tmp/4.9.28-vm.tap` 输出 `documentation is consistent`；同步证据见 `docs/evidence/4.9.28-vm-sync.txt`。此后只剩自动生成的 `docs/UPDATES.md` 提交，属 docs-only，不改变源码。
+
 
