@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { designTestHookMatches } from '../lib/design-contract.mjs';
-import { durationNoteMatchesShardCount } from '../lib/evidence-contract.mjs';
+import { durationNoteMatchesShardCount, parseShardLedger, shardLedgerMatchesEvidence } from '../lib/evidence-contract.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const dir = mkdtempSync(path.join(os.tmpdir(), 'omni-gates-'));
@@ -114,4 +114,70 @@ test('duration evidence contract pairs the shard count with the note wording', (
   assert.equal(durationNoteMatchesShardCount(8, 'sum of 8 --test-shard segments'), true);
   assert.equal(durationNoteMatchesShardCount(8, 'single-process TAP run; not a sum of shards'), false);
   assert.equal(durationNoteMatchesShardCount(0, 'single-process TAP run; not a sum of shards'), false);
+});
+
+const shardLedgerFixture = `4.9.30 sharded evidence
+Node 24.23.0 shards:
+1/2 tests=3 pass=3 fail=0 skipped=0 duration_ms=1.0001
+2/2 tests=4 pass=4 fail=0 skipped=0 duration_ms=2.0002
+TOTAL tests=7 pass=7 fail=0 skipped=0 duration_ms=3.0003
+MERGED tap=.test-results-node24.tap bytes=101 sha256=${'a'.repeat(64)}
+
+Node 22.23.4 shards:
+1/2 tests=4 pass=4 fail=0 skipped=0 duration_ms=4.1001
+2/2 tests=3 pass=3 fail=0 skipped=0 duration_ms=4.1001
+TOTAL tests=7 pass=7 fail=0 skipped=0 duration_ms=8.2002
+MERGED tap=.test-results.tap bytes=202 sha256=${'b'.repeat(64)}
+`;
+
+test('shard ledger parses every Node block and its totals', () => {
+  const blocks = parseShardLedger(shardLedgerFixture);
+  assert.equal(blocks.length, 2);
+  assert.equal(blocks[0].node, '24.23.0');
+  assert.equal(blocks[0].shards.length, 2);
+  assert.deepEqual(blocks[0].shards[0], {
+    index: 1, count: 2, tests: 3, pass: 3, fail: 0, skipped: 0, durationMs: 1.0001,
+  });
+  assert.equal(blocks[0].total.tests, 7);
+  assert.equal(blocks[1].total.durationMs, 8.2002);
+  assert.equal(blocks[1].merged.bytes, 202);
+  assert.equal(blocks[1].merged.sha256, 'b'.repeat(64));
+});
+
+test('shard ledger must account for the archived shard count, tests, duration, and TAP hash', () => {
+  const blocks = parseShardLedger(shardLedgerFixture);
+  const evidence = {
+    shardCount: 2,
+    durationLine: '# duration_ms 8.2002',
+    summary: { tests: 7 },
+    tapBytes: 202,
+    tapSha256: 'b'.repeat(64),
+  };
+  const matched = shardLedgerMatchesEvidence(blocks, evidence);
+  assert.equal(matched.ok, true, matched.reason);
+  assert.equal(matched.block.node, '22.23.4');
+
+  const wrongDuration = shardLedgerMatchesEvidence(blocks, {
+    ...evidence, durationLine: '# duration_ms 9.9999',
+  });
+  assert.equal(wrongDuration.ok, false);
+  assert.match(wrongDuration.reason, /no ledger block matches/);
+
+  const wrongTests = shardLedgerMatchesEvidence(blocks, {
+    ...evidence, summary: { tests: 8 },
+  });
+  assert.equal(wrongTests.ok, false);
+  assert.match(wrongTests.reason, /summary\.tests=8/);
+
+  const wrongHash = shardLedgerMatchesEvidence(blocks, {
+    ...evidence, tapSha256: 'c'.repeat(64),
+  });
+  assert.equal(wrongHash.ok, false);
+  assert.match(wrongHash.reason, /MERGED sha256/);
+
+  const wrongCount = shardLedgerMatchesEvidence(blocks, {
+    ...evidence, shardCount: 3,
+  });
+  assert.equal(wrongCount.ok, false);
+  assert.match(wrongCount.reason, /shardCount=3/);
 });

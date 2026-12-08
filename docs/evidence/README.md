@@ -18,6 +18,19 @@ also refused unless the run declares a shard count.
 1` requires a note containing it. The 4.9.28 archive predates `shardCount` and
 is read as 1 for compatibility; it is intentionally not rewritten.
 
+4.9.30 starts reading `docs/evidence/<version>-shards.txt` as the machine-checked
+side of a multi-shard run. The ledger may contain more than one `Node ... shards:`
+block; the archive must match exactly one block on `shardCount`, `tests`,
+`duration_ms`, and the `MERGED` TAP bytes/sha256. Within that block, every shard
+index must appear once and the per-shard `tests/pass/fail/skipped/duration_ms`
+sums must equal `TOTAL`. 4.9.29 already ships a valid ledger, so the new gate is
+exercised against it before 4.9.30 is released; its files are not rewritten.
+
+The 10k p95 performance budget remains a single-run gate (ADR-020). The 4.9.29
+Linux VM first run reported 458.6ms > 300ms and passed on an immediate rerun
+without a code change; this is retained as an ambient-load risk note, not a
+reason to change the budget to a median of three or to hide a red run.
+
 The 4.9.27 archive predates `durationLineNote` and is intentionally not
 rewritten: its completion report states that the 512119.53 ms value is the sum of
 eight `--test-shard` segments plus the docs gate, not a single-process wall

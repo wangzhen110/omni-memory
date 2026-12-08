@@ -2,6 +2,16 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.30] — 2026-12-08
+
+### 修复
+- **分片账目进入门禁**：`lib/evidence-contract.mjs` 新增 `parseShardLedger()` 与 `shardLedgerMatchesEvidence()`；`scripts/check-docs.mjs` 新增 `TAP shard ledger accounts for every segment` 断言。`shardCount > 1` 时，必须能从 `docs/evidence/<version>-shards.txt` 找到恰好一个 Node 块，其分段数、`tests`、`duration_ms`、`MERGED` bytes/sha256 与归档 JSON 一致。
+- **账目自身可复算**：逐段索引必须覆盖 `1..shardCount`，逐段 `tests/pass/fail/skipped/duration_ms` 之和必须等于 `TOTAL`；4.9.29 已有账目在 4.9.30 发布前即可被新门禁实跑验证，历史文件不改写。
+- **M9 记录**：云主机 10k p95 首跑 458.6ms > 300ms、未改代码重跑通过，保留为环境负载风险注记；继续使用 ADR-020 的单次 p95 预算，不改三次取中位数，避免改变预算语义与跨版本可比性。
+
+### 验证
+- `test/gates-4.6.4.test.mjs` 新增 2 条：账目解析、账目与归档四要素匹配/拒绝；TAP 总数从 727 增至 729。双 Node 与云主机全量见 `docs/COMPLETION-4.9.30-2026-12-08.md`。
+
 ## [4.9.29] — 2026-12-08
 
 ### 修复

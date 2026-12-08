@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { designTestHookMatches } from '../lib/design-contract.mjs';
-import { durationNoteMatchesShardCount } from '../lib/evidence-contract.mjs';
+import { durationNoteMatchesShardCount, parseShardLedger, shardLedgerMatchesEvidence } from '../lib/evidence-contract.mjs';
 import { GIT } from '../lib/git-bin.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -277,6 +277,18 @@ if (!existsSync(path.join(root, evidenceFile))) {
   check('TAP evidence shard count matches its duration note',
     durationNoteMatchesShardCount(evidenceShardCount, evidence.durationLineNote),
     `${evidenceFile}.shardCount=${evidenceShardCount} contradicts durationLineNote=${JSON.stringify(evidence.durationLineNote)}`);
+  // `shardCount` and the note can agree with each other and still be a pair of
+  // self-reported fields. The shard ledger is the artifact that makes the
+  // number falsifiable: every row, the duration sum, and the merged TAP hash
+  // must account for the archive. 4.9.29 predates this gate but already ships
+  // the ledger, so the check is exercised before the next release.
+  const shardLedgerFile = `docs/evidence/${pkg.version}-shards.txt`;
+  const shardLedger = evidenceShardCount > 1 && existsSync(path.join(root, shardLedgerFile))
+    ? parseShardLedger(read(shardLedgerFile))
+    : [];
+  const shardLedgerResult = shardLedgerMatchesEvidence(shardLedger, evidence);
+  check('TAP shard ledger accounts for every segment', shardLedgerResult.ok,
+    `${shardLedgerFile}: ${shardLedgerResult.reason}`);
   // A fresh `npm test` necessarily changes the TAP bytes, so a hash check here
   // would make every CI run fail after it regenerated the file. The hash binds
   // the archived evidence to the archived TAP only at release time; normal CI
