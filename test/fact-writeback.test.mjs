@@ -118,3 +118,48 @@ test('a different object is blocked unless the reviewer explicitly allows invali
     await app.cleanup();
   }
 });
+
+test('a missing note is rejected before any write', async () => {
+  const app = await boot();
+  try {
+    const result = await applyReviewedFacts(app, {
+      reviewer: 'wangzhen110',
+      items: [{
+        noteId: 999999,
+        subject: '全息记忆',
+        relation: '当前版本',
+        object: '4.9.32',
+        decision: 'approve',
+        reviewer: 'wangzhen110',
+      }],
+    }, { apply: true });
+    assert.equal(result.totals.rejected, 1);
+    assert.equal(result.results[0].status, 'rejected');
+    assert.match(result.results[0].reasons.join(' '), /note not found/);
+  } finally {
+    await app.cleanup();
+  }
+});
+
+test('a candidate below the score floor is rejected even when approved', async () => {
+  const app = await boot();
+  try {
+    const noteId = await writeNote(app, '全息记忆的当前版本是 4.9.32');
+    const result = await applyReviewedFacts(app, {
+      reviewer: 'wangzhen110',
+      items: [{
+        noteId,
+        subject: '全息记忆',
+        relation: '当前版本',
+        object: '4.9.32',
+        decision: 'approve',
+        reviewer: 'wangzhen110',
+      }],
+    }, { apply: true, minScore: 1.01 });
+    assert.equal(result.totals.rejected, 1);
+    assert.match(result.results[0].reasons.join(' '), /below 1\.01/);
+    assert.equal(countFacts(app, '全息记忆'), 0);
+  } finally {
+    await app.cleanup();
+  }
+});

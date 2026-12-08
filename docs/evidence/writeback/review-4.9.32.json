@@ -1,0 +1,14 @@
+{
+  "reviewer": "doubao-main-agent (user-authorized)",
+  "items": [
+    {
+      "noteId": 2493,
+      "subject": "全息记忆",
+      "relation": "当前发布版本",
+      "object": "4.9.32",
+      "decision": "approve",
+      "reviewer": "doubao-main-agent (user-authorized)",
+      "scope": "proj:全息记忆#30534c"
+    }
+  ]
+}

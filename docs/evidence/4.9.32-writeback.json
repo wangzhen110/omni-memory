@@ -1,0 +1,34 @@
+{
+  "reviewer": "doubao-main-agent (user-authorized)",
+  "reviewedAt": "",
+  "apply": true,
+  "minScore": 0.9,
+  "totals": {
+    "items": 1,
+    "applied": 1,
+    "wouldApply": 0,
+    "deduped": 0,
+    "rejected": 0
+  },
+  "results": [
+    {
+      "noteId": 2493,
+      "status": "applied",
+      "factId": 76,
+      "edgeId": 76,
+      "score": 0.95,
+      "triple": {
+        "subject": "全息记忆",
+        "relation": "当前发布版本",
+        "object": "4.9.32"
+      },
+      "scope": "proj:全息记忆#30534c",
+      "reviewSource": "shadow-review:2493",
+      "deduped": false,
+      "invalidated": 1
+    }
+  ],
+  "file": "D:\\xiangmu\\全息记忆\\docs\\evidence\\writeback\\review-4.9.32.json",
+  "home": "C:\\Users\\Administrator\\.dsh",
+  "capturedAt": "2026-12-08T05:21:54.127Z"
+}

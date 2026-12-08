@@ -1,0 +1,10 @@
+{
+  "@local/omni-memory@4.9.31": {
+    "licenses": "UNLICENSED",
+    "private": true,
+    "repository": "https://github.com/wangzhen110/omni-memory",
+    "path": "/home/runner/work/omni-memory/omni-memory",
+    "licenseFile": "/home/runner/work/omni-memory/omni-memory/LICENSE"
+  }
+}
+
