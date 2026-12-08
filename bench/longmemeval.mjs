@@ -37,6 +37,7 @@ const dataPath = path.resolve(option('--data', 'bench/data/longmemeval_oracle.js
 const limit = Math.max(0, Number(option('--limit', 500)));
 const K = Math.max(1, Number(option('--k', 5)));
 const outPath = option('--out', '');
+const officialOut = option('--official-out', '');
 const chunkSize = Math.max(500, Number(option('--chunk', 3500)));
 
 if (!existsSync(dataPath)) throw new Error(`dataset missing: ${dataPath}`);
@@ -90,13 +91,25 @@ for (const sample of samples) {
   const scope = `proj:longmem#${qid}`;
   const question = String(sample.question ?? '');
   const goldSessions = new Set((sample.answer_session_ids ?? []).map(String));
-  const result = await app.call('memory_search', {
-    query: question,
-    scope,
-    limit: K,
-    expand: false,
-  });
-  const hits = (result?.value?.hits ?? result?.hits ?? []).filter(hit => String(hit.source ?? '').startsWith('longmem:'));
+  const seen = new Set();
+  const hits = [];
+  for (let offset = 0; offset < K; offset += 30) {
+    const result = await app.call('memory_search', {
+      query: question,
+      scope,
+      limit: Math.min(30, K - offset),
+      offset,
+      expand: false,
+    });
+    const page = (result?.value?.hits ?? result?.hits ?? []).filter(hit => String(hit.source ?? '').startsWith('longmem:'));
+    for (const hit of page) {
+      const key = `${hit.id ?? hit.source}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      hits.push(hit);
+    }
+    if (page.length === 0) break;
+  }
   const sources = hits.map(hit => String(hit.source ?? ''));
   const hitSessions = sources.map(source => source.split(':')[2] ?? '');
   const firstGold = hitSessions.findIndex(session => goldSessions.has(session));
@@ -128,6 +141,30 @@ for (const row of records) {
   bucket.f1 += row.tokenF1;
   byType.set(row.questionType, bucket);
 }
+
+function officialMetrics(row, k) {
+  const sessions = row.hitSessions.slice(0, k);
+  const all = row.goldSessions.every(session => sessions.includes(session));
+  const rank = sessions.findIndex(session => row.goldSessions.includes(session));
+  return {
+    recall_all: all ? 1 : 0,
+    ndcg_any: rank >= 0 ? Number((1 / Math.log2(rank + 2)).toFixed(6)) : 0,
+  };
+}
+
+const officialLines = records.map(row => {
+  const metrics = {};
+  for (const k of [5, 10, 50]) {
+    const value = officialMetrics(row, k);
+    metrics[`recall_all@${k}`] = value.recall_all;
+    metrics[`ndcg_any@${k}`] = value.ndcg_any;
+  }
+  return {
+    question_id: row.questionId,
+    question_type: row.questionType,
+    retrieval_results: { metrics: { session: metrics } },
+  };
+});
 
 const report = {
   benchmark: 'LongMemEval-S (oracle)',
@@ -171,4 +208,7 @@ const report = {
 };
 
 if (outPath) writeFileSync(path.resolve(outPath), `${JSON.stringify(report, null, 2)}\n`);
+if (officialOut) {
+  writeFileSync(path.resolve(officialOut), officialLines.map(line => JSON.stringify(line)).join('\n') + '\n');
+}
 console.log(JSON.stringify({ ...report, records: report.records.slice(0, 5) }, null, 2));

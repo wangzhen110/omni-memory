@@ -8,7 +8,7 @@
 # for an OV/EV certificate. See docs/INSTALL-WINDOWS.md.
 
 param(
-  [string]$Version = '4.9.31',
+  [string]$Version = '4.9.32',
   [string]$NodeExe = 'D:\Tools\node-v24.23.0-win-x64\node.exe',
   [string]$OutDir = 'dist',
   [string]$CertificateThumbprint = '',
