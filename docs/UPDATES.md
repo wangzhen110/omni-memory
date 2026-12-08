@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 376 次提交；更新记录自身的提交不计入列表。
+> 共 377 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,7 @@
 
 ## 2026-12-08
 
+- 16:54:39 `f45f5283` — docs: add 4.9.33 release summary — [提交](https://github.com/wangzhen110/omni-memory/commit/f45f52838353c194ce8c219cf289607a98317ac1)
 - 16:52:43 `6670c48c` — docs: record 4.9.33 release evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/6670c48cbb97bbaa59af355cf54a3123de0e82c5)
 - 16:38:54 `420fda4f` — docs: 4.9.33 TAP evidence and completion — [提交](https://github.com/wangzhen110/omni-memory/commit/420fda4fbb5664eb1f1b8d3b6d255cb7b8d0dc5f)
 - 16:37:54 `33e00ab2` — fix: close 4.9.33 review M10-M17 — [提交](https://github.com/wangzhen110/omni-memory/commit/33e00ab206a32fda4cca2bbf89aaa042ec4b8cd1)
