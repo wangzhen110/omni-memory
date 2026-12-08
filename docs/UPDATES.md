@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 371 次提交；更新记录自身的提交不计入列表。
+> 共 372 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,7 @@
 
 ## 2026-12-08
 
+- 14:27:51 `8dd6a7ed` — docs: update 4.9.32 commit log — [提交](https://github.com/wangzhen110/omni-memory/commit/8dd6a7ed6386fe45e3ef6fdabba588a457d14bc6)
 - 14:23:42 `a0d36d38` — docs: record 4.9.32 dual-host sync — [提交](https://github.com/wangzhen110/omni-memory/commit/a0d36d38b997eeed0b64cc5371263c6c59edbb71)
 - 14:22:58 `326b13f9` — release: sign 4.9.32 manifest — [提交](https://github.com/wangzhen110/omni-memory/commit/326b13f9727c24f12188845768145109435bba62)
 - 14:22:01 `6cf3a8e0` — docs: correct 4.9.32 release hashes and publish summary — [提交](https://github.com/wangzhen110/omni-memory/commit/6cf3a8e08a54b4ad3dcf50c9b163a05ece1b39d2)
