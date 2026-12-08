@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 356 次提交；更新记录自身的提交不计入列表。
+> 共 357 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,7 @@
 
 ## 2026-12-08
 
+- 12:47:11 `e5705c16` — docs: 项目缺口页只保留项目内口径 — [提交](https://github.com/wangzhen110/omni-memory/commit/e5705c16468b501386010e3ddc82806a24c2d996)
 - 12:44:49 `21730fe8` — docs: 外部验收项移出项目缺口 — [提交](https://github.com/wangzhen110/omni-memory/commit/21730fe8fa5df557ecbeeed33f0ef5f9e444e516)
 - 12:42:10 `a1be0e74` — docs: 关闭 OPEN-GAPS 项目内缺口 — [提交](https://github.com/wangzhen110/omni-memory/commit/a1be0e74307f85406e3e86ee1cecc2b7bb5d51fa)
 - 12:36:17 `4032d834` — docs: 4.9.31 发版汇总与双机证据 — [提交](https://github.com/wangzhen110/omni-memory/commit/4032d8348fed9edbf5647330b5b691430d15131e)
