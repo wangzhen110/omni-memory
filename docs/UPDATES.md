@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 354 次提交；更新记录自身的提交不计入列表。
+> 共 355 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,7 @@
 
 ## 2026-12-08
 
+- 12:42:10 `a1be0e74` — docs: 关闭 OPEN-GAPS 项目内缺口 — [提交](https://github.com/wangzhen110/omni-memory/commit/a1be0e74307f85406e3e86ee1cecc2b7bb5d51fa)
 - 12:36:17 `4032d834` — docs: 4.9.31 发版汇总与双机证据 — [提交](https://github.com/wangzhen110/omni-memory/commit/4032d8348fed9edbf5647330b5b691430d15131e)
 - 12:31:44 `39e4c564` — chore: 4.9.31 发布签名清单 — [提交](https://github.com/wangzhen110/omni-memory/commit/39e4c564c3212b1b9719f1938db0e3f5fbd31970)
 - 12:30:48 `a728ef0a` — docs: 刷新 4.9.31 更新记录 — [提交](https://github.com/wangzhen110/omni-memory/commit/a728ef0ac206985ceefe8628e83201c46b78f26e)
