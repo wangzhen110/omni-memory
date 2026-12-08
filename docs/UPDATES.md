@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 357 次提交；更新记录自身的提交不计入列表。
+> 共 371 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,20 @@
 
 ## 2026-12-08
 
+- 14:23:42 `a0d36d38` — docs: record 4.9.32 dual-host sync — [提交](https://github.com/wangzhen110/omni-memory/commit/a0d36d38b997eeed0b64cc5371263c6c59edbb71)
+- 14:22:58 `326b13f9` — release: sign 4.9.32 manifest — [提交](https://github.com/wangzhen110/omni-memory/commit/326b13f9727c24f12188845768145109435bba62)
+- 14:22:01 `6cf3a8e0` — docs: correct 4.9.32 release hashes and publish summary — [提交](https://github.com/wangzhen110/omni-memory/commit/6cf3a8e08a54b4ad3dcf50c9b163a05ece1b39d2)
+- 14:17:50 `cc1c6fe5` — docs: 4.9.32 TAP evidence and completion — [提交](https://github.com/wangzhen110/omni-memory/commit/cc1c6fe5b7f477998344dc5ee6298690742bdc87)
+- 14:17:16 `70fea369` — release: 4.9.32 close OPEN-GAPS and document evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/70fea3699277542aadd07712e5f0312741ea5a0d)
+- 14:03:49 `bb8d9e77` — ci: create fresh macOS home before doctor smoke — [提交](https://github.com/wangzhen110/omni-memory/commit/bb8d9e7739f62d74b5573b3ae79e864fbe315bde)
+- 13:57:18 `fdab04e2` — docs: document multi-tenant gateway and reviewed write-back; count skipped tests — [提交](https://github.com/wangzhen110/omni-memory/commit/fdab04e2038e2d7bd6e88aa814651c8875b1ac44)
+- 13:54:32 `92465b74` — feat: 4.9.32 official benchmark evidence, write-back flow, multi-tenant gateway and installers — [提交](https://github.com/wangzhen110/omni-memory/commit/92465b74f78df17509f3f6c39f5e62bfe520c45b)
+- 13:53:19 `c8245c6e` — ci: probe macOS 15, track Node 22 latest, add OpenSSF Scorecard — [提交](https://github.com/wangzhen110/omni-memory/commit/c8245c6e70a55e2f8eb9b6c56f9cf704772dcfa0)
+- 13:39:57 `0fe36a10` — ci: run macOS installer smoke on available arm64 runner — [提交](https://github.com/wangzhen110/omni-memory/commit/0fe36a10f5384d4be66b2676950dac077d6499da)
+- 13:31:36 `9c3161ca` — test: add write-back edge cases, pin actions, archive LongMemEval and security evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/9c3161ca3b30d71ae02854995b9030ab263b67ac)
+- 13:20:33 `084e1e3f` — ci: pin trivy-action master after invalid tag — [提交](https://github.com/wangzhen110/omni-memory/commit/084e1e3fca1f5df533d90fbae949829cf52d17f4)
+- 13:15:42 `44edb023` — ci: macOS pkg smoke, third-party security audit and POSIX installer fix — [提交](https://github.com/wangzhen110/omni-memory/commit/44edb023f46387e32e59d6ef11130bbc170f9ccd)
+- 13:12:07 `56f8722e` — feat: multi-tenant OAuth gateway, reviewed fact write-back and signed installers — [提交](https://github.com/wangzhen110/omni-memory/commit/56f8722eb1831cce53ac6fb4c735a25734b18e9b)
 - 12:47:11 `e5705c16` — docs: 项目缺口页只保留项目内口径 — [提交](https://github.com/wangzhen110/omni-memory/commit/e5705c16468b501386010e3ddc82806a24c2d996)
 - 12:44:49 `21730fe8` — docs: 外部验收项移出项目缺口 — [提交](https://github.com/wangzhen110/omni-memory/commit/21730fe8fa5df557ecbeeed33f0ef5f9e444e516)
 - 12:42:10 `a1be0e74` — docs: 关闭 OPEN-GAPS 项目内缺口 — [提交](https://github.com/wangzhen110/omni-memory/commit/a1be0e74307f85406e3e86ee1cecc2b7bb5d51fa)
