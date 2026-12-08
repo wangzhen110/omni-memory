@@ -1,0 +1,31 @@
+4.9.30 云主机全量证据
+
+日期：2026-12-08
+主机：/home/user/omni-memory-vm
+Node：v22.23.4
+HEAD：99c377e7151e16bd60efedf4ca9b27670eb9c536
+工作区：clean（STATUS=0）
+源码差异：`git diff 9a7ea86..HEAD -- lib test scripts package.json package-lock.json` 为 0 行
+
+TAP：/tmp/4.9.30-vm.tap
+TAP_BYTES=166593
+TAP_SHA=2b07362cc3c53fdf2cce6b5097044180c4304346e16d4c6aba74ec5f8a66853a
+摘要：729 tests / 722 pass / 7 skip / 0 fail / 0 cancelled
+duration_ms=114762.434798
+
+性能行：
+# 10k rows: seed=536ms p95=197.2ms max=220.9ms hitTotal=200 total=4806ms
+# 100k rows: seed=6219ms p95=220.4ms max=357.2ms hitTotal=200 total=10804ms
+# 1000-file cold 98ms · warm 44ms · budget 2000ms
+
+本轮云主机首跑即通过，没有出现 4.9.29 的 10k p95 458.6ms 超预算重跑；p95=197.2ms，低于 ADR-020 的 300ms 预算。
+
+7 个 skip：
+- 3 个 launcher Windows-only
+- 2 个 LoCoMo 语料未下载
+- 1 个大小写路径仅 Windows/macOS
+- 1 个 Windows 备份 ACL
+
+`node scripts/check-docs.mjs` 输出：
+`729 tests (TAP), 28 core tools / 30 MCP tools, 26 routes, 15 OpenAPI paths, 32 ADRs, version 4.9.30`
+`documentation is consistent`

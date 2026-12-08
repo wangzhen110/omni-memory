@@ -46,11 +46,12 @@ Windows Node 22.23.4：
 
 说明：Windows 单进程全量超过宿主单次命令时限，继续使用 8 段 `--test-shard`；上面的 duration 是八段之和，不是单进程墙钟。`docs/evidence/4.9.30-shards.txt` 记录了两个 Node 版本的十六段明细与合并 TAP 哈希。
 
-Linux 云主机（Node v22.23.4，HEAD `9a7ea86`）：
+Linux 云主机（Node v22.23.4，代码提交 `9a7ea86`；VM HEAD `99c377e`，仅含 docs/evidence）：
 
-- 全量 `729 tests / 722 pass / 7 skip / 0 fail / 0 cancelled`，`duration_ms` 见 `docs/evidence/4.9.30-vm.txt`。
+- 全量 `729 tests / 722 pass / 7 skip / 0 fail / 0 cancelled`，`duration_ms 114762.434798`；TAP `/tmp/4.9.30-vm.tap`，`166593` bytes，sha256 `2b07362cc3c53fdf2cce6b5097044180c4304346e16d4c6aba74ec5f8a66853a`。
+- 10k p95 `197.2ms`，低于 ADR-020 的 300ms 预算；本轮首跑即通过，没有复现 4.9.29 的 458.6ms 超预算。
 - 7 个 skip：3 个 launcher Windows-only、2 个 LoCoMo 语料未下载、1 个大小写路径仅 Windows/macOS、1 个 Windows 备份 ACL。
-- 云主机本次首跑结果与 p95 数值记录在 `docs/evidence/4.9.30-vm.txt`；若出现环境负载型失败，保留失败事实并重跑，不静默改写。
+- 云主机 `check-docs` 输出 `729 tests (TAP), ... version 4.9.30` 与 `documentation is consistent`。
 
 ## 4. 证据
 
