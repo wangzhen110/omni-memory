@@ -89,6 +89,14 @@ TAP 证据：`docs/evidence/4.9.33.json`、`docs/evidence/4.9.33-tap.txt`。TAP 
 ## 5. 发布与运行态
 
 - 源码/文档收口提交：`33e00ab206a32fda4cca2bbf89aaa042ec4b8cd1`（`fix: close 4.9.33 review M10-M17`）。
-- 证据/完成报告提交：本文件与 `docs/evidence/4.9.33.json`、`docs/evidence/4.9.33-tap.txt` 同一次提交；发布后回填 Release、CI、云主机。
-- 生产库：当前 schema 24，安装 4.9.33 后由 v25 迁移删列；已在 54,693,888 bytes 副本上验证 facts 76 条不变。
+- 证据/完成报告提交：本文件与 `docs/evidence/4.9.33.json`、`docs/evidence/4.9.33-tap.txt` 同一次提交（`420fda4fbb5664eb1f1b8d3b6d255cb7b8d0dc5f`）；更新日志提交 `b6c10f9ae4518a6d89f9567b8649d23249148587`。
+- GitHub Release `v4.9.33`：id `473443787`，tag `v4.9.33` -> `33e00ab`，2026-12-08T08:42:58Z 发布，URL `https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.33`；`verify-release --tag v4.9.33` 返回 `ok:true`，manifest key `omni-ed25519-2026-01`，指纹 `76:f3:5c:2d:…:10:f1`。
+- Release 资产：Windows `OmniMemory-4.9.33-setup.exe` 40,126,960 bytes，SHA-256 `2f44f13a398a06e0b6e66122aabc96b52871ea77dc4af8cd023f5b7b4b538fcf`；Linux `omni-memory_4.9.33_amd64.deb` 50,223,036 bytes，SHA-256 `40874a34cfd77ec631302d6c57156d3bb1321f2cdd49714e6e91814323a7d07c`；macOS `OmniMemory-4.9.33-macos-arm64.pkg` 58,391,298 bytes，SHA-256 `3ee793e0c9dd24441530a3c3cd17f7b07f7f572e9d5504e87ead97464e3ff55b`。各自 `.sha256`、签名文件与 `omni-update-manifest-v2.json` 均已上传。
+- Windows 安装器为测试证书 `CN=Omni Memory Self-Signed Test`，根证书不受信时 `UnknownError`，临时信任后 `Valid`；macOS pkg 为 ad-hoc 签名（`Status: no signature`，`flags=0x2(adhoc)`），均不是公共受信任签名。
+- macOS 构建：workflow `macos-installer` run `48022120300` success，产物 job `macOS arm64 installer + smoke` success，artifact `omni-memory-macos-arm64`（57,940,171 bytes zip）内含 pkg、sha256、signature 与 doctor/health/MCP 冒烟 JSON。
+- 云主机：`/home/user/omni-memory-vm` 同步到 `b6c10f9`，`bash scripts/build-installer-posix.sh --out dist` 成功；`.deb` 以 GPG key `6FB4C875D41CBB10658F5431FDE6CA1BD685CA5A` 签名并验证 `Good signature`；`sudo dpkg -i` exit 0，安装版本 4.9.33；`omni doctor --home /tmp/omni-4.9.33-home --json` 为 Node/semantic/dsh-plugin ok、data-dir/database/http/launcher warn；HTTP 冒烟 `/omni-memory/status` 返回 `ok:true`、`version:4.9.33`、30 tools、26 routes。
+- 云主机全量复跑：`npm test` 752 tests / 745 pass / 0 fail / 7 skipped，`duration_ms 128145.872246`；7 条跳过均为平台限定（Windows launcher、LoCoMo 数据未拉取、大小写路径、Windows ACL），不是失败。
+- 云主机发布门禁：首次运行 `check-docs --release` 因云主机生成的 TAP 与 Windows 证据 TAP 字节不同而失败（`tapSha256` 不匹配），不是文档内容错误；随后以 `--tap docs/evidence/4.9.33-tap.txt` 复核归档证据，exit 0，输出 `752 tests (TAP)`、`documentation is consistent`、`release worktree has no source changes`。
+- CI：run `48021661294` completed success；container、Ubuntu Node 22/24、Windows Node 22/24 五个 job 全部 success，包含 tests、TAP truth gate、syntax + documentation gates、retrieval quality gate。URL `https://github.com/wangzhen110/omni-memory/actions/runs/48021661294`。
+- 生产库：已先在线备份到 `C:\Users\Administrator\.dsh\memory\backups\omni-before-4.9.33-20261208.db`（51,896,320 bytes），再重启 `127.0.0.1:7788` 到 4.9.33，首次打开触发 v24 -> v25 迁移；实测 `schema=25`，`relations` 仅 `name/cardinality/aliases/updated_at` 四列，`facts=76`（活跃 30）、`edges=76`（活跃 30）、`entities=68`、`entity_aliases=9`、`relations=29`，`omni search 当前版本` 正常返回。
 
