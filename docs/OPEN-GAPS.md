@@ -34,19 +34,9 @@
 | 关系/对象层 | `lib/relation-schema.mjs` 六类关系；schema 24 补 `direction/subject_kind/object_kind/validity/description`；生产库 29/29 关系名已分类 | **已关闭（schema）**；关系实例仍少，不等于自动本体推理 | `docs/RELATION-SCHEMA.md`、`test/relation-schema-migration.test.mjs` |
 | 分层指标 | `npm run audit:layers` 只读输出 L1/L2/L3 状态、计数、实体质量、别名覆盖、关系 schema、影子候选与剩余缺口 | **已关闭** | `docs/evidence/4.9.31-layer-audit.md` |
 
-## 外部验收项（已移交，不计项目内缺口）
+## 外部验收项
 
-这 7 项需要外部执行人或外部凭据，本机代码不能替代。项目侧已把输入、执行人、验收物和不可替代原因写进 `docs/C-CLOSURE-PLAYBOOK.md`，并完成移交；不伪称已完成。
-
-| 项 | 外部执行人 | 验收物 | 项目侧状态 |
-|---|---|---|---|
-| LoCoMo 官方 QA 分数 | 有官方 judge 与答案模型的一方 | 官方脚本/judge 下的 QA 准确率与设置 | 已移交 |
-| LongMemEval 官方分数 | 有官方 harness 与模型端点的一方 | 官方 harness 跑完的分数 | 已移交 |
-| 真实用户与社区 | 真实用户、社区维护者 | 至少 10 个独立用户、3 个外部 issue/PR、1 个第三方复现 | 已移交 |
-| macOS 真机验收 | 有 Mac 设备的验收人 | 真实 Mac 上安装、`omni doctor`、MCP/HTTP/面板冒烟 | 已移交 |
-| 独立安全审计 | 独立第三方审计机构 | 外部审计报告 + 高危项闭环 | 已移交 |
-| 商业许可法律审阅 | 执业律师 | 律师审阅意见 | 已移交 |
-| Authenticode 独立安装器 | 有代码签名证书与签名流水线的一方 | 可双击安装、安装器自身可验签 | 已移交 |
+需要外部 judge、真实用户、Mac 真机、独立审计、律师或代码签名证书的 7 项不属于项目内缺口，已单独移交到 `docs/C-CLOSURE-PLAYBOOK.md`；本页不再把它们计为未关闭项。
 
 ## 判断规则
 
