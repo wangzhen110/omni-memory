@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        node: ['22.13', '24']
+        node: ['22', '24']
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -55,3 +55,4 @@ jobs:
         env:
           OMNI_GATEWAY_TOKEN: ci-compose-validation-token
         run: docker compose -f docker-compose.http.yml config >/dev/null
+
