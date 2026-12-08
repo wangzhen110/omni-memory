@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// © 2026 wangzhen110 · https://github.com/wangzhen110/omni-memory
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import path from 'node:path';
+import { boot } from './helpers.mjs';
+
+test('fact writes keep noise out of the object graph at the write boundary', async () => {
+  const app = await boot();
+  await app.call('memory_write', {
+    kind: 'fact',
+    subject: '全息记忆',
+    relation: '当前版本',
+    object: '4.9.99',
+    text: '全息记忆的当前版本是 4.9.99',
+  });
+  await app.call('memory_write', {
+    kind: 'fact',
+    subject: '每次任务都要先查记忆。',
+    relation: '约定',
+    object: '有效',
+    text: '每次任务都要先查记忆。约定有效',
+  });
+
+  const db = new DatabaseSync(path.join(app.home, 'memory', 'omni.db'));
+  const names = db.prepare('SELECT name FROM entities ORDER BY name').all().map(row => String(row.name));
+  const facts = Number(db.prepare('SELECT COUNT(*) AS n FROM facts').get().n);
+  db.close();
+
+  assert.equal(facts, 2, 'facts stay retrievable even when their entity is noise');
+  assert.ok(names.includes('全息记忆'), 'a real subject is still indexed');
+  assert.ok(!names.includes('4.9.99'), 'version strings must not become entities');
+  assert.ok(!names.includes('每次任务都要先查记忆。'), 'instruction sentences must not become entities');
+});

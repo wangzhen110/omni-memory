@@ -48,6 +48,22 @@ test('relation registry classifies known predicates and leaves unknown names val
   assert.equal(summary.coverage, 0.6667);
 });
 
+test('relation aliases collapse historical spellings into canonical predicates', () => {
+  assert.equal(describeRelation('当前发布版本').canonical, '版本');
+  assert.equal(describeRelation('version').canonical, '版本');
+  assert.equal(describeRelation('4.9.30 Release').canonical, '版本');
+  assert.equal(describeRelation('4.9.33 Release').canonical, '版本', 'future release labels map without editing the alias file');
+  assert.equal(describeRelation('4.9.33').canonical, '版本', 'bare version labels map to the same predicate');
+  assert.equal(describeRelation('仓库').canonical, '位置');
+  assert.equal(describeRelation('7788运行启动器').canonical, '主机');
+  assert.equal(describeRelation('state').canonical, 'state', 'unknown names stay themselves');
+  const summary = summarizeRelationSchema(['当前发布版本', 'version', '仓库', '主机名', 'mystery predicate']);
+  assert.equal(summary.total, 5);
+  assert.equal(summary.canonicalTotal, 4);
+  assert.equal(summary.aliasCount, 4);
+  assert.equal(summary.unmapped, 1);
+});
+
 test('shadow extraction accepts a possessive triple and rejects headings', () => {
   const good = extractFactCandidate('全息记忆的当前版本是 4.9.30');
   assert.deepEqual(

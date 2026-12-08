@@ -24,4 +24,9 @@ omni-update-signing-key.pem
 宣传视频/
 
 dist/
+# Evidence snapshots may contain installer binaries and machine-local temp files;
+# keep only the small hashes/signature text under version control.
+docs/evidence/**/dist/
+docs/evidence/**/_temp/
+*.pkg
 bench/official/LongMemEval/

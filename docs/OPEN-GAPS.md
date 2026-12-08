@@ -2,6 +2,22 @@
 
 本页只记录项目内可执行的缺口。4.9.32 已关闭全部 A/B 工程缺口与 L2/L3 能力缺口；仍缺外部证据的三项单列在文末，不用项目自测代替。
 
+## 4.9.33 第八轮审查整改（2026-12-08）
+
+针对 `docs/全息记忆-审查报告.html`（4.9.31 复核，39 条累计、13 条开放、新增 M10–M17）的处理：
+
+| 项 | 4.9.33 结果 | 状态 | 证据 |
+|---|---|---|---|
+| M13 网关回显上游错误 | `sendError()` 固定响应体；`error.message` 只进 stderr；502 回归断言不含 `ECONNREFUSED`/上游地址 | **已关闭** | `scripts/http-gateway.mjs`、`test/http-gateway.test.mjs` |
+| M14 headersSent 后污染响应 | 已发送响应头后改为 `res.destroy()` | **已关闭** | `scripts/http-gateway.mjs` |
+| M15 58 MB pkg 未忽略 | `.gitignore` 覆盖 `docs/evidence/**/dist/`、`docs/evidence/**/_temp/`、`*.pkg` | **已关闭** | `.gitignore`、`git check-ignore -v` |
+| M16 schema 24 迁移重复 | 删除重复 repair 块；v24 保留历史步骤，v25 负责删除派生列 | **已关闭** | `lib/store.mjs`、`test/relation-schema-migration.test.mjs` |
+| M10 五列是纯函数 | schema 25 删除 `direction/subject_kind/object_kind/validity/description`；`describeRelation()` 现算 | **已关闭** | `lib/store.mjs`、`docs/RELATION-SCHEMA.md` |
+| M11 谓词无别名 | `lib/relation-aliases.json` 把 29 个写法收敛为 5 个 canonical；`relations.aliases` 存 durable 归一；版本标签支持模式匹配 | **已关闭** | `lib/relation-schema.mjs`、`npm run audit:layers` |
+| M12 争议降权失真 | 0.7 移到 `finalizeHits()`，在最终分上统一生效 | **已关闭** | `lib/search.mjs`、`test/contradict.test.mjs` |
+| M17 写入端仍产噪声 | `insertFact()` 写 `entities` 前过滤噪声；读路径保留为历史行兜底 | **已关闭（新增行）**；生产库已有 53 行历史噪声未删 | `lib/tool-definitions.mjs`、`test/entity-write-filter.test.mjs` |
+| 存量 #8/#13/#15/#16/#18/M8 | 仍按报告建议缓做；不冒充已修 | **继续观察** | 审查报告总表 |
+
 ## 收口结论
 
 - **A/B 工程缺口 8 项：8/8 已关闭。**

@@ -88,6 +88,21 @@ function upstreamFor(auth) {
   return auth?.tenant?.upstream ?? legacyUpstream;
 }
 
+/**
+ * Send a public error without leaking upstream addresses, file paths or stack
+ * traces. Once a response has started streaming there is no safe way to append
+ * JSON, so destroy the socket instead of corrupting the body.
+ */
+function sendError(res, status, message, detail = '', extraHeaders = {}) {
+  if (detail) console.error(`[omni-gateway] ${message}: ${detail}`);
+  if (res.headersSent) {
+    res.destroy();
+    return;
+  }
+  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extraHeaders });
+  res.end(JSON.stringify({ ok: false, error: message }));
+}
+
 function stripHopByHop(headers) {
   const blocked = new Set([
     'authorization', 'host', 'origin', 'connection', 'keep-alive', 'proxy-authenticate',
@@ -124,8 +139,7 @@ async function handle(req, res) {
     // A JWKS/IdP outage is an authentication dependency failure, not a 401.
     // Returning 503 tells clients to retry instead of discarding a good token.
     audit(tenantAuditRecord(null, req, 503, startedAt));
-    if (!res.headersSent) res.writeHead(503, { 'content-type': 'application/json; charset=utf-8', 'retry-after': '5' });
-    res.end(JSON.stringify({ ok: false, error: `authentication unavailable: ${error.message}` }));
+    sendError(res, 503, 'authentication unavailable', error.message, { 'retry-after': '5' });
     return;
   }
   if (!auth) {
@@ -170,11 +184,14 @@ async function handle(req, res) {
     res.writeHead(upstreamResponse.statusCode ?? 502, responseHeaders);
     upstreamResponse.pipe(res);
     upstreamResponse.on('end', () => audit(tenantAuditRecord(auth, req, upstreamResponse.statusCode ?? 502, startedAt)));
+    upstreamResponse.on('error', error => {
+      audit(tenantAuditRecord(auth, req, 502, startedAt));
+      sendError(res, 502, 'upstream unavailable', error.message);
+    });
   });
   request.on('error', error => {
     audit(tenantAuditRecord(auth, req, 502, startedAt));
-    if (!res.headersSent) res.writeHead(502, { 'content-type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ ok: false, error: `upstream unavailable: ${error.message}` }));
+    sendError(res, 502, 'upstream unavailable', error.message);
   });
   req.pipe(request);
 }
@@ -182,14 +199,12 @@ async function handle(req, res) {
 const server = certFile
   ? createHttpsServer({ cert: readFileSync(certFile), key: readFileSync(keyFile) }, (req, res) => {
     handle(req, res).catch(error => {
-      if (!res.headersSent) res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ ok: false, error: error.message }));
+      sendError(res, 500, 'internal gateway error', error.message);
     });
   })
   : createHttpServer((req, res) => {
     handle(req, res).catch(error => {
-      if (!res.headersSent) res.writeHead(500, { 'content-type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ ok: false, error: error.message }));
+      sendError(res, 500, 'internal gateway error', error.message);
     });
   });
 

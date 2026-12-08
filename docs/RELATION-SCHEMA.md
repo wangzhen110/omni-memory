@@ -1,16 +1,19 @@
 # 关系与对象 schema
 
-`facts` / `edges` 只记录 `subject`、`relation`、`object`，这不足以区分“版本谓词”和“文件路径”。4.9.31 起，`relations` 从单纯的基数表扩展为关系契约表：
+`facts` / `edges` 只记录 `subject`、`relation`、`object`，这不足以区分“版本谓词”和“文件路径”。4.9.31 起，`relations` 从单纯的基数表扩展为关系契约表；4.9.33 起，契约不再落库为派生列。
 
-| 列 | 含义 |
-|---|---|
-| `name` | 关系名，主键 |
-| `cardinality` | `single` / `multi`，沿用旧语义 |
-| `direction` | 目前默认 `forward`；双向关系仍按正反两条边表达 |
-| `subject_kind` | `object`、`project-or-object` 或 `unknown` |
-| `object_kind` | `version`、`path-or-url`、`host`、`credential`、`value`、`object` 或 `unknown` |
-| `validity` | `current`、`history`、`interval` 或 `unknown` |
-| `description` | 该关系允许表达什么，不表达什么 |
+| 字段 | 来源 | 含义 |
+|---|---|---|
+| `name` | 表 | 关系名，主键 |
+| `cardinality` | 表 | `single` / `multi`，沿用旧语义 |
+| `aliases` | 表 | durable 谓词归一：历史写法指向的 canonical 名 |
+| `direction` | `describeRelation()` 现算 | 目前为 `forward`；双向关系仍按正反两条边表达 |
+| `subject_kind` | `describeRelation()` 现算 | `object`、`project-or-object` 或 `unknown` |
+| `object_kind` | `describeRelation()` 现算 | `version`、`path-or-url`、`host`、`credential`、`value`、`object` 或 `unknown` |
+| `validity` | `describeRelation()` 现算 | `current`、`history`、`interval` 或 `unknown` |
+| `description` | `describeRelation()` 现算 | 该关系允许表达什么，不表达什么 |
+
+v24 曾把后五列写进 `relations`，但它们全部由关系名和一条正则决定，且没有 `classified_at`/规则集 hash。4.9.33 的 schema 25 直接删除这五列，避免规则变更后留下无人发现的陈旧分类；读取方统一调用 `describeRelation()`。
 
 ## 分类
 
@@ -23,16 +26,38 @@
 | attribute | 状态、方式、职责、口径 | forward | history | value |
 | relation | 指向、依赖、包含、使用 | forward | interval | object |
 
-未命中规则的关系名不会失效，只会标记为 `unclassified`，并在 `audit:layers` 的缺口里列出。4.9.31 生产库 29/29 关系名已分类；新增未知关系仍按此规则保留。
+未命中规则的关系名不会失效，只会标记为 `unclassified`，并在 `audit:layers` 的缺口里列出。
+
+## 谓词归一
+
+`lib/relation-aliases.json` 把生产库的历史写法收敛为 canonical 谓词：
+
+| canonical | 生产库写法数 | 例子 |
+|---|---:|---|
+| 版本 | 8 | 当前发布版本、当前生产版本、`version`、`4.9.30 Release` |
+| 位置 | 4 | 仓库、代码位置、接口手册 |
+| 主机 | 2 | 7788运行启动器、主机名 |
+| 凭据 | 2 | 微信小游戏 AppID、qaReset令牌 |
+| 属性 | 13 | CLI作用域、默认检索模式、检索闸门阈值 |
+
+版本标签还会被模式匹配：`4.9.33 Release` 与裸 `4.9.33` 都归入「版本」，后续发版不需要改别名文件。未知名称原样保留，不会被强行归类。
+
+`npm run audit:layers` 报的是「谓词数 / canonical 数 / 未映射数」，不再拿「已分类 %」冒充归一化：
+
+```text
+- 谓词归一：29 个写法 → 5 个 canonical；29 个历史写法已映射，0 个未映射
+- 版本：8 个写法
+- 位置：4 个写法
+```
 
 ## 生效方式
 
 ```bash
-npm run classify:relations          # dry-run，列出 29 个关系名及推断
+npm run classify:relations          # dry-run，列出关系名、canonical、是否映射
 npm run classify:relations -- --apply
 ```
 
-脚本只更新 `relations` 的元数据，不重写 `facts` 或 `edges`，也不改已有 `cardinality`。数据库 schema 从 23 升到 24，新增列由迁移自动补齐。
+脚本只 upsert `relations(name, cardinality, aliases, updated_at)`，不写派生列，不重写 `facts` 或 `edges`，也不改已有 `cardinality`。schema 24 升 25 时迁移会删除 v24 的五个派生列。
 
 ## 对象类型与噪声
 

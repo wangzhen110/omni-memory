@@ -2,6 +2,23 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.33] — 2026-12-08
+
+### 修复
+- **网关错误脱敏（M13）**：`scripts/http-gateway.mjs` 统一走 `sendError()`，响应体只保留固定错误串；上游地址、`ECONNREFUSED`、认证依赖细节只写 `console.error`。新增 502 回归，断言响应体不含上游地址与连接错误。
+- **流式响应保护（M14）**：上游 `pipe` 已发送响应头后中断时，`sendError()` 改为 `res.destroy()`，不再把 JSON 追加到半截响应体。
+- **争议降权移到最终排序（M12）**：`contested` 的 0.7 系数从融合前的词法分量移到 `finalizeHits()`，纯词法、RRF 融合与 rerank 路径统一在最终分上生效。
+- **实体写入端过滤（M17）**：事实写入 `insertFact()` 在写 `entities` 前调用 `isNoiseEntity()`，版本号、路径、URL 和指令句不再新增为图节点；读路径过滤保留为历史行兜底。
+- **schema 25 删除派生列（M10/M16）**：`relations` 的 `direction/subject_kind/object_kind/validity/description` 是关系名的纯函数，schema 25 整列删除；`MIGRATIONS[24]` 保留为历史步骤，v25 负责删除，修复块不再重复建列。`describeRelation()` 仍是唯一分类源。
+- **谓词别名与审计指标（M11）**：新增 `lib/relation-aliases.json`，把生产库 29 个写法收敛为 5 个 canonical 谓词；`relations.aliases` 只存 durable canonical，`apply-relation-schema.mjs` 不再写派生列，默认 dry-run。版本标签支持 `4.9.x Release` 与裸版本号模式，后续发版无需改别名文件。
+- **证据目录忽略（M15）**：`.gitignore` 增加 `docs/evidence/**/dist/`、`docs/evidence/**/_temp/`、`*.pkg`，58 MB macOS 安装包与机器本地临时 JSON 不再进入工作树。
+- **安装器哈希顺序**：Windows 构建脚本在 Authenticode 签名后重算 `.sha256` 与 `signature.json`，避免签名追加字节后交付哈希与文件不符。
+
+### 验证
+- 新增网关 502 脱敏与实体写入端过滤两条回归；定向 21 条通过。
+- 全量 TAP 752/752；`relation-schema-migration` 验证 schema 25 不再保留派生列。
+- 关系审计：生产库 29 个谓词 → 5 个 canonical，0 个未映射；「版本」仍为最大簇（8 个写法）。
+
 ## [4.9.32] — 2026-12-08
 
 ### 新增

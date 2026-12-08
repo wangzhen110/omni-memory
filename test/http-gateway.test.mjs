@@ -94,3 +94,21 @@ test('gateway requires a bearer token and forwards a loopback-shaped request', a
     upstream.server.close();
   }
 });
+
+test('gateway does not echo upstream connection details in a 502', async () => {
+  // Port 1 is closed in the test environment; the request reaches the error
+  // path without opening a listener or touching the real panel.
+  const gateway = await startGateway(1, 'gateway-test-token');
+  try {
+    const response = await fetch(`http://127.0.0.1:${gateway.port}/hello`, {
+      headers: { authorization: 'Bearer gateway-test-token' },
+    });
+    assert.equal(response.status, 502);
+    const text = await response.text();
+    assert.match(text, /upstream unavailable/);
+    assert.doesNotMatch(text, /ECONNREFUSED|127\.0\.0\.1:1|connect /i, 'public body must not reveal upstream address or error code');
+    assert.deepEqual(JSON.parse(text), { ok: false, error: 'upstream unavailable' });
+  } finally {
+    gateway.child.kill();
+  }
+});

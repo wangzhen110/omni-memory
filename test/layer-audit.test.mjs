@@ -60,6 +60,10 @@ test('layer audit separates object nodes from version/path noise', () => {
     assert.equal(report.aliases.total, 1);
     assert.equal(report.aliases.coverage, 1);
     assert.equal(report.relation.coverage, 1);
+    assert.equal(report.relation.canonicalTotal, 1);
+    assert.equal(report.relation.aliasCount, 1);
+    assert.equal(report.relation.unmapped, 0);
+    assert.match(renderLayerAudit(report), /谓词归一：1 个写法 → 1 个 canonical/);
     assert.equal(report.shadow.candidates, 1);
     assert.match(renderLayerAudit(report), /L3 对象与关系/);
   });

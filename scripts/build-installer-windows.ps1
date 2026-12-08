@@ -202,6 +202,13 @@ if (-not $SkipSign) {
     $signature.certificateSha256 = (Get-FileHash -LiteralPath $cer -Algorithm SHA256).Hash.ToLowerInvariant()
   }
 }
+# Authenticode appends the signature, so the pre-sign hash no longer describes
+# the delivered file. Recompute after signing and write both artifacts from the
+# final bytes; otherwise a user verifying the .sha256 gets a false mismatch.
+$sha = (Get-FileHash -LiteralPath $final -Algorithm SHA256).Hash.ToLowerInvariant()
+Set-Content -LiteralPath "$final.sha256" -Value "$sha  OmniMemory-$Version-setup.exe" -Encoding ascii
+$signature.sha256 = $sha
+$signature.bytes = (Get-Item -LiteralPath $final).Length
 $signaturePath = "$final.signature.json"
 $signature | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $signaturePath -Encoding utf8
 Write-Output ($signature | ConvertTo-Json -Depth 5)

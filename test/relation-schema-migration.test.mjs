@@ -6,23 +6,26 @@ import assert from 'node:assert/strict';
 import { boot } from './helpers.mjs';
 import { closeStore, openStore, SCHEMA_VERSION } from '../lib/store.mjs';
 
-test('schema 24 adds the relation contract columns without breaking cardinality', async () => {
+test('schema 25 drops the derived relation columns and keeps alias metadata', async () => {
   const app = await boot({ semantic: false });
   try {
-    assert.equal(SCHEMA_VERSION, 24);
+    assert.equal(SCHEMA_VERSION, 25);
     const s = openStore();
     const columns = s.db.prepare('PRAGMA table_info(relations)').all().map(row => row.name);
-    for (const name of ['cardinality', 'direction', 'subject_kind', 'object_kind', 'validity', 'description']) {
+    for (const name of ['cardinality', 'aliases', 'updated_at']) {
       assert.ok(columns.includes(name), `relations.${name} exists`);
     }
+    for (const name of ['direction', 'subject_kind', 'object_kind', 'validity', 'description']) {
+      assert.ok(!columns.includes(name), `relations.${name} is not persisted`);
+    }
     s.db.prepare(`
-      INSERT INTO relations(name, cardinality, updated_at, direction, subject_kind, object_kind, validity, description)
-      VALUES ('测试关系', 'multi', 1, 'forward', 'object', 'value', 'history', 'test')
+      INSERT INTO relations(name, cardinality, aliases, updated_at)
+      VALUES ('测试关系', 'multi', '属性', 1)
       ON CONFLICT(name) DO UPDATE SET cardinality = excluded.cardinality
     `).run();
     const row = s.db.prepare('SELECT * FROM relations WHERE name = ?').get('测试关系');
     assert.equal(row.cardinality, 'multi');
-    assert.equal(row.subject_kind, 'object');
+    assert.equal(row.aliases, '属性');
   } finally {
     closeStore();
     void app;

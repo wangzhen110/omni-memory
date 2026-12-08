@@ -3,11 +3,13 @@
 // © 2026 wangzhen110 · https://github.com/wangzhen110/omni-memory
 
 /**
- * Persist the inferred relation contract into `relations`.
+ * Persist the canonical predicate alias for each relation name.
  *
- * Adds metadata only: direction, subject/object kind, validity policy and a
- * description. It never rewrites facts or edges, and it never changes existing
- * cardinality. Default is dry-run.
+ * Schema 24's direction/kind/validity columns are derived from the registry;
+ * writing them again would create a cache that silently drifts when a rule
+ * changes. This script only records the durable alias (`relations.aliases`) and
+ * leaves the derived columns to `describeRelation()` at read time. It never
+ * rewrites facts or edges, and default is dry-run.
  */
 
 import { openStore } from '../lib/store.mjs';
@@ -28,24 +30,25 @@ if (!apply) {
 }
 
 const upsert = s.db.prepare(`
-  INSERT INTO relations(name, cardinality, updated_at, direction, subject_kind, object_kind, validity, description)
-  VALUES (?, 'single', ?, ?, ?, ?, ?, ?)
+  INSERT INTO relations(name, cardinality, aliases, updated_at)
+  VALUES (?, 'single', ?, ?)
   ON CONFLICT(name) DO UPDATE SET
-    updated_at = excluded.updated_at,
-    direction = excluded.direction,
-    subject_kind = excluded.subject_kind,
-    object_kind = excluded.object_kind,
-    validity = excluded.validity,
-    description = excluded.description
+    aliases = COALESCE(excluded.aliases, relations.aliases),
+    updated_at = excluded.updated_at
 `);
 s.db.exec('BEGIN IMMEDIATE');
 try {
   for (const item of items) {
-    upsert.run(item.name, Date.now(), item.direction, item.subjectKind, item.objectKind, item.validity, item.description);
+    upsert.run(item.name, item.aliased ? item.canonical : null, Date.now());
   }
   s.db.exec('COMMIT');
 } catch (error) {
   try { s.db.exec('ROLLBACK'); } catch { /* no transaction */ }
   throw error;
 }
-console.log(JSON.stringify({ apply: true, total: items.length }, null, 2));
+console.log(JSON.stringify({
+  apply: true,
+  total: items.length,
+  canonicalTotal: new Set(items.map(item => item.canonical)).size,
+  aliased: items.filter(item => item.aliased).length,
+}, null, 2));
