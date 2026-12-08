@@ -11,6 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { designTestHookMatches } from '../lib/design-contract.mjs';
+import { durationNoteMatchesShardCount } from '../lib/evidence-contract.mjs';
 import { GIT } from '../lib/git-bin.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -272,6 +273,10 @@ if (!existsSync(path.join(root, evidenceFile))) {
   check('completion report quotes archived TAP evidence',
     Boolean(completion) && required.every(line => completionText.includes(line)),
     `completion report must quote ${evidenceFile} exactly (${required.length} line(s))`);
+  const evidenceShardCount = evidence.shardCount ?? 1;
+  check('TAP evidence shard count matches its duration note',
+    durationNoteMatchesShardCount(evidenceShardCount, evidence.durationLineNote),
+    `${evidenceFile}.shardCount=${evidenceShardCount} contradicts durationLineNote=${JSON.stringify(evidence.durationLineNote)}`);
   // A fresh `npm test` necessarily changes the TAP bytes, so a hash check here
   // would make every CI run fail after it regenerated the file. The hash binds
   // the archived evidence to the archived TAP only at release time; normal CI

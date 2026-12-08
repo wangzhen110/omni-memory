@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { designTestHookMatches } from '../lib/design-contract.mjs';
+import { durationNoteMatchesShardCount } from '../lib/evidence-contract.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const dir = mkdtempSync(path.join(os.tmpdir(), 'omni-gates-'));
@@ -105,4 +106,12 @@ test('check-docs normal mode does not bind a fresh TAP to the archived hash', ()
 test('DESIGN test hook contract rejects the old wording and accepts the current one', () => {
   assert.equal(designTestHookMatches('`NODE_TEST_CONTEXT` 存在时生效'), false);
   assert.equal(designTestHookMatches('`NODE_TEST_CONTEXT` 为 `child` / `child-vN` 时生效；这是防误设，不是抗篡改安全边界。'), true);
+});
+
+test('duration evidence contract pairs the shard count with the note wording', () => {
+  assert.equal(durationNoteMatchesShardCount(1, 'single-process TAP run; not a sum of shards'), true);
+  assert.equal(durationNoteMatchesShardCount(1, 'sum of 8 --test-shard segments'), false);
+  assert.equal(durationNoteMatchesShardCount(8, 'sum of 8 --test-shard segments'), true);
+  assert.equal(durationNoteMatchesShardCount(8, 'single-process TAP run; not a sum of shards'), false);
+  assert.equal(durationNoteMatchesShardCount(0, 'single-process TAP run; not a sum of shards'), false);
 });

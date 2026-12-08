@@ -2,8 +2,8 @@
 
 | 项 | 值 |
 |---|---|
-| 文档版本 | 4.9.28 |
-| 插件版本 | 4.9.28 |
+| 文档版本 | 4.9.29 |
+| 插件版本 | 4.9.29 |
 | 状态 | 已评审（本文为开发与验收的**唯一依据**） |
 | 目标平台 | DSH 0.2.2-rc.3 原生插件（Desktop，Windows 11，Node 22.23.2，`engines >=22.13`）；MCP / HTTP / OpenAPI / CLI 宿主通用 |
 | 最后更新 | 2026-12-08 |
@@ -125,7 +125,7 @@
 | NFR-07 | 失败隔离 | 任一子系统（FTS/路由/注入）失效不得导致会话不可用 | 满足（全部 try/catch + 可选降级） |
 | NFR-08 | 隐私 | 所有数据仅存本机 `$DSH_HOME/memory/omni.db`；HTTP 仅 loopback，且浏览器跨站写请求被 Origin 校验拦截；默认不上传 | 部分满足：数据库未加密，loopback HTTP 仍依赖本机进程边界，未做进程级鉴权（ADR-017）。内置本地语义在进程内推理，不联网；显式配置 `OMNI_EMBED_URL`/远程 `OMNI_EMBED_PROVIDER` 会外发嵌入文本，配置 `OMNI_RERANK_*` 会外发查询与候选正文，均需用户自行选择可信端点 |
 | NFR-09 | 可卸载 | 卸载插件后不残留运行中的监听；数据文件保留由用户决定 | 满足（3.11.8 起提供 `install-launcher.mjs` / `uninstall-launcher.mjs`，卸载任务与监听，默认保留数据） |
-| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 723/723（100%，TAP 真值门） |
+| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 727/727（100%，TAP 真值门） |
 | NFR-11 | 界面本地化 | 中英词典注册，切换语言无需重载插件 | 已实现（词典 + 订阅重渲染） |
 | NFR-12 | 多进程并发 | 同机 N 个宿主进程共用一个库，同时读写不丢数据、不报锁错 | 全量用例含 6 进程并发用例；写入等待上限 5s（ADR-028） |
 | NFR-13 | 测试临时目录可回收 | `npm test` 结束后不遗留 `omni*` 临时沙箱；异常退出的目录可按运行归属回收，历史无标记目录只预览 | 已实现（4.9.13；每进程独占 `omni-run-*` 根 + 标记 + 存活判定；自动清理只删已退出自有沙箱，`--include-legacy` 显式确认才处理历史目录；Node 22/24 全量前后 `omni*` 均为 0） |
@@ -765,6 +765,16 @@ score = 0.6 × 文本分 + 0.2 × 权重分 + 0.2 × 时效分 + 经验状态分
 - **耗时口径写进证据**：`scripts/tap-evidence.mjs` 新增 `durationLineNote`，默认 `single-process TAP run; not a sum of shards`；分段跑全量时用 `--duration-note` 写入“8 个 shard + 文档门之和，不是单进程墙钟”。`check-docs` 要求当前版本完成报告逐字引用该 note，跨版本比较耗时必须带口径。
 - **历史证据不改写**：`docs/evidence/4.9.27.json` 保持原字节；其完成报告已明确 512119.53 ms 是九段之和，`docs/evidence/README.md` 记录该历史例外。4.9.28 起新证据必须带 `durationLineNote`。
 - **测试口径**：新增 3 条 principal 单元用例、2 条 duration note 用例，TAP 总数从 718 增至 723；Linux 上 Windows ACL 用例继续 skip。
+
+### 6.37 4.9.28 复核 M7 收口（4.9.29）
+
+第六轮复核确认 M5/M6 已由真机回归关闭，但指出 `durationLineNote` 仍是执行者自报的散文：`check-docs` 只查它“被完成报告逐字引用”，不查它“与 TAP 的实际分段方式一致”。4.9.29 只处理 M7，把口径从散文变成可机器比对的值：
+
+- **`shardCount` 结构化**：`scripts/tap-evidence.mjs` 写入 `shardCount`，默认 1，`--shard-count` 覆盖；只接受正安全整数。证据 JSON 与控制台输出同步包含该字段。
+- **生成时拒绝矛盾组合**：`tap-evidence` 在落盘前校验 `shardCount` 与 `durationLineNote`：单进程必须带 `single-process`，多段必须不带；原始 TAP 出现多个 `TAP version 13` 头时，若未声明多段则直接拒绝，避免把拼接文件标成单进程。
+- **门禁一致性**：`scripts/check-docs.mjs` 对当前版本证据再做一次同样的双向断言，`shardCount > 1` 时 note 不得含 `single-process`，`shardCount === 1` 时必须含。`4.9.28` 证据没有 `shardCount`，按 1 兼容读取；历史 JSON 不改写。
+- **共享契约**：判定逻辑集中在 `lib/evidence-contract.mjs`，生成器与门禁共用，避免两处规则漂移。
+- **测试口径**：`test/tap-evidence-4.6.22.test.mjs` 新增 3 条（非法 shardCount、分段默认 note 拒绝、单进程分段 note 拒绝），`test/gates-4.6.4.test.mjs` 新增 1 条双向契约断言；TAP 总数从 723 增至 727，Linux 上 7 条 skip 不变。
 
 ## 7. 运行时可观测性
 

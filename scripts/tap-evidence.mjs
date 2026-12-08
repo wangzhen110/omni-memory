@@ -12,6 +12,11 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { GIT } from '../lib/git-bin.mjs';
+import {
+  durationNoteMatchesShardCount,
+  parseShardCount,
+  SINGLE_PROCESS_DURATION_NOTE,
+} from '../lib/evidence-contract.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const arg = name => {
@@ -71,9 +76,21 @@ const commitShaSource = commitSourceFlag
     : 'unresolved';
 
 // A TAP assembled from several `--test-shard` runs has a duration equal to the
-// sum of the segments, not a single-process wall clock. Record that fact next
-// to the number so later releases cannot compare unlike measurements.
-const durationNote = arg('--duration-note')?.trim() || 'single-process TAP run; not a sum of shards';
+// sum of the segments, not a single-process wall clock. `shardCount` is the
+// machine-checkable half of that claim; the note remains the human explanation.
+// A raw concatenation of shard TAPs also carries more than one TAP header, so
+// refuse to archive it as single-process even when the caller forgot the flag.
+const shardCount = parseShardCount(arg('--shard-count'));
+const tapHeaderCount = (text.match(/^TAP version 13$/gm) ?? []).length;
+if (shardCount === 1 && tapHeaderCount > 1) {
+  throw new Error(`TAP contains ${tapHeaderCount} TAP headers; pass --shard-count for a merged run`);
+}
+const durationNote = arg('--duration-note')?.trim() || SINGLE_PROCESS_DURATION_NOTE;
+if (!durationNoteMatchesShardCount(shardCount, durationNote)) {
+  throw new Error(shardCount === 1
+    ? 'a single-process TAP must use a duration note containing "single-process"'
+    : `a ${shardCount}-shard TAP must not use a single-process duration note`);
+}
 
 const evidence = {
   version: JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version,
@@ -86,6 +103,7 @@ const evidence = {
   summary: { tests, pass, fail, cancelled, skipped, todo },
   summaryLine: `${tests} tests / ${pass} pass / ${fail} fail / ${cancelled} cancelled / ${skipped} skipped`,
   summaryLineNote: 'derived from the # tests/# pass/# fail/# cancelled/# skipped lines; not a literal TAP line',
+  shardCount,
   durationLine,
   durationLineNote: durationNote,
   adrLines: [...text.matchAll(/^# (?:10k|100k) rows:.*$/gm)].map(match => match[0]),
@@ -93,4 +111,4 @@ const evidence = {
 };
 mkdirSync(path.dirname(outPath), { recursive: true });
 writeFileSync(outPath, `${JSON.stringify(evidence, null, 2)}\n`);
-console.log(JSON.stringify({ ok: true, out: outPath, tapSha256, commitSha, commitShaSource, summaryLine: evidence.summaryLine, durationLine: evidence.durationLine, durationLineNote: evidence.durationLineNote, adrLines: evidence.adrLines, indexLine: evidence.indexLine }, null, 2));
+console.log(JSON.stringify({ ok: true, out: outPath, tapSha256, commitSha, commitShaSource, summaryLine: evidence.summaryLine, shardCount, durationLine: evidence.durationLine, durationLineNote: evidence.durationLineNote, adrLines: evidence.adrLines, indexLine: evidence.indexLine }, null, 2));

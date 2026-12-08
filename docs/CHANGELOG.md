@@ -2,6 +2,16 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.29] — 2026-12-08
+
+### 修复
+- **证据口径从散文变成可校验值**：`scripts/tap-evidence.mjs` 新增 `shardCount`（默认 1，`--shard-count` 覆盖）；生成时拒绝“分段跑却用单进程默认 note”和“单进程却写分段 note”；原始 TAP 出现多个 `TAP version 13` 头时拒绝按单进程归档。
+- **门禁一致性断言**：`scripts/check-docs.mjs` 校验 `shardCount > 1` 时 `durationLineNote` 不得含 `single-process`，`shardCount === 1` 时必须含；4.9.28 证据没有 `shardCount`，按 1 兼容读取，历史文件不改写。
+- **共享契约**：新增 `lib/evidence-contract.mjs`，`tap-evidence` 与 `check-docs` 共用同一套 shard/note 判定，避免两处漂移。
+
+### 验证
+- `test/tap-evidence-4.6.22.test.mjs` 新增 3 条：非法 `shardCount`、分段默认 note 拒绝、单进程分段 note 拒绝；`test/gates-4.6.4.test.mjs` 新增 1 条契约双向断言。双 Node 与云主机全量见 `docs/COMPLETION-4.9.29-2026-12-08.md`。
+
 ## [4.9.28] — 2026-12-08
 
 ### 修复

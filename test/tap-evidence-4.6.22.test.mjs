@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
@@ -29,13 +29,27 @@ const fixture = [
   '',
 ].join('\n');
 
-const run = (args, env) => {
+const fixturePaths = () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'omni-tapev-'));
   const tap = path.join(dir, 'fixture.tap');
   const out = path.join(dir, 'evidence.json');
   writeFileSync(tap, fixture);
+  return { tap, out };
+};
+
+const run = (args, env) => {
+  const { tap, out } = fixturePaths();
   execFileSync(process.execPath, [script, '--tap', tap, '--out', out, ...args], { cwd: root, stdio: 'pipe', env: env ?? process.env });
   return JSON.parse(readFileSync(out, 'utf8'));
+};
+
+const runResult = (args, env) => {
+  const { tap, out } = fixturePaths();
+  return spawnSync(process.execPath, [script, '--tap', tap, '--out', out, ...args], {
+    cwd: root,
+    encoding: 'utf8',
+    env: env ?? process.env,
+  });
 };
 
 test('tap-evidence records the TAP byte hash so the archive can be re-verified', () => {
@@ -67,14 +81,34 @@ test('tap-evidence keeps the plain flag when only --commit is given', () => {
 
 test('tap-evidence defaults to a single-process duration note', () => {
   const evidence = run([]);
+  assert.equal(evidence.shardCount, 1);
   assert.equal(evidence.durationLineNote, 'single-process TAP run; not a sum of shards');
 });
 
 test('tap-evidence records why a segmented duration is not a wall clock', () => {
-  const note = 'sum of 8 --test-shard segments plus the docs gate; not a single-process wall clock';
-  const evidence = run(['--duration-note', note]);
+  const note = 'sum of 8 --test-shard segments plus the docs gate; not a wall clock';
+  const evidence = run(['--shard-count', '8', '--duration-note', note]);
+  assert.equal(evidence.shardCount, 8);
   assert.equal(evidence.durationLine, '# duration_ms 12.345');
   assert.equal(evidence.durationLineNote, note);
+});
+
+test('tap-evidence rejects a non-positive shard count', () => {
+  const result = runResult(['--shard-count', '0']);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /shard count must be a positive integer/);
+});
+
+test('tap-evidence rejects a segmented run with the single-process default note', () => {
+  const result = runResult(['--shard-count', '8']);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /8-shard TAP must not use a single-process duration note/);
+});
+
+test('tap-evidence rejects a single-process run with a segmented note', () => {
+  const result = runResult(['--duration-note', 'sum of 8 --test-shard segments']);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /single-process TAP must use a duration note containing "single-process"/);
 });
 
 test('tap-evidence records an unresolved commit instead of inventing a SHA', () => {

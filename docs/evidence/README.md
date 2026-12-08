@@ -6,7 +6,17 @@ at capture time, and `summaryLine` / `durationLine` / `durationLineNote` /
 `adrLines` / `indexLine` are the exact lines the completion report must contain.
 `durationLineNote` distinguishes a single-process wall clock from a duration
 assembled out of several `--test-shard` segments; the latter is not comparable
-across releases without reading the note.
+across releases without reading the note. `shardCount` is the machine-readable
+half of the same claim: it defaults to 1 and is set with `--shard-count` when a
+release assembles multiple segments. The generator refuses a multi-shard run
+with the single-process default note, and refuses a single-process run whose
+note describes shards. A raw TAP with more than one `TAP version 13` header is
+also refused unless the run declares a shard count.
+
+`check-docs` repeats the consistency check on the current version's archive:
+`shardCount > 1` requires a note without `single-process`, while `shardCount ===
+1` requires a note containing it. The 4.9.28 archive predates `shardCount` and
+is read as 1 for compatibility; it is intentionally not rewritten.
 
 The 4.9.27 archive predates `durationLineNote` and is intentionally not
 rewritten: its completion report states that the 512119.53 ms value is the sum of
