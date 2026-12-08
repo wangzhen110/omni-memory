@@ -1,0 +1,22 @@
+# 4.9.29 云主机最终同步证据
+
+日期：2026-12-08
+主机：`/home/user/omni-memory-vm`
+Node：v22.23.4 / npm 10.9.9
+
+## 同步结果
+
+```text
+HEAD=0cde9a8d2e78b4dbcd9c63948c0e565d9b325b36
+ORIGIN=0cde9a8d2e78b4dbcd9c63948c0e565d9b325b36
+TAG=771ab5ae176c9398377f835d551de72ce82ca589
+VERSION=4.9.29
+STATUS=0
+SOURCE_DIFF=0
+```
+
+- `git merge --ff-only origin/main` 从 `771ab5a` 快进到 `0cde9a8`，无冲突、无本地提交。
+- `git status --porcelain` 为 0 行，工作区 clean。
+- `git diff --name-only 771ab5a..HEAD -- lib test scripts package.json package-lock.json` 为 0 行，源码相对发布提交无差异。
+- `git rev-parse v4.9.29^{commit}` 为 `771ab5a`，与代码提交一致。
+- 本文件与后续 `UPDATES.md` 提交均为 docs-only，不再改变 `771ab5a` 的源码。
