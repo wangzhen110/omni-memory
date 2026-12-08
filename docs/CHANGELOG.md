@@ -14,7 +14,7 @@
 ### 验证
 - 多租户网关 3 条、写回 5 条定向测试通过；全量 TAP 749/749。
 - LongMemEval 500 题 K=50：官方 `recall_all@5=0.8574`、`ndcg_any@5=0.9979`；LoCoMo 1982 题官方 F1 `0.0808`（extractive，非 LLM QA）。
-- Windows 4.9.32 安装器 40,113,448 bytes，SHA-256 `38a6…e723`；Linux `.deb` 50,296,694 bytes，SHA-256 `0dc5…37fe`，GPG Good signature；macOS arm64 `.pkg` 58,387,877 bytes，`codesign` ad-hoc。
+- Windows 4.9.32 安装器 40,113,448 bytes，SHA-256 `63f3…c68c`；Linux `.deb` 50,296,694 bytes，SHA-256 `0dc5…37fe`，GPG Good signature；macOS arm64 `.pkg` 58,387,925 bytes，`codesign` ad-hoc。
 - 工程内缺口按 `docs/OPEN-GAPS.md` 收口；外部依赖项（真实用户/社区、律师审阅、公共受信任 Authenticode、Apple Developer ID）单列，不冒充已完成。
 
 ## [4.9.31] — 2026-12-08
@@ -2329,6 +2329,7 @@ OMNI_EMBED_TIMEOUT_MS=10000
 - SQLite schema（chunks/notes/facts/entities/edges/meta）+ FTS5 trigram。
 - 5 个模型工具：write / search / profile / timeline / forget。
 - 中文二元切分与分层打分。
+
 
 
 

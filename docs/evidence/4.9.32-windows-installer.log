@@ -16,3 +16,12 @@
     "certificateSha256":  "2c2a53eab53e27a438a9ed6038371c698f5c0a32f1be114deaefa24c29c75886"
 }
 installer=D:\xiangmu\全息记忆\dist\OmniMemory-4.9.32-setup.exe
+
+# POST-SIGN CORRECTION (2026-12-08)
+# The sha256/bytes above were captured before Authenticode appended the signature.
+# Final signed file:
+sha256=63f39fc6233a867a68309d390d78c04ed204df15219ece913358c07f1024c68c
+bytes=40113448
+verifiedStatus_after_temporary_trust=Valid
+verifiedStatus_without_trust=UnknownError
+note=Authenticode signature is appended after build; the .sha256 and .signature.json in dist were regenerated from the final signed file.

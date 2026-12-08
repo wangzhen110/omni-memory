@@ -43,10 +43,11 @@
 
 ## 7. Authenticode 独立安装器
 
-- 当前结果：Windows 4.9.32 NSIS 自包含安装器，`dist\OmniMemory-4.9.32-setup.exe`，40,113,448 bytes，SHA-256 `38a6cabecaf894b5348d37b839c3940132fe34526b02ecfeae31bde127cae723`；签名者 `CN=Omni Memory Self-Signed Test, O=Omni Memory, C=CN`，thumbprint `90C1D379607D3BDA8385C3D9550AA37C2B2F9AD0`；临时信任后 `verifiedStatus=Valid`，未信任时 `UnknownError`（根证书不受信任）。
+- 当前结果：Windows 4.9.32 NSIS 自包含安装器，`dist\OmniMemory-4.9.32-setup.exe`，40,113,448 bytes，SHA-256 `63f39fc6233a867a68309d390d78c04ed204df15219ece913358c07f1024c68c`；签名者 `CN=Omni Memory Self-Signed Test, O=Omni Memory, C=CN`，thumbprint `90C1D379607D3BDA8385C3D9550AA37C2B2F9AD0`；临时信任后 `verifiedStatus=Valid`，未信任时 `UnknownError`（根证书不受信任）。
 - 证据：`dist\OmniMemory-4.9.32-setup.exe.signature.json`、`docs/evidence/4.9.32-windows-installer.log`。
 - 边界：测试证书自签，不是公共受信任 EV/OV 证书，没有 RFC 3161 时间戳；不能写成生产受信任签名。
 
 ## 统一归档格式
 
 每个外部验收项完成后，在 `docs/evidence/` 放一个目录：`<item>/README.md`（设置、命令、结果）、原始日志、必要截图/报告；并在 `docs/OPEN-GAPS.md` 的外部验收表把对应行改为“已验收”，附证据链接。没有证据不得改状态。
+

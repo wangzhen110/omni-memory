@@ -60,9 +60,9 @@ single-process TAP run; not a sum of shards
 
 - 多租户网关：`test/http-gateway-oauth.test.mjs` 3 pass；配置拒绝共享 upstream、重复 id、非 https JWKS、非 loopback upstream；客户端伪造租户头仍按 token 路由。
 - 写回：`test/fact-writeback.test.mjs` 5 pass；`docs/evidence/4.9.32-writeback.json` 显示 applied，SQLite 查询确认 facts/edges。
-- Windows 安装器：`dist\OmniMemory-4.9.32-setup.exe`，40,113,448 bytes，SHA-256 `38a6cabecaf894b5348d37b839c3940132fe34526b02ecfeae31bde127cae723`；签名为测试证书；静默安装 exit 0，`doctor` 5 ok/3 warn/0 fail，卸载 exit 0。
+- Windows 安装器：`dist\OmniMemory-4.9.32-setup.exe`，40,113,448 bytes，SHA-256 `63f39fc6233a867a68309d390d78c04ed204df15219ece913358c07f1024c68c`；签名为测试证书；静默安装 exit 0，`doctor` 5 ok/3 warn/0 fail，卸载 exit 0。
 - Linux：`omni-memory_4.9.32_amd64.deb`，50,296,694 bytes，SHA-256 `0dc53e9216d6896151df9da8bb2d21d1bc38948c951d05a8fc641ddb7c5a37fe`；GPG Good signature；`dpkg -i` exit 0，`omni` 在 `/usr/bin`，`/health` 4.9.32，MCP `omni-memory`。
-- macOS：`OmniMemory-4.9.32-macos-arm64.pkg` 58,387,877 bytes；`macos-15` arm64 真机安装成功，doctor 5 ok/3 warn/0 fail，`/health` 4.9.32，MCP `omni-memory`；`pkgutil` no signature、`codesign` ad-hoc。
+- macOS：`OmniMemory-4.9.32-macos-arm64.pkg` 58,387,925 bytes；`macos-15` arm64 真机安装成功，doctor 5 ok/3 warn/0 fail，`/health` 4.9.32，MCP `omni-memory`；`pkgutil` no signature、`codesign` ad-hoc。
 - 安全：`docs/evidence/security/semgrep-sarif/semgrep.sarif`、`trivy-sarif/trivy-results.sarif`、`dependency-audit/npm-audit.json`；Scorecard `docs/evidence/scorecard/scorecard.sarif`，run `47998312291` success。
 - LoCoMo：`docs/evidence/4.9.32-locomo-official.json`，1982 题 overall F1 `0.0808`；全量内部 `4.9.32-locomo-full.json`。
 - LongMemEval：`docs/evidence/4.9.32-longmemeval-official.txt`，`recall_all@5=0.8574`、`ndcg_any@5=0.9979`、`recall_all@10=0.9553`、`ndcg_any@10=0.9979`；内部 `recallAnyAtK=0.998`、`mrr=0.998`。
@@ -79,7 +79,10 @@ single-process TAP run; not a sum of shards
 ## 5. 发布与运行态
 
 - 源码/文档收口提交：`70fea3699277542aadd07712e5f0312741ea5a0d`（`release: 4.9.32 close OPEN-GAPS and document evidence`）。
-- 证据/完成报告提交：见 `git log` 的 `docs: 4.9.32 TAP evidence and completion`。
-- GitHub Release：发布后补 id、资产与 manifest 校验结果。
+- 证据/完成报告提交：`cc1c6fe5b7f477998344dc5ee6298690742bdc87`（`docs: 4.9.32 TAP evidence and completion`）。
+- GitHub Release：id `473314362`，`https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.32`，`draft=false`，tag `v4.9.32` 指向 `70fea36`。
+- Release 资产：`omni-update-manifest-v2.json` id `849062111`（632 bytes）；Windows 安装器 id `849067746`；Linux `.deb` id `849068794`；macOS `.pkg` id `849069978`；SHA/签名/证书共 13 个资产。
+- `verify:release --tag v4.9.32` 输出 `OK: signature, package hash, and launcher hash are consistent`；package.json SHA-256 `74a36fe45bc379a8b00c2d64f2527b4772cf763cd9a7683023a9aa6f086387d0`，launcher SHA-256 `39710f857a1b2c7e60421be0ae7acece2b1f73e632b229fd4fe80f0c3e635e38`、17,408 bytes。
 - 生产库事实：`全息记忆` 的 `当前发布版本` 已写为 `4.9.32`，旧 `4.9.31` 事实被 supersede。
 - 云主机：同步到 `70fea36` 后做最终 `git reset --hard origin/main` 校验；无推送凭据，推送只在 Windows 执行。
+

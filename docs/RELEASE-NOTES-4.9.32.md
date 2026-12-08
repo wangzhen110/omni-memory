@@ -40,9 +40,9 @@
 ## 验证摘要
 
 - 全量 `npm test`：749 tests / 749 pass / 0 fail / 0 cancelled / 0 skipped（TAP 真值，Windows Node 24.23.0）。
-- Windows 安装器：40,113,448 bytes，SHA-256 `38a6cabecaf894b5348d37b839c3940132fe34526b02ecfeae31bde127cae723`；静默安装 exit 0，`doctor` 5 ok / 3 warn / 0 fail，卸载 exit 0。
+- Windows 安装器：40,113,448 bytes，SHA-256 `63f39fc6233a867a68309d390d78c04ed204df15219ece913358c07f1024c68c`；静默安装 exit 0，`doctor` 5 ok / 3 warn / 0 fail，卸载 exit 0。
 - Linux `.deb`：50,296,694 bytes，SHA-256 `0dc53e9216d6896151df9da8bb2d21d1bc38948c951d05a8fc641ddb7c5a37fe`；GPG Good signature，`dpkg -i` exit 0，`/health` 返回 4.9.32，MCP initialize 返回 `omni-memory`。
-- macOS `.pkg`：58,387,877 bytes；GitHub Actions `macos-15` arm64 真机 `installer -pkg` 成功，`doctor` 5 ok / 3 warn / 0 fail，`/health` 返回 4.9.32，MCP initialize 返回 `omni-memory`；`pkgutil` no signature、`codesign` ad-hoc。
+- macOS `.pkg`：58,387,925 bytes；GitHub Actions `macos-15` arm64 真机 `installer -pkg` 成功，`doctor` 5 ok / 3 warn / 0 fail，`/health` 返回 4.9.32，MCP initialize 返回 `omni-memory`；`pkgutil` no signature、`codesign` ad-hoc。
 - 安全审计：CodeQL/Semgrep/Trivy/npm audit 全部成功；OpenSSF Scorecard 成功；main 分支保护已启用。
 
 ## 仍未闭合的外部项
@@ -59,3 +59,4 @@ omni doctor
 ```
 
 Windows 可运行 `OmniMemory-4.9.32-setup.exe`；Linux 可 `sudo dpkg -i omni-memory_4.9.32_amd64.deb`；macOS 可 `sudo installer -pkg OmniMemory-4.9.32-macos-arm64.pkg -target /`。安装包为测试签名/ad-hoc，生产分发前需替换为公共受信任证书。
+
