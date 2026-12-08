@@ -44,6 +44,7 @@ jobs:
           set -eux
           pkg="$(ls dist/*.pkg | head -1)"
           sudo installer -pkg "$pkg" -target /
+          mkdir -p "$RUNNER_TEMP/omni-home/memory"
           /usr/local/bin/omni --version || true
           /usr/local/omni-memory/runtime/bin/node /usr/local/omni-memory/app/hosts/cli.mjs doctor --home "$RUNNER_TEMP/omni-home" --json | tee "$RUNNER_TEMP/doctor.json"
       - name: start HTTP and verify MCP initialize
