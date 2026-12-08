@@ -79,3 +79,13 @@ single-process TAP run; not a sum of shards
 TAP sha256 `b90026494370e8af7f22b033ccec1ea785812fa0e4294991e4618bbfda994940`，168,074 bytes，绑定代码提交 `f7c136514f330740ef4f6469dc6bb70772c60372`。
 
 云主机证据：`docs/evidence/4.9.28-vm.txt`，HEAD `f7c136514f330740ef4f6469dc6bb70772c60372`，Node `22.23.4`，723 tests / 716 pass / 7 skip / 0 fail，`duration_ms 117028.540062`，TAP sha256 `0d960709029995fbbd20876b9d214fd3e67fd3755b1246697f343c2ab7bc02a5`。
+
+## 5. 发布与运行态
+
+- tag `v4.9.28` 指向代码提交 `f7c136514f330740ef4f6469dc6bb70772c60372`，远端 tag 已确认。
+- GitHub Release id `473082267`，URL `https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.28`，`draft=false`；签名资产 `omni-update-manifest-v2.json` id `848064795`，632 bytes，GitHub 侧 sha256 `682b9a83b5b624218da67c6a4cb2b6d2f3c96d1af2461cc19b8e036b2b9d26f4`。
+- `verify:release --tag v4.9.28` 输出 `OK: signature, package hash, and launcher hash are consistent`；manifest key `omni-ed25519-2026-01`，package.json SHA-256 `0eca661dd9612b8fba00e23bdb464b2f2783c4fc4f73768d9392e9cf56f8fe8e`，launcher SHA-256 `39710f857a1b2c7e60421be0ae7acece2b1f73e632b229fd4fe80f0c3e635e38`、17,408 bytes。
+- 打包证据：`docs/evidence/4.9.28-pack.json`，`entryCount=469`、`size=23109705`、`unpackedSize=59611854`；Release API 原始返回见 `docs/evidence/4.9.28-release-api.txt`。
+- 本机 7788 已安装 4.9.28：启动器 `C:\Users\Administrator\.dsh\omni-serve-7788-39710f85.exe`，计划任务 `OmniMemory7788`；`/health` 返回 `ok=true`、`version=4.9.28`、`tools=30`；`/omni-memory/status` 返回 `routes.status=registered`、26 条路由、0 失败。
+- `scripts/install.mjs --apply --start --require-release` 的 doctor 结果：Node 24.23.0、数据库 51.6 MiB / schema 23 / 2462 notes / 69 facts、HTTP 127.0.0.1:7788 up、launcher 任务与 dsh-plugin 全部通过（0 错误、0 警告）；安装器确认 HEAD 领先发布提交 2 个 docs-only 提交，安装对象仍取发布提交 `f7c1365`。
+
