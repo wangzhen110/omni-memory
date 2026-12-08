@@ -1,0 +1,36 @@
+4.9.31 本机 7788 安装与运行态证据
+
+日期：2026-12-08
+主机：PC-20261022JWAL（Windows）
+安装器：D:\Tools\node-v24.23.0-win-x64\node.exe scripts/install.mjs --apply --start --require-release
+
+发布验签：
+- version: 4.9.31
+- commit: dc6b5a646d5c8c9f3eefed0513f8e2f1eff84d7e
+- tag: v4.9.31
+- key: omni-ed25519-2026-01
+- launcher: C:\Users\Administrator\.dsh\omni-serve-7788-39710f85.exe
+- launcher sha256: 39710f857a1b2c7e60421be0ae7acece2b1f73e632b229fd4fe80f0c3e635e38
+- 提交谱系：HEAD 领先发布提交 3 个 docs-only 提交；安装对象取发布提交 dc6b5a64
+
+doctor（安装后）：
+✓ node         24.23.0 (>= 22.13.0)
+✓ repo         @local/omni-memory 4.9.31 · launcher sha256 39710f85
+✓ data-dir     C:\Users\Administrator\.dsh\memory readable + writable
+✓ database     52.2 MiB · integrity ok · schema 24 · 2491 notes / 74 facts
+✓ semantic     4 files · 37.4 MiB; local vector recall can load
+✓ http         http://127.0.0.1:7788 up · v4.9.31 · 30 tools
+✓ launcher     task OmniMemory7788 → omni-serve-7788-39710f85.exe
+✓ dsh-plugin   DH bundle ./cordis.patch.yml + client.js present
+结果: 通过（0 错误，0 警告）
+
+运行态：
+GET /health
+- ok: true
+- version: 4.9.31
+- tools: 30
+
+GET /omni-memory/status
+- routes.status: registered
+- routes.count: 26
+- routes.failed: 0

@@ -1,0 +1,29 @@
+4.9.31 云主机全量证据
+
+日期：2026-12-08
+主机：/home/user/omni-memory-vm
+Node：v22.23.4
+HEAD：0808eed60ea6f64299627b491f97bb62e34f1c77
+工作区：clean（git reset --hard origin/main）
+源码：TAP 在 39e4c564 运行；39e4c56..0808eed 只有 docs/chore 提交，source paths 无变化
+
+TAP：/home/user/omni-memory-vm/.test-results.tap
+TAP_BYTES=169287
+TAP_SHA=47a896d24bfecd39e82dac6b563c077e4fa83383150b504eacec1106f28ee644
+摘要：741 tests / 734 pass / 0 fail / 0 cancelled / 7 skipped
+duration_ms=111459.041956
+
+7 个 skip：
+- daily-sync apply verifies, fast-forwards, gates syntax and installs the launcher：launcher installation is Windows-only
+- install-launcher stages a content-addressed binary and a sidecar config：launcher installation is Windows-only
+- launcher resolves a deleted configured Node version through versions/current：launcher is Windows-only
+- subsetQuestions is deterministic for a fixed seed and keeps the exact size：bench/data/locomo10.json not fetched
+- subsetQuestions keeps every category represented：bench/data/locomo10.json not fetched
+- attachSession follows an existing alias instead of returning the legacy key：case-insensitive path keys only split on Windows/macOS
+- Windows backup ACL hardening survives a missing USERNAME：Windows-only
+
+`npm run check` 输出：
+`741 tests (TAP), 28 core tools / 30 MCP tools, 26 routes, 15 OpenAPI paths, 32 ADRs, version 4.9.31`
+`documentation is consistent`
+`update log covers 353 recorded commit hashes`
+exit=0

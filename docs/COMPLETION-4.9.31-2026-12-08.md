@@ -76,4 +76,8 @@ single-process TAP run; not a sum of shards
 
 ## 5. 发布与运行态
 
-本节在发布、7788 安装和云主机同步完成后按实际结果更新；未完成的动作不会写成已完成。
+- tag `v4.9.31` 指向代码提交 `dc6b5a646d5c8c9f3eefed0513f8e2f1eff84d7e`，远端 tag 已推送；GitHub Release id `473238157`，URL `https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.31`，`draft=false`。
+- 签名资产 `omni-update-manifest-v2.json` id `848738863`，632 bytes；`verify:release --tag v4.9.31` 输出 `OK: signature, package hash, and launcher hash are consistent`；package.json SHA-256 `9e062a40df7a35273bbde6c67662faec2804b338447444a396bb657a295db0da`，launcher SHA-256 `39710f857a1b2c7e60421be0ae7acece2b1f73e632b229fd4fe80f0c3e635e38`、17,408 bytes。
+- 本机 7788 已安装 4.9.31：启动器 `C:\Users\Administrator\.dsh\omni-serve-7788-39710f85.exe`，计划任务 `OmniMemory7788`；doctor 0 错误 0 警告；`/health` 返回 `ok=true`、`version=4.9.31`、`tools=30`；`/omni-memory/status` 返回 `routes.status=registered`、26 条、`failed=0`。证据见 `docs/evidence/4.9.31-install.txt`。
+- 云主机 `/home/user/omni-memory-vm` 已同步到 `0808eed60ea6f64299627b491f97bb62e34f1c77`（工作区 clean）：`741 tests / 734 pass / 0 fail / 7 skipped`，`duration_ms=111459.041956`；`npm run check` exit 0，输出 `documentation is consistent`；TAP `169287` bytes、sha256 `47a896d24bfecd39e82dac6b563c077e4fa83383150b504eacec1106f28ee644`。证据见 `docs/evidence/4.9.31-vm.txt`。
+- 发布与验签原始记录见 `docs/evidence/4.9.31-release.txt`。

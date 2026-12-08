@@ -1,0 +1,24 @@
+4.9.31 GitHub Release 与验签证据
+
+日期：2026-12-08
+tag：v4.9.31
+commit：dc6b5a646d5c8c9f3eefed0513f8e2f1eff84d7e
+URL：https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.31
+Release id：473238157
+draft：false
+
+签名资产：
+- name：omni-update-manifest-v2.json
+- id：848738863
+- size：632
+- schema：omni-update-manifest-v2
+- key：omni-ed25519-2026-01
+- package.json SHA-256：9e062a40df7a35273bbde6c67662faec2804b338447444a396bb657a295db0da
+- launcher SHA-256：39710f857a1b2c7e60421be0ae7acece2b1f73e632b229fd4fe80f0c3e635e38（17408 bytes）
+
+verify:release --tag v4.9.31：
+`OK: signature, package hash, and launcher hash are consistent`
+exit=0
+
+本地 tag：v4.9.31 -> dc6b5a646d5c8c9f3eefed0513f8e2f1eff84d7e
+远端 tag：refs/tags/v4.9.31 -> dc6b5a646d5c8c9f3eefed0513f8e2f1eff84d7e
