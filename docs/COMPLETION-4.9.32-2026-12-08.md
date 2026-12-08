@@ -84,5 +84,5 @@ single-process TAP run; not a sum of shards
 - Release 资产：`omni-update-manifest-v2.json` id `849062111`（632 bytes）；Windows 安装器 id `849067746`；Linux `.deb` id `849068794`；macOS `.pkg` id `849069978`；SHA/签名/证书共 13 个资产。
 - `verify:release --tag v4.9.32` 输出 `OK: signature, package hash, and launcher hash are consistent`；package.json SHA-256 `74a36fe45bc379a8b00c2d64f2527b4772cf763cd9a7683023a9aa6f086387d0`，launcher SHA-256 `39710f857a1b2c7e60421be0ae7acece2b1f73e632b229fd4fe80f0c3e635e38`、17,408 bytes。
 - 生产库事实：`全息记忆` 的 `当前发布版本` 已写为 `4.9.32`，旧 `4.9.31` 事实被 supersede。
-- 云主机：同步到 `70fea36` 后做最终 `git reset --hard origin/main` 校验；无推送凭据，推送只在 Windows 执行。
+- 云主机：已 `git reset --hard origin/main` 到含 4.9.32 签名清单的 main；用归档 TAP 复跑发布门禁为 `documentation is consistent`。云主机无推送凭据，推送只在 Windows 执行。
 
