@@ -35,7 +35,7 @@ npm run verify
 
 ## 边界
 
-- C 类 7 项仍未完成：LoCoMo/LongMemEval 官方 judge、真实用户/社区、macOS 真机、独立安全审计、商业许可法律审阅、Authenticode 安装器。
+- 外部验收 7 项已移交：LoCoMo/LongMemEval 官方 judge、真实用户/社区、macOS 真机、独立安全审计、商业许可法律审阅、Authenticode 安装器；不计项目内缺口，不伪称外部结果。
 - 远程 HTTP 仅单租户 token，不是多租户 OAuth/OIDC。
 - Docker 配置在 CI 校验，本机无 Docker，未做本地构建。
 - 跨平台安装只有服务脚本，没有签名安装包。

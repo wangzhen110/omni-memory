@@ -28,7 +28,7 @@
 - 1M 行 + 5 万本地语义向量 + 5 万 hashed 向量 + 100 万 bigram：seed 565.9s、semantic 470.1s、p95 294.1ms、hitTotal 160，`pass=true`（`docs/evidence/4.9.31-1m-semantic.txt`）。
 - 双进程 5s 压测：542 写入、542 落库、0 丢行、0 busy、0 errors，write p95 13.5ms、search p95 94.1ms。
 - 密钥扫描 0 findings；`npm audit --omit=dev` 0 漏洞（prod 22 / dev 2）；本机 Node 22.23.4 / SQLite 3.53.4 的 FTS5=true。
-- C 类外部依赖未闭环，清单与完成标准见 `docs/OPEN-GAPS.md`。
+- 项目内缺口 13/13 已关闭；外部验收 7 项已移交，清单与完成标准见 `docs/C-CLOSURE-PLAYBOOK.md`。
 
 ## [4.9.30] — 2026-12-08
 

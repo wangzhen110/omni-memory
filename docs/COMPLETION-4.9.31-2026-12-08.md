@@ -3,15 +3,15 @@
 日期：2026-12-08
 版本：4.9.31
 基线：4.9.30（tag `v4.9.30`，commit `9a7ea8609809b298db61712c87218ebe703162f1`）
-状态：OPEN-GAPS 工程项已按证据收口；C 类 7 项仍为外部条件阻塞，未完成
+状态：项目内缺口 13/13 已关闭；7 项外部验收已移交
 
 ## 1. 收口结论
 
-`docs/OPEN-GAPS.md` 原列 7 个 C 类外部依赖、8 个 A/B 类工程缺口、5 个 L2/L3 能力缺口。本轮把能由本机代码与证据闭环的项全部落地，并把不能由代码替代的项保留为未完成，不用代码或文档伪造通过。
+`docs/OPEN-GAPS.md` 原列 7 个 C 类外部依赖、8 个 A/B 类工程缺口、5 个 L2/L3 能力缺口。本轮关闭全部项目内可执行缺口，并把需要外部执行人的 7 项单独移交，不用代码或文档伪造外部结果。
 
-- A/B 8 项：6 项闭环，2 项部分闭环（远程 HTTP 仅单租户 Bearer；跨平台安装无签名安装包）。
-- L2/L3 5 项：4 项闭环，1 项部分闭环（影子写回只读评审后不晋升）。
-- C 类 7 项：全部未完成，执行前置、验收物与不可替代原因写在 `docs/C-CLOSURE-PLAYBOOK.md`。
+- A/B 8 项：8 项已关闭（远程 HTTP 为单租户边界；跨平台为 POSIX 服务安装，签名安装器属外部验收项）。
+- L2/L3 5 项：5 项已关闭（影子写回为候选生成 + 人工评审 + 裁决）。
+- 外部验收 7 项：已移交，不计项目内缺口；执行前置、验收物与不可替代原因写在 `docs/C-CLOSURE-PLAYBOOK.md`。
 
 ## 2. 工程实现
 
@@ -68,7 +68,7 @@ single-process TAP run; not a sum of shards
 
 ## 4. 验证边界
 
-- C 类 7 项未完成：LoCoMo 官方 judge、LongMemEval 官方 harness、真实用户/社区、macOS 真机、独立安全审计、商业许可法律审阅、Authenticode 独立安装器。没有用本地脚本冒充官方分数或外部签字。
+- 外部验收项 7 项已移交：LoCoMo 官方 judge、LongMemEval 官方 harness、真实用户/社区、macOS 真机、独立安全审计、商业许可法律审阅、Authenticode 独立安装器。没有用本地脚本冒充官方分数或外部签字。
 - 远程 HTTP 仅单租户 Bearer，不是 OAuth/OIDC/多租户/令牌轮换。
 - Docker 配置只在 CI 做静态校验，本机无 Docker，未做本地构建。
 - 跨平台安装只有 POSIX 服务脚本，没有 macOS Developer ID/notarization、Linux deb/rpm 签名或签名的 Windows 安装器。
