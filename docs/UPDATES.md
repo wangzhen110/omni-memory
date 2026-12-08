@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 342 次提交；更新记录自身的提交不计入列表。
+> 共 346 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,10 @@
 
 ## 2026-12-08
 
+- 10:46:53 `88887d2d` — release: sign 4.9.30 manifest — [提交](https://github.com/wangzhen110/omni-memory/commit/88887d2dfa9b25c9040ce9432a252a6433cacc84)
+- 10:46:03 `66fe1a82` — docs: record 4.9.30 VM full-suite evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/66fe1a82b67fd710af63da314b7a2ef5724cadc2)
+- 10:42:53 `99c377e7` — docs: archive 4.9.30 TAP and shard ledger — [提交](https://github.com/wangzhen110/omni-memory/commit/99c377e7151e16bd60efedf4ca9b27670eb9c536)
+- 10:42:17 `9a7ea860` — fix: gate shard ledger for 4.9.30 — [提交](https://github.com/wangzhen110/omni-memory/commit/9a7ea8609809b298db61712c87218ebe703162f1)
 - 10:03:39 `518fdac5` — docs: update per-commit log for 4.9.29 — [提交](https://github.com/wangzhen110/omni-memory/commit/518fdac532572e011dd1345fbd1c2249d510aa8d)
 - 10:03:26 `f35a5226` — docs: record 4.9.29 VM final sync — [提交](https://github.com/wangzhen110/omni-memory/commit/f35a52265e97c15c759ee183871647224e8224f5)
 - 10:02:53 `0cde9a8d` — docs: publish 4.9.29 release summary and API evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/0cde9a8d2e78b4dbcd9c63948c0e565d9b325b36)

@@ -1,0 +1,11 @@
+全息记忆 4.9.30 云主机最终同步证据
+采集时间：2026-12-08 10:49:33 +08:00
+云主机仓库：/home/user/omni-memory-vm
+HEAD：88887d2dfa9b25c9040ce9432a252a6433cacc84 release: sign 4.9.30 manifest
+git status --short：0 行
+源码差异：git diff --name-only 9a7ea86..HEAD -- lib test scripts package.json package-lock.json = 0 文件
+Node：v22.23.4
+
+说明：88887d2 是 4.9.30 签名清单提交，也是本轮代码/证据链的最后一个非汇总提交；
+随后只追加 docs 汇总，不改 lib/test/scripts/package*。最终 main 同步后 HEAD 会推进到汇总提交，
+仍应以 source diff 0 为准。

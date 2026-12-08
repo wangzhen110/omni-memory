@@ -72,4 +72,11 @@ sum of 8 --test-shard segments; not a wall clock
 
 ## 5. 发布与运行态
 
-发布后回填 Release、本机 7788 安装与云主机最终同步事实。
+- tag `v4.9.30` 指向代码提交 `9a7ea8609809b298db61712c87218ebe703162f1`，远端 tag 已推送。
+- GitHub Release id `473166884`，URL `https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.30`，`draft=false`；签名资产 `omni-update-manifest-v2.json` id `848423385`，632 bytes，GitHub 侧 sha256 `d4a806e5b5682850976b67c8edea11489ceddf62e890a6405f4fc9c608a07d2b`。
+- `verify:release --tag v4.9.30` 输出 `OK: signature, package hash, and launcher hash are consistent`；manifest key `omni-ed25519-2026-01`，package.json SHA-256 `772b6c63401a7a46ddb4a370d66d02146f7c2c962d4a75c9289d38dec96afdcc`，launcher SHA-256 `39710f857a1b2c7e60421be0ae7acece2b1f73e632b229fd4fe80f0c3e635e38`、17,408 bytes。
+- 打包证据：`docs/evidence/4.9.30-pack.json`，`entryCount=411`、`size=22940089`、`unpackedSize=59275410`，文件名 `local-omni-memory-4.9.30.tgz`，shasum `d5c9b1ef17962cdd1fa2ddb88c0fe3ec63b95538`；Release API 原始返回见 `docs/evidence/4.9.30-release-api.txt`。
+- 本机 7788 已安装 4.9.30：启动器 `C:\Users\Administrator\.dsh\omni-serve-7788-39710f85.exe`，计划任务 `OmniMemory7788`，sidecar `repo=D:\xiangmu\全息记忆`；`/health` 返回 `ok=true`、`version=4.9.30`、`tools=30`；`/omni-memory/status` 返回 `routes.status=registered`、26 条、`failed=0`。
+- 安装 doctor：Node 24.23.0、数据库 51.6 MiB / schema 23 / 2464 notes / 72 facts、HTTP 127.0.0.1:7788 up、launcher 任务与 dsh-plugin 全部通过（0 错误、0 警告）。
+- 主工作树存在 57 个旧 `COMPLETION-*` / 发版汇总文档的已删除未提交状态。为不覆盖这些既有改动，release-verified 安装从 `v4.9.30` 的干净 detached worktree 执行，随后把 sidecar `repo` 指回 `D:\xiangmu\全息记忆`；运行态探针仍为 4.9.30。
+- 云主机在代码提交 `9a7ea86`（VM HEAD `99c377e`，仅含 docs/evidence）完成 4.9.30 全量；最终同步到汇总后 `main`，源码相对 `9a7ea86` 无差异。
