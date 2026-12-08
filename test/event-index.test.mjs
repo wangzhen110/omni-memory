@@ -121,7 +121,7 @@ test('unknown date stays unknown instead of borrowing the write clock', () => {
 test('schema 23 creates the events table and writes one tuple per note', async () => {
   const app = await boot({ semantic: false });
   try {
-    assert.equal(SCHEMA_VERSION, 23);
+    assert.ok(SCHEMA_VERSION >= 23);
     const note = await call(app, 'memory_write', {
       kind: 'note', scope: 'global', text: TRANSCRIPT, source: 'locomo:conv-26:D1:3',
     });
@@ -182,7 +182,7 @@ test('schema 23 migrates a v22 events table and backfills relative rows', async 
     assert.ok(migrated.resolved_at != null, 'v23 backfills relative rows');
     const expected = resolveRelativeDate(Number(migrated.when_at), migrated.when_text);
     assert.equal(Number(migrated.resolved_at), Number(expected));
-    assert.equal(SCHEMA_VERSION, 23);
+    assert.ok(SCHEMA_VERSION >= 23);
   } finally {
     closeStore();
   }

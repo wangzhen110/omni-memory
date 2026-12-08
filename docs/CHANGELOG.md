@@ -2,6 +2,34 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.31] — 2026-12-08
+
+### 新增
+- **分层只读体检**：`lib/layer-audit.mjs` 与 `scripts/audit-layers.mjs`，`npm run audit:layers` 只读打开 `omni.db`，输出 L1/L2/L3 状态、表计数、实体质量、别名覆盖、关系 schema、影子候选与剩余缺口；不迁移、不写入。
+- **实体质量读时过滤**：`lib/entity-quality.mjs` 把实体分为 object/version/release/url/path/measurement/instruction/boolean/long-text/empty；版本号、URL、路径、长句不再进入图谱种子，历史实体行保留。图谱路由与概览同时按别名归一化。
+- **别名试点与读时归一化**：`docs/entity-aliases.json` 收录 9 条已人工核对别名，覆盖 5 个真实对象；`memory_link_entity` 支持对象事实与入边迁移；检索图谱用别名 surface form 命中 canonical 节点。
+- **关系契约**：`lib/relation-schema.mjs` 定义 version/location/host/credential/attribute/relation 六类关系；schema 24 为 `relations` 补 `direction/subject_kind/object_kind/validity/description`；生产库 29/29 关系名已分类。
+- **影子事实报告**：`lib/shadow-facts.mjs` 只读生成候选三元组，不写 facts/edges；保留为人工评审输入。
+- **远程 HTTP 网关**：`scripts/http-gateway.mjs`，Bearer token、TLS 或外层 TLS、剥离 Authorization、重写 Host/Origin/CSRF；核心服务仍只监听回环。`docs/HTTP-REMOTE.md` 说明单租户边界。
+- **Docker HTTP 入口**：`docker-compose.http.yml`、`.env.http.example`；`omni` 只在容器内回环监听，`gateway` 对外 7789；CI 校验 compose 配置。
+- **跨平台服务安装**：`scripts/install-posix.sh`，Linux 写 systemd --user unit，macOS 写 launchd plist；`docs/INSTALL-POSIX.md` 给出安装/卸载。
+- **并发压测**：`bench/concurrency.mjs` 与 worker，双进程真实写入 + 检索，记录丢行、busy、errors、write/search p95。
+- **FTS5 检测与自编译**：`scripts/check-fts5.mjs`、`scripts/build-node-fts5.sh`、`docs/FTS5.md`；CI 增加能力探针。
+- **密钥扫描与依赖审计入 CI**：`scripts/check-secrets.mjs`、`npm audit --omit=dev --audit-level=high`；证据落 `docs/evidence/4.9.31-*.json`。
+
+### 修复
+- **检索降权**：contested notes/facts 保持可检索与 `contested` 标注，但分数乘 0.7，排在无争议同侪之后。
+- **图谱噪声**：`/omni-memory/graph` 与概览不再把版本号、URL、路径、长句显示为实体星；别名提及可连接到 canonical 实体。
+- **别名迁移健壮性**：`linkEntity()` 在 CLI 环境下不再因缺少 `invalidateProfile` 崩溃；迁移后 `facts` 主体归一为 `全息记忆=51`、`萌宠成长记=13`。
+- **关系分类补齐**：`CLI作用域`、`搜索输出`、`最近清档`、`检索闸门阈值`、`答题准确率` 归入 attribute，29/29 覆盖。
+
+### 验证
+- 新增 `test/layer-audit.test.mjs`、`test/entity-quality.test.mjs`、`test/http-gateway.test.mjs`、`test/relation-schema-migration.test.mjs`，并补图谱别名/噪声与 contested 降权回归；TAP 从 729 增至 741。
+- 1M 行 + 5 万本地语义向量 + 5 万 hashed 向量 + 100 万 bigram：seed 565.9s、semantic 470.1s、p95 294.1ms、hitTotal 160，`pass=true`（`docs/evidence/4.9.31-1m-semantic.txt`）。
+- 双进程 5s 压测：542 写入、542 落库、0 丢行、0 busy、0 errors，write p95 13.5ms、search p95 94.1ms。
+- 密钥扫描 0 findings；`npm audit --omit=dev` 0 漏洞（prod 22 / dev 2）；本机 Node 22.23.4 / SQLite 3.53.4 的 FTS5=true。
+- C 类外部依赖未闭环，清单与完成标准见 `docs/OPEN-GAPS.md`。
+
 ## [4.9.30] — 2026-12-08
 
 ### 修复

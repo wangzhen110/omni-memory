@@ -1,0 +1,36 @@
+{
+  "version": "4.9.31",
+  "durationMs": 5000,
+  "workers": [
+    {
+      "label": "a",
+      "durationMs": 5000,
+      "writes": 265,
+      "searches": 89,
+      "busy": 0,
+      "errors": 0,
+      "writeP50": 1.5,
+      "writeP95": 13.5,
+      "searchP95": 93.3
+    },
+    {
+      "label": "b",
+      "durationMs": 5000,
+      "writes": 277,
+      "searches": 93,
+      "busy": 0,
+      "errors": 0,
+      "writeP50": 1.5,
+      "writeP95": 7.1,
+      "searchP95": 94.1
+    }
+  ],
+  "expectedWrites": 542,
+  "storedRows": 542,
+  "lostRows": 0,
+  "busy": 0,
+  "errors": 0,
+  "writeP95": 13.5,
+  "searchP95": 94.1,
+  "pass": true
+}

@@ -1,0 +1,18 @@
+(node:19896) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "rows": 1000000,
+  "queries": 20,
+  "seedMs": 565887,
+  "derivedMs": 473014,
+  "semanticRows": 50000,
+  "semanticMs": 470125,
+  "hitTotal": 160,
+  "minHitsPerQuery": 8,
+  "p50": 209.6,
+  "p95": 294.1,
+  "max": 294.1,
+  "mean": 221.3,
+  "budgetP95": 300,
+  "pass": true
+}

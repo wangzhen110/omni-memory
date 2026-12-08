@@ -1,0 +1,34 @@
+services:
+  omni:
+    build: .
+    command: ["node", "hosts/cli.mjs", "serve", "--port", "7788", "--bind", "127.0.0.1"]
+    environment:
+      OMNI_HOME: /data
+      OMNI_DISABLE_SEMANTIC: ${OMNI_DISABLE_SEMANTIC:-1}
+    volumes:
+      - omni-data:/data
+    expose:
+      - "7788"
+    restart: unless-stopped
+
+  gateway:
+    build: .
+    command: ["node", "scripts/http-gateway.mjs"]
+    depends_on:
+      - omni
+    environment:
+      OMNI_UPSTREAM: http://omni:7788
+      OMNI_GATEWAY_BIND: 0.0.0.0
+      OMNI_GATEWAY_PORT: "7789"
+      OMNI_GATEWAY_TOKEN: ${OMNI_GATEWAY_TOKEN:?set OMNI_GATEWAY_TOKEN in .env.http}
+      OMNI_GATEWAY_INSECURE: ${OMNI_GATEWAY_INSECURE:-}
+      OMNI_GATEWAY_TLS_CERT: ${OMNI_GATEWAY_TLS_CERT:-}
+      OMNI_GATEWAY_TLS_KEY: ${OMNI_GATEWAY_TLS_KEY:-}
+    volumes:
+      - ./certs:/certs:ro
+    ports:
+      - "7789:7789"
+    restart: unless-stopped
+
+volumes:
+  omni-data:

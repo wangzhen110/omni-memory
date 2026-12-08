@@ -59,6 +59,35 @@ test('FR-29 an empty memory returns an empty graph instead of failing', async ()
   assert.deepEqual(body.links, []);
 });
 
+test('FR-29 an alias mention seeds the canonical graph node', async () => {
+  const app = await boot();
+  await app.call('memory_write', {
+    kind: 'fact', subject: '全息记忆', relation: '包含', object: '别名测试对象',
+    text: '全息记忆 包含 别名测试对象', scope: 'global',
+  });
+  await app.call('memory_link_entity', { alias: 'omni-memory', canonical: '全息记忆', apply: true });
+  await app.call('memory_write', {
+    kind: 'note', text: 'omni-memory 的发布记录需要保留别名入口', scope: 'global',
+  });
+  const result = await app.call('memory_search', { query: '发布记录', limit: 12, mode: 'hybrid' });
+  const facts = (result.value?.hits ?? []).filter(hit => hit.kind === 'fact');
+  assert.ok(facts.some(hit => hit.subject === '全息记忆'),
+    `alias note should seed the canonical graph, got ${JSON.stringify(result.value?.hits ?? [])}`);
+  const graph = await graphOf(app);
+  assert.equal(graph.nodes.some(node => node.label === 'omni-memory'), false);
+  assert.ok(graph.links.some(link => link.source.startsWith('n:') && link.target === 'e:全息记忆'));
+});
+
+test('FR-29 version strings never become entity stars', async () => {
+  const app = await boot();
+  await app.call('memory_write', {
+    kind: 'fact', subject: '4.9.30', relation: '是版本', object: '4.9.30（schema 23）',
+    text: '4.9.30 是版本', scope: 'global',
+  });
+  const body = await graphOf(app);
+  assert.equal(body.nodes.some(node => node.kind === 'entity'), false, JSON.stringify(body.nodes));
+});
+
 test('FR-29 the graph route is loopback only', async () => {
   const app = await boot();
   const { res, state } = fakeRes();

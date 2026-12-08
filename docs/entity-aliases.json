@@ -1,0 +1,47 @@
+[
+  {
+    "alias": "omni-memory",
+    "canonical": "全息记忆",
+    "reason": "GitHub 仓库名与产品中文名指同一对象"
+  },
+  {
+    "alias": "mengchong-chengzhangji",
+    "canonical": "萌宠成长记",
+    "reason": "项目目录 slug 与游戏中文名指同一对象"
+  },
+  {
+    "alias": "萌宠成长记(宠物身价涨涨涨)",
+    "canonical": "萌宠成长记",
+    "reason": "历史标题与当前项目名指同一对象"
+  },
+  {
+    "alias": "萌宠打工记",
+    "canonical": "萌宠成长记",
+    "reason": "项目改名后的对外名称，工程与数据仍是同一项目"
+  },
+  {
+    "alias": "omni memory",
+    "canonical": "全息记忆",
+    "reason": "英文空格写法与产品中文名指同一对象"
+  },
+  {
+    "alias": "好友买卖",
+    "canonical": "买卖好友",
+    "reason": "QQ 空间玩法正式名与项目内简称指同一套规则"
+  },
+  {
+    "alias": "PC-20261022JWAL",
+    "canonical": "开发电脑·公司机",
+    "reason": "主机名事实直接对应公司开发机"
+  },
+  {
+    "alias": "公司电脑",
+    "canonical": "开发电脑·公司机",
+    "reason": "用户日常称呼与公司开发机指同一台设备"
+  },
+  {
+    "alias": "家里电脑",
+    "canonical": "开发电脑·家里机",
+    "reason": "用户日常称呼与家里开发机指同一台设备"
+  }
+]

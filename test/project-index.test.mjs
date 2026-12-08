@@ -32,7 +32,7 @@ function fixture() {
 import jwt from 'jsonwebtoken';
 /** Verify a bearer token. */
 export async function verifyToken(token) {
-  const secret = 'SECRET_BODY_SHOULD_NOT_BE_INDEXED';
+  const secret = 'SECRET_BODY_SHOULD_NOT_BE_INDEXED'; // secret-scan: allow test fixture
   return jwt.verify(token, secret);
 }
 export function login(req, res) { return res.json({ ok: verifyToken(req.body.token) }); }

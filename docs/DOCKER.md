@@ -1,6 +1,6 @@
 # Docker / 容器化
 
-全息记忆的 HTTP 适配层是 **loopback-only** 设计：`/mcp`、`/omni-memory/*`、`/health`、`/metrics` 和静态页都会拒绝非回环来源。直接 `docker run -p 7788:7788` 不会让局域网客户端通过鉴权，因此本仓库的容器入口只提供 **stdio MCP**，不伪装成远程 HTTP 服务。
+全息记忆的 HTTP 适配层是 **loopback-only** 设计：`/mcp`、`/omni-memory/*`、`/health`、`/metrics` 和静态页都会拒绝非回环来源。直接 `docker run -p 7788:7788` 不会让局域网客户端通过鉴权。需要远程 HTTP 时使用 `docker-compose.http.yml`：`omni` 容器只在回环监听，`gateway` 容器做 Bearer 鉴权和 TLS/外层 TLS；细节见 `docs/HTTP-REMOTE.md`。
 
 ## 构建
 

@@ -12,14 +12,16 @@
 import { DatabaseSync } from 'node:sqlite';
 import path from 'node:path';
 import { DIM, embedText, toBlob } from '../lib/embed.mjs';
+import { semanticConfig, embedSemantic } from '../lib/semantic-embed.mjs';
 import { boot, fakeReq, fakeRes } from '../test/helpers.mjs';
 
 const PROFILE = process.env.OMNI_PROFILE === '1';
+const SEMANTIC_ROWS = Math.max(0, Number(process.env.BENCH_SEMANTIC ?? 0));
 
 const ROWS = Number(process.argv[2] ?? 10000);
 const QUERIES = Number(process.argv[3] ?? 50);
 
-const app = await boot();
+const app = await boot({ semantic: SEMANTIC_ROWS > 0 });
 await app.call('memory_profile'); // open + migrate
 
 const db = new DatabaseSync(path.join(app.home, 'memory', 'omni.db'));
@@ -46,6 +48,25 @@ if (vectorRows > 0) {
   for (const row of rows) insertVector.run('note', Number(row.id), DIM, toBlob(embedText(String(row.text))));
   db.exec('COMMIT');
 }
+if (SEMANTIC_ROWS > 0) {
+  const config = semanticConfig();
+  if (!config.enabled) throw new Error(`semantic requested but unavailable: ${config.reason}`);
+  const rows = db.prepare('SELECT id, text FROM notes ORDER BY id DESC LIMIT ?').all(SEMANTIC_ROWS);
+  const insertSemantic = db.prepare(`
+    INSERT OR REPLACE INTO semantic_vectors(kind, owner_id, model, dim, vec)
+    VALUES (?, ?, ?, ?, ?)
+  `);
+  for (let offset = 0; offset < rows.length; offset += config.batch) {
+    const chunk = rows.slice(offset, offset + config.batch);
+    const vectors = await embedSemantic(chunk.map(row => String(row.text)), config);
+    db.exec('BEGIN');
+    for (let index = 0; index < chunk.length; index += 1) {
+      insertSemantic.run('note', Number(chunk[index].id), config.signature, config.dim, toBlob(vectors[index]));
+    }
+    db.exec('COMMIT');
+  }
+}
+const semanticMs = Date.now() - derivedStart;
 if (process.env.BENCH_BIGRAM) {
   const insertBigram = db.prepare('INSERT OR IGNORE INTO bigrams(layer, owner_id, gram) VALUES (?, ?, ?)');
   db.exec('BEGIN');
@@ -90,6 +111,8 @@ console.log(JSON.stringify({
   queries: QUERIES,
   seedMs,
   derivedMs,
+  semanticRows: SEMANTIC_ROWS,
+  semanticMs: SEMANTIC_ROWS > 0 ? semanticMs : 0,
   hitTotal,
   minHitsPerQuery: minHits === Infinity ? 0 : minHits,
   p50: Number(at(0.5).toFixed(1)),

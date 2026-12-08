@@ -1,0 +1,1103 @@
+{
+  "generatedAt": "2026-12-08T03:58:49.485Z",
+  "dbPath": "C:\\Users\\Administrator\\.dsh\\memory\\omni.db",
+  "dbBytes": 54263808,
+  "schemaVersion": 24,
+  "counts": {
+    "notes": 2466,
+    "notesActive": 2415,
+    "facts": 74,
+    "factsActive": 31,
+    "candidates": 1,
+    "candidatesPending": 1,
+    "events": 2416,
+    "entities": 66,
+    "aliases": 9,
+    "relations": 29,
+    "edges": 74,
+    "edgesActive": 31,
+    "vectors": 2492,
+    "semanticVectors": 2444,
+    "bigrams": 268904,
+    "codeSymbols": 2581,
+    "codeEdges": 2405,
+    "contestedNotes": 190
+  },
+  "entities": {
+    "total": 66,
+    "kept": 15,
+    "noise": 51,
+    "noiseRatio": 0.7727,
+    "byKind": {
+      "object": 15,
+      "version": 35,
+      "release": 2,
+      "path": 2,
+      "long-text": 8,
+      "measurement": 1,
+      "url": 2,
+      "boolean": 1
+    },
+    "items": [
+      {
+        "name": ".omni-project → proj:全息记忆#30534c",
+        "kind": "object",
+        "noise": false,
+        "reason": "object",
+        "storedKind": "object"
+      },
+      {
+        "name": "3.11.8（tag v3.11.8，Release 455102960，最终提交 263d797，实现提交 d066aea）",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.2.0",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.2.1",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.3.0",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.3.1",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.3.2",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.6.21",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.6.22",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.7.1",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.7.2",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.7.3",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.8.0（schema 21 / 616 tests / 时间区间检索）",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.8.1（schema 21 / 621 tests / 修复 DSH schema 类型数组）",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.9.0（schema 22，2026-11-30 发布）",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.9.20",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.9.21",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.9.22（代码 5c316d5，tag v4.9.22，Release 471766885）",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.9.23（tag v4.9.23，Release 471792170）",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.9.25",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.9.26",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.9.27",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.9.28",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.9.29",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "4.9.30",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "473134204",
+        "kind": "release",
+        "noise": true,
+        "reason": "release id",
+        "storedKind": "release"
+      },
+      {
+        "name": "473166884",
+        "kind": "release",
+        "noise": true,
+        "reason": "release id",
+        "storedKind": "release"
+      },
+      {
+        "name": "B 0.5919 / C 0.5981 / D 0.6760（cat2 321×3 多数票）",
+        "kind": "object",
+        "noise": false,
+        "reason": "object",
+        "storedKind": "object"
+      },
+      {
+        "name": "D:\\xiangmu\\全息记忆",
+        "kind": "path",
+        "noise": true,
+        "reason": "filesystem path",
+        "storedKind": "path"
+      },
+      {
+        "name": "MCP stdio · ~/.workbuddy/mcp.json · 与 DSH/CLI 共库",
+        "kind": "long-text",
+        "noise": true,
+        "reason": "long text, not a stable object name",
+        "storedKind": "long-text"
+      },
+      {
+        "name": "Node22/24 715/715；云主机 708 pass / 7 skipped；TAP 715",
+        "kind": "measurement",
+        "noise": true,
+        "reason": "measurement or result vector",
+        "storedKind": "measurement"
+      },
+      {
+        "name": "PC-20261022JWAL（Windows 11，用户 Administrator，盘 D:\\xiangmu、E:\\项目）",
+        "kind": "long-text",
+        "noise": true,
+        "reason": "long text, not a stable object name",
+        "storedKind": "long-text"
+      },
+      {
+        "name": "codex 在全息记忆项目中的职责",
+        "kind": "object",
+        "noise": false,
+        "reason": "object",
+        "storedKind": "object"
+      },
+      {
+        "name": "docs/REFERENCE.md",
+        "kind": "path",
+        "noise": true,
+        "reason": "filesystem path",
+        "storedKind": "path"
+      },
+      {
+        "name": "https://github.com/wangzhen110/dsh-omni-memory",
+        "kind": "url",
+        "noise": true,
+        "reason": "URL",
+        "storedKind": "url"
+      },
+      {
+        "name": "https://github.com/wangzhen110/omni-memory",
+        "kind": "url",
+        "noise": true,
+        "reason": "URL",
+        "storedKind": "url"
+      },
+      {
+        "name": "hybrid（4.9.2：事件定位+owner原文回填，默认22条）",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "mailGrant + token grant-20261129",
+        "kind": "object",
+        "noise": false,
+        "reason": "object",
+        "storedKind": "object"
+      },
+      {
+        "name": "reset-20261129-v1（2026-11-29 已用，再清档须换新 token）",
+        "kind": "object",
+        "noise": false,
+        "reason": "object",
+        "storedKind": "object"
+      },
+      {
+        "name": "session recall 0.70 / session nDCG 0.55 / turn recall 0.40",
+        "kind": "long-text",
+        "noise": true,
+        "reason": "long text, not a stable object name",
+        "storedKind": "long-text"
+      },
+      {
+        "name": "text/snippet/score/why/total/offset/staleVersion",
+        "kind": "long-text",
+        "noise": true,
+        "reason": "long text, not a stable object name",
+        "storedKind": "long-text"
+      },
+      {
+        "name": "true",
+        "kind": "boolean",
+        "noise": true,
+        "reason": "boolean literal",
+        "storedKind": "boolean"
+      },
+      {
+        "name": "v0.15.0 的 D01-D48 已修复，代码在 fix/techdebt-v0150@8bb6704，离线全量验证通过；线上后台配置待执行",
+        "kind": "long-text",
+        "noise": true,
+        "reason": "sentence",
+        "storedKind": "long-text"
+      },
+      {
+        "name": "v0.16.21",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "v0.16.22",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "v0.16.23",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "v0.16.24",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "v0.16.25",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "v0.16.26",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "v0.16.27",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "v0.16.28",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "v0.16.32",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "workbuddy",
+        "kind": "object",
+        "noise": false,
+        "reason": "object",
+        "storedKind": "object"
+      },
+      {
+        "name": "wxc03408ef51cfed2c",
+        "kind": "object",
+        "noise": false,
+        "reason": "object",
+        "storedKind": "object"
+      },
+      {
+        "name": "买卖好友",
+        "kind": "object",
+        "noise": false,
+        "reason": "object",
+        "storedKind": "object"
+      },
+      {
+        "name": "全息记忆",
+        "kind": "object",
+        "noise": false,
+        "reason": "object",
+        "storedKind": "object"
+      },
+      {
+        "name": "全息记忆 4.9.23",
+        "kind": "version",
+        "noise": true,
+        "reason": "version or release string",
+        "storedKind": "version"
+      },
+      {
+        "name": "全息记忆事件层",
+        "kind": "object",
+        "noise": false,
+        "reason": "object",
+        "storedKind": "object"
+      },
+      {
+        "name": "开发电脑·公司机",
+        "kind": "object",
+        "noise": false,
+        "reason": "object",
+        "storedKind": "object"
+      },
+      {
+        "name": "开发电脑·家里机",
+        "kind": "object",
+        "noise": false,
+        "reason": "object",
+        "storedKind": "object"
+      },
+      {
+        "name": "未登记，首次在家里电脑开工时补主机名与盘符",
+        "kind": "object",
+        "noise": false,
+        "reason": "object",
+        "storedKind": "object"
+      },
+      {
+        "name": "每次任务完成都要给用户可直接用微信扫码查看成果的当前版本二维码。需要第二个微信号验收时，交付体验版二维码并核对体验成员权限。",
+        "kind": "long-text",
+        "noise": true,
+        "reason": "sentence",
+        "storedKind": "long-text"
+      },
+      {
+        "name": "硬绑定项目层；全局规则显式 scope global",
+        "kind": "long-text",
+        "noise": true,
+        "reason": "sentence",
+        "storedKind": "long-text"
+      },
+      {
+        "name": "萌宠成长记",
+        "kind": "object",
+        "noise": false,
+        "reason": "object",
+        "storedKind": "object"
+      },
+      {
+        "name": "萌宠成长记 邮箱",
+        "kind": "object",
+        "noise": false,
+        "reason": "object",
+        "storedKind": "object"
+      },
+      {
+        "name": "默认向上找 .omni-project / CLI 仓库根；--dir 硬绑定；全局显式 scope global",
+        "kind": "long-text",
+        "noise": true,
+        "reason": "sentence",
+        "storedKind": "long-text"
+      }
+    ]
+  },
+  "aliases": {
+    "total": 9,
+    "coverage": 0.3333,
+    "rows": [
+      {
+        "alias": "mengchong-chengzhangji",
+        "canonical": "萌宠成长记"
+      },
+      {
+        "alias": "omni memory",
+        "canonical": "全息记忆"
+      },
+      {
+        "alias": "omni-memory",
+        "canonical": "全息记忆"
+      },
+      {
+        "alias": "pc-20261022jwal",
+        "canonical": "开发电脑·公司机"
+      },
+      {
+        "alias": "公司电脑",
+        "canonical": "开发电脑·公司机"
+      },
+      {
+        "alias": "好友买卖",
+        "canonical": "买卖好友"
+      },
+      {
+        "alias": "家里电脑",
+        "canonical": "开发电脑·家里机"
+      },
+      {
+        "alias": "萌宠成长记(宠物身价涨涨涨)",
+        "canonical": "萌宠成长记"
+      },
+      {
+        "alias": "萌宠打工记",
+        "canonical": "萌宠成长记"
+      }
+    ]
+  },
+  "relation": {
+    "total": 29,
+    "known": 29,
+    "unclassified": 0,
+    "coverage": 1,
+    "byCategory": {
+      "version": 8,
+      "host": 2,
+      "attribute": 13,
+      "credential": 2,
+      "location": 4
+    },
+    "items": [
+      {
+        "name": "4.9.29 Release",
+        "category": "version",
+        "direction": "forward",
+        "subjectKind": "project-or-object",
+        "objectKind": "version",
+        "validity": "history",
+        "known": true,
+        "description": "A versioned state; old values remain historical, only one current value per subject."
+      },
+      {
+        "name": "4.9.30 Release",
+        "category": "version",
+        "direction": "forward",
+        "subjectKind": "project-or-object",
+        "objectKind": "version",
+        "validity": "history",
+        "known": true,
+        "description": "A versioned state; old values remain historical, only one current value per subject."
+      },
+      {
+        "name": "7788运行启动器",
+        "category": "host",
+        "direction": "forward",
+        "subjectKind": "object",
+        "objectKind": "host",
+        "validity": "history",
+        "known": true,
+        "description": "Where an object runs or is operated; host changes are historical."
+      },
+      {
+        "name": "CLI作用域",
+        "category": "attribute",
+        "direction": "forward",
+        "subjectKind": "object",
+        "objectKind": "value",
+        "validity": "history",
+        "known": true,
+        "description": "A descriptive attribute; may be single- or multi-valued."
+      },
+      {
+        "name": "currentVersion",
+        "category": "version",
+        "direction": "forward",
+        "subjectKind": "project-or-object",
+        "objectKind": "version",
+        "validity": "history",
+        "known": true,
+        "description": "A versioned state; old values remain historical, only one current value per subject."
+      },
+      {
+        "name": "qaReset令牌",
+        "category": "credential",
+        "direction": "forward",
+        "subjectKind": "object",
+        "objectKind": "credential",
+        "validity": "history",
+        "known": true,
+        "description": "Credential or identifier metadata; never store the secret value itself."
+      },
+      {
+        "name": "version",
+        "category": "version",
+        "direction": "forward",
+        "subjectKind": "project-or-object",
+        "objectKind": "version",
+        "validity": "history",
+        "known": true,
+        "description": "A versioned state; old values remain historical, only one current value per subject."
+      },
+      {
+        "name": "主机名",
+        "category": "host",
+        "direction": "forward",
+        "subjectKind": "object",
+        "objectKind": "host",
+        "validity": "history",
+        "known": true,
+        "description": "Where an object runs or is operated; host changes are historical."
+      },
+      {
+        "name": "交付习惯",
+        "category": "attribute",
+        "direction": "forward",
+        "subjectKind": "object",
+        "objectKind": "value",
+        "validity": "history",
+        "known": true,
+        "description": "A descriptive attribute; may be single- or multi-valued."
+      },
+      {
+        "name": "仓库",
+        "category": "location",
+        "direction": "forward",
+        "subjectKind": "object",
+        "objectKind": "path-or-url",
+        "validity": "current",
+        "known": true,
+        "description": "A location reference; can change without changing the subject identity."
+      },
+      {
+        "name": "代码位置",
+        "category": "location",
+        "direction": "forward",
+        "subjectKind": "object",
+        "objectKind": "path-or-url",
+        "validity": "current",
+        "known": true,
+        "description": "A location reference; can change without changing the subject identity."
+      },
+      {
+        "name": "发放方式",
+        "category": "attribute",
+        "direction": "forward",
+        "subjectKind": "object",
+        "objectKind": "value",
+        "validity": "history",
+        "known": true,
+        "description": "A descriptive attribute; may be single- or multi-valued."
+      },
+      {
+        "name": "审计协作约定",
+        "category": "attribute",
+        "direction": "forward",
+        "subjectKind": "object",
+        "objectKind": "value",
+        "validity": "history",
+        "known": true,
+        "description": "A descriptive attribute; may be single- or multi-valued."
+      },
+      {
+        "name": "当前发布版本",
+        "category": "version",
+        "direction": "forward",
+        "subjectKind": "project-or-object",
+        "objectKind": "version",
+        "validity": "history",
+        "known": true,
+        "description": "A versioned state; old values remain historical, only one current value per subject."
+      },
+      {
+        "name": "当前版本",
+        "category": "version",
+        "direction": "forward",
+        "subjectKind": "project-or-object",
+        "objectKind": "version",
+        "validity": "history",
+        "known": true,
+        "description": "A versioned state; old values remain historical, only one current value per subject."
+      },
+      {
+        "name": "当前生产版本",
+        "category": "version",
+        "direction": "forward",
+        "subjectKind": "project-or-object",
+        "objectKind": "version",
+        "validity": "history",
+        "known": true,
+        "description": "A versioned state; old values remain historical, only one current value per subject."
+      },
+      {
+        "name": "微信小游戏 AppID",
+        "category": "credential",
+        "direction": "forward",
+        "subjectKind": "object",
+        "objectKind": "credential",
+        "validity": "history",
+        "known": true,
+        "description": "Credential or identifier metadata; never store the secret value itself."
+      },
+      {
+        "name": "技术债清债状态",
+        "category": "attribute",
+        "direction": "forward",
+        "subjectKind": "object",
+        "objectKind": "value",
+        "validity": "history",
+        "known": true,
+        "description": "A descriptive attribute; may be single- or multi-valued."
+      },
+      {
+        "name": "接入全息记忆方式",
+        "category": "attribute",
+        "direction": "forward",
+        "subjectKind": "object",
+        "objectKind": "value",
+        "validity": "history",
+        "known": true,
+        "description": "A descriptive attribute; may be single- or multi-valued."
+      },
+      {
+        "name": "接口手册",
+        "category": "location",
+        "direction": "forward",
+        "subjectKind": "object",
+        "objectKind": "path-or-url",
+        "validity": "current",
+        "known": true,
+        "description": "A location reference; can change without changing the subject identity."
+      },
+      {
+        "name": "搜索输出",
+        "category": "attribute",
+        "direction": "forward",
+        "subjectKind": "object",
+        "objectKind": "value",
+        "validity": "history",
+        "known": true,
+        "description": "A descriptive attribute; may be single- or multi-valued."
+      },
+      {
+        "name": "最近清档",
+        "category": "attribute",
+        "direction": "forward",
+        "subjectKind": "object",
+        "objectKind": "value",
+        "validity": "history",
+        "known": true,
+        "description": "A descriptive attribute; may be single- or multi-valued."
+      },
+      {
+        "name": "检索闸门阈值",
+        "category": "attribute",
+        "direction": "forward",
+        "subjectKind": "object",
+        "objectKind": "value",
+        "validity": "history",
+        "known": true,
+        "description": "A descriptive attribute; may be single- or multi-valued."
+      },
+      {
+        "name": "测试口径",
+        "category": "attribute",
+        "direction": "forward",
+        "subjectKind": "object",
+        "objectKind": "value",
+        "validity": "history",
+        "known": true,
+        "description": "A descriptive attribute; may be single- or multi-valued."
+      },
+      {
+        "name": "状态",
+        "category": "attribute",
+        "direction": "forward",
+        "subjectKind": "object",
+        "objectKind": "value",
+        "validity": "history",
+        "known": true,
+        "description": "A descriptive attribute; may be single- or multi-valued."
+      },
+      {
+        "name": "生产版本",
+        "category": "version",
+        "direction": "forward",
+        "subjectKind": "project-or-object",
+        "objectKind": "version",
+        "validity": "history",
+        "known": true,
+        "description": "A versioned state; old values remain historical, only one current value per subject."
+      },
+      {
+        "name": "答题准确率",
+        "category": "attribute",
+        "direction": "forward",
+        "subjectKind": "object",
+        "objectKind": "value",
+        "validity": "history",
+        "known": true,
+        "description": "A descriptive attribute; may be single- or multi-valued."
+      },
+      {
+        "name": "项目身份文件",
+        "category": "location",
+        "direction": "forward",
+        "subjectKind": "object",
+        "objectKind": "path-or-url",
+        "validity": "current",
+        "known": true,
+        "description": "A location reference; can change without changing the subject identity."
+      },
+      {
+        "name": "默认检索模式",
+        "category": "attribute",
+        "direction": "forward",
+        "subjectKind": "object",
+        "objectKind": "value",
+        "validity": "history",
+        "known": true,
+        "description": "A descriptive attribute; may be single- or multi-valued."
+      }
+    ],
+    "cardinality": {
+      "4.9.29 Release": "single",
+      "4.9.30 Release": "single",
+      "7788运行启动器": "single",
+      "CLI作用域": "single",
+      "currentVersion": "single",
+      "qaReset令牌": "single",
+      "version": "single",
+      "主机名": "single",
+      "交付习惯": "single",
+      "仓库": "single",
+      "代码位置": "single",
+      "发放方式": "single",
+      "审计协作约定": "single",
+      "当前发布版本": "single",
+      "当前版本": "single",
+      "当前生产版本": "single",
+      "微信小游戏 AppID": "single",
+      "技术债清债状态": "single",
+      "接入全息记忆方式": "single",
+      "接口手册": "single",
+      "搜索输出": "single",
+      "最近清档": "single",
+      "检索闸门阈值": "single",
+      "测试口径": "single",
+      "状态": "single",
+      "生产版本": "single",
+      "答题准确率": "single",
+      "项目身份文件": "single",
+      "默认检索模式": "single"
+    },
+    "activeSourceEntities": 10,
+    "activeDstEntities": 31
+  },
+  "shadow": {
+    "scanned": 2000,
+    "candidates": 325,
+    "sample": [
+      {
+        "subject": "assertStableNodePath 返回",
+        "relation": "仍",
+        "object": "宿主原生路径",
+        "confidence": 0.62,
+        "pattern": "possessive",
+        "text": "assertStableNodePath 返回的仍是宿主原生路径",
+        "noteId": 2460,
+        "scope": "proj:全息记忆#30534c"
+      },
+      {
+        "subject": "(GB/T 8358-2006) 测试求得圆股钢丝绳 6×19W+IWS-6 型",
+        "relation": "最小破断拉力",
+        "object": "37 kN",
+        "confidence": 0.62,
+        "pattern": "possessive",
+        "text": "(GB/T 8358-2006) 测试求得圆股钢丝绳 6×19W+IWS-6 型的最小破断拉力为 37 kN",
+        "noteId": 2447,
+        "scope": "proj:专业知识#967a81"
+      },
+      {
+        "subject": "老板 2026-12-02",
+        "relation": "提供",
+        "object": "的产品《质量证明书》照片，已归档 附件/产品资料/钢丝绳质保书/",
+        "confidence": 0.55,
+        "pattern": "explicit-relation",
+        "text": "老板 2026-12-02 提供的产品《质量证明书》照片，已归档 附件/产品资料/钢丝绳质保书/",
+        "noteId": 2445,
+        "scope": "proj:专业知识#967a81"
+      },
+      {
+        "subject": "这三条",
+        "relation": "替代",
+        "object": "关系直接命中 GB 45187-2024 的引用文件清单 —— 它引的 GB/T 38230-2019 和 GB/T 24537-2009 现在都已废止",
+        "confidence": 0.55,
+        "pattern": "explicit-relation",
+        "text": "这三条替代关系直接命中 GB 45187-2024 的引用文件清单 —— 它引的 GB/T 38230-2019 和 GB/T 24537-2009 现在都已废止",
+        "noteId": 2433,
+        "scope": "proj:专业知识#967a81"
+      },
+      {
+        "subject": "6.2 两项",
+        "relation": "替代",
+        "object": "方案（已核官方平台）",
+        "confidence": 0.55,
+        "pattern": "explicit-relation",
+        "text": "6.2 两项替代方案（已核官方平台）",
+        "noteId": 2428,
+        "scope": "proj:专业知识#967a81"
+      },
+      {
+        "subject": "首次引入前用 sys.path.insert(0, str(绝对",
+        "relation": "依赖",
+        "object": "目录))",
+        "confidence": 0.55,
+        "pattern": "explicit-relation",
+        "text": "首次引入前用 sys.path.insert(0, str(绝对依赖目录))",
+        "noteId": 2398,
+        "scope": "proj:全息记忆#30534c"
+      },
+      {
+        "subject": "代码 f878a48",
+        "relation": "发布",
+        "object": "检查点 d225d89，独立复核 main 为 15100c5",
+        "confidence": 0.55,
+        "pattern": "explicit-relation",
+        "text": "代码 f878a48，发布检查点 d225d89，独立复核 main 为 15100c5",
+        "noteId": 2396,
+        "scope": "proj:全息记忆#30534c"
+      },
+      {
+        "subject": "应",
+        "relation": "使用",
+        "object": "B 的 openStore().db 验证，而不是另开连接",
+        "confidence": 0.55,
+        "pattern": "explicit-relation",
+        "text": "应使用 B 的 openStore().db 验证，而不是另开连接",
+        "noteId": 2387,
+        "scope": "proj:全息记忆#30534c"
+      },
+      {
+        "subject": "损坏身份若",
+        "relation": "位于",
+        "object": "Git 检出内，用 .git 根生成稳定 proj 键并显示 .git 根",
+        "confidence": 0.55,
+        "pattern": "explicit-relation",
+        "text": "损坏身份若位于 Git 检出内，用 .git 根生成稳定 proj 键并显示 .git 根",
+        "noteId": 2375,
+        "scope": "proj:全息记忆#30534c"
+      },
+      {
+        "subject": "用户已明确指出旧概念稿里",
+        "relation": "三瓣圆形 SVG",
+        "object": "AI 编造的，后续页面和动效应直接引用网站资产或从资产提取标志轮廓",
+        "confidence": 0.62,
+        "pattern": "possessive",
+        "text": "用户已明确指出旧概念稿里的三瓣圆形 SVG 是 AI 编造的，后续页面和动效应直接引用网站资产或从资产提取标志轮廓",
+        "noteId": 2371,
+        "scope": "proj:体系文件存储档案#f7513a"
+      },
+      {
+        "subject": "cwd 有身份就忽略",
+        "relation": "指向",
+        "object": "别处的 OMNI_PROJECT_DIR 并记 stderr",
+        "confidence": 0.55,
+        "pattern": "explicit-relation",
+        "text": "cwd 有身份就忽略指向别处的 OMNI_PROJECT_DIR 并记 stderr",
+        "noteId": 2361,
+        "scope": "proj:全息记忆#30534c"
+      },
+      {
+        "subject": "用户对后续所有项目评审",
+        "relation": "交付要求",
+        "object": "每次评审都形成一份可交接的文档，供其他人直接按文档修复",
+        "confidence": 0.62,
+        "pattern": "possessive",
+        "text": "用户对后续所有项目评审的交付要求：每次评审都形成一份可交接的文档，供其他人直接按文档修复",
+        "noteId": 2359,
+        "scope": "global"
+      },
+      {
+        "subject": "兼容性修复尚未实施，建议以产品规则断言",
+        "relation": "替代",
+        "object": "驱动行为假设，明确 NUL 处理并固定双版本矩阵",
+        "confidence": 0.55,
+        "pattern": "explicit-relation",
+        "text": "兼容性修复尚未实施，建议以产品规则断言替代驱动行为假设，明确 NUL 处理并固定双版本矩阵",
+        "noteId": 2358,
+        "scope": "proj:全息记忆#30534c"
+      },
+      {
+        "subject": "官方内容介绍",
+        "relation": "180天",
+        "object": "示例，不是规定值",
+        "confidence": 0.62,
+        "pattern": "possessive",
+        "text": "官方内容介绍的 180天是示例，不是规定值",
+        "noteId": 2355,
+        "scope": "proj:萌宠成长记#c48ef4"
+      },
+      {
+        "subject": "没有真机回调证据确定用户最初报错",
+        "relation": "属于",
+        "object": "哪一类",
+        "confidence": 0.55,
+        "pattern": "explicit-relation",
+        "text": "没有真机回调证据确定用户最初报错属于哪一类",
+        "noteId": 2352,
+        "scope": "proj:萌宠成长记#c48ef4"
+      },
+      {
+        "subject": "v0.16.34 上传任务已成功，当前公众平台体验版",
+        "relation": "指向",
+        "object": "与双账号真机仍缺证据",
+        "confidence": 0.55,
+        "pattern": "explicit-relation",
+        "text": "v0.16.34 上传任务已成功，当前公众平台体验版指向与双账号真机仍缺证据",
+        "noteId": 2346,
+        "scope": "proj:萌宠成长记#c48ef4"
+      },
+      {
+        "subject": "CLI search 同步",
+        "relation": "支持",
+        "object": "--mode/--participants/--event-types/--hydrate",
+        "confidence": 0.55,
+        "pattern": "explicit-relation",
+        "text": "CLI search 同步支持 --mode/--participants/--event-types/--hydrate",
+        "noteId": 2343,
+        "scope": "proj:全息记忆#30534c"
+      },
+      {
+        "subject": "项目环境此前已",
+        "relation": "使用",
+        "object": "微信开发者工具 Skill 验证",
+        "confidence": 0.55,
+        "pattern": "explicit-relation",
+        "text": "项目环境此前已使用微信开发者工具 Skill 验证",
+        "noteId": 2339,
+        "scope": "proj:萌宠成长记#c48ef4"
+      },
+      {
+        "subject": "第二个账号仍需添加及真机扫码，不能用模拟器",
+        "relation": "替代",
+        "object": "双号",
+        "confidence": 0.55,
+        "pattern": "explicit-relation",
+        "text": "第二个账号仍需添加及真机扫码，不能用模拟器替代双号",
+        "noteId": 2335,
+        "scope": "proj:萌宠成长记#c48ef4"
+      },
+      {
+        "subject": "② game.js 启动",
+        "relation": "接入",
+        "object": "wx.showShareMenu + wx.onShareAppMessage/onShareTimeline 带 ref 邀请参数",
+        "confidence": 0.55,
+        "pattern": "explicit-relation",
+        "text": "② game.js 启动接入 wx.showShareMenu + wx.onShareAppMessage/onShareTimeline 带 ref 邀请参数",
+        "noteId": 2318,
+        "scope": "proj:萌宠成长记#c48ef4"
+      }
+    ],
+    "yield": 0.1625
+  },
+  "layers": {
+    "l1": "thick",
+    "l2": "thin",
+    "l3": "thin"
+  },
+  "gaps": [
+    "历史实体噪声 51/66（77.3%）已通过 kind 分类与读时过滤移出图谱；数据库行保留，无需删除",
+    "活跃事实仅 31 条，L3 对象层仍薄",
+    "待审候选 1 条，写回回路仍需人工复核"
+  ]
+}

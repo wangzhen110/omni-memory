@@ -53,6 +53,22 @@ test('FR-19 contested notes surface the flag in search results', async () => {
   assert.ok(hit.value.hits.every(item => item.contested === true));
 });
 
+test('FR-19 contested notes rank below clear peers but keep the flag', async () => {
+  const app = await boot();
+  await app.call('memory_write', { kind: 'note', text: '排序测试 清晰结论保留' });
+  const flagged = await app.call('memory_write', { kind: 'note', text: '排序测试 争议结论待核' });
+  const db = new DatabaseSync(path.join(app.home, 'memory', 'omni.db'));
+  db.prepare('UPDATE notes SET contested = 1 WHERE id = ?').run(flagged.value.id);
+  db.close();
+  const result = await app.call('memory_search', { query: '排序测试', limit: 10 });
+  const hits = result.value.hits.filter(hit => hit.kind === 'note');
+  const clear = hits.find(hit => hit.text.includes('清晰结论'));
+  const contested = hits.find(hit => hit.text.includes('争议结论'));
+  assert.ok(clear && contested, JSON.stringify(hits));
+  assert.equal(contested.contested, true);
+  assert.ok(contested.score < clear.score, `${contested.score} must rank below ${clear.score}`);
+});
+
 test('FR-19 an unknown contradicts id is ignored instead of throwing', async () => {
   const app = await boot();
   const written = await app.call('memory_write', {
