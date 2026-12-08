@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 348 次提交；更新记录自身的提交不计入列表。
+> 共 349 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,7 @@
 
 ## 2026-12-08
 
+- 11:14:22 `4535d89a` — docs: update log for three-layer review — [提交](https://github.com/wangzhen110/omni-memory/commit/4535d89af711e6be9d4c294a749509d326648285)
 - 11:14:13 `42af455f` — docs: review three-layer gap report — [提交](https://github.com/wangzhen110/omni-memory/commit/42af455facbacb9180bf1e68f138f6671d6c33b2)
 - 10:52:00 `2fb69c9c` — docs: close 4.9.30 release and deployment — [提交](https://github.com/wangzhen110/omni-memory/commit/2fb69c9c47837312f6555130d83cdee4ff39d997)
 - 10:46:53 `88887d2d` — release: sign 4.9.30 manifest — [提交](https://github.com/wangzhen110/omni-memory/commit/88887d2dfa9b25c9040ce9432a252a6433cacc84)
