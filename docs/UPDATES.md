@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 337 次提交；更新记录自身的提交不计入列表。
+> 共 341 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,10 @@
 
 ## 2026-12-08
 
+- 10:03:26 `f35a5226` — docs: record 4.9.29 VM final sync — [提交](https://github.com/wangzhen110/omni-memory/commit/f35a52265e97c15c759ee183871647224e8224f5)
+- 10:02:53 `0cde9a8d` — docs: publish 4.9.29 release summary and API evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/0cde9a8d2e78b4dbcd9c63948c0e565d9b325b36)
+- 10:01:24 `b6ba3b73` — release: sign 4.9.29 manifest — [提交](https://github.com/wangzhen110/omni-memory/commit/b6ba3b738a428f2565ee39e5d6bb66fac0f52c83)
+- 10:00:12 `1860491f` — docs: archive 4.9.29 TAP and VM evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/1860491fdc29cc734bdd71280184b7fd91a95b6e)
 - 09:30:58 `771ab5ae` — fix: match TAP shard count to duration note for 4.9.29 — [提交](https://github.com/wangzhen110/omni-memory/commit/771ab5ae176c9398377f835d551de72ce82ca589)
 - 08:47:47 `f00f7c77` — docs: publish 4.9.28 release summary and evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/f00f7c77fbb0810ca4dd3b036fad295b431c251c)
 - 08:46:47 `0051cba8` — release: sign 4.9.28 manifest — [提交](https://github.com/wangzhen110/omni-memory/commit/0051cba8b35dc4331598e6092efa5891857a1a5f)
