@@ -47,6 +47,11 @@ export function unstableNodePathReason(nodePath, env = process.env) {
   const localAppData = String(env.LOCALAPPDATA || '').trim();
   if (localAppData) {
     const base = normalize(localAppData);
+    // The standalone per-user installer owns this exact runtime directory.
+    // Unlike a third-party sandbox, its path does not change when an unrelated
+    // application updates, so a scheduled task may safely persist it.
+    const appOwned = `${base}/Programs/OmniMemory/runtime`;
+    if (resolved === appOwned || resolved.startsWith(`${appOwned}/`)) return null;
     if (resolved === base || resolved.startsWith(`${base}/`)) {
       const standalone = `${base}/Programs/nodejs`;
       if (resolved !== standalone && !resolved.startsWith(`${standalone}/`)) {

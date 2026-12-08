@@ -22,3 +22,5 @@ omni-update-signing-key.pem
 .coverage-*.lcov
 .workbuddy/
 宣传视频/
+
+dist/

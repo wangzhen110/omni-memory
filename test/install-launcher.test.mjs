@@ -28,6 +28,7 @@ test('launcher node validation rejects application-managed runtimes', () => {
     /application-managed/,
   );
   assert.equal(unstableNodePathReason(path.join(local, 'Programs', 'nodejs', 'node.exe'), { LOCALAPPDATA: local }), null);
+  assert.equal(unstableNodePathReason(path.join(local, 'Programs', 'OmniMemory', 'runtime', 'node.exe'), { LOCALAPPDATA: local }), null);
   assert.equal(unstableNodePathReason('D:\\Tools\\node-v24.23.0-win-x64\\node.exe', { LOCALAPPDATA: local }), null);
   let message = '';
   try {
