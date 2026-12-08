@@ -1,6 +1,6 @@
 # 威胁模型（Threat Model）
 
-- 版本：1.1（2026-11-21）
+- 版本：1.2（2026-12-08）
 - 适用：全息记忆（Omni Memory）DSH 插件 v3.9.5+
 - 维护规则：**新增 HTTP 路由、写入路径、外部端点或 scope 规则时必须先更新本文件**，再改代码。
 
@@ -23,6 +23,8 @@
 | 本机其他用户 | 通常隔离，可能读共享目录 | 不信任 |
 | 浏览器中的任意网页 | 可向 `127.0.0.1` 发简单请求、可加载 `<img>` | 不信任（CSRF 面） |
 | 网络攻击者 | 无法直接访问 loopback | 不信任（依赖绑定地址） |
+| 远程网关客户端 | 持有 JWT/opaque token 的远程调用方 | 不信任（必须逐请求验签/内省） |
+| 身份提供方（IdP） | 签发 token、提供 JWKS/introspection | 仅在显式配置 issuer/JWKS 后信任其签名与响应 |
 | 被读入的文档/网页内容 | 可诱导模型写入恶意笔记（memory poisoning） | 不信任 |
 | 外部嵌入服务 | 收到发送的文本 | 仅当用户显式配置 `OMNI_EMBED_URL` |
 | 复核模型 | 收到写入正文 | 仅当显式设置 `OMNI_SCOPE_JUDGE=auto/always` |
@@ -41,6 +43,9 @@
 | 语义模型文件被篡改 | 发布闸门校验字节数；再分发保留许可文件；模型以普通文件随包，仍属本机信任边界 | `scripts/check-semantic-assets.mjs` |
 | rerank 外发记忆正文 | 仅在显式配置 `OMNI_RERANK_*` 时发生；只发送 query + top-20 候选正文，支持自建端点 | `lib/rerank-provider.mjs` |
 | 恶意笔记自动注入 | contested 不注入；自动召回只注入未替代、未争议的命中 | prompt section |
+| 远程多租户越权 | 每租户独立 loopback upstream；JWT 校验 `iss/aud/exp/nbf/iat/tenantClaim/scope`；opaque token 经 introspection；客户端传入的 `Authorization`/`x-omni-tenant` 一律剥离，tenant 由已验证 token 决定 | `lib/http-auth.mjs`、`scripts/http-gateway.mjs` |
+| 多租户共享数据库 | 启动时拒绝两个 tenant 指向同一 upstream origin；每租户必须有独立 `omni.db` | `loadTenantConfig()` |
+| 网关令牌泄露到上游 | 网关只向上游写入内部 tenant 头，不透传原始 Bearer；审计不写原始 token/subject | `http-gateway.mjs`、审计 JSONL |
 | 多步写入半截 | `BEGIN IMMEDIATE` 事务 | 写入/做梦/压缩/遗忘/导入 |
 | 重启后语义静默失效 | 维度持久化 + 探针 + 回填 + `memory_reindex` | 远程嵌入生命周期 |
 | 全量记忆被导出扩散 | 导出仅 loopback、需本机访问；文件落在 `$DSH_HOME/memory/`，明文与数据库同一边界 | `memory_export` / `/omni-memory/export` |
@@ -61,6 +66,8 @@
 9. **模型供应链**：模型与 WASM 随包分发，完整性由发布闸门与包管理器校验；没有签名校验，能改写插件目录的本机攻击者也能替换模型。
 10. **更新链残余**：公钥固定后没有在线撤销列表，私钥泄露只能手工分发新版本并轮换；清单签 `package.json` 哈希与提交谱系，不签整棵 tree；3.11.5 及更早没有签名校验。
 11. **首次安装信任**：`npm run setup` 默认验证官方 Release 的 Ed25519 清单、签名 commit、干净工作树与启动器 SHA-256，失败即拒绝；但它仍依赖 GitHub/TLS 与内置公钥。用户若从不可信镜像 clone 后执行 `npm run setup:dev`，风险等同于运行该镜像里的任意代码；`setup:dev` 明确不验发布签名。
+12. **IdP 与 JWKS 可用性**：远程网关依赖 IdP 的 JWKS/introspection 端点；端点不可用时网关返回 503，不降级为放行。JWKS 缓存 5 分钟，内省缓存 15 秒；缓存窗口内撤销不会立即生效。
+13. **租户隔离依赖 upstream**：网关按已验签 token 选择独立 loopback upstream，但 upstream 自身仍须使用独立 `OMNI_HOME`/数据库；配置错误（同一数据库起两个 upstream）只能由启动时的 upstream 唯一性检查发现，无法证明进程内部状态。
 
 ## 5. 新增路由/写路径的检查清单
 

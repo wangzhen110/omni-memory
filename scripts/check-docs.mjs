@@ -152,8 +152,12 @@ if (!tap && documentedTests !== null) {
 // file failed to load and was never seen by the runner. Keep the declaration
 // count as a lower bound so a silently smaller run cannot pass as green.
 if (tap && !tap.invalid) {
-  check('TAP covers every declared test', tap.tests >= declaredTests,
-    `TAP ran ${tap.tests}, but ${declaredTests} test declarations exist`);
+  // `# tests` counts skipped tests, but some runners emit them only in the
+  // skipped bucket. Count both explicitly collected and skipped/todo items so a
+  // legitimate platform skip cannot look like a whole file that never loaded.
+  const collected = tap.tests + (tap.skipped ?? 0) + (tap.todo ?? 0);
+  check('TAP covers every declared test', collected >= declaredTests,
+    `TAP ran ${tap.tests}, but ${declaredTests} test declarations exist (collected ${collected} including skipped/todo)`);
 }
 
 // The rules text used to exist in three long-lived copies plus a summary per

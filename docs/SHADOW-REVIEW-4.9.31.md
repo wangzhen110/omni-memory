@@ -39,3 +39,13 @@ node --input-type=module -e "import {DatabaseSync} from 'node:sqlite';import {ex
 - 直接可用率 5%，远低于自动晋升所需的精度；**4.9.31 不把 shadow 候选写入 facts/edges**。
 - 保留 shadow 报告作为人工线索，不把正则升级成未审核写入器。后续若要做晋升，必须先有人工确认界面或更强的实体/关系抽取，不在本版扩权。
 - `note_candidates` 仍有 1 条 pending，按既有候选队列人工复核，不自动合并。
+
+## 4.9.32 后续（2026-12-08）
+
+4.9.31 的“不晋升”只针对**未经人工确认的自动晋升**。4.9.32 增加的是显式人工 review 通道，不是把旧影子候选批量写入：
+
+- `lib/fact-writeback.mjs` 先从 note 原文重新抽取三元组，review 的三元组必须与当前 note 完全一致；note 已删除/被替代/contested、subject 是路径/版本/URL 等噪声、relation 不在对象层 schema、三元组含否定/疑问/指令、object 过长，都会被拒绝。
+- `score` 由 relation known、subject/object 质量、reviewer 签名、note source 等组成，默认阈值 0.9；低于阈值即使 `approve` 也拒绝。
+- 写入前检查同 subject+relation 的 active fact：不同 object 默认 `blocked-invalidation`，必须显式 `--allow-invalidate` 才 supersede；写后回查 `facts` 与 `edges`，未真正落库则报 `write-unverified`。
+- 生产库实际执行：note `2493`（“全息记忆的当前发布版本是 4.9.32”），review 文件 `docs/evidence/writeback/review-4.9.32.json`，reviewer 为 `doubao-main-agent (user-authorized)`；`--apply --allow-invalidate` 后 fact `76`/edge `76` 写入，旧 fact `75`（4.9.31）被 supersede。报告见 `docs/evidence/4.9.32-writeback.json`。
+- reviewer 是代理而非独立人工，不能写成“人工已复核”；它证明的是写回链路和门禁可执行，不是第三方背书。
