@@ -76,4 +76,10 @@ sum of 8 --test-shard segments; not a wall clock
 
 ## 5. 发布与运行态
 
-本节在 Release、本机 7788 安装与云主机最终同步完成后追加。
+- tag `v4.9.29` 指向代码提交 `771ab5ae176c9398377f835d551de72ce82ca589`，远端 tag 已确认。
+- GitHub Release id `473134204`，URL `https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.29`，`draft=false`；签名资产 `omni-update-manifest-v2.json` id `848284130`，632 bytes，GitHub 侧 sha256 `c0df3e60770dc3eb9af067515f014871b7f0f8b297241cfe085d3ef138273bc9`。
+- `verify:release --tag v4.9.29` 输出 `OK: signature, package hash, and launcher hash are consistent`；manifest key `omni-ed25519-2026-01`，package.json SHA-256 `a9bdcaa67b4a516ad91457c2bbf7e05adca840d2a52edb3fa44ece0a6ccf4465`，launcher SHA-256 `39710f857a1b2c7e60421be0ae7acece2b1f73e632b229fd4fe80f0c3e635e38`、17,408 bytes。
+- 打包证据：`docs/evidence/4.9.29-pack.json`，`entryCount=478`、`size=23126141`、`unpackedSize=59699969`，文件名 `local-omni-memory-4.9.29.tgz`，shasum `ecfeed87169fa2f2f1ee8f54d0601c73873b3a8d`；Release API 原始返回见 `docs/evidence/4.9.29-release-api.txt`。
+- 本机 7788 已安装 4.9.29：启动器 `C:\Users\Administrator\.dsh\omni-serve-7788-39710f85.exe`，计划任务 `OmniMemory7788`；`/health` 返回 `ok=true`、`version=4.9.29`、`tools=30`；`/omni-memory/status` 返回 `routes.status=registered`、26 条、`failed=0`。
+- `scripts/install.mjs --apply --start --require-release` 的 doctor 结果：Node 24.23.0、数据库 51.6 MiB / schema 23 / 2463 notes / 70 facts、HTTP 127.0.0.1:7788 up、launcher 任务与 dsh-plugin 全部通过（0 错误、0 警告）；安装对象取发布提交 `771ab5a`，安装时 HEAD 领先发布提交 2 个 docs-only 提交。
+- 云主机初始同步到 `771ab5a` 并完成 4.9.29 全量；最终同步证据见 `docs/evidence/4.9.29-vm-sync.txt`。同步提交属 docs-only，不改变 `771ab5a` 的源码。
