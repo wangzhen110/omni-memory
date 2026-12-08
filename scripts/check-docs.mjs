@@ -250,17 +250,25 @@ for (const file of shippedMarkdownFiles()) {
 // Reports used to hand-copy measurements from a different run. Once a release
 // has a tracked TAP evidence file, the completion report must quote those
 // exact lines, so a number cannot drift away from the archived artifact.
-// Missing evidence is a release-gate failure, not a silent skip.
+// During development the current version has no archive yet: normal mode must
+// still be able to run its first full test. The release gate requires it.
 const evidenceFile = `docs/evidence/${pkg.version}.json`;
 const completion = readdirSync(path.join(root, 'docs'))
   .find(name => name.startsWith(`COMPLETION-${pkg.version}-`) && name.endsWith('.md'));
 const completionText = completion ? read(`docs/${completion}`) : '';
 if (!existsSync(path.join(root, evidenceFile))) {
-  check('completion report quotes archived TAP evidence', false, `${evidenceFile} is missing; run scripts/tap-evidence.mjs`);
+  if (releaseGate) {
+    check('completion report quotes archived TAP evidence', false, `${evidenceFile} is missing; run scripts/tap-evidence.mjs`);
+  }
 } else {
   const evidence = JSON.parse(read(evidenceFile));
-  const required = [evidence.summaryLine, evidence.durationLine, ...(evidence.adrLines ?? []), evidence.indexLine]
-    .filter(Boolean);
+  const required = [
+    evidence.summaryLine,
+    evidence.durationLine,
+    evidence.durationLineNote,
+    ...(evidence.adrLines ?? []),
+    evidence.indexLine,
+  ].filter(Boolean);
   check('completion report quotes archived TAP evidence',
     Boolean(completion) && required.every(line => completionText.includes(line)),
     `completion report must quote ${evidenceFile} exactly (${required.length} line(s))`);

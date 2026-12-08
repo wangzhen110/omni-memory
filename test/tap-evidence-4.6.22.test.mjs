@@ -65,6 +65,18 @@ test('tap-evidence keeps the plain flag when only --commit is given', () => {
   assert.equal(evidence.commitShaSource, 'flag');
 });
 
+test('tap-evidence defaults to a single-process duration note', () => {
+  const evidence = run([]);
+  assert.equal(evidence.durationLineNote, 'single-process TAP run; not a sum of shards');
+});
+
+test('tap-evidence records why a segmented duration is not a wall clock', () => {
+  const note = 'sum of 8 --test-shard segments plus the docs gate; not a single-process wall clock';
+  const evidence = run(['--duration-note', note]);
+  assert.equal(evidence.durationLine, '# duration_ms 12.345');
+  assert.equal(evidence.durationLineNote, note);
+});
+
 test('tap-evidence records an unresolved commit instead of inventing a SHA', () => {
   // 4.6.22 复核 P2-2: the third value of commitShaSource was never asserted, so
   // renaming 'unresolved' to anything else stayed green. Point GIT_BIN at a

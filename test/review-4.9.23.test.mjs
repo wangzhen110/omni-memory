@@ -74,6 +74,47 @@ test('session and agent caches are bounded', () => {
   }
 });
 
+test('backup principal keeps the domain qualifier when the OS user is bare', () => {
+  assert.equal(
+    resolveBackupPrincipal({
+      userInfo: () => ({ username: 'Administrator' }),
+      env: { USERDOMAIN: 'PC-20261022JWAL', USERNAME: 'Administrator' },
+    }),
+    'PC-20261022JWAL\\Administrator',
+  );
+  assert.equal(
+    resolveBackupPrincipal({
+      userInfo: () => ({ username: 'Administrator' }),
+      env: { USERDOMAIN: 'CORP', USERNAME: 'Administrator' },
+    }),
+    'CORP\\Administrator',
+  );
+});
+
+test('backup principal stays bare when no domain is available', () => {
+  assert.equal(
+    resolveBackupPrincipal({ userInfo: () => ({ username: 'Administrator' }), env: {} }),
+    'Administrator',
+  );
+});
+
+test('backup principal does not double-qualify an already qualified user', () => {
+  assert.equal(
+    resolveBackupPrincipal({
+      userInfo: () => ({ username: 'CORP\\Administrator' }),
+      env: { USERDOMAIN: 'CORP' },
+    }),
+    'CORP\\Administrator',
+  );
+  assert.equal(
+    resolveBackupPrincipal({
+      userInfo: () => { throw new Error('no os user'); },
+      env: { USERDOMAIN: 'CORP', USERNAME: 'backup' },
+    }),
+    'CORP\\backup',
+  );
+});
+
 test('Windows backup ACL hardening survives a missing USERNAME', { skip: process.platform !== 'win32' }, () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'omni-backup-acl-'));
   const oldUser = process.env.USERNAME;

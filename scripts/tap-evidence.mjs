@@ -70,6 +70,11 @@ const commitShaSource = commitSourceFlag
     ? (arg('--commit') ? 'flag' : 'git rev-parse HEAD')
     : 'unresolved';
 
+// A TAP assembled from several `--test-shard` runs has a duration equal to the
+// sum of the segments, not a single-process wall clock. Record that fact next
+// to the number so later releases cannot compare unlike measurements.
+const durationNote = arg('--duration-note')?.trim() || 'single-process TAP run; not a sum of shards';
+
 const evidence = {
   version: JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version,
   tap: path.relative(root, tapPath).replaceAll('\\', '/'),
@@ -82,9 +87,10 @@ const evidence = {
   summaryLine: `${tests} tests / ${pass} pass / ${fail} fail / ${cancelled} cancelled / ${skipped} skipped`,
   summaryLineNote: 'derived from the # tests/# pass/# fail/# cancelled/# skipped lines; not a literal TAP line',
   durationLine,
+  durationLineNote: durationNote,
   adrLines: [...text.matchAll(/^# (?:10k|100k) rows:.*$/gm)].map(match => match[0]),
   indexLine: line(/^# 1000-file .*$/m),
 };
 mkdirSync(path.dirname(outPath), { recursive: true });
 writeFileSync(outPath, `${JSON.stringify(evidence, null, 2)}\n`);
-console.log(JSON.stringify({ ok: true, out: outPath, tapSha256, commitSha, commitShaSource, summaryLine: evidence.summaryLine, durationLine: evidence.durationLine, adrLines: evidence.adrLines, indexLine: evidence.indexLine }, null, 2));
+console.log(JSON.stringify({ ok: true, out: outPath, tapSha256, commitSha, commitShaSource, summaryLine: evidence.summaryLine, durationLine: evidence.durationLine, durationLineNote: evidence.durationLineNote, adrLines: evidence.adrLines, indexLine: evidence.indexLine }, null, 2));

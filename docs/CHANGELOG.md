@@ -2,6 +2,16 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.28] — 2026-12-08
+
+### 修复
+- **备份 ACL 主体保留域限定符**：`resolveBackupPrincipal()` 在 `os.userInfo().username` 命中后，若 `USERDOMAIN` 存在且用户名未带反斜杠，返回 `USERDOMAIN\username`；显式 `principal` 仍原样优先。修复 4.9.27 复核 M6 指出的“裸账户名交给 `icacls` 自行解析”风险。
+- **证据耗时带测量口径**：`scripts/tap-evidence.mjs` 新增 `durationLineNote`，默认标明单进程 TAP；分段跑全量时必须用 `--duration-note` 写明“8 个 shard + 文档门之和，不是单进程墙钟”。`check-docs` 要求当前版本完成报告逐字引用该 note。
+- **历史证据不改写**：`docs/evidence/4.9.27.json` 保持原字节；其完成报告与 `docs/evidence/README.md` 明确记录 512119.53 ms 为九段之和。4.9.28 起的证据文件必须带 `durationLineNote`。
+
+### 验证
+- `test/review-4.9.23.test.mjs` 新增域限定、无域、已限定、环境兜底四类断言；`test/tap-evidence-4.6.22.test.mjs` 新增默认与分段 note 断言。双 Node 全量与云主机全量见 `docs/COMPLETION-4.9.28-2026-12-08.md`。
+
 ## [4.9.27] — 2026-12-07
 
 ### 修复

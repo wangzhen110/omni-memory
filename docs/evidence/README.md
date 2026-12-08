@@ -2,8 +2,16 @@
 
 Each `docs/evidence/<version>.json` records the test run that a release report
 is allowed to quote. `tapSha256` is the SHA-256 of the `.test-results.tap` bytes
-at capture time, and `summaryLine` / `durationLine` / `adrLines` / `indexLine`
-are the exact lines the completion report must contain.
+at capture time, and `summaryLine` / `durationLine` / `durationLineNote` /
+`adrLines` / `indexLine` are the exact lines the completion report must contain.
+`durationLineNote` distinguishes a single-process wall clock from a duration
+assembled out of several `--test-shard` segments; the latter is not comparable
+across releases without reading the note.
+
+The 4.9.27 archive predates `durationLineNote` and is intentionally not
+rewritten: its completion report states that the 512119.53 ms value is the sum of
+eight `--test-shard` segments plus the docs gate, not a single-process wall
+clock. New archives must carry the note.
 
 `check-docs` validates the current package version's evidence on every run and
 also checks the TAP hash when `--release` is used. Normal CI intentionally does

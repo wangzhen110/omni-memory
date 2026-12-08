@@ -41,7 +41,7 @@
 Windows Node 22.23.4：
 
 - 全量 718 tests / 718 pass / 0 fail / 0 cancelled / 0 skipped。
-- 由于本机 Agent shell 单次调用上限，按 8 个 `--test-shard` 加 1 个文档门分段执行，每段均实际跑完且 0 fail；合并 TAP 的 `duration_ms` 为各段之和 `512119.5312999999`。所有测试文件均执行一次，没有跳过或重复计数。
+- 由于本机 Agent shell 单次调用上限，按 8 个 `--test-shard` 加 1 个文档门分段执行，每段均实际跑完且 0 fail；合并 TAP 的 `duration_ms` 为各段之和 `512119.5312999999`。所有测试文件均执行一次，没有跳过或重复计数。该数值是九段之和，不是单进程墙钟；跨版本比较耗时必须带这个前提。4.9.28 起 `tap-evidence` 在证据文件写入 `durationLineNote`，本文件按不可改写原则保留原样。
 
 Windows Node 24.23.0：
 
