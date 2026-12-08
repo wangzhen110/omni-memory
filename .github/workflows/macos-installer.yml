@@ -1,0 +1,89 @@
+name: macos-installer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/macos-installer.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: macOS ${{ matrix.arch }} installer + smoke
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-13
+            arch: x64
+          - os: macos-14
+            arch: arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: install dependencies
+        run: npm ci --ignore-scripts
+      - name: targeted tests
+        run: |
+          node --test --test-concurrency=1 --test-timeout=60000 \
+            test/entity-quality.test.mjs test/layer-audit.test.mjs \
+            test/http-gateway.test.mjs test/http-gateway-oauth.test.mjs \
+            test/fact-writeback.test.mjs
+      - name: build signed .pkg
+        run: bash scripts/build-installer-posix.sh --out dist
+      - name: install the .pkg on this real macOS runner
+        run: |
+          set -eux
+          pkg="$(ls dist/*.pkg | head -1)"
+          sudo installer -pkg "$pkg" -target /
+          /usr/local/bin/omni --version || true
+          /usr/local/omni-memory/runtime/bin/node /usr/local/omni-memory/app/hosts/cli.mjs doctor --home "$RUNNER_TEMP/omni-home" --json | tee "$RUNNER_TEMP/doctor.json"
+      - name: start HTTP and verify MCP initialize
+        run: |
+          set -eux
+          export OMNI_HOME="$RUNNER_TEMP/omni-home"
+          /usr/local/omni-memory/runtime/bin/node /usr/local/omni-memory/app/hosts/cli.mjs serve --port 7799 > "$RUNNER_TEMP/serve.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/serve.pid"
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:7799/health > "$RUNNER_TEMP/health.json"; then break; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/health.json"
+          grep -q '"ok":true' "$RUNNER_TEMP/health.json"
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' \
+            | /usr/local/omni-memory/runtime/bin/node /usr/local/omni-memory/app/hosts/mcp/bin.mjs \
+            | tee "$RUNNER_TEMP/mcp.json"
+          grep -q '"name":"omni-memory"' "$RUNNER_TEMP/mcp.json"
+          curl -fsS http://127.0.0.1:7799/omni-memory/status | tee "$RUNNER_TEMP/status.json"
+          kill "$(cat "$RUNNER_TEMP/serve.pid")" || true
+      - name: signature evidence
+        run: |
+          set -eux
+          pkgutil --check-signature dist/*.pkg | tee "$RUNNER_TEMP/pkg-signature.txt"
+          codesign -dv --verbose=4 dist/*.pkg 2>&1 | tee "$RUNNER_TEMP/pkg-codesign.txt" || true
+          shasum -a 256 dist/*.pkg | tee "$RUNNER_TEMP/pkg-sha256.txt"
+      - name: upload package and evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: omni-memory-macos-${{ matrix.arch }}
+          path: |
+            dist/*.pkg
+            dist/*.sha256
+            dist/*.signature.txt
+            ${{ runner.temp }}/doctor.json
+            ${{ runner.temp }}/health.json
+            ${{ runner.temp }}/mcp.json
+            ${{ runner.temp }}/status.json
+            ${{ runner.temp }}/pkg-signature.txt
+            ${{ runner.temp }}/pkg-codesign.txt
+            ${{ runner.temp }}/pkg-sha256.txt

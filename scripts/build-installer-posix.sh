@@ -74,10 +74,10 @@ node_bin() {
   mkdir -p "$dir"
   if [ "$OS" = "Darwin" ]; then
     curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/${base}.tar.gz" | tar -C "$dir" -xzf -
-    printf '%s\n' "$dir/bin/node"
+    printf '%s\n' "$dir/$base/bin/node"
   else
     curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/${base}.tar.xz" | tar -C "$dir" -xJf -
-    printf '%s\n' "$dir/bin/node"
+    printf '%s\n' "$dir/$base/bin/node"
   fi
 }
 
@@ -158,7 +158,13 @@ if command -v gpg >/dev/null 2>&1; then
     gpg --batch --passphrase '' --quick-generate-key 'Omni Memory Build <build@omni-memory.invalid>' rsa2048 sign 0 >/dev/null 2>&1
   fi
   gpg --batch --yes --armor --detach-sign --output "$DEB.asc" "$DEB"
-  gpg --verify "$DEB.asc" "$DEB" > "$DEB.verify.txt" 2>&1
+  gpg --armor --export 'Omni Memory Build' > "$DEB.asc.pub"
+  GNUPGHOME="$STAGE/verify-gnupg"
+  export GNUPGHOME
+  mkdir -p "$GNUPGHOME"
+  chmod 700 "$GNUPGHOME"
+  gpg --batch --import "$DEB.asc.pub" >/dev/null 2>&1
+  gpg --batch --verify "$DEB.asc" "$DEB" > "$DEB.verify.txt" 2>&1
 fi
 # Extract and smoke-test without installing into the host.
 TESTROOT="$STAGE/verify"
