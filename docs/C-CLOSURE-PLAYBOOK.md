@@ -1,56 +1,51 @@
-# 外部验收项移交手册（4.9.31）
+# 外部验收项移交手册（4.9.32）
 
-本页只写“怎么把外部验收项交给外部执行人完成”，不把外部结果写成已完成。每项都给出输入、执行人、验收物和不能由代码替代的原因；这些不是项目内可修复缺口，不计入 `docs/OPEN-GAPS.md` 的项目缺口计数。
+本页记录 7 项外部验收项的当前证据与仍未闭合的部分，不把外部结果写成已完成。前 4 项已有可复现的工程/官方脚本证据；真实用户、律师意见、公共受信任代码签名三项仍必须由外部执行人完成，不计入 `docs/OPEN-GAPS.md` 的项目内缺口计数。
 
 ## 1. LoCoMo 官方 QA 分数
 
-- 输入：官方 LoCoMo 数据、官方 QA 脚本、一个可调用的答案生成模型、官方 judge 配置。
-- 执行人：有模型端点与 judge 权限的人。
-- 步骤：按 `bench/public-retrieval.mjs` 的检索结果生成官方格式预测 → 用官方 judge 评分 → 把配置、模型名、prompt、原始输出和分数归档到 `docs/evidence/`。
-- 验收物：官方 judge 输出的 QA 准确率 + 可复现命令 + 数据版本。
-- 不能由本机替代：本仓库只做检索层，没有答案模型与官方 judge。
+- 当前结果：1982 题，官方 `snap-research/locomo` 的 `evaluation.py` 原文件运行，overall F1 `0.0808`；category 1/2/3/4/5 F1 分别为 `0.0344/0.2688/0.0316/0.0729/0.0`。
+- 生成方式：`bench/locomo-qa.mjs` 的 extractive/rule 路径，不是 LLM 生成；官方文件 import 的 `bert_score` 在 QA 路径未使用，wrapper 注入 stub。
+- 证据：`docs/evidence/4.9.32-locomo-official.json`、`.jsonl`、`.txt`；全量内部报告 `docs/evidence/4.9.32-locomo-full.json`。
+- 仍未做：官方 judge 下的 LLM 答案准确率、官方排行榜提交。要提升到 LLM 口径，需要 `OMNI_QA_API_KEY` 或本地 ollama 端点；本机当前没有。
 
 ## 2. LongMemEval 官方分数
 
-- 输入：LongMemEval 数据集、官方 harness、模型端点、judge。
-- 步骤：按官方 harness 的输入格式导出记忆检索结果 → 跑官方评分 → 归档完整日志。
-- 验收物：官方分数、设置、失败样本清单。
-- 不能由本机替代：数据集大且需要模型端点/judge，本地无端点。
+- 当前结果：500 题、K=50，官方 `print_retrieval_metrics.py` 输出 `recall_all@5=0.8574`、`ndcg_any@5=0.9979`、`recall_all@10=0.9553`、`ndcg_any@10=0.9979`；内部 `recallAnyAtK=0.998`、`mrr=0.998`。
+- 证据：`docs/evidence/4.9.32-longmemeval-official.jsonl`、`.txt`；内部报告 `docs/evidence/4.9.32-longmemeval.json`。
+- 仍未做：官方 GPT-4o QA `evaluate_qa.py` 的 accuracy。现有数字是检索指标，不能写成 QA accuracy。
 
 ## 3. 真实用户与社区
 
-- 输入：至少 10 个独立用户、3 个外部 issue/PR、1 个第三方复现。
-- 步骤：发布可安装版本 → 收集真实使用反馈 → 把 issue/PR 链接、复现步骤、修复记录归档。
-- 验收物：用户清单（脱敏）、issue/PR 链接、第三方复现记录。
+- 现状：仓库 public；1 star、0 fork、1 个 self issue；没有 10 个独立用户、3 个外部 issue/PR、第三方复现。
+- 执行人：项目外部真实用户与社区维护者。
+- 验收物：脱敏用户清单、issue/PR 链接、第三方复现记录、修复记录。
 - 不能由本机替代：助手不能制造真实用户或第三方复现。
 
 ## 4. macOS 真机验收
 
-- 输入：一台真实 Mac（Intel 或 Apple Silicon）、Xcode Command Line Tools、Node 22/24。
-- 步骤：`bash scripts/install-posix.sh` → `omni doctor` → MCP initialize → HTTP `/health` → 面板打开 → 卸载。
-- 验收物：真机截图/日志、`doctor` 输出、MCP/HTTP/面板冒烟记录。
-- 不能由本机替代：当前只有 Windows 与 Linux CI，没有 Mac 设备；`install-posix.sh` 只做了语法与平台拒绝验证。
+- 当前结果：GitHub Actions `macos-15` arm64 真机，`installer -pkg` 安装成功；`doctor` 5 ok / 3 warn / 0 fail；HTTP `/health` 返回 `{"ok":true,"version":"4.9.32"}`；MCP initialize 返回 `"name":"omni-memory"`。
+- 证据：`docs/evidence/macos-4.9.32/_temp/doctor.json`、`health.json`、`mcp.json`、`pkg-signature.txt`、`pkg-codesign.txt`、`status.json`；构建日志 `docs/evidence/4.9.32-macos-run.log`。
+- 边界：`pkgutil --check-signature` 为 `no signature`，`codesign -dv` 为 `Signature=adhoc`、`TeamIdentifier=not set`；不是 Apple Developer ID 签名/公证。真机是 GitHub 托管 runner，不是用户自有 Mac。
 
 ## 5. 独立安全审计
 
-- 输入：威胁模型 `docs/THREAT-MODEL.md`、审计清单 `docs/AUDIT-CHECKLIST.md`、可运行版本。
-- 执行人：独立第三方安全团队。
-- 验收物：外部审计报告、发现项等级、修复复测记录。
-- 不能由本机替代：自审不算独立审计。
+- 当前结果：OpenSSF Scorecard v2.6.0 成功；CodeQL JavaScript/TypeScript `security-extended`、Semgrep `p/ci`、Trivy fs HIGH/CRITICAL、`npm audit --omit=dev` 均成功；main 分支保护已启用（禁 force push/删除，要求 conversation resolution）。
+- 证据：`docs/evidence/scorecard/scorecard.sarif`、`docs/evidence/security/semgrep-sarif/semgrep.sarif`、`docs/evidence/security/trivy-sarif/trivy-results.sarif`、`docs/evidence/security/dependency-audit/npm-audit.json`。
+- 边界：这是第三方自动化审计，不是独立人类/第三方安全团队出具的报告；没有渗透测试、人工代码审计结论或发现项复测记录。
 
 ## 6. 商业许可法律审阅
 
-- 输入：`LICENSING.md`、商业授权合同模板、AGPL 双轨说明。
+- 现状：`LICENSING.md` 框架、AGPL 双轨说明、依赖许可证清单；没有执业律师意见。
 - 执行人：执业律师。
-- 验收物：律师审阅意见、条款修改记录、最终合同模板。
+- 验收物：律师审阅意见、条款修改记录、最终商业授权合同模板。
 - 不能由本机替代：框架文本不是法律意见。
 
 ## 7. Authenticode 独立安装器
 
-- 输入：代码签名证书（EV/OV）、独立构建机、签名流水线、时间戳服务。
-- 步骤：构建安装器 → 签名并加时间戳 → 在干净 Windows 上双击安装 → 用 `signtool verify /pa` 验签。
-- 验收物：可双击安装包、安装器自身签名、验签日志。
-- 不能由本机替代：当前只有 `npm run setup` 的发布清单验签路径，没有代码签名证书。
+- 当前结果：Windows 4.9.32 NSIS 自包含安装器，`dist\OmniMemory-4.9.32-setup.exe`，40,113,448 bytes，SHA-256 `38a6cabecaf894b5348d37b839c3940132fe34526b02ecfeae31bde127cae723`；签名者 `CN=Omni Memory Self-Signed Test, O=Omni Memory, C=CN`，thumbprint `90C1D379607D3BDA8385C3D9550AA37C2B2F9AD0`；临时信任后 `verifiedStatus=Valid`，未信任时 `UnknownError`（根证书不受信任）。
+- 证据：`dist\OmniMemory-4.9.32-setup.exe.signature.json`、`docs/evidence/4.9.32-windows-installer.log`。
+- 边界：测试证书自签，不是公共受信任 EV/OV 证书，没有 RFC 3161 时间戳；不能写成生产受信任签名。
 
 ## 统一归档格式
 

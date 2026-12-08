@@ -1,0 +1,2 @@
+Package "OmniMemory-4.9.32-macos-arm64.pkg":
+   Status: no signature

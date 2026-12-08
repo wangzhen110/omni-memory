@@ -1,0 +1,3 @@
+0dc53e9216d6896151df9da8bb2d21d1bc38948c951d05a8fc641ddb7c5a37fe  dist/omni-memory_4.9.32_amd64.deb
+installer=dist/omni-memory_4.9.32_amd64.deb
+verify=/tmp/omni-posix.TPUMGE/verify

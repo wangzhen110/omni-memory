@@ -1,0 +1,59 @@
+{
+  "ok": true,
+  "status": "warn",
+  "strict": false,
+  "version": "4.9.32",
+  "node": "24.23.0",
+  "repo": "/usr/local/omni-memory/app",
+  "home": "/Users/runner/work/_temp/omni-home",
+  "db": "/Users/runner/work/_temp/omni-home/memory/omni.db",
+  "port": 7788,
+  "task": "OmniMemory7788",
+  "counts": {
+    "ok": 5,
+    "warn": 3,
+    "fail": 0
+  },
+  "checks": [
+    {
+      "name": "node",
+      "status": "ok",
+      "detail": "24.23.0 (>= 22.13.0)"
+    },
+    {
+      "name": "repo",
+      "status": "ok",
+      "detail": "@local/omni-memory 4.9.32 · launcher sha256 39710f85"
+    },
+    {
+      "name": "data-dir",
+      "status": "ok",
+      "detail": "/Users/runner/work/_temp/omni-home/memory readable + writable"
+    },
+    {
+      "name": "database",
+      "status": "warn",
+      "detail": "database not created yet: /Users/runner/work/_temp/omni-home/memory/omni.db; the first write will create it"
+    },
+    {
+      "name": "semantic",
+      "status": "ok",
+      "detail": "4 files · 37.4 MiB; local vector recall can load"
+    },
+    {
+      "name": "http",
+      "status": "warn",
+      "detail": "http://127.0.0.1:7788 not reachable (connection failed); run install --apply --start"
+    },
+    {
+      "name": "launcher",
+      "status": "warn",
+      "detail": "launcher task is Windows-only; core works without it"
+    },
+    {
+      "name": "dsh-plugin",
+      "status": "ok",
+      "detail": "DH bundle ./cordis.patch.yml + client.js present"
+    }
+  ]
+}

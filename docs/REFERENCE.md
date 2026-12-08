@@ -807,5 +807,6 @@ hosts/http/web/         独立面板（列表/星图/规则）
 hosts/cli.mjs           omni 命令行
 scripts/check-docs.mjs  文档漂移闸门
 scripts/check-semantic-assets.mjs  模型与运行时完整性闸门
-test/*.test.mjs         289 个用例
+test/*.test.mjs         749 个用例
 ```
+

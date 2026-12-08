@@ -1,0 +1,59 @@
+{
+  "ok": true,
+  "status": "warn",
+  "strict": false,
+  "version": "4.9.32",
+  "node": "24.23.0",
+  "repo": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\OmniMemory432Test\\app",
+  "home": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\omni432-home",
+  "db": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\omni432-home\\memory\\omni.db",
+  "port": 7788,
+  "task": "OmniMemory7788",
+  "counts": {
+    "ok": 5,
+    "warn": 3,
+    "fail": 0
+  },
+  "checks": [
+    {
+      "name": "node",
+      "status": "ok",
+      "detail": "24.23.0 (>= 22.13.0)"
+    },
+    {
+      "name": "repo",
+      "status": "ok",
+      "detail": "@local/omni-memory 4.9.32 · launcher sha256 39710f85"
+    },
+    {
+      "name": "data-dir",
+      "status": "ok",
+      "detail": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\omni432-home\\memory readable + writable"
+    },
+    {
+      "name": "database",
+      "status": "warn",
+      "detail": "database not created yet: C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\omni432-home\\memory\\omni.db; the first write will create it"
+    },
+    {
+      "name": "semantic",
+      "status": "ok",
+      "detail": "4 files · 37.4 MiB; local vector recall can load"
+    },
+    {
+      "name": "http",
+      "status": "warn",
+      "detail": "http://127.0.0.1:7788 up · running 4.9.31, package 4.9.32 · 30 tools"
+    },
+    {
+      "name": "launcher",
+      "status": "warn",
+      "detail": "scheduled task OmniMemory7788 not found; run install with --apply --start"
+    },
+    {
+      "name": "dsh-plugin",
+      "status": "ok",
+      "detail": "DH bundle ./cordis.patch.yml + client.js present"
+    }
+  ]
+}

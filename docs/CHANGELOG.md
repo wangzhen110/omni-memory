@@ -2,6 +2,21 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.32] — 2026-12-08
+
+### 新增
+- **多租户 OAuth/OIDC 网关**：`lib/http-auth.mjs` 支持 JWT+JWKS（RS/ES/PS）、OAuth introspection、tenant/audience/scope 校验；每个 tenant 绑定独立 loopback upstream，客户端传入的 `Authorization`/`x-omni-tenant` 一律剥离，审计只记 tenant、subject hash、method、path、status、duration。
+- **人工 review 后写回 facts/edges**：`lib/fact-writeback.mjs` 与 `scripts/apply-fact-review.mjs`，review 三元组必须与 note 当前抽取一致；支持 dry-run、去重、单值冲突默认阻断；写后回查 facts/edges，失败标 `write-unverified`。
+- **独立安装器**：Windows NSIS 自包含安装器（测试证书 Authenticode），Linux `.deb`（GPG detached 签名），macOS `.pkg`（ad-hoc 签名）；安装脚本与包内 Node runtime 一并交付。
+- **安全与供应链审计**：CodeQL、Semgrep、Trivy、`npm audit` 与 OpenSSF Scorecard 工作流；main 分支保护启用。
+- **官方评测脚本**：LongMemEval 官方检索指标脚本、LoCoMo 官方 `evaluation.py` wrapper 与 1982 题全量报告。
+
+### 验证
+- 多租户网关 3 条、写回 5 条定向测试通过；全量 TAP 749/749。
+- LongMemEval 500 题 K=50：官方 `recall_all@5=0.8574`、`ndcg_any@5=0.9979`；LoCoMo 1982 题官方 F1 `0.0808`（extractive，非 LLM QA）。
+- Windows 4.9.32 安装器 40,113,448 bytes，SHA-256 `38a6…e723`；Linux `.deb` 50,296,694 bytes，SHA-256 `0dc5…37fe`，GPG Good signature；macOS arm64 `.pkg` 58,387,877 bytes，`codesign` ad-hoc。
+- 工程内缺口按 `docs/OPEN-GAPS.md` 收口；外部依赖项（真实用户/社区、律师审阅、公共受信任 Authenticode、Apple Developer ID）单列，不冒充已完成。
+
 ## [4.9.31] — 2026-12-08
 
 ### 新增

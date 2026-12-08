@@ -1,0 +1,560 @@
+﻿2026-12-08T06:04:06.3475200Z Current runner version: '2.338.2'
+2026-12-08T06:04:06.3489670Z ##[group]Runner Image Provisioner
+2026-12-08T06:04:06.3490210Z Hosted Compute Agent
+2026-12-08T06:04:06.3490600Z Version: 20261111.635
+2026-12-08T06:04:06.3491010Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-08T06:04:06.3491490Z Build Date: 2026-11-11T01:49:01Z
+2026-12-08T06:04:06.3491940Z Worker ID: {6fc99564-b4bc-43ef-910f-fca7f173e545}
+2026-12-08T06:04:06.3492410Z Region: westus
+2026-12-08T06:04:06.3492760Z Cloud: MacCloud
+2026-12-08T06:04:06.3493130Z ##[endgroup]
+2026-12-08T06:04:06.3494000Z ##[group]Operating System
+2026-12-08T06:04:06.3494390Z macOS
+2026-12-08T06:04:06.3494730Z 15.8.2
+2026-12-08T06:04:06.3495050Z 24H232
+2026-12-08T06:04:06.3495390Z ##[endgroup]
+2026-12-08T06:04:06.3495740Z ##[group]Runner Image
+2026-12-08T06:04:06.3496130Z Image: macos-15-arm64
+2026-12-08T06:04:06.3496500Z Version: 20261130.0572.1
+2026-12-08T06:04:06.3497350Z Included Software: https://github.com/actions/runner-images/blob/macos-15-arm64/20261130.0572/images/macos/macos-15-arm64-Readme.md
+2026-12-08T06:04:06.3498390Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-15-arm64%2F20261130.0572
+2026-12-08T06:04:06.3499060Z ##[endgroup]
+2026-12-08T06:04:06.3499900Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T06:04:06.3501030Z Contents: read
+2026-12-08T06:04:06.3501380Z Metadata: read
+2026-12-08T06:04:06.3501760Z ##[endgroup]
+2026-12-08T06:04:06.3503140Z Secret source: Actions
+2026-12-08T06:04:06.3503700Z Cache mode: write
+2026-12-08T06:04:06.3504170Z Prepare workflow directory
+2026-12-08T06:04:06.3834330Z Prepare all required actions
+2026-12-08T06:04:06.3869220Z Getting action download info
+2026-12-08T06:04:06.7286470Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-08T06:04:06.9677170Z Download action repository 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-08T06:04:07.0975420Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-08T06:04:07.3425710Z Complete job name: macOS arm64 installer + smoke
+2026-12-08T06:04:07.3976370Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-08T06:04:07.3977230Z with:
+2026-12-08T06:04:07.3977570Z   fetch-depth: 1
+2026-12-08T06:04:07.3977930Z   repository: wangzhen110/omni-memory
+2026-12-08T06:04:07.3980640Z   token: ***
+2026-12-08T06:04:07.3981040Z   ssh-strict: true
+2026-12-08T06:04:07.3997770Z   ssh-user: git
+2026-12-08T06:04:07.3998130Z   persist-credentials: true
+2026-12-08T06:04:07.3998490Z   clean: true
+2026-12-08T06:04:07.3998830Z   sparse-checkout-cone-mode: true
+2026-12-08T06:04:07.3999220Z   fetch-tags: false
+2026-12-08T06:04:07.3999590Z   show-progress: true
+2026-12-08T06:04:07.3999930Z   lfs: false
+2026-12-08T06:04:07.4000240Z   submodules: false
+2026-12-08T06:04:07.4000570Z   set-safe-directory: true
+2026-12-08T06:04:07.4001030Z   allow-unsafe-pr-checkout: false
+2026-12-08T06:04:07.4002200Z ##[endgroup]
+2026-12-08T06:04:07.8022160Z Syncing repository: wangzhen110/omni-memory
+2026-12-08T06:04:07.8024090Z ##[group]Getting Git version info
+2026-12-08T06:04:07.8024760Z Working directory is '/Users/runner/work/omni-memory/omni-memory'
+2026-12-08T06:04:07.8025610Z [command]/opt/homebrew/bin/git version
+2026-12-08T06:04:07.8615100Z git version 2.56.1
+2026-12-08T06:04:07.8689510Z ##[endgroup]
+2026-12-08T06:04:07.8697050Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/d9e10308-0de6-4cca-aee0-6354ce6d4a42/.gitconfig'
+2026-12-08T06:04:07.8698330Z Temporarily overriding HOME='/Users/runner/work/_temp/d9e10308-0de6-4cca-aee0-6354ce6d4a42' before making global git config changes
+2026-12-08T06:04:07.8745680Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T06:04:07.8746870Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/omni-memory/omni-memory
+2026-12-08T06:04:07.8927620Z Deleting the contents of '/Users/runner/work/omni-memory/omni-memory'
+2026-12-08T06:04:07.8928930Z ##[group]Initializing the repository
+2026-12-08T06:04:07.8929690Z [command]/opt/homebrew/bin/git init /Users/runner/work/omni-memory/omni-memory
+2026-12-08T06:04:07.9170320Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-08T06:04:07.9172660Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-08T06:04:07.9173490Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-08T06:04:07.9174130Z hint: call:
+2026-12-08T06:04:07.9174490Z hint:
+2026-12-08T06:04:07.9174920Z hint: 	git config --global init.defaultBranch <name>
+2026-12-08T06:04:07.9176900Z hint:
+2026-12-08T06:04:07.9178290Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-08T06:04:07.9180190Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-08T06:04:07.9181780Z hint:
+2026-12-08T06:04:07.9182670Z hint: 	git branch -m <name>
+2026-12-08T06:04:07.9183670Z hint:
+2026-12-08T06:04:07.9185070Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-08T06:04:07.9189840Z Initialized empty Git repository in /Users/runner/work/omni-memory/omni-memory/.git/
+2026-12-08T06:04:07.9205180Z [command]/opt/homebrew/bin/git remote add origin https://github.com/wangzhen110/omni-memory
+2026-12-08T06:04:07.9336430Z ##[endgroup]
+2026-12-08T06:04:07.9338730Z ##[group]Disabling automatic garbage collection
+2026-12-08T06:04:07.9339390Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+2026-12-08T06:04:07.9410870Z ##[endgroup]
+2026-12-08T06:04:07.9414290Z ##[group]Setting up auth
+2026-12-08T06:04:07.9418590Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T06:04:07.9517920Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T06:04:08.1014350Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T06:04:08.1106260Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T06:04:08.2573140Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T06:04:08.2652480Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-08T06:04:08.3874570Z [command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-08T06:04:08.3928480Z ##[endgroup]
+2026-12-08T06:04:08.3930290Z ##[group]Fetching the repository
+2026-12-08T06:04:08.3947930Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +bb8d9e7739f62d74b5573b3ae79e864fbe315bde:refs/remotes/origin/main
+2026-12-08T06:04:10.0396540Z From https://github.com/wangzhen110/omni-memory
+2026-12-08T06:04:10.0419670Z  * [new ref]         bb8d9e7739f62d74b5573b3ae79e864fbe315bde -> origin/main
+2026-12-08T06:04:10.0457380Z ##[endgroup]
+2026-12-08T06:04:10.0458520Z ##[group]Determining the checkout info
+2026-12-08T06:04:10.0459410Z ##[endgroup]
+2026-12-08T06:04:10.0460130Z [command]/opt/homebrew/bin/git sparse-checkout disable
+2026-12-08T06:04:10.0546630Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-08T06:04:10.0702750Z ##[group]Checking out the ref
+2026-12-08T06:04:10.0704290Z [command]/opt/homebrew/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-08T06:04:10.5163360Z Switched to a new branch 'main'
+2026-12-08T06:04:10.5267360Z branch 'main' set up to track 'origin/main'.
+2026-12-08T06:04:10.5288020Z ##[endgroup]
+2026-12-08T06:04:10.5441330Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-12-08T06:04:10.5463530Z bb8d9e7739f62d74b5573b3ae79e864fbe315bde
+2026-12-08T06:04:10.6019360Z ##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+2026-12-08T06:04:10.6019740Z with:
+2026-12-08T06:04:10.6019910Z   node-version: 22
+2026-12-08T06:04:10.6020070Z   cache: npm
+2026-12-08T06:04:10.6020230Z   always-auth: false
+2026-12-08T06:04:10.6020420Z   check-latest: false
+2026-12-08T06:04:10.6022260Z   token: ***
+2026-12-08T06:04:10.6022430Z ##[endgroup]
+2026-12-08T06:04:10.7845120Z Found in cache @ /Users/runner/hostedtoolcache/node/22.23.5/arm64
+2026-12-08T06:04:10.7847530Z (node:1133) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T06:04:10.7849420Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T06:04:10.7851140Z ##[group]Environment details
+2026-12-08T06:04:11.7270380Z node: v22.23.5
+2026-12-08T06:04:11.7271510Z npm: 10.9.9
+2026-12-08T06:04:11.7272140Z yarn: 1.22.22
+2026-12-08T06:04:11.7274260Z ##[endgroup]
+2026-12-08T06:04:11.7292500Z [command]/Users/runner/hostedtoolcache/node/22.23.5/arm64/bin/npm config get cache
+2026-12-08T06:04:11.9818920Z /Users/runner/.npm
+2026-12-08T06:04:12.2086470Z Cache hit for: node-cache-macOS-arm64-npm-978e793990b9d515e43237deaf7b1b9b6599e2678f6984cc1b4d0d0dd61566cb
+2026-12-08T06:04:12.2264170Z (node:1133) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-08T06:04:13.1265540Z Received 3841159 of 3841159 (100.0%), 5.2 MBs/sec
+2026-12-08T06:04:13.1271010Z Cache Size: ~4 MB (3841159 B)
+2026-12-08T06:04:13.1326820Z [command]/opt/homebrew/bin/gtar -xf /Users/runner/work/_temp/3673ab3f-2932-4c90-86a4-e3e8b3d64886/cache.tzst -P -C /Users/runner/work/omni-memory/omni-memory --delay-directory-restore --use-compress-program unzstd
+2026-12-08T06:04:13.1859880Z Cache restored successfully
+2026-12-08T06:04:13.1869290Z Cache restored from key: node-cache-macOS-arm64-npm-978e793990b9d515e43237deaf7b1b9b6599e2678f6984cc1b4d0d0dd61566cb
+2026-12-08T06:04:13.2004660Z ##[group]Run npm ci --ignore-scripts
+2026-12-08T06:04:13.2005120Z [36;1mnpm ci --ignore-scripts[0m
+2026-12-08T06:04:13.2048380Z shell: /bin/bash -e {0}
+2026-12-08T06:04:13.2048640Z ##[endgroup]
+2026-12-08T06:04:14.3227890Z 
+2026-12-08T06:04:14.3323290Z added 23 packages, and audited 24 packages in 997ms
+2026-12-08T06:04:14.3428660Z 
+2026-12-08T06:04:14.3531200Z 3 packages are looking for funding
+2026-12-08T06:04:14.3629750Z   run `npm fund` for details
+2026-12-08T06:04:14.3679480Z 
+2026-12-08T06:04:14.3684440Z found 0 vulnerabilities
+2026-12-08T06:04:14.4416530Z ##[group]Run node --test --test-concurrency=1 --test-timeout=60000 \
+2026-12-08T06:04:14.4417260Z [36;1mnode --test --test-concurrency=1 --test-timeout=60000 \[0m
+2026-12-08T06:04:14.4417900Z [36;1m  test/entity-quality.test.mjs test/layer-audit.test.mjs \[0m
+2026-12-08T06:04:14.4418600Z [36;1m  test/http-gateway.test.mjs test/http-gateway-oauth.test.mjs \[0m
+2026-12-08T06:04:14.4419010Z [36;1m  test/fact-writeback.test.mjs[0m
+2026-12-08T06:04:14.4458580Z shell: /bin/bash -e {0}
+2026-12-08T06:04:14.4459210Z ##[endgroup]
+2026-12-08T06:04:14.5716810Z TAP version 13
+2026-12-08T06:04:14.6381150Z # Subtest: entity classifier keeps object names and flags version/path noise
+2026-12-08T06:04:14.6401270Z ok 1 - entity classifier keeps object names and flags version/path noise
+2026-12-08T06:04:14.6402160Z   ---
+2026-12-08T06:04:14.6403650Z   duration_ms: 5.535458
+2026-12-08T06:04:14.6404010Z   type: 'test'
+2026-12-08T06:04:14.6404540Z   ...
+2026-12-08T06:04:14.6405380Z # Subtest: entity quality summary preserves every row and reports ratios
+2026-12-08T06:04:14.6406150Z ok 2 - entity quality summary preserves every row and reports ratios
+2026-12-08T06:04:14.6410280Z   ---
+2026-12-08T06:04:14.6410540Z   duration_ms: 0.590167
+2026-12-08T06:04:14.6414010Z   type: 'test'
+2026-12-08T06:04:14.6414540Z   ...
+2026-12-08T06:04:14.6415710Z # Subtest: alias resolution follows safe hops and stops on cycles
+2026-12-08T06:04:14.6417920Z ok 3 - alias resolution follows safe hops and stops on cycles
+2026-12-08T06:04:14.6418920Z   ---
+2026-12-08T06:04:14.6420180Z   duration_ms: 0.363833
+2026-12-08T06:04:14.6420870Z   type: 'test'
+2026-12-08T06:04:14.6421460Z   ...
+2026-12-08T06:04:14.6422780Z # Subtest: relation registry classifies known predicates and leaves unknown names valid
+2026-12-08T06:04:14.6424400Z ok 4 - relation registry classifies known predicates and leaves unknown names valid
+2026-12-08T06:04:14.6425510Z   ---
+2026-12-08T06:04:14.6426080Z   duration_ms: 1.787208
+2026-12-08T06:04:14.6426630Z   type: 'test'
+2026-12-08T06:04:14.6427600Z   ...
+2026-12-08T06:04:14.6428730Z # Subtest: shadow extraction accepts a possessive triple and rejects headings
+2026-12-08T06:04:14.6430110Z ok 5 - shadow extraction accepts a possessive triple and rejects headings
+2026-12-08T06:04:14.6431070Z   ---
+2026-12-08T06:04:14.6431640Z   duration_ms: 1.156
+2026-12-08T06:04:14.6432220Z   type: 'test'
+2026-12-08T06:04:14.6432780Z   ...
+2026-12-08T06:04:14.8717240Z # (node:1213) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+2026-12-08T06:04:14.8859860Z # (Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-08T06:04:14.8900610Z # Subtest: review gate rejects noise, mismatched triples, and unapproved items
+2026-12-08T06:04:14.9003430Z ok 6 - review gate rejects noise, mismatched triples, and unapproved items
+2026-12-08T06:04:14.9047940Z   ---
+2026-12-08T06:04:14.9078360Z   duration_ms: 6.91675
+2026-12-08T06:04:14.9087280Z   type: 'test'
+2026-12-08T06:04:14.9122380Z   ...
+2026-12-08T06:04:14.9160920Z # Subtest: reviewed candidates are written to facts and edges, idempotently
+2026-12-08T06:04:14.9213270Z ok 7 - reviewed candidates are written to facts and edges, idempotently
+2026-12-08T06:04:14.9245980Z   ---
+2026-12-08T06:04:14.9251690Z   duration_ms: 95.745625
+2026-12-08T06:04:14.9360440Z   type: 'test'
+2026-12-08T06:04:14.9395180Z   ...
+2026-12-08T06:04:14.9430310Z # Subtest: a different object is blocked unless the reviewer explicitly allows invalidation
+2026-12-08T06:04:14.9469340Z ok 8 - a different object is blocked unless the reviewer explicitly allows invalidation
+2026-12-08T06:04:14.9505410Z   ---
+2026-12-08T06:04:14.9538760Z   duration_ms: 28.518541
+2026-12-08T06:04:14.9574180Z   type: 'test'
+2026-12-08T06:04:14.9611610Z   ...
+2026-12-08T06:04:14.9647690Z # Subtest: a missing note is rejected before any write
+2026-12-08T06:04:14.9688500Z ok 9 - a missing note is rejected before any write
+2026-12-08T06:04:14.9743470Z   ---
+2026-12-08T06:04:14.9845670Z   duration_ms: 21.231417
+2026-12-08T06:04:14.9947110Z   type: 'test'
+2026-12-08T06:04:15.0049690Z   ...
+2026-12-08T06:04:15.0100310Z # Subtest: a candidate below the score floor is rejected even when approved
+2026-12-08T06:04:15.0213920Z ok 10 - a candidate below the score floor is rejected even when approved
+2026-12-08T06:04:15.0315930Z   ---
+2026-12-08T06:04:15.0419310Z   duration_ms: 25.529
+2026-12-08T06:04:15.0520610Z   type: 'test'
+2026-12-08T06:04:15.0623130Z   ...
+2026-12-08T06:04:15.3776020Z # Subtest: multi-tenant JWT: audience selects the tenant upstream and cross-tenant claims are rejected
+2026-12-08T06:04:15.3810290Z ok 11 - multi-tenant JWT: audience selects the tenant upstream and cross-tenant claims are rejected
+2026-12-08T06:04:15.3835950Z   ---
+2026-12-08T06:04:15.3836490Z   duration_ms: 423.356584
+2026-12-08T06:04:15.3837660Z   type: 'test'
+2026-12-08T06:04:15.3848230Z   ...
+2026-12-08T06:04:15.5083300Z # Subtest: opaque OAuth token: introspection maps the token to a tenant and caches the verdict briefly
+2026-12-08T06:04:15.5095260Z ok 12 - opaque OAuth token: introspection maps the token to a tenant and caches the verdict briefly
+2026-12-08T06:04:15.5096330Z   ---
+2026-12-08T06:04:15.5096820Z   duration_ms: 128.631583
+2026-12-08T06:04:15.5097190Z   type: 'test'
+2026-12-08T06:04:15.5097470Z   ...
+2026-12-08T06:04:15.5098020Z # Subtest: tenant config rejects shared upstreams, insecure issuer URLs, and duplicate ids
+2026-12-08T06:04:15.5099510Z ok 13 - tenant config rejects shared upstreams, insecure issuer URLs, and duplicate ids
+2026-12-08T06:04:15.5100020Z   ---
+2026-12-08T06:04:15.5100230Z   duration_ms: 3.336166
+2026-12-08T06:04:15.5100420Z   type: 'test'
+2026-12-08T06:04:15.5100600Z   ...
+2026-12-08T06:04:15.7273970Z # Subtest: gateway requires a bearer token and forwards a loopback-shaped request
+2026-12-08T06:04:15.7378710Z ok 14 - gateway requires a bearer token and forwards a loopback-shaped request
+2026-12-08T06:04:15.7404680Z   ---
+2026-12-08T06:04:15.7405140Z   duration_ms: 117.406542
+2026-12-08T06:04:15.7405650Z   type: 'test'
+2026-12-08T06:04:15.7507350Z   ...
+2026-12-08T06:04:15.9026010Z # (node:1220) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+2026-12-08T06:04:15.9066780Z # (Use `node --trace-warnings ...` to show where the warning was created)
+2026-12-08T06:04:15.9069590Z # Subtest: layer audit separates object nodes from version/path noise
+2026-12-08T06:04:15.9070270Z ok 15 - layer audit separates object nodes from version/path noise
+2026-12-08T06:04:15.9072550Z   ---
+2026-12-08T06:04:15.9075250Z   duration_ms: 34.349333
+2026-12-08T06:04:15.9075770Z   type: 'test'
+2026-12-08T06:04:15.9120380Z   ...
+2026-12-08T06:04:15.9153000Z # Subtest: layer audit never writes entity kinds
+2026-12-08T06:04:15.9158760Z ok 16 - layer audit never writes entity kinds
+2026-12-08T06:04:15.9159300Z   ---
+2026-12-08T06:04:15.9159680Z   duration_ms: 22.847291
+2026-12-08T06:04:15.9159970Z   type: 'test'
+2026-12-08T06:04:15.9160240Z   ...
+2026-12-08T06:04:15.9160800Z 1..16
+2026-12-08T06:04:15.9161290Z # tests 16
+2026-12-08T06:04:15.9161650Z # suites 0
+2026-12-08T06:04:15.9161880Z # pass 16
+2026-12-08T06:04:15.9162130Z # fail 0
+2026-12-08T06:04:15.9162330Z # cancelled 0
+2026-12-08T06:04:15.9162610Z # skipped 0
+2026-12-08T06:04:15.9162770Z # todo 0
+2026-12-08T06:04:15.9162970Z # duration_ms 1356.201417
+2026-12-08T06:04:15.9237890Z ##[group]Run bash scripts/build-installer-posix.sh --out dist
+2026-12-08T06:04:15.9239000Z [36;1mbash scripts/build-installer-posix.sh --out dist[0m
+2026-12-08T06:04:15.9330210Z shell: /bin/bash -e {0}
+2026-12-08T06:04:15.9330760Z ##[endgroup]
+2026-12-08T06:04:26.2214970Z pkgbuild: Inferring bundle components from contents of /var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T//omni-posix.C8FEZe/pkgroot
+2026-12-08T06:04:26.2217360Z pkgbuild: Wrote package to /var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T//omni-posix.C8FEZe/omni-memory-component.pkg
+2026-12-08T06:04:26.3910310Z productbuild: Wrote product to dist/OmniMemory-4.9.32-macos-arm64.pkg
+2026-12-08T06:04:26.8591450Z e88b7afd8355d0e145f5e87e41add809cd7ea651b67a88e98258615412a39748  dist/OmniMemory-4.9.32-macos-arm64.pkg
+2026-12-08T06:04:26.8604840Z installer=dist/OmniMemory-4.9.32-macos-arm64.pkg
+2026-12-08T06:04:27.3083590Z ##[group]Run set -eux
+2026-12-08T06:04:27.3084260Z [36;1mset -eux[0m
+2026-12-08T06:04:27.3084650Z [36;1mpkg="$(ls dist/*.pkg | head -1)"[0m
+2026-12-08T06:04:27.3085090Z [36;1msudo installer -pkg "$pkg" -target /[0m
+2026-12-08T06:04:27.3085760Z [36;1mmkdir -p "$RUNNER_TEMP/omni-home/memory"[0m
+2026-12-08T06:04:27.3086210Z [36;1m/usr/local/bin/omni --version || true[0m
+2026-12-08T06:04:27.3087320Z [36;1m/usr/local/omni-memory/runtime/bin/node /usr/local/omni-memory/app/hosts/cli.mjs doctor --home "$RUNNER_TEMP/omni-home" --json | tee "$RUNNER_TEMP/doctor.json"[0m
+2026-12-08T06:04:27.3127940Z shell: /bin/bash -e {0}
+2026-12-08T06:04:27.3128310Z ##[endgroup]
+2026-12-08T06:04:27.3712770Z ++ ls dist/OmniMemory-4.9.32-macos-arm64.pkg
+2026-12-08T06:04:27.3722720Z ++ head -1
+2026-12-08T06:04:27.3784320Z + pkg=dist/OmniMemory-4.9.32-macos-arm64.pkg
+2026-12-08T06:04:27.3786010Z + sudo installer -pkg dist/OmniMemory-4.9.32-macos-arm64.pkg -target /
+2026-12-08T06:04:30.2220910Z installer: Package name is 
+2026-12-08T06:04:30.2233110Z installer: Installing at base path /
+2026-12-08T06:04:30.2234330Z + mkdir -p /Users/runner/work/_temp/omni-home/memory
+2026-12-08T06:04:30.2236240Z installer: The install was successful.
+2026-12-08T06:04:30.2348800Z + /usr/local/bin/omni --version
+2026-12-08T06:04:30.4896500Z 全息记忆 · omni
+2026-12-08T06:04:30.4896970Z 
+2026-12-08T06:04:30.4897430Z 用法:
+2026-12-08T06:04:30.4898060Z   omni rules   [--file <路径>]... [--write] [--create]
+2026-12-08T06:04:30.4899770Z                默认只预览；--write 落盘（区块幂等，可重复执行）
+2026-12-08T06:04:30.4900710Z                不给 --file 时，自动查找 CLAUDE.md / AGENTS.md / .cursorrules
+2026-12-08T06:04:30.4901460Z   omni context [--query <文本>] [--scope <层级>] [--limit <n>] [--semantic] [--dir <目录>]
+2026-12-08T06:04:30.4902030Z                输出画像与相关记忆，适合给 hooks 拼接上下文；默认词法+哈希向量
+2026-12-08T06:04:30.4903150Z   omni search  <关键词> [--scope <层级>] [--limit <n>] [--offset <n>] [--mode ranked|enumerate|events|hybrid] [--participants a,b] [--event-types action,social] [--hydrate] [--json] [--rerank] [--semantic] [--dir <目录>]
+2026-12-08T06:04:30.4904470Z                文本模式显示分数、命中理由与候选总数；--json 输出完整命中对象
+2026-12-08T06:04:30.4905210Z                默认不加载 37.5MiB 语义模型；--semantic 或 OMNI_CLI_SEMANTIC=1 开启
+2026-12-08T06:04:30.4905840Z   omni ingest  (--text <文本> | --stdin | --file <路径>) [--role user|assistant|system|tool]
+2026-12-08T06:04:30.4906550Z                [--session <id>] [--source <来源>] [--cwd <目录>] [--dir <目录>] [--scope <层级>]
+2026-12-08T06:04:30.4907200Z                [--no-extract]   把一轮对话写入转录层；默认生成待确认候选 note
+2026-12-08T06:04:30.4907890Z   omni candidates [--status pending|accepted|rejected|all] [--scope <层级>] [--cwd <目录>] [--dir <目录>]
+2026-12-08T06:04:30.4909120Z                查看候选 note 队列
+2026-12-08T06:04:30.4909760Z   omni candidate --id <候选id> --action accept|reject [--reason <原因>] [--scope <层级>] [--dir <目录>]
+2026-12-08T06:04:30.4910510Z                接受或拒绝一条候选 note
+2026-12-08T06:04:30.4911180Z   omni consolidate --problem-key <指纹> [--scope <层级>] [--min-notes <n>] [--apply] [--dir <目录>]
+2026-12-08T06:04:30.4912390Z                把同问题指纹的活跃笔记浓缩成来源链摘要；默认 dry-run
+2026-12-08T06:04:30.4913000Z   omni write   --kind note|fact|episode (--text <文本> | --stdin | --file <路径>)
+2026-12-08T06:04:30.4913710Z                [--scope <层级>] [--importance <0..1>] [--source <来源>]
+2026-12-08T06:04:30.4914300Z                [--problem-key <指纹>] [--status verified|unverified|failed|expired]
+2026-12-08T06:04:30.4915110Z                [--evidence <证据>] [--subject <实体> --relation <关系> --object <值>]
+2026-12-08T06:04:30.4915640Z                [--cardinality single|multi] [--contradicts <id,id>]
+2026-12-08T06:04:30.4916230Z   omni feedback --kind note|fact --id <id> --rating useful|misleading [--dir <目录>] [--scope <层级>]
+2026-12-08T06:04:30.4916880Z                记录一次真实召回反馈；这是 quality 排序的闭环信号
+2026-12-08T06:04:30.4917410Z   omni report  --id <笔记id> --outcome success|failed|expired [--evidence <证据>]
+2026-12-08T06:04:30.4918700Z                记录方案的真实结果；success 标 verified，failed/expired 留死路
+2026-12-08T06:04:30.4919350Z   omni forget  --kind note|fact|chunk --id <行id> [--scope <层级>]
+2026-12-08T06:04:30.4919900Z   omni export  [--path <文件名.json>] [--active-only] [--json]
+2026-12-08T06:04:30.4920380Z                把可移植备份写到 $OMNI_HOME/memory/backups；默认含墓碑，便于恢复
+2026-12-08T06:04:30.4921040Z   omni import  --path <文件名.json> [--apply] [--json]
+2026-12-08T06:04:30.4921520Z                从备份目录合并导入；默认预览，不写入；--apply 才落盘
+2026-12-08T06:04:30.4921950Z   omni scope-alias --from <旧proj键> --to <新proj键> [--apply]
+2026-12-08T06:04:30.4922470Z                旧项目键没有 project_path 证据时，显式合并 scope；默认只预览
+2026-12-08T06:04:30.4922830Z   omni scope-alias --list
+2026-12-08T06:04:30.4923210Z                列出已记录的旧键 → canonical 键映射
+2026-12-08T06:04:30.4923630Z   omni project show [--dir <目录>]
+2026-12-08T06:04:30.4924020Z                显示当前目录解析到的项目键、身份文件与路径回退键
+2026-12-08T06:04:30.4924440Z   omni index   [--dir <目录>] [--scope <层级>] [--full] [--no-ctags] [--json]
+2026-12-08T06:04:30.4926700Z                建立/增量重建项目代码索引；一条命令即可让当前项目可查询
+2026-12-08T06:04:30.4928370Z   omni project status [--dir <目录>] [--root <目录>] [--scope <层级>] [--json]
+2026-12-08T06:04:30.4929660Z                显示代码索引覆盖、stale/missing 与最近索引时间
+2026-12-08T06:04:30.4931280Z   omni project search <关键词> [--dir <目录>] [--scope <层级>] [--kind <类型>] [--limit <n>] [--json]
+2026-12-08T06:04:30.4933920Z   omni project context <模块|符号|路径|路由> [--dir <目录>] [--scope <层级>] [--budget <字符>] [--code] [--start <行>] [--end <行>] [--max-lines <n>] [--max-bytes <n>]
+2026-12-08T06:04:30.4936030Z   omni project impact <模块|符号|路径|路由> [--dir <目录>] [--scope <层级>] [--depth <n>] [--json]
+2026-12-08T06:04:30.4937420Z                精确代码事实；为什么/历史/坑仍用 memory_search
+2026-12-08T06:04:30.4938320Z   omni project init [--dir <目录>] [--force]
+2026-12-08T06:04:30.4939380Z                在当前目录写 .omni-project；已有文件默认不覆盖
+2026-12-08T06:04:30.4940570Z   omni project link --from <旧proj键> --to <新proj键> [--apply]
+2026-12-08T06:04:30.4941560Z                合并同一项目的两个历史键；默认只预览
+2026-12-08T06:04:30.4943110Z   omni kb-migrate [--source-prefix 专业知识/] [--from global] [--to proj:专业知识#967a81] [--apply]
+2026-12-08T06:04:30.4944510Z                把导入的领域知识从 global 移到独立项目层；默认 dry-run
+2026-12-08T06:04:30.4945420Z   omni serve   [--port <端口>] [--bind <地址>]
+2026-12-08T06:04:30.4946960Z   omni doctor  [--home <目录>] [--port <端口>] [--task <任务名>] [--json] [--strict]
+2026-12-08T06:04:30.4948380Z                只读诊断：Node、数据目录、SQLite 完整性、语义资产、HTTP、计划任务
+2026-12-08T06:04:30.4949540Z   omni mcp     以 stdio 方式启动 MCP 服务（等同 hosts/mcp/bin.mjs）
+2026-12-08T06:04:30.4950170Z 
+2026-12-08T06:04:30.4950570Z 环境变量:
+2026-12-08T06:04:30.4951720Z   OMNI_HOME         数据根目录，默认 $DSH_HOME 再退回 ~/.dsh
+2026-12-08T06:04:30.4953000Z   OMNI_PROJECT_DIR  项目层绑定的目录；默认向上查找 .omni-project，再退回 CLI 所在仓库根
+2026-12-08T06:04:30.4954700Z   OMNI_CLI_SEMANTIC 设为 1 时，context/search 默认加载语义模型；等价于逐次传 --semantic
+2026-12-08T06:04:30.4956470Z   OMNI_HTTP_PORT    7788 服务端口，默认 7788
+2026-12-08T06:04:30.4956880Z 
+2026-12-08T06:04:30.4957310Z 通用选项:
+2026-12-08T06:04:30.4959250Z   --dir <目录>      把本次命令的项目层绑定到该目录；context/search/write/ingest 都适用
+2026-12-08T06:04:30.4960710Z                     不传时自动使用最近的项目身份文件；写入时若未显式 --scope 则强制项目层
+2026-12-08T06:04:30.4961660Z                     全局规则请显式 --scope global
+2026-12-08T06:04:30.4962820Z   --scope global    显式写全局层；--scope project 表示当前项目；--scope all 只读
+2026-12-08T06:04:30.4965130Z + /usr/local/omni-memory/runtime/bin/node /usr/local/omni-memory/app/hosts/cli.mjs doctor --home /Users/runner/work/_temp/omni-home --json
+2026-12-08T06:04:30.4966920Z + tee /Users/runner/work/_temp/doctor.json
+2026-12-08T06:04:30.6396790Z {
+2026-12-08T06:04:30.6405130Z   "ok": true,
+2026-12-08T06:04:30.6405700Z   "status": "warn",
+2026-12-08T06:04:30.6406260Z   "strict": false,
+2026-12-08T06:04:30.6406710Z   "version": "4.9.32",
+2026-12-08T06:04:30.6407320Z   "node": "24.23.0",
+2026-12-08T06:04:30.6428940Z   "repo": "/usr/local/omni-memory/app",
+2026-12-08T06:04:30.6430060Z   "home": "/Users/runner/work/_temp/omni-home",
+2026-12-08T06:04:30.6432130Z   "db": "/Users/runner/work/_temp/omni-home/memory/omni.db",
+2026-12-08T06:04:30.6433370Z   "port": 7788,
+2026-12-08T06:04:30.6434310Z   "task": "OmniMemory7788",
+2026-12-08T06:04:30.6435150Z   "counts": {
+2026-12-08T06:04:30.6436760Z     "ok": 5,
+2026-12-08T06:04:30.6437700Z     "warn": 3,
+2026-12-08T06:04:30.6438380Z     "fail": 0
+2026-12-08T06:04:30.6458860Z   },
+2026-12-08T06:04:30.6460090Z   "checks": [
+2026-12-08T06:04:30.6460420Z     {
+2026-12-08T06:04:30.6460760Z       "name": "node",
+2026-12-08T06:04:30.6461020Z       "status": "ok",
+2026-12-08T06:04:30.6461350Z       "detail": "24.23.0 (>= 22.13.0)"
+2026-12-08T06:04:30.6461690Z     },
+2026-12-08T06:04:30.6461930Z     {
+2026-12-08T06:04:30.6462210Z       "name": "repo",
+2026-12-08T06:04:30.6462570Z       "status": "ok",
+2026-12-08T06:04:30.6463230Z       "detail": "@local/omni-memory 4.9.32 · launcher sha256 39710f85"
+2026-12-08T06:04:30.6463680Z     },
+2026-12-08T06:04:30.6463980Z     {
+2026-12-08T06:04:30.6464210Z       "name": "data-dir",
+2026-12-08T06:04:30.6464560Z       "status": "ok",
+2026-12-08T06:04:30.6465070Z       "detail": "/Users/runner/work/_temp/omni-home/memory readable + writable"
+2026-12-08T06:04:30.6465950Z     },
+2026-12-08T06:04:30.6466410Z     {
+2026-12-08T06:04:30.6466660Z       "name": "database",
+2026-12-08T06:04:30.6467000Z       "status": "warn",
+2026-12-08T06:04:30.6467640Z       "detail": "database not created yet: /Users/runner/work/_temp/omni-home/memory/omni.db; the first write will create it"
+2026-12-08T06:04:30.6468200Z     },
+2026-12-08T06:04:30.6468530Z     {
+2026-12-08T06:04:30.6468840Z       "name": "semantic",
+2026-12-08T06:04:30.6469390Z       "status": "ok",
+2026-12-08T06:04:30.6469860Z       "detail": "4 files · 37.4 MiB; local vector recall can load"
+2026-12-08T06:04:30.6470210Z     },
+2026-12-08T06:04:30.6470480Z     {
+2026-12-08T06:04:30.6470740Z       "name": "http",
+2026-12-08T06:04:30.6471060Z       "status": "warn",
+2026-12-08T06:04:30.6471590Z       "detail": "http://127.0.0.1:7788 not reachable (connection failed); run install --apply --start"
+2026-12-08T06:04:30.6472030Z     },
+2026-12-08T06:04:30.6472240Z     {
+2026-12-08T06:04:30.6472460Z       "name": "launcher",
+2026-12-08T06:04:30.6472720Z       "status": "warn",
+2026-12-08T06:04:30.6473230Z       "detail": "launcher task is Windows-only; core works without it"
+2026-12-08T06:04:30.6473650Z     },
+2026-12-08T06:04:30.6473870Z     {
+2026-12-08T06:04:30.6474130Z       "name": "dsh-plugin",
+2026-12-08T06:04:30.6474410Z       "status": "ok",
+2026-12-08T06:04:30.6474790Z       "detail": "DH bundle ./cordis.patch.yml + client.js present"
+2026-12-08T06:04:30.6475130Z     }
+2026-12-08T06:04:30.6475350Z   ]
+2026-12-08T06:04:30.6475570Z }
+2026-12-08T06:04:30.6682960Z ##[group]Run set -eux
+2026-12-08T06:04:30.6683210Z [36;1mset -eux[0m
+2026-12-08T06:04:30.6683440Z [36;1mexport OMNI_HOME="$RUNNER_TEMP/omni-home"[0m
+2026-12-08T06:04:30.6683950Z [36;1m/usr/local/omni-memory/runtime/bin/node /usr/local/omni-memory/app/hosts/cli.mjs serve --port 7799 > "$RUNNER_TEMP/serve.log" 2>&1 &[0m
+2026-12-08T06:04:30.6684480Z [36;1mecho $! > "$RUNNER_TEMP/serve.pid"[0m
+2026-12-08T06:04:30.6684710Z [36;1mfor i in $(seq 1 30); do[0m
+2026-12-08T06:04:30.6685080Z [36;1m  if curl -fsS http://127.0.0.1:7799/health > "$RUNNER_TEMP/health.json"; then break; fi[0m
+2026-12-08T06:04:30.6685410Z [36;1m  sleep 1[0m
+2026-12-08T06:04:30.6685560Z [36;1mdone[0m
+2026-12-08T06:04:30.6685720Z [36;1mcat "$RUNNER_TEMP/health.json"[0m
+2026-12-08T06:04:30.6685980Z [36;1mgrep -q '"ok":true' "$RUNNER_TEMP/health.json"[0m
+2026-12-08T06:04:30.6686430Z [36;1mprintf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' \[0m
+2026-12-08T06:04:30.6687070Z [36;1m  | /usr/local/omni-memory/runtime/bin/node /usr/local/omni-memory/app/hosts/mcp/bin.mjs \[0m
+2026-12-08T06:04:30.6687470Z [36;1m  | tee "$RUNNER_TEMP/mcp.json"[0m
+2026-12-08T06:04:30.6687760Z [36;1mgrep -q '"name":"omni-memory"' "$RUNNER_TEMP/mcp.json"[0m
+2026-12-08T06:04:30.6688370Z [36;1mcurl -fsS http://127.0.0.1:7799/omni-memory/status | tee "$RUNNER_TEMP/status.json"[0m
+2026-12-08T06:04:30.6688750Z [36;1mkill "$(cat "$RUNNER_TEMP/serve.pid")" || true[0m
+2026-12-08T06:04:30.6771100Z shell: /bin/bash -e {0}
+2026-12-08T06:04:30.6771630Z ##[endgroup]
+2026-12-08T06:04:30.7369420Z + export OMNI_HOME=/Users/runner/work/_temp/omni-home
+2026-12-08T06:04:30.7377280Z + OMNI_HOME=/Users/runner/work/_temp/omni-home
+2026-12-08T06:04:30.7383140Z + echo 1332
+2026-12-08T06:04:30.7392370Z + /usr/local/omni-memory/runtime/bin/node /usr/local/omni-memory/app/hosts/cli.mjs serve --port 7799
+2026-12-08T06:04:30.7398820Z ++ seq 1 30
+2026-12-08T06:04:30.7422590Z + for i in '$(seq 1 30)'
+2026-12-08T06:04:30.7432650Z + curl -fsS http://127.0.0.1:7799/health
+2026-12-08T06:04:30.7546830Z curl: (7) Failed to connect to 127.0.0.1 port 7799 after 0 ms: Couldn't connect to server
+2026-12-08T06:04:30.7551970Z + sleep 1
+2026-12-08T06:04:31.7976030Z + for i in '$(seq 1 30)'
+2026-12-08T06:04:31.7977150Z + curl -fsS http://127.0.0.1:7799/health
+2026-12-08T06:04:31.8385810Z + break
+2026-12-08T06:04:31.8386440Z + cat /Users/runner/work/_temp/health.json
+2026-12-08T06:04:31.8429240Z + grep -q '"ok":true' /Users/runner/work/_temp/health.json
+2026-12-08T06:04:31.8640290Z + printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}'
+2026-12-08T06:04:31.8646960Z + tee /Users/runner/work/_temp/mcp.json
+2026-12-08T06:04:31.8649130Z + /usr/local/omni-memory/runtime/bin/node /usr/local/omni-memory/app/hosts/mcp/bin.mjs
+2026-12-08T06:04:31.9704290Z [omni-mcp] store /Users/runner/work/_temp/omni-home/memory/omni.db · project proj:全息记忆#30534c · source .omni-project 启动目录 · 30 tools · session host-6c08cb7f
+2026-12-08T06:04:31.9738430Z {"ok":true,"version":"4.9.32","project":"proj:全息记忆#30534c","sessionId":"host-6c08cb7f","tools":30}{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"tools":{"listChanged":false},"prompts":{"listChanged":false},"resources":{"listChanged":false,"subscribe":false}},"serverInfo":{"name":"omni-memory","version":"4.9.32"},"instructions":"# 全息记忆使用规则\n\n这是一个本地长期记忆服务。它不会自己变聪明，价值取决于你是否按下面的顺序用它。\n\n## 每次开始任务\n1. 先调用 `memory_context`，把用户的原始请求（或当前报错）作为 `query` 传进去。\n2. 读返回的「用户设定」和「常驻画像」：它们约束你用什么语言、什么风格、避开什么。\n3. 读「与当前任务相关」的条目：命中的结论优先于重新摸索；标注 contested 的不要直接依赖。\n\n## 回答事实问题\n- 用户问“谁 / 何时 / 先后 / 多少 / 发生了什么”这类事实题，先用 `memory_search({mode:\"hybrid\", query:\"...\"})`。hybrid 会先按事件定位，再把事件命中的 owner 原文回填；不传 limit 时默认 22 条预算。\n- 事件元组里的 `what` 只是定位指针，不是答案；必须用返回的 `text` 原文作答，尤其是人名、日期、顺序和数量。\n- 只有 hybrid 没有命中，或问题明确不是事实/时间类，才退回普通 ranked 或 events。\n\n## 遇到障碍\n1. 先用 `memory_search` 的 `problemKey` 精确查（错误码、失败的命令、规范化后的症状）。\n2. 再放宽到关键词查。\n3. 两条都没命中，才去查文档或全网搜索。\n4. 解决之后立刻用 `memory_write` 沉淀：`kind=note`，写清症状、试过但失败的路径、真正有效的解法、生效的前提条件；带上 `problemKey`，把 `solutionStatus` 记为 `verified` 或 `unverified`，`evidence` 填命令输出或测试结果。\n\n## 什么时候该写\n- 会跨会话复用的结论：项目约定、环境配置、踩过的坑、别人的偏好。\n- 事实用 `kind=fact`，`subject/relation/object` 三段式；同一个 subject+relation 换了值，旧值会被自动失效，不要手动删。\n- 一次性、临时、能从代码或文件里直接读到的东西，不要写。\n- 每条都要能脱离当前对话独立成立：不要写「上面那个」「刚才说的」。\n\n## 什么时候不该写\n- 不要每轮都写。一次任务通常只沉淀 0–3 条真正有价值的结论。\n- 不要把用户的原话整段抄进来，转录层如果有宿主事件流会自己做。\n- 不确定是否成立的推测，标 `unverified`，不要伪装成 `verified`。\n\n## 分层\n- `global`：跨项目通用的规则、偏好、工具链事实。\n- `proj:<名>#<哈希>`：只属于当前项目目录的知识，默认就落在这一层。\n- 不要把一个项目的临时约定写成 global，那会污染所有项目。\n\n## 复核\n- 涉及删除、覆盖、对外发送、付费等不可逆动作前，先用 `memory_search` 确认记忆没有过时。\n- 发现记忆与当前事实冲突，用 `memory_write` 写新结论并在 `contradicts` 里填旧 id，不要默默绕过。"}}
+2026-12-08T06:04:31.9751590Z + grep -q '"name":"omni-memory"' /Users/runner/work/_temp/mcp.json
+2026-12-08T06:04:31.9843910Z + curl -fsS http://127.0.0.1:7799/omni-memory/status
+2026-12-08T06:04:31.9844530Z + tee /Users/runner/work/_temp/status.json
+2026-12-08T06:04:31.9983510Z ++ cat /Users/runner/work/_temp/serve.pid
+2026-12-08T06:04:32.0010080Z + kill 1332
+2026-12-08T06:04:32.0016940Z {"ok":true,"version":"4.9.32","autoRecall":true,"lastInjection":{"at":0,"chars":0,"recall":0,"auto":false},"routes":{"status":"registered","count":26,"failed":0,"errors":[],"at":1796709870865,"error":null},"aliasRepair":{"skipped":false,"version":"1","checked":0,"migrated":0,"failed":[],"at":1796709870894},"aliasMigration":{"migrated":false,"canonical":"proj:全息记忆#30534c","merged":[{"from":"proj:omni-memory#6c08cb","to":"proj:全息记忆#30534c","migrated":false}],"candidates":["proj:omni-memory#6c08cb"]},"lastSearch":null,"lastJudge":null,"embedding":{"kind":"hashed","dim":512,"pending":0,"dropped":0,"lastDropAt":null},"semantic":{"enabled":true,"reason":"","kind":"local","model":"bge-small-zh-v1.5","dim":512,"signature":"local:bge-small-zh-v1.5:int8:512","pending":0,"indexed":0,"dropped":0,"lastDropAt":null,"failureCount":0,"retryAt":null,"running":false,"backfillDone":true,"lastError":"","derivedLastError":"","derivedFailureCount":0,"derivedLastFailureAt":null,"gcError":"","gcFailedAt":null},"stats":{"notes":0,"facts":0,"chunks":0,"contested":0,"verified":0}}
+2026-12-08T06:04:32.0298310Z ##[group]Run set -eux
+2026-12-08T06:04:32.0298570Z [36;1mset -eux[0m
+2026-12-08T06:04:32.0298940Z [36;1mpkgutil --check-signature dist/*.pkg | tee "$RUNNER_TEMP/pkg-signature.txt"[0m
+2026-12-08T06:04:32.0299440Z [36;1mcodesign -dv --verbose=4 dist/*.pkg 2>&1 | tee "$RUNNER_TEMP/pkg-codesign.txt" || true[0m
+2026-12-08T06:04:32.0299950Z [36;1mshasum -a 256 dist/*.pkg | tee "$RUNNER_TEMP/pkg-sha256.txt"[0m
+2026-12-08T06:04:32.0340870Z shell: /bin/bash -e {0}
+2026-12-08T06:04:32.0341360Z ##[endgroup]
+2026-12-08T06:04:32.0919730Z + pkgutil --check-signature dist/OmniMemory-4.9.32-macos-arm64.pkg
+2026-12-08T06:04:32.0952480Z + tee /Users/runner/work/_temp/pkg-signature.txt
+2026-12-08T06:04:32.1481400Z Package "OmniMemory-4.9.32-macos-arm64.pkg":
+2026-12-08T06:04:32.1494050Z    Status: no signature
+2026-12-08T06:04:32.1503190Z + tee /Users/runner/work/_temp/pkg-codesign.txt
+2026-12-08T06:04:32.1506560Z + codesign -dv --verbose=4 dist/OmniMemory-4.9.32-macos-arm64.pkg
+2026-12-08T06:04:32.1576670Z Executable=/Users/runner/work/omni-memory/omni-memory/dist/OmniMemory-4.9.32-macos-arm64.pkg
+2026-12-08T06:04:32.1578710Z Identifier=OmniMemory-4.9.32-macos-arm64
+2026-12-08T06:04:32.1579350Z Format=generic
+2026-12-08T06:04:32.1580450Z CodeDirectory v=20100 size=174 flags=0x2(adhoc) hashes=1+2 location=embedded
+2026-12-08T06:04:32.1581440Z Hash type=sha256 size=32
+2026-12-08T06:04:32.1582470Z CandidateCDHash sha1=82fe97d4b908cacd55b60148c6999cab9f2070d2
+2026-12-08T06:04:32.1583770Z CandidateCDHashFull sha1=82fe97d4b908cacd55b60148c6999cab9f2070d2
+2026-12-08T06:04:32.1585040Z CandidateCDHash sha256=cdda953858ffc06c1d5f772d8636415321c75430
+2026-12-08T06:04:32.1586620Z CandidateCDHashFull sha256=cdda953858ffc06c1d5f772d8636415321c754307fe355ce337bfe0bfbf9a033
+2026-12-08T06:04:32.1587810Z Hash choices=sha1,sha256
+2026-12-08T06:04:32.1588940Z CMSDigest=1253d96c2df1492412a7c59f97b65c6588313e17855c610094d6fde58a1cebf4
+2026-12-08T06:04:32.1589850Z CMSDigestType=2
+2026-12-08T06:04:32.1590400Z Page size=none
+2026-12-08T06:04:32.1592640Z CDHash=cdda953858ffc06c1d5f772d8636415321c75430
+2026-12-08T06:04:32.1593050Z Signature=adhoc
+2026-12-08T06:04:32.1593710Z Info.plist=not bound
+2026-12-08T06:04:32.1593940Z TeamIdentifier=not set
+2026-12-08T06:04:32.1594140Z Sealed Resources=none
+2026-12-08T06:04:32.1594400Z Internal requirements count=0 size=12
+2026-12-08T06:04:32.1594990Z + shasum -a 256 dist/OmniMemory-4.9.32-macos-arm64.pkg
+2026-12-08T06:04:32.1595960Z + tee /Users/runner/work/_temp/pkg-sha256.txt
+2026-12-08T06:04:32.4113880Z e88b7afd8355d0e145f5e87e41add809cd7ea651b67a88e98258615412a39748  dist/OmniMemory-4.9.32-macos-arm64.pkg
+2026-12-08T06:04:32.4498240Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-08T06:04:32.4498630Z with:
+2026-12-08T06:04:32.4498830Z   name: omni-memory-macos-arm64
+2026-12-08T06:04:32.4499810Z   path: dist/*.pkg
+dist/*.sha256
+dist/*.signature.txt
+/Users/runner/work/_temp/doctor.json
+/Users/runner/work/_temp/health.json
+/Users/runner/work/_temp/mcp.json
+/Users/runner/work/_temp/status.json
+/Users/runner/work/_temp/pkg-signature.txt
+/Users/runner/work/_temp/pkg-codesign.txt
+/Users/runner/work/_temp/pkg-sha256.txt
+
+2026-12-08T06:04:32.4500830Z   if-no-files-found: warn
+2026-12-08T06:04:32.4501090Z   compression-level: 6
+2026-12-08T06:04:32.4501270Z   overwrite: false
+2026-12-08T06:04:32.4501470Z   include-hidden-files: false
+2026-12-08T06:04:32.4501660Z ##[endgroup]
+2026-12-08T06:04:32.9531940Z (node:1355) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T06:04:32.9533850Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T06:04:32.9639620Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-08T06:04:32.9641880Z The least common ancestor is /Users/runner/work. This will be the root directory of the artifact
+2026-12-08T06:04:32.9649340Z With the provided path, there will be 10 files uploaded
+2026-12-08T06:04:32.9683590Z Artifact name is valid!
+2026-12-08T06:04:32.9683930Z Root directory input is valid!
+2026-12-08T06:04:33.3104250Z Beginning upload of artifact content to blob storage
+2026-12-08T06:04:33.6408620Z (node:1355) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-08T06:04:34.3134530Z Uploaded bytes 8388608
+2026-12-08T06:04:34.5804170Z Uploaded bytes 16777216
+2026-12-08T06:04:34.7336840Z Uploaded bytes 25165824
+2026-12-08T06:04:34.8715210Z Uploaded bytes 33554432
+2026-12-08T06:04:35.0977600Z Uploaded bytes 41943040
+2026-12-08T06:04:35.4370280Z Uploaded bytes 50331648
+2026-12-08T06:04:35.7756230Z Uploaded bytes 57940906
+2026-12-08T06:04:35.8304690Z Finished uploading artifact content to blob storage!
+2026-12-08T06:04:35.8306580Z SHA256 digest of uploaded artifact zip is b1bde837aabf7e00dd15cf8828237c50d7bfb726e47a92a2aa039e9ad829f49d
+2026-12-08T06:04:35.8307990Z Finalizing artifact upload
+2026-12-08T06:04:36.1898160Z Artifact omni-memory-macos-arm64.zip successfully finalized. Artifact ID 16140841573
+2026-12-08T06:04:36.1903570Z Artifact omni-memory-macos-arm64 has been successfully uploaded! Final size is 57940906 bytes. Artifact ID is 16140841573
+2026-12-08T06:04:36.1929750Z Artifact download URL: https://github.com/wangzhen110/omni-memory/actions/runs/47999153868/artifacts/16140841573
+2026-12-08T06:04:36.2197000Z Post job cleanup.
+2026-12-08T06:04:36.3599380Z (node:1359) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T06:04:36.3601380Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T06:04:36.3602480Z Cache hit occurred on the primary key node-cache-macOS-arm64-npm-978e793990b9d515e43237deaf7b1b9b6599e2678f6984cc1b4d0d0dd61566cb, not saving cache.
+2026-12-08T06:04:36.3700340Z Post job cleanup.
+2026-12-08T06:04:36.4703920Z [command]/opt/homebrew/bin/git version
+2026-12-08T06:04:36.4895720Z git version 2.56.1
+2026-12-08T06:04:36.4917370Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/5533f4f9-1065-42ec-bc61-b6eaf9cdd552/.gitconfig'
+2026-12-08T06:04:36.4927540Z Temporarily overriding HOME='/Users/runner/work/_temp/5533f4f9-1065-42ec-bc61-b6eaf9cdd552' before making global git config changes
+2026-12-08T06:04:36.4930120Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T06:04:36.4932110Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/omni-memory/omni-memory
+2026-12-08T06:04:36.5039030Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T06:04:36.5114850Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T06:04:36.6038780Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T06:04:36.6093220Z http.https://github.com/.extraheader
+2026-12-08T06:04:36.6100770Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-08T06:04:36.6189580Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T06:04:36.7068090Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-08T06:04:36.7139880Z [command]/opt/homebrew/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-08T06:04:36.8332010Z Cleaning up orphan processes
+2026-12-08T06:04:37.3963840Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

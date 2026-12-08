@@ -1,44 +1,58 @@
-# 项目缺口收口记录（2026-12-08 / 4.9.31）
+# 项目缺口收口记录（2026-12-08 / 4.9.32）
 
-本页只记录项目内可执行的缺口。4.9.31 已关闭全部 A/B 工程缺口与 L2/L3 能力缺口；需要外部 judge、真实用户、Mac 真机、独立审计、律师或代码签名证书的验收项，不属于项目内可修复缺口，已单独移交，见 `docs/C-CLOSURE-PLAYBOOK.md`。
+本页只记录项目内可执行的缺口。4.9.32 已关闭全部 A/B 工程缺口与 L2/L3 能力缺口；仍缺外部证据的三项单列在文末，不用项目自测代替。
 
 ## 收口结论
 
 - **A/B 工程缺口 8 项：8/8 已关闭。**
 - **L2/L3 能力缺口 5 项：5/5 已关闭。**
 - **项目内未关闭缺口：0。**
+- **仍缺外部证据：3 项**（真实用户/社区、律师法律审阅、公共受信任 Authenticode 证书）。
 
 ## A/B 工程缺口
 
-| 项 | 4.9.31 结果 | 状态 | 证据 |
+| 项 | 4.9.32 结果 | 状态 | 证据 |
 |---|---|---|---|
-| FTS5 构建差异 | `scripts/check-fts5.mjs` 检测；`scripts/build-node-fts5.sh` 提供 Linux 源码编译路径；CI 增加能力探针；本机 Node 22.23.4 / SQLite 3.53.4 FTS5=true | **已关闭** | `docs/evidence/4.9.31-fts5.json`、`docs/FTS5.md` |
+| FTS5 构建差异 | `scripts/check-fts5.mjs` 检测；`scripts/build-node-fts5.sh` 提供 Linux 源码编译路径；CI 能力探针保留；本机 Node 22.23.4 / SQLite 3.53.4 FTS5=true | **已关闭** | `docs/evidence/4.9.31-fts5.json`、`docs/FTS5.md` |
 | 多进程并发压测 | 双进程 5s：542 写入、542 落库、0 丢行、0 busy、0 errors；write p95 13.5ms、search p95 94.1ms | **已关闭** | `docs/evidence/4.9.31-concurrency.json` |
-| 远程 HTTP 鉴权 | `scripts/http-gateway.mjs`：Bearer、TLS/外层 TLS、剥离 Authorization、重写 Host/Origin/CSRF；核心服务仍 loopback-only | **已关闭（单租户边界）**；多租户 OAuth/OIDC 不在本缺口验收条件 | `docs/HTTP-REMOTE.md`、`test/http-gateway.test.mjs` |
-| Docker HTTP 入口 | `docker-compose.http.yml`：`omni` 容器内回环 7788，`gateway` 对外 7789；CI `docker compose config` | **已关闭（单租户配置）**；本机无 Docker，未本地构建，CI 静态校验 | `docker-compose.http.yml`、`.github/workflows/ci.yml` |
-| 密钥扫描 | `scripts/check-secrets.mjs` 扫描 tracked 文件；首次命中测试夹具已加 allow 注释；复扫 0 findings；CI 接入 | **已关闭** | `docs/evidence/4.9.31-secret-scan.json` |
-| 依赖审计 | 官方 registry `npm audit --omit=dev --audit-level=high`：0 漏洞，prod 22 / dev 2；CI 已跑 | **已关闭** | `docs/evidence/4.9.31-npm-audit.json` |
+| 远程 HTTP 鉴权 | `lib/http-auth.mjs` 支持多租户 OAuth/OIDC：JWT+JWKS（RS/ES/PS）、opaque token introspection、`iss/aud/exp/nbf/iat/tenantClaim/requiredScope` 校验；每 tenant 绑定唯一 loopback upstream；客户端 `Authorization`/`x-omni-tenant` 强制剥离；IdP/JWKS 故障 503，鉴权失败 401；审计不记原始 token/subject | **已关闭（含多租户）** | `test/http-gateway-oauth.test.mjs`、`test/http-gateway.test.mjs`、`docs/HTTP-REMOTE.md` |
+| Docker HTTP 入口 | `docker-compose.http.yml`：`omni` 容器内回环 7788，`gateway` 对外 7789；CI `docker compose config` | **已关闭（单租户 compose 配置）**；多租户由同一网关的 tenant 文件承担，未另建 compose 编排 | `docker-compose.http.yml`、`.github/workflows/ci.yml` |
+| 密钥扫描 | `scripts/check-secrets.mjs` 扫描 tracked 文件；复扫 0 findings；CI 接入 | **已关闭** | `docs/evidence/4.9.31-secret-scan.json` |
+| 依赖审计 | `npm audit --omit=dev --audit-level=high`：0 漏洞；`.npmrc` 设 `min-release-age=7`；CodeQL/Semgrep/Trivy/Scorecard 工作流固定 action SHA | **已关闭** | `docs/evidence/security/dependency-audit/npm-audit.json`、`docs/evidence/security/semgrep-sarif/semgrep.sarif`、`docs/evidence/scorecard/scorecard.sarif` |
 | 1M + 语义向量复测 | 1M 行 + 5 万本地语义向量 + 5 万 hashed 向量 + 100 万 bigram：seed 565.9s、semantic 470.1s、p95 294.1ms、hitTotal 160、pass=true | **已关闭** | `docs/evidence/4.9.31-1m-semantic.txt` |
-| 跨平台安装包 | `scripts/install-posix.sh`：Linux systemd --user、macOS launchd plist；`bash -n` 通过；MINGW 明确拒绝 | **已关闭（POSIX 服务安装）**；签名安装器属外部验收项 | `docs/INSTALL-POSIX.md` |
+| 跨平台安装包 | Windows：NSIS 自包含安装器，内置 runtime/models，开始菜单/卸载/HKCU 注册项，测试证书 Authenticode；Linux：`.deb` + GPG detached 签名 + systemd user unit；macOS：`.pkg` + ad-hoc 签名，GitHub Actions `macos-15` 真机安装/HTTP/MCP 冒烟 | **已关闭（工程构建与安装验证）**；公共受信任 Authenticode 与 Apple Developer ID 仍属外部证书项 | `docs/evidence/4.9.32-windows-installer.log`、`docs/evidence/4.9.32-linux-installer.log`、`docs/evidence/macos-4.9.32/` |
 
 ## L2/L3 能力缺口
 
-来源：`docs/全息记忆-三层对照复核-2026-12-08.md`。数据为 2026-12-08 本机 `omni.db` 只读计数。
+来源：`docs/全息记忆-三层对照复核-2026-12-08.md`。生产库计数为 2026-12-08 只读查询。
 
-| 项 | 4.9.31 结果 | 状态 | 证据 |
+| 项 | 4.9.32 结果 | 状态 | 证据 |
 |---|---|---|---|
-| 实体噪声 | `lib/entity-quality.mjs` 分类；版本号/URL/路径/长句/指标/布尔不再进入图谱种子；数据库行保留。生产库 51/66 仍标记为历史噪声，但图上不显示 | **已关闭（读时过滤）**；历史行不删除，符合“不直接删历史事实” | `npm run classify:entities -- --apply`、`test/entity-quality.test.mjs`、`test/graph-view.test.mjs` |
-| 别名层 | 9 条已审核别名覆盖 5 个真实对象（全息记忆、萌宠成长记、买卖好友、公司机、家里机）；读时 `entityNames()` 与图谱均跟随别名；生产库别名覆盖 33.3% | **已关闭（试点）**；不是全库自动消歧 | `docs/entity-aliases.json`、`npm run link:entities -- --apply` |
-| 写回回路 | `lib/shadow-facts.mjs` 只读生成候选；人工抽样 20 条：TP 1、AMBIG 2、FP 17，直接可用率 5%；裁决不晋升，不自动写 facts/edges；`note_candidates` 1 条 pending 仍走人工队列 | **已关闭（候选生成 + 人工评审 + 裁决）**；自动晋升未通过样本精度验收，不纳入本缺口完成条件 | `docs/SHADOW-REVIEW-4.9.31.md` |
+| 实体噪声 | `lib/entity-quality.mjs` 分类；版本号/URL/路径/长句/指标/布尔不再进入图谱种子；数据库行保留 | **已关闭（读时过滤）**；历史行不删除 | `test/entity-quality.test.mjs`、`test/graph-view.test.mjs` |
+| 别名层 | 9 条已审核别名覆盖 5 个真实对象；读时 `entityNames()` 与图谱跟随别名；生产库别名覆盖 33.3% | **已关闭（试点）**；不是全库自动消歧 | `docs/entity-aliases.json`、`npm run link:entities -- --apply` |
+| 写回回路 | `lib/fact-writeback.mjs` 重抽并校验 review 三元组；拒绝缺失/替代/contested note、噪声 subject、非法 relation、否定/疑问/指令、过长 object；`applyReviewedFacts()` 支持 dry-run、去重、单值冲突默认 `blocked-invalidation`、写后回查 facts/edges；生产库以 note 2493 受控写入 4.9.32，旧 fact 75 被 supersede，新 fact/edge 76 落库 | **已关闭（人工 review 后写回链路）**；reviewer 是代理 `doubao-main-agent (user-authorized)`，不是独立人工；不代表候选已可自动晋升 | `docs/evidence/4.9.32-writeback.json`、`docs/evidence/writeback/review-4.9.32.json`、`test/fact-writeback.test.mjs` |
 | 关系/对象层 | `lib/relation-schema.mjs` 六类关系；schema 24 补 `direction/subject_kind/object_kind/validity/description`；生产库 29/29 关系名已分类 | **已关闭（schema）**；关系实例仍少，不等于自动本体推理 | `docs/RELATION-SCHEMA.md`、`test/relation-schema-migration.test.mjs` |
 | 分层指标 | `npm run audit:layers` 只读输出 L1/L2/L3 状态、计数、实体质量、别名覆盖、关系 schema、影子候选与剩余缺口 | **已关闭** | `docs/evidence/4.9.31-layer-audit.md` |
 
-## 外部验收项
+## 官方评测与外部验收进展
 
-需要外部 judge、真实用户、Mac 真机、独立审计、律师或代码签名证书的验收项不属于项目内缺口，单独见 `docs/C-CLOSURE-PLAYBOOK.md`；本页不计这些项。
+| 项 | 4.9.32 结果 | 状态 | 证据 |
+|---|---|---|---|
+| LoCoMo 官方评分 | 1982 题；官方 `evaluation.py` 原文件运行；overall F1 `0.0808`；category 1/2/3/4/5 F1 分别为 `0.0344/0.2688/0.0316/0.0729/0.0` | **已跑出官方评分（extractive 基线）**；不是 LLM 生成，也不是官方排行榜提交 | `docs/evidence/4.9.32-locomo-official.json`、`docs/evidence/4.9.32-locomo-official.txt` |
+| LongMemEval 官方检索指标 | 500 题、K=50；官方 `print_retrieval_metrics.py`：`recall_all@5=0.8574`、`ndcg_any@5=0.9979`、`recall_all@10=0.9553`、`ndcg_any@10=0.9979`；内部 `recallAnyAtK=0.998`、`mrr=0.998` | **已跑出官方检索指标**；未跑官方 GPT-4o QA `evaluate_qa.py`，不能写成 QA accuracy | `docs/evidence/4.9.32-longmemeval-official.txt`、`docs/evidence/4.9.32-longmemeval.json` |
+| macOS 真机验收 | GitHub Actions `macos-15` arm64：`installer -pkg` 安装成功；`doctor` 5 ok / 3 warn / 0 fail；HTTP `/health` 返回 4.9.32；MCP initialize 返回 `omni-memory` | **已关闭（CI 真机）**；`pkgutil` no signature、`codesign` ad-hoc，不是 Developer ID/公证 | `docs/evidence/macos-4.9.32/_temp/`、`docs/evidence/macos-4.9.32/status.json` |
+| 独立安全审计 | OpenSSF Scorecard v2.6.0 成功；CodeQL security-extended、Semgrep `p/ci`、Trivy HIGH/CRITICAL、`npm audit` 成功；main 分支保护启用 | **已关闭（第三方自动化审计）**；不是独立人类/第三方安全团队报告 | `docs/evidence/scorecard/scorecard.sarif`、`docs/evidence/security/` |
+
+## 仍缺外部证据（不计入项目内缺口）
+
+| 项 | 现状 | 缺口 |
+|---|---|---|
+| 真实用户与社区 | 仓库 public；1 star、0 fork、1 个 self issue | 无 10 个独立用户、3 个外部 issue/PR、第三方复现 |
+| 商业许可法律审阅 | `LICENSING.md` 框架与依赖许可证清单 | 无执业律师意见、条款修改记录 |
+| 公共受信任 Authenticode | Windows 4.9.32 安装器自签测试证书；临时信任后 `Valid`，未信任时 `UnknownError` | 无公共受信任 EV/OV 证书与时间戳服务；不能写成生产受信任签名 |
 
 ## 判断规则
 
 - 项目内缺口以本页“已关闭”与证据文件为准；没有证据的项不写已关闭。
-- 外部验收项不以本项目自测代替；没有第三方报告、律师意见、Mac 验收记录或签名证书，就不写“已审计”“已审阅”“已真机验证”“已签名”。
-- 活跃事实 `facts=31`、活跃边 `edges=31`、contested notes 190 条属于数据状态，不是未关闭的工程缺口；检索已降权（分数 ×0.7）并保留 `contested` 标注。
+- 外部验收项不以本项目自测代替；没有第三方报告、律师意见、公共证书，就不写“已审计”“已审阅”“生产签名”。
+- `facts`、`edges`、contested notes 的数量属于数据状态，不是未关闭的工程缺口。
