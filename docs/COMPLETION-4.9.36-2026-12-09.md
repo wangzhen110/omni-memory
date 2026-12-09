@@ -61,6 +61,13 @@ Node 22 全量：758 tests / 758 pass / 0 fail / 0 cancelled / 0 skipped，`dura
 - Linux：`omni-memory_4.9.36_amd64.deb`，50,240,768 bytes，sha256 `9fd4cec83e815f0e5f1f794ef3221a9bfbf220e709815a9a96a6e0a5680ae029`。GPG `Good signature`，公钥未受信任。
 - macOS：`OmniMemory-4.9.36-macos-arm64.pkg`，58,395,192 bytes，sha256 `baac77903dd4aab8f53f9a6d9579a864cdb20c848bb4f4962005bdbb10ce4ddd`。CI run `48265526121` 成功，artifact `16265297494`；pkg 仍为 ad-hoc 签名，`pkgutil` 显示 `Status: no signature`。
 
+## 发布与部署验证
+
+- GitHub Release：`v4.9.36`，id `474929502`，`published_at=2026-12-09T09:19:32Z`，13 个资产；`verify-release` 返回 `ok:true`，tag 与 signed commit 均为 `8e050257fe60374a6a69734a1cbceaa5f6a7c6b8`，manifest schema `omni-update-manifest-v2`，launcher sha256 匹配。
+- 本机安装目录 `%LOCALAPPDATA%\Programs\OmniMemory\app` 已同步为 4.9.36；7788 `/status` 返回 `version=4.9.36`、26 routes、notes 2456、facts 32、semantic indexed 2490；`doctor` 7 ok / 1 warn / 0 fail。
+- 唯一 warn 是 `OmniMemory7788` 计划任务不存在；该服务此前由手动启动，4.9.35 起即如此。本轮没有改用户启动方式，也没有创建新计划任务，未把 warn 伪造成 ok。
+- Release API 快照：`docs/evidence/4.9.36-release-api.json`；验签输出：`docs/evidence/4.9.36-verify-release.json`；7788 状态、doctor、检索证据：`docs/evidence/4.9.36-7788-*.json`。
+
 ## 边界
 
 - #8 store 单文件、#13 docs 体量、#15 lastSearchProfile、#16 launcher 双错误契约、#18 i18n、M8 归档 TAP shardCount、#7/M17 部分修未纳入本轮；不在 4.9.36 里假装关闭。

@@ -1,0 +1,78 @@
+{
+  "ok": true,
+  "version": "4.9.36",
+  "autoRecall": true,
+  "lastInjection": {
+    "at": 0,
+    "chars": 0,
+    "recall": 0,
+    "auto": false
+  },
+  "routes": {
+    "status": "registered",
+    "count": 26,
+    "failed": 0,
+    "errors": [],
+    "at": 1796808056040,
+    "error": null
+  },
+  "aliasRepair": {
+    "skipped": true,
+    "version": "1",
+    "checked": 0,
+    "migrated": 0,
+    "failed": []
+  },
+  "aliasMigration": {
+    "migrated": false,
+    "canonical": "proj:omnimemory#b40388",
+    "merged": [
+      {
+        "from": "proj:OmniMemory#bb44b7",
+        "to": "proj:omnimemory#b40388",
+        "migrated": false
+      }
+    ],
+    "candidates": [
+      "proj:OmniMemory#bb44b7"
+    ]
+  },
+  "lastSearch": null,
+  "lastJudge": null,
+  "embedding": {
+    "kind": "hashed",
+    "dim": 512,
+    "pending": 0,
+    "dropped": 0,
+    "lastDropAt": null
+  },
+  "semantic": {
+    "enabled": true,
+    "reason": "",
+    "kind": "local",
+    "model": "bge-small-zh-v1.5",
+    "dim": 512,
+    "signature": "local:bge-small-zh-v1.5:int8:512",
+    "pending": 0,
+    "indexed": 2490,
+    "dropped": 0,
+    "lastDropAt": null,
+    "failureCount": 0,
+    "retryAt": null,
+    "running": false,
+    "backfillDone": true,
+    "lastError": "",
+    "derivedLastError": "",
+    "derivedFailureCount": 0,
+    "derivedLastFailureAt": null,
+    "gcError": "",
+    "gcFailedAt": null
+  },
+  "stats": {
+    "notes": 2456,
+    "facts": 32,
+    "chunks": 2,
+    "contested": 200,
+    "verified": 0
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "ok": true,
+  "status": "warn",
+  "strict": false,
+  "version": "4.9.36",
+  "node": "24.23.0",
+  "repo": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\OmniMemory\\app",
+  "home": "C:\\Users\\Administrator\\.dsh",
+  "db": "C:\\Users\\Administrator\\.dsh\\memory\\omni.db",
+  "port": 7788,
+  "task": "OmniMemory7788",
+  "counts": {
+    "ok": 7,
+    "warn": 1,
+    "fail": 0
+  },
+  "checks": [
+    {
+      "name": "node",
+      "status": "ok",
+      "detail": "24.23.0 (>= 22.13.0)"
+    },
+    {
+      "name": "repo",
+      "status": "ok",
+      "detail": "@local/omni-memory 4.9.36 · launcher sha256 39710f85"
+    },
+    {
+      "name": "data-dir",
+      "status": "ok",
+      "detail": "C:\\Users\\Administrator\\.dsh\\memory readable + writable"
+    },
+    {
+      "name": "database",
+      "status": "ok",
+      "detail": "52.2 MiB · integrity ok · schema 25 · 2505 notes / 80 facts"
+    },
+    {
+      "name": "semantic",
+      "status": "ok",
+      "detail": "4 files · 37.4 MiB; local vector recall can load"
+    },
+    {
+      "name": "http",
+      "status": "ok",
+      "detail": "http://127.0.0.1:7788 up · v4.9.36 · 30 tools"
+    },
+    {
+      "name": "launcher",
+      "status": "warn",
+      "detail": "scheduled task OmniMemory7788 not found; run install with --apply --start"
+    },
+    {
+      "name": "dsh-plugin",
+      "status": "ok",
+      "detail": "DH bundle ./cordis.patch.yml + client.js present"
+    }
+  ]
+}
