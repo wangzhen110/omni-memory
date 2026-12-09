@@ -2,6 +2,17 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.36] — 2026-12-09
+
+### 修复
+- **恢复查重口径（M26）**：`planImportEdges` 同时匹配历史写法与 canonical，并在计划内按 canonical 三元组去重；旧快照恢复不会再因为库内已有 canonical 行而重复建边。
+- **commit 误伤（M27）**：40 位全号保持宽匹配；7–39 位缩写必须含数字、大小写混合，或为 `deadbeef` 占位符；`defaced`、`effaced`、`acceded` 不再被判为 commit/noise。
+- **库内归一指标（M29）**：`audit:layers` 分开报告字典覆盖率与 `edges.rel` 的实际 canonical 行数、历史别名行数、未登记行数；`--strict` 对未登记边谓词非零退出。
+
+### 验证
+- 定向回归 26/26；Node 24 与 Node 22 全量各 758/758；云主机 Node 22.23.4 结果见完成报告。
+- schema 保持 25，无迁移。
+
 ## [4.9.35] — 2026-12-09
 
 ### 修复

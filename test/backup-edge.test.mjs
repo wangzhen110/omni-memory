@@ -115,6 +115,69 @@ test('import drops noise entities, aliases and edges at the restore boundary', a
   assert.ok(!edges.includes(commit), 'restore must not reinsert an edge to a noise endpoint');
 });
 
+test('import does not duplicate a historical edge already stored canonically', async (t) => {
+  const target = await bootIsolated(t);
+  await target.call('memory_write', {
+    kind: 'fact', scope: 'global', subject: '全息记忆', relation: '版本', object: '生产实例', text: '全息记忆的版本指向生产实例',
+  });
+  const seedFile = backupPathOf(target, 'canonical-seed.json');
+  await target.call('memory_export', { path: path.basename(seedFile) });
+  const snapshot = JSON.parse(readFileSync(seedFile, 'utf8'));
+
+  const file = writeSnapshot(target.home, 'historical-edge.json', {
+    ...snapshot,
+    facts: [],
+    chunks: [],
+    notes: [],
+    edges: [{ src: '全息记忆', rel: '当前发布版本', dst: '生产实例', valid_from: 1, scope: 'global' }],
+    entities: [],
+    relations: [],
+    entityAliases: [],
+    persona: [],
+    candidates: [],
+  });
+
+  const dry = await target.call('memory_import', { path: path.basename(file) });
+  assert.equal(dry.value.edges, 0, 'dry run sees the canonical row behind the historical spelling');
+  const applied = await target.call('memory_import', { path: path.basename(file), dryRun: false });
+  assert.equal(applied.value.edges, 0);
+
+  const db = dbOf(target.home);
+  const rows = db.prepare("SELECT rel FROM edges WHERE src = '全息记忆' AND dst = '生产实例'").all();
+  db.close();
+  assert.deepEqual(rows.map(row => row.rel), ['版本'], 'restore must keep one canonical edge');
+});
+
+test('import collapses historical and canonical spellings inside one snapshot', async (t) => {
+  const target = await bootIsolated(t);
+  const seedFile = backupPathOf(target, 'empty-seed.json');
+  await target.call('memory_export', { path: path.basename(seedFile) });
+  const snapshot = JSON.parse(readFileSync(seedFile, 'utf8'));
+
+  const file = writeSnapshot(target.home, 'duplicate-spellings.json', {
+    ...snapshot,
+    facts: [],
+    chunks: [],
+    notes: [],
+    edges: [
+      { src: '全息记忆', rel: '当前发布版本', dst: '生产实例', valid_from: 1, scope: 'global' },
+      { src: '全息记忆', rel: '版本', dst: '生产实例', valid_from: 1, scope: 'global' },
+    ],
+    entities: [],
+    relations: [],
+    entityAliases: [],
+    persona: [],
+    candidates: [],
+  });
+
+  const applied = await target.call('memory_import', { path: path.basename(file), dryRun: false });
+  assert.equal(applied.value.edges, 1);
+  const db = dbOf(target.home);
+  const rows = db.prepare("SELECT rel FROM edges WHERE src = '全息记忆' AND dst = '生产实例'").all();
+  db.close();
+  assert.deepEqual(rows.map(row => row.rel), ['版本'], 'one canonical edge survives');
+});
+
 test('import fails cleanly on truncated or malformed JSON without partial writes', async (t) => {
   const { app: sourceApp, file: validFile } = await exportedSeed(t, 'EdgeTrunc 基准');
   const target = await bootIsolated(t);

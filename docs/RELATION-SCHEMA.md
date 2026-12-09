@@ -41,17 +41,21 @@ v24 曾把后五列写进 `relations`，但它们全部由关系名和一条正�
 | 属性 | 13 | CLI作用域、默认检索模式、检索闸门阈值 |
 | 关联 | 8 | 指向、依赖、包含、使用等对象关系 |
 
-合计 6 个 canonical、39 条历史写法。生产库当前 31 个活跃写法全部命中映射，「关联」组 8 条尚无命中；这是死配置，不是错误映射，审计会显式列出。
+合计 6 个 canonical、39 条历史写法。生产库当前 31 个活跃写法全部命中映射，「关联」组 8 条尚无命中；这是死配置，不是错误映射，审计会显式列出。这里的 31/31 是**字典覆盖率**，不等于库内 `edges.rel` 已经有 31 行归一；两个指标在 4.9.36 起分开报告。
 
 版本标签还会被模式匹配：`4.9.33 Release` 与裸 `4.9.33` 都归入「版本」，后续发版不需要改别名文件。未知名称原样保留，不会被强行归类。
 
-`npm run audit:layers` 同时报定义数、命中数与零命中名单，不再拿「已分类 %」或单一 canonical 数冒充归一化：
+`npm run audit:layers` 同时报定义数、命中数、字典覆盖率与库内归一率，不再拿「已分类 %」或单一 canonical 数冒充归一化：
 
 ```text
-- 谓词归一：定义 6 个 canonical，命中 5 个，零命中 1 个（关联）；31 个写法中 31 个历史写法已映射，0 个未映射
+- 谓词归一：定义 6 个 canonical，命中 5 个，零命中 1 个（关联）
+- 字典覆盖：31 个写法中 31 个历史写法已登记，0 个未登记；这是名字是否在字典中，不代表库内值已归一
+- 库内归一：edges.rel 为 canonical 0/80（0.0%），历史别名 80 行，未登记 0 行
 - 版本：9 个写法
 - 位置：5 个写法
 ```
+
+`字典覆盖` 的 `mapped` 只回答“名字在不在字典里”；`库内归一` 才回答“库里实际存了多少 canonical 行”。4.9.36 的生产库快照是 0/80 canonical、80 行历史别名、0 行未登记；只有 `未登记` 会让 `--strict` 非零退出，历史别名会随着新写入或后续回填逐步迁移。
 
 ## 生效方式
 
@@ -62,11 +66,11 @@ npm run classify:relations -- --apply
 
 脚本只 upsert `relations(name, cardinality, aliases, updated_at)`，不写派生列，不重写 `facts` 或 `edges`，也不改已有 `cardinality`。每一行都写入 canonical，包括 canonical 自身，因此 `aliases IS NULL` 只表示“尚未归一”，不再表示“已是 canonical”。4.9.35 已在生产库执行一次 `--apply`，31/31 行非空。schema 24 升 25 时迁移会删除 v24 的五个派生列。
 
-4.9.35 起，新的 `edges.rel` 在写入点归一为 canonical，`facts.relation` 仍保留用户原写法；图检索按别名组回查事实，恢复与失效路径同时兼容历史写法与 canonical。`npm run audit:layers -- --strict` 在仍有未映射谓词时非零退出，把“归一”从一次性回填变成写入期不变量。
+4.9.35 起，新的 `edges.rel` 在写入点归一为 canonical，`facts.relation` 仍保留用户原写法；图检索按别名组回查事实，恢复与失效路径同时兼容历史写法与 canonical。4.9.36 起，恢复计划同时按历史写法与 canonical 查重，并在计划内按 canonical 三元组去重，避免旧快照带回重复边。`npm run audit:layers -- --strict` 在仍有未登记谓词时非零退出，把“归一”从一次性回填变成写入期不变量。
 
 ## 对象类型与噪声
 
-`entities.kind` 由 `npm run classify:entities -- --apply` 写入，只用于审计；读路径用 `lib/entity-quality.mjs` 的分类结果过滤图谱种子。版本号、Release id、Git commit hash、URL、路径、长句仍保留在 `entities` 里，不删历史事实。
+`entities.kind` 由 `npm run classify:entities -- --apply` 写入，只用于审计；读路径用 `lib/entity-quality.mjs` 的分类结果过滤图谱种子。版本号、Release id、Git commit hash、URL、路径、长句仍保留在 `entities` 里，不删历史事实。4.9.36 起，40 位 commit 全号仍宽匹配；7–39 位缩写必须含数字、大小写混合，或为约定的 `deadbeef` 占位符，避免 `defaced`/`effaced`/`acceded` 这类十六进制形态英文词被误判为噪声。
 
 ## 边界
 

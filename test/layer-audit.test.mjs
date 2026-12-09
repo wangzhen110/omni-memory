@@ -65,7 +65,14 @@ test('layer audit separates object nodes from version/path noise', () => {
     assert.equal(report.relation.zeroHitCanonicals.length, 5);
     assert.equal(report.relation.aliasCount, 1);
     assert.equal(report.relation.unmapped, 0);
+    assert.equal(report.relation.edgeTotal, 1);
+    assert.equal(report.relation.edgeCanonicalRows, 0, 'the stored edge still uses the historical spelling');
+    assert.equal(report.relation.edgeAliasRows, 1);
+    assert.equal(report.relation.edgeUnknownRows, 0);
+    assert.equal(report.relation.edgeCanonicalRatio, 0);
     assert.match(renderLayerAudit(report), /谓词归一：定义 6 个 canonical，命中 1 个，零命中 5 个/);
+    assert.match(renderLayerAudit(report), /字典覆盖：1 个写法中 1 个历史写法已登记，0 个未登记/);
+    assert.match(renderLayerAudit(report), /库内归一：edges\.rel 为 canonical 0\/1（0\.0%）/);
     assert.equal(report.shadow.candidates, 1);
     assert.match(renderLayerAudit(report), /L3 对象与关系/);
   });
@@ -78,9 +85,10 @@ test('strict audit reports unmapped relation predicates', () => {
     db.close();
     const report = auditLayers({ dbPath, sampleLimit: 5 });
     assert.equal(report.relation.unmapped, 1);
+    assert.equal(report.relation.edgeUnknownRows, 1);
     const violations = auditStrictViolations(report);
     assert.equal(violations.length, 1);
-    assert.match(violations[0], /not canonical/);
+    assert.match(violations[0], /not registered/);
   });
 });
 

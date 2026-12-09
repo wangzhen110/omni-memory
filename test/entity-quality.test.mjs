@@ -18,6 +18,10 @@ test('entity classifier keeps object names and flags version/path noise', () => 
   assert.equal(classifyEntity('b7c2a13884f15b6f240578043e11f2436e0ee259').kind, 'commit');
   assert.equal(classifyEntity('b7c2a13884f15b6f240578043e11f2436e0ee259').noise, true);
   assert.equal(classifyEntity('deadbeef').kind, 'commit');
+  assert.equal(classifyEntity('defaced').kind, 'object', 'hex-shaped English words are not commits');
+  assert.equal(classifyEntity('defaced').noise, false);
+  assert.equal(classifyEntity('effaced').kind, 'object');
+  assert.equal(classifyEntity('acceded').kind, 'object');
   assert.equal(classifyEntity('473166884').kind, 'release', 'numeric release ids keep their own kind');
 });
 
