@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 392 次提交；更新记录自身的提交不计入列表。
+> 共 395 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,9 @@
 
 ## 2026-12-09
 
+- 16:50:31 `8271e17f` — docs: tidy 4.9.36 closure trailing newline — [提交](https://github.com/wangzhen110/omni-memory/commit/8271e17f4ffde4759581ca2991a835005971fcd3)
+- 16:50:13 `8e050257` — perf: read current version once per search result set — [提交](https://github.com/wangzhen110/omni-memory/commit/8e050257fe60374a6a69734a1cbceaa5f6a7c6b8)
+- 16:34:02 `151a9573` — docs: log 4.9.36 source commit — [提交](https://github.com/wangzhen110/omni-memory/commit/151a957380bf9b7a4722f5c9c1a7e0a952963a0d)
 - 16:33:38 `1e747d8a` — fix: close M26 M27 M29 in 4.9.36 — [提交](https://github.com/wangzhen110/omni-memory/commit/1e747d8a00231633e2de6a74a50ba48d43d28bf3)
 - 12:55:58 `66d585ea` — chore: sign 4.9.35 update manifest — [提交](https://github.com/wangzhen110/omni-memory/commit/66d585ea7c0a32ea0ae43bc0882c082e9cefe268)
 - 12:55:58 `3700b1b9` — docs: add 4.9.35 release summary — [提交](https://github.com/wangzhen110/omni-memory/commit/3700b1b95768e969fd5a90481775287fe1685b58)
