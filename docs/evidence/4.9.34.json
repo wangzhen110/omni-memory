@@ -1,0 +1,41 @@
+{
+  "version": "4.9.34",
+  "tap": "docs/evidence/4.9.34-tap.txt",
+  "tapSha256": "499571bc13a869c70be54ae0483e1b9cfbae97b4b7ac6681329d757292b9077a",
+  "tapBytes": 157364,
+  "commitSha": "ac41c97ab0dd56e48038962f6b589cdf40bb0520",
+  "commitShaSource": "git rev-parse HEAD",
+  "capturedAt": "2026-12-09T01:10:42.887Z",
+  "summary": {
+    "tests": 753,
+    "pass": 753,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "summaryLine": "753 tests / 753 pass / 0 fail / 0 cancelled / 0 skipped",
+  "summaryLineNote": "derived from the # tests/# pass/# fail/# cancelled/# skipped lines; not a literal TAP line",
+  "shardCount": 1,
+  "durationLine": "# duration_ms 596206.9117",
+  "durationLineNote": "single-process TAP run; not a sum of shards",
+  "adrLines": [
+    "# 10k rows: seed=599ms p95=58.2ms max=65.5ms hitTotal=200 total=1843ms",
+    "# 100k rows: seed=7759ms p95=90.8ms max=94.6ms hitTotal=200 total=9742ms"
+  ],
+  "indexLine": "# 1000-file cold 223ms · warm 197ms · budget 2000ms",
+  "productionSnapshot": {
+    "capturedAt": "2026-12-09T09:11:14+08:00",
+    "database": "C:/Users/Administrator/.dsh/memory/omni.db",
+    "schema": 25,
+    "facts": 77,
+    "factsOpen": 31,
+    "edges": 77,
+    "edgesOpen": 30,
+    "entities": 68,
+    "entityAliases": 9,
+    "relations": 29,
+    "relationAliasesNotNull": 29,
+    "note": "M23: production counts captured read-only after the 4.9.34 relation backfill; not the TAP run timestamp."
+  }
+}
