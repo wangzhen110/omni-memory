@@ -11,6 +11,7 @@
 
 ## 2026-12-09
 
+- 09:50:30 `d29f99c1` — docs: record 4.9.34 final release and CI — [提交](https://github.com/wangzhen110/omni-memory/commit/d29f99c11f4f290b13b50df771624c472ead4bab)
 - 09:31:21 `2070e189` — docs: refresh 4.9.34 update log — [提交](https://github.com/wangzhen110/omni-memory/commit/2070e189daad4472ba78881e8342ae4d6e5f455b)
 - 09:31:16 `97c47759` — docs: add 4.9.34 release summary — [提交](https://github.com/wangzhen110/omni-memory/commit/97c4775929618cfd17614038d1e1493d098c7e36)
 - 09:29:24 `d76f8d24` — chore: sign 4.9.34 update manifest — [提交](https://github.com/wangzhen110/omni-memory/commit/d76f8d248be17e1ad547e60de76802eba47a02e9)
