@@ -1,0 +1,27 @@
+{
+  "version": "4.9.35",
+  "tap": "docs/evidence/4.9.35-tap.txt",
+  "tapSha256": "7970e54c3657432f408f70c37b6e4e492cc243c75e5c2a12c516154956d92e3f",
+  "tapBytes": 157986,
+  "commitSha": "e6501a75e4e45b8cac12ee6b5434aa8fd4280afd",
+  "commitShaSource": "git rev-parse HEAD",
+  "capturedAt": "2026-12-09T04:15:20.437Z",
+  "summary": {
+    "tests": 756,
+    "pass": 756,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "summaryLine": "756 tests / 756 pass / 0 fail / 0 cancelled / 0 skipped",
+  "summaryLineNote": "derived from the # tests/# pass/# fail/# cancelled/# skipped lines; not a literal TAP line",
+  "shardCount": 1,
+  "durationLine": "# duration_ms 589366.9957",
+  "durationLineNote": "single-process TAP run; not a sum of shards",
+  "adrLines": [
+    "# 10k rows: seed=468ms p95=38.9ms max=39ms hitTotal=200 total=1391ms",
+    "# 100k rows: seed=5520ms p95=66.3ms max=72.4ms hitTotal=200 total=7067ms"
+  ],
+  "indexLine": "# 1000-file cold 159ms · warm 112ms · budget 2000ms"
+}

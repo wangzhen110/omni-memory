@@ -1,0 +1,4604 @@
+TAP version 13
+# Subtest: twenty-six loopback routes are registered
+ok 1 - twenty-six loopback routes are registered
+  ---
+  duration_ms: 38.8034
+  type: 'test'
+  ...
+# Subtest: GET /omni-memory/status and /overview expose the package version
+ok 2 - GET /omni-memory/status and /overview expose the package version
+  ---
+  duration_ms: 31.3313
+  type: 'test'
+  ...
+# Subtest: GET /omni-memory/packet surfaces the read-path version notice
+ok 3 - GET /omni-memory/packet surfaces the read-path version notice
+  ---
+  duration_ms: 42.098
+  type: 'test'
+  ...
+# Subtest: GET /omni-memory/overview aggregates growth, health and profile signals
+ok 4 - GET /omni-memory/overview aggregates growth, health and profile signals
+  ---
+  duration_ms: 40.8057
+  type: 'test'
+  ...
+# Subtest: GET /omni-memory/overview SQL buckets match the legacy row scan
+ok 5 - GET /omni-memory/overview SQL buckets match the legacy row scan
+  ---
+  duration_ms: 37.9958
+  type: 'test'
+  ...
+# Subtest: GET /omni-memory/list returns stats and rows
+ok 6 - GET /omni-memory/list returns stats and rows
+  ---
+  duration_ms: 32.1576
+  type: 'test'
+  ...
+# Subtest: non-loopback callers are rejected with 403
+ok 7 - non-loopback callers are rejected with 403
+  ---
+  duration_ms: 6.6759
+  type: 'test'
+  ...
+# Subtest: GET /omni-memory/node returns a note body
+ok 8 - GET /omni-memory/node returns a note body
+  ---
+  duration_ms: 25.9797
+  type: 'test'
+  ...
+# Subtest: GET /omni-memory/node explains an entity through its facts
+ok 9 - GET /omni-memory/node explains an entity through its facts
+  ---
+  duration_ms: 29.0319
+  type: 'test'
+  ...
+# Subtest: GET /omni-memory/node rejects an unknown node
+ok 10 - GET /omni-memory/node rejects an unknown node
+  ---
+  duration_ms: 28.8631
+  type: 'test'
+  ...
+# Subtest: GET /omni-memory/list lists workspaces that have no memories yet
+ok 11 - GET /omni-memory/list lists workspaces that have no memories yet
+  ---
+  duration_ms: 29.1654
+  type: 'test'
+  ...
+# Subtest: GET /omni-memory/list keeps real layers ahead of empty ones
+ok 12 - GET /omni-memory/list keeps real layers ahead of empty ones
+  ---
+  duration_ms: 31.3397
+  type: 'test'
+  ...
+# Subtest: GET /omni-memory/search returns ranked hits
+ok 13 - GET /omni-memory/search returns ranked hits
+  ---
+  duration_ms: 31.8028
+  type: 'test'
+  ...
+# Subtest: D-04 POST forget works when the host already consumed the request body
+ok 14 - D-04 POST forget works when the host already consumed the request body
+  ---
+  duration_ms: 28.0842
+  type: 'test'
+  ...
+# Subtest: D-04 POST /omni-memory/forget tombstones the row
+ok 15 - D-04 POST /omni-memory/forget tombstones the row
+  ---
+  duration_ms: 31.1881
+  type: 'test'
+  ...
+# Subtest: D-04 GET forget is rejected instead of mutating
+ok 16 - D-04 GET forget is rejected instead of mutating
+  ---
+  duration_ms: 37.7654
+  type: 'test'
+  ...
+# Subtest: D-04 POST forget without id returns 400
+ok 17 - D-04 POST forget without id returns 400
+  ---
+  duration_ms: 30.481
+  type: 'test'
+  ...
+# Subtest: D-04 POST forget rejects a non-loopback caller before touching data
+ok 18 - D-04 POST forget rejects a non-loopback caller before touching data
+  ---
+  duration_ms: 31.7782
+  type: 'test'
+  ...
+# Subtest: GET /omni-memory/search without a query returns an empty list
+ok 19 - GET /omni-memory/search without a query returns an empty list
+  ---
+  duration_ms: 27.9753
+  type: 'test'
+  ...
+# Subtest: auto recall appends the closest memories to the prompt section
+ok 20 - auto recall appends the closest memories to the prompt section
+  ---
+  duration_ms: 236.3376
+  type: 'test'
+  ...
+# Subtest: OMNI_AUTO_RECALL=0 keeps recall out of the prompt
+ok 21 - OMNI_AUTO_RECALL=0 keeps recall out of the prompt
+  ---
+  duration_ms: 200.6929
+  type: 'test'
+  ...
+# Subtest: the status route reports injection statistics for the footer
+ok 22 - the status route reports injection statistics for the footer
+  ---
+  duration_ms: 187.8746
+  type: 'test'
+  ...
+# Subtest: the status route is loopback only
+ok 23 - the status route is loopback only
+  ---
+  duration_ms: 7.3919
+  type: 'test'
+  ...
+# Subtest: an empty recall race degrades to profile-only injection
+ok 24 - an empty recall race degrades to profile-only injection
+  ---
+  duration_ms: 26.9023
+  type: 'test'
+  ...
+# Subtest: import rejects a snapshot written by a newer version and leaves the store untouched
+ok 25 - import rejects a snapshot written by a newer version and leaves the store untouched
+  ---
+  duration_ms: 203.9668
+  type: 'test'
+  ...
+# Subtest: import drops noise entities, aliases and edges at the restore boundary
+ok 26 - import drops noise entities, aliases and edges at the restore boundary
+  ---
+  duration_ms: 122.711
+  type: 'test'
+  ...
+# Subtest: import fails cleanly on truncated or malformed JSON without partial writes
+ok 27 - import fails cleanly on truncated or malformed JSON without partial writes
+  ---
+  duration_ms: 125.5911
+  type: 'test'
+  ...
+# Subtest: import rejects a snapshot with a wrong or missing format field
+ok 28 - import rejects a snapshot with a wrong or missing format field
+  ---
+  duration_ms: 121.0258
+  type: 'test'
+  ...
+# Subtest: a type-invalid note is rejected before writing and leaves every row untouched
+ok 29 - a type-invalid note is rejected before writing and leaves every row untouched
+  ---
+  duration_ms: 124.0725
+  type: 'test'
+  ...
+# Subtest: global and two project scopes survive export/import without cross-scope mixing
+ok 30 - global and two project scopes survive export/import without cross-scope mixing
+  ---
+  duration_ms: 126.1248
+  type: 'test'
+  ...
+# Subtest: a legacy-style snapshot without newer optional note fields still imports
+ok 31 - a legacy-style snapshot without newer optional note fields still imports
+  ---
+  duration_ms: 120.9938
+  type: 'test'
+  ...
+# Subtest: export writes a portable snapshot that includes tombstones by default
+ok 32 - export writes a portable snapshot that includes tombstones by default
+  ---
+  duration_ms: 195.4594
+  type: 'test'
+  ...
+# Subtest: export route returns the snapshot and an attachment header on download
+ok 33 - export route returns the snapshot and an attachment header on download
+  ---
+  duration_ms: 29.5958
+  type: 'test'
+  ...
+# Subtest: import is a dry run by default and dedupes on a second pass
+ok 34 - import is a dry run by default and dedupes on a second pass
+  ---
+  duration_ms: 131.0294
+  type: 'test'
+  ...
+# Subtest: export and import keep pending candidates
+ok 35 - export and import keep pending candidates
+  ---
+  duration_ms: 137.3816
+  type: 'test'
+  ...
+# Subtest: import remaps superseded_by pointers instead of keeping stale ids
+ok 36 - import remaps superseded_by pointers instead of keeping stale ids
+  ---
+  duration_ms: 115.561
+  type: 'test'
+  ...
+# Subtest: restore revives a tombstoned note and makes it searchable again
+ok 37 - restore revives a tombstoned note and makes it searchable again
+  ---
+  duration_ms: 31.5257
+  type: 'test'
+  ...
+# Subtest: restore route is POST-only and needs the CSRF header
+ok 38 - restore route is POST-only and needs the CSRF header
+  ---
+  duration_ms: 29.5425
+  type: 'test'
+  ...
+# Subtest: audit list exposes tombstones for the restore UI
+ok 39 - audit list exposes tombstones for the restore UI
+  ---
+  duration_ms: 30.8475
+  type: 'test'
+  ...
+# Subtest: candidateSentences strips code fences, bullets and duplicates
+ok 40 - candidateSentences strips code fences, bullets and duplicates
+  ---
+  duration_ms: 0.9697
+  type: 'test'
+  ...
+# Subtest: user hints produce candidates but weak questions do not
+ok 41 - user hints produce candidates but weak questions do not
+  ---
+  duration_ms: 0.3095
+  type: 'test'
+  ...
+# Subtest: assistant text needs a stronger signal than user text
+ok 42 - assistant text needs a stronger signal than user text
+  ---
+  duration_ms: 0.0865
+  type: 'test'
+  ...
+# Subtest: extraction is capped at three per chunk and ignores non-dialogue roles
+ok 43 - extraction is capped at three per chunk and ignores non-dialogue roles
+  ---
+  duration_ms: 0.102
+  type: 'test'
+  ...
+# Subtest: English periods split sentences and long English transcripts are not dropped
+ok 44 - English periods split sentences and long English transcripts are not dropped
+  ---
+  duration_ms: 0.198
+  type: 'test'
+  ...
+# Subtest: FR-04 user and assistant messages are captured into chunks
+ok 45 - FR-04 user and assistant messages are captured into chunks
+  ---
+  duration_ms: 76.5028
+  type: 'test'
+  ...
+# Subtest: FR-04 captured text is searchable and keeps its source pointer
+ok 46 - FR-04 captured text is searchable and keeps its source pointer
+  ---
+  duration_ms: 34.5366
+  type: 'test'
+  ...
+# Subtest: FR-04 identical captured text is stored once
+ok 47 - FR-04 identical captured text is stored once
+  ---
+  duration_ms: 30.3829
+  type: 'test'
+  ...
+# Subtest: FR-05 capture never throws on a malformed event
+ok 48 - FR-05 capture never throws on a malformed event
+  ---
+  duration_ms: 6.9984
+  type: 'test'
+  ...
+# Subtest: FR-05 non-message events are ignored
+ok 49 - FR-05 non-message events are ignored
+  ---
+  duration_ms: 25.6648
+  type: 'test'
+  ...
+# Subtest: FR-05 over-long messages are truncated instead of rejected
+ok 50 - FR-05 over-long messages are truncated instead of rejected
+  ---
+  duration_ms: 31.4101
+  type: 'test'
+  ...
+# Subtest: a churn store is sized by live rows, not the MAX(id) tombstone gap
+ok 51 - a churn store is sized by live rows, not the MAX(id) tombstone gap
+  ---
+  duration_ms: 632.4525
+  type: 'test'
+  ...
+# Subtest: CLI export/import: preview is read-only, apply is idempotent, scope/source/tombstone survive
+ok 52 - CLI export/import: preview is read-only, apply is idempotent, scope/source/tombstone survive
+  ---
+  duration_ms: 874.1863
+  type: 'test'
+  ...
+# Subtest: project show: prints a resolved key without touching the database
+ok 53 - project show: prints a resolved key without touching the database
+  ---
+  duration_ms: 98.121
+  type: 'test'
+  ...
+# Subtest: project init: creates .omni-project, refuses to clobber, --force rewrites
+ok 54 - project init: creates .omni-project, refuses to clobber, --force rewrites
+  ---
+  duration_ms: 281.4314
+  type: 'test'
+  ...
+# Subtest: project link: rejects non-project scopes and self-links before booting
+ok 55 - project link: rejects non-project scopes and self-links before booting
+  ---
+  duration_ms: 190.3786
+  type: 'test'
+  ...
+# Subtest: project link: preview writes nothing, --apply migrates rows and records the alias
+ok 56 - project link: preview writes nothing, --apply migrates rows and records the alias
+  ---
+  duration_ms: 354.8496
+  type: 'test'
+  ...
+# Subtest: project context/impact: a missing reference is a usage error, not a crash
+ok 57 - project context/impact: a missing reference is a usage error, not a crash
+  ---
+  duration_ms: 222.6856
+  type: 'test'
+  ...
+# Subtest: project: an unknown action exits 2 with the list of real ones
+ok 58 - project: an unknown action exits 2 with the list of real ones
+  ---
+  duration_ms: 93.6822
+  type: 'test'
+  ...
+# Subtest: rules: no file and no --create prints the text and writes nothing
+ok 59 - rules: no file and no --create prints the text and writes nothing
+  ---
+  duration_ms: 82.9671
+  type: 'test'
+  ...
+# Subtest: rules --create --write creates AGENTS.md with one managed block
+ok 60 - rules --create --write creates AGENTS.md with one managed block
+  ---
+  duration_ms: 169.6707
+  type: 'test'
+  ...
+# Subtest: rules: preview on an existing file changes nothing on disk
+ok 61 - rules: preview on an existing file changes nothing on disk
+  ---
+  duration_ms: 84.6809
+  type: 'test'
+  ...
+# Subtest: rules: a malformed marker is skipped instead of deleting prose
+ok 62 - rules: a malformed marker is skipped instead of deleting prose
+  ---
+  duration_ms: 84.3451
+  type: 'test'
+  ...
+# Subtest: project index/search/context/impact: a real indexed project answers all four
+ok 63 - project index/search/context/impact: a real indexed project answers all four
+  ---
+  duration_ms: 437.369
+  type: 'test'
+  ...
+# Subtest: project sync: rebuilds through the same path as index
+ok 64 - project sync: rebuilds through the same path as index
+  ---
+  duration_ms: 129.7122
+  type: 'test'
+  ...
+# Subtest: project init: an unwritable target exits 2 instead of crashing
+ok 65 - project init: an unwritable target exits 2 instead of crashing
+  ---
+  duration_ms: 93.8141
+  type: 'test'
+  ...
+# Subtest: project status: reports counts for the indexed scope
+ok 66 - project status: reports counts for the indexed scope
+  ---
+  duration_ms: 228.2995
+  type: 'test'
+  ...
+# Subtest: context: query, stdin hook payload, and --json all answer without a store
+ok 67 - context: query, stdin hook payload, and --json all answer without a store
+  ---
+  duration_ms: 356.2975
+  type: 'test'
+  ...
+# Subtest: context: an empty query still answers instead of failing
+ok 68 - context: an empty query still answers instead of failing
+  ---
+  duration_ms: 123.0056
+  type: 'test'
+  ...
+# Subtest: write/search/ingest/candidates: the core CLI path works end to end
+ok 69 - write/search/ingest/candidates: the core CLI path works end to end
+  ---
+  duration_ms: 462.1377
+  type: 'test'
+  ...
+# Subtest: CLI defaults to the checkout project when cwd has no identity file
+ok 70 - CLI defaults to the checkout project when cwd has no identity file
+  ---
+  duration_ms: 101.0676
+  type: 'test'
+  ...
+# Subtest: CLI search reports bad arguments as one line and exits 2
+ok 71 - CLI search reports bad arguments as one line and exits 2
+  ---
+  duration_ms: 123.4891
+  type: 'test'
+  ...
+# Subtest: CLI write rejects an unknown kind with one line and exit 2
+ok 72 - CLI write rejects an unknown kind with one line and exit 2
+  ---
+  duration_ms: 124.1461
+  type: 'test'
+  ...
+# Subtest: CLI candidates reports an invalid status with one line and exit 2
+ok 73 - CLI candidates reports an invalid status with one line and exit 2
+  ---
+  duration_ms: 126.7148
+  type: 'test'
+  ...
+# Subtest: CLI project show reads .omni-project and write --dir binds to that layer
+ok 74 - CLI project show reads .omni-project and write --dir binds to that layer
+  ---
+  duration_ms: 550.3528
+  type: 'test'
+  ...
+# Subtest: cold start: routes and prompt attach after optional services arrive
+ok 75 - cold start: routes and prompt attach after optional services arrive
+  ---
+  duration_ms: 36.7934
+  type: 'test'
+  ...
+# Subtest: cold start: service order does not matter
+ok 76 - cold start: service order does not matter
+  ---
+  duration_ms: 2.9692
+  type: 'test'
+  ...
+# Subtest: memory_compact is a dry run by default
+ok 77 - memory_compact is a dry run by default
+  ---
+  duration_ms: 93.4217
+  type: 'test'
+  ...
+# Subtest: memory_compact tombstones only the excess rows
+ok 78 - memory_compact tombstones only the excess rows
+  ---
+  duration_ms: 47.6002
+  type: 'test'
+  ...
+# Subtest: memory_compact respects the minimum keep limit
+ok 79 - memory_compact respects the minimum keep limit
+  ---
+  duration_ms: 45.6314
+  type: 'test'
+  ...
+# Subtest: tombstoned chunks disappear from recall but stay auditable
+ok 80 - tombstoned chunks disappear from recall but stay auditable
+  ---
+  duration_ms: 56.7297
+  type: 'test'
+  ...
+# Subtest: D-10 the list route reports pagination metadata
+ok 81 - D-10 the list route reports pagination metadata
+  ---
+  duration_ms: 30.6466
+  type: 'test'
+  ...
+# Subtest: D-10 the list route exposes verification and contested state
+ok 82 - D-10 the list route exposes verification and contested state
+  ---
+  duration_ms: 32.6151
+  type: 'test'
+  ...
+# Subtest: concurrent processes write to one store without losing rows
+ok 83 - concurrent processes write to one store without losing rows
+  ---
+  duration_ms: 257.7877
+  type: 'test'
+  ...
+# Subtest: consolidation is a dry run by default and preserves the status groups
+ok 84 - consolidation is a dry run by default and preserves the status groups
+  ---
+  duration_ms: 74.7388
+  type: 'test'
+  ...
+# Subtest: apply writes one source-linked summary and supersedes the inputs
+ok 85 - apply writes one source-linked summary and supersedes the inputs
+  ---
+  duration_ms: 30.5551
+  type: 'test'
+  ...
+# Subtest: consolidation never crosses an exact scope
+ok 86 - consolidation never crosses an exact scope
+  ---
+  duration_ms: 31.2713
+  type: 'test'
+  ...
+# Subtest: consolidation rejects scope=all and reports too few notes without writing
+ok 87 - consolidation rejects scope=all and reports too few notes without writing
+  ---
+  duration_ms: 28.5663
+  type: 'test'
+  ...
+# Subtest: FR-19 an explicit contradiction marks both notes as contested
+ok 88 - FR-19 an explicit contradiction marks both notes as contested
+  ---
+  duration_ms: 75.6426
+  type: 'test'
+  ...
+# Subtest: FR-19 a near-duplicate note is flagged automatically
+ok 89 - FR-19 a near-duplicate note is flagged automatically
+  ---
+  duration_ms: 29.4471
+  type: 'test'
+  ...
+# Subtest: FR-19 unrelated notes are not flagged
+ok 90 - FR-19 unrelated notes are not flagged
+  ---
+  duration_ms: 29.3302
+  type: 'test'
+  ...
+# Subtest: FR-19 contested notes surface the flag in search results
+ok 91 - FR-19 contested notes surface the flag in search results
+  ---
+  duration_ms: 32.4463
+  type: 'test'
+  ...
+# Subtest: FR-19 contested notes rank below clear peers but keep the flag
+ok 92 - FR-19 contested notes rank below clear peers but keep the flag
+  ---
+  duration_ms: 31.6313
+  type: 'test'
+  ...
+# Subtest: FR-19 an unknown contradicts id is ignored instead of throwing
+ok 93 - FR-19 an unknown contradicts id is ignored instead of throwing
+  ---
+  duration_ms: 27.1816
+  type: 'test'
+  ...
+# fatal: path 'package.json' exists on disk, but not in 'ffffffffffffffffffffffffffffffffffffffff'
+# Subtest: the signed commit, package hash and launcher bytes are checked before a fast-forward
+ok 94 - the signed commit, package hash and launcher bytes are checked before a fast-forward
+  ---
+  duration_ms: 792.385
+  type: 'test'
+  ...
+# Subtest: a manifest with a missing signed commit is rejected before merge
+ok 95 - a manifest with a missing signed commit is rejected before merge
+  ---
+  duration_ms: 435.6713
+  type: 'test'
+  ...
+# Subtest: the default production manifest key id is still pinned
+ok 96 - the default production manifest key id is still pinned
+  ---
+  duration_ms: 0.0811
+  type: 'test'
+  ...
+# Subtest: daily-sync refuses a package that is not omni-memory
+ok 97 - daily-sync refuses a package that is not omni-memory
+  ---
+  duration_ms: 67.7643
+  type: 'test'
+  ...
+# Subtest: daily-sync reports an invalid package version as structured JSON
+ok 98 - daily-sync reports an invalid package version as structured JSON
+  ---
+  duration_ms: 63.4034
+  type: 'test'
+  ...
+# Subtest: daily-sync reports a missing package without crashing
+ok 99 - daily-sync reports a missing package without crashing
+  ---
+  duration_ms: 64.8059
+  type: 'test'
+  ...
+# Subtest: daily-sync rejects an origin whose host only contains the repo string
+ok 100 - daily-sync rejects an origin whose host only contains the repo string
+  ---
+  duration_ms: 622.7333
+  type: 'test'
+  ...
+# Subtest: daily-sync refuses a second apply while the lock is held
+ok 101 - daily-sync refuses a second apply while the lock is held
+  ---
+  duration_ms: 386.0284
+  type: 'test'
+  ...
+# Subtest: daily-sync sweeps old lock quarantines but keeps fresh ones
+ok 102 - daily-sync sweeps old lock quarantines but keeps fresh ones
+  ---
+  duration_ms: 4.2502
+  type: 'test'
+  ...
+# Subtest: daily-sync verifies the release manifest before moving HEAD
+ok 103 - daily-sync verifies the release manifest before moving HEAD
+  ---
+  duration_ms: 1686.6254
+  type: 'test'
+  ...
+# Subtest: daily-sync reports an update without applying or moving HEAD
+ok 104 - daily-sync reports an update without applying or moving HEAD
+  ---
+  duration_ms: 864.8179
+  type: 'test'
+  ...
+# Subtest: daily-sync keeps a dirty checkout on the same-day gate without restarting
+ok 105 - daily-sync keeps a dirty checkout on the same-day gate without restarting
+  ---
+  duration_ms: 1017.8035
+  type: 'test'
+  ...
+# Subtest: the apply lock is keyed by the real checkout, not by --state
+ok 106 - the apply lock is keyed by the real checkout, not by --state
+  ---
+  duration_ms: 1.9792
+  type: 'test'
+  ...
+# Subtest: GitHub bearer-token gate rejects lookalike hostnames
+ok 107 - GitHub bearer-token gate rejects lookalike hostnames
+  ---
+  duration_ms: 0.0815
+  type: 'test'
+  ...
+# Subtest: rollback refuses to discard tracked changes made after merge
+ok 108 - rollback refuses to discard tracked changes made after merge
+  ---
+  duration_ms: 628.0077
+  type: 'test'
+  ...
+# Subtest: daily-sync apply verifies, fast-forwards, gates syntax and installs the launcher
+ok 109 - daily-sync apply verifies, fast-forwards, gates syntax and installs the launcher
+  ---
+  duration_ms: 4135.7186
+  type: 'test'
+  ...
+# Subtest: parseVersion accepts a leading v, prerelease and build metadata
+ok 110 - parseVersion accepts a leading v, prerelease and build metadata
+  ---
+  duration_ms: 0.7796
+  type: 'test'
+  ...
+# Subtest: compareVersions compares numeric segments and prereleases, not strings
+ok 111 - compareVersions compares numeric segments and prereleases, not strings
+  ---
+  duration_ms: 0.1565
+  type: 'test'
+  ...
+# Subtest: daily gate uses the local calendar date and only blocks a repeat
+ok 112 - daily gate uses the local calendar date and only blocks a repeat
+  ---
+  duration_ms: 0.1967
+  type: 'test'
+  ...
+# Subtest: a same-day failure never reopens the gate automatically
+ok 113 - a same-day failure never reopens the gate automatically
+  ---
+  duration_ms: 0.0682
+  type: 'test'
+  ...
+# Subtest: amending a note removes the old note from every derived index
+ok 114 - amending a note removes the old note from every derived index
+  ---
+  duration_ms: 77.6322
+  type: 'test'
+  ...
+# Subtest: doctor: missing repo metadata, missing data dir and skipped service checks
+ok 115 - doctor: missing repo metadata, missing data dir and skipped service checks
+  ---
+  duration_ms: 3.8093
+  type: 'test'
+  ...
+# Subtest: doctor: invalid port fails and a healthy repo passes
+ok 116 - doctor: invalid port fails and a healthy repo passes
+  ---
+  duration_ms: 4.3727
+  type: 'test'
+  ...
+# Subtest: doctor: corrupt and empty databases fail loudly
+ok 117 - doctor: corrupt and empty databases fail loudly
+  ---
+  duration_ms: 9.9768
+  type: 'test'
+  ...
+# Subtest: doctor: reachable service with a different version is a warning
+ok 118 - doctor: reachable service with a different version is a warning
+  ---
+  duration_ms: 19.6939
+  type: 'test'
+  ...
+# Subtest: dream apply flags contradictions but never replaces by default
+ok 119 - dream apply flags contradictions but never replaces by default
+  ---
+  duration_ms: 83.8249
+  type: 'test'
+  ...
+# Subtest: dream commit replaces only when explicitly requested
+ok 120 - dream commit replaces only when explicitly requested
+  ---
+  duration_ms: 36.985
+  type: 'test'
+  ...
+# Subtest: proposals surface flagged notes with the evidence that would replace them
+ok 121 - proposals surface flagged notes with the evidence that would replace them
+  ---
+  duration_ms: 31.9536
+  type: 'test'
+  ...
+# Subtest: replace requires confirm=true and is per-note
+ok 122 - replace requires confirm=true and is per-note
+  ---
+  duration_ms: 34.8938
+  type: 'test'
+  ...
+# Subtest: rollback revives the original and tombstones the generated note
+ok 123 - rollback revives the original and tombstones the generated note
+  ---
+  duration_ms: 40.7733
+  type: 'test'
+  ...
+# Subtest: rollback refuses replacements that dream did not create
+ok 124 - rollback refuses replacements that dream did not create
+  ---
+  duration_ms: 34.846
+  type: 'test'
+  ...
+# Subtest: dream timer: registered only when enabled and disposed with clearInterval
+ok 125 - dream timer: registered only when enabled and disposed with clearInterval
+  ---
+  duration_ms: 41.9653
+  type: 'test'
+  ...
+# Subtest: FR-20 a correct note is verified as supported
+ok 126 - FR-20 a correct note is verified as supported
+  ---
+  duration_ms: 74.2908
+  type: 'test'
+  ...
+# Subtest: FR-20 a note contradicted by its transcript is flagged and superseded
+ok 127 - FR-20 a note contradicted by its transcript is flagged and superseded
+  ---
+  duration_ms: 34.139
+  type: 'test'
+  ...
+# Subtest: FR-20 a note with no evidence is reported as no_source
+ok 128 - FR-20 a note with no evidence is reported as no_source
+  ---
+  duration_ms: 27.7729
+  type: 'test'
+  ...
+# Subtest: FR-20 a superseded note is not verified twice
+ok 129 - FR-20 a superseded note is not verified twice
+  ---
+  duration_ms: 29.3424
+  type: 'test'
+  ...
+# Subtest: FR-20 dream writes an evidence pointer for every applied verdict
+ok 130 - FR-20 dream writes an evidence pointer for every applied verdict
+  ---
+  duration_ms: 28.6059
+  type: 'test'
+  ...
+# Subtest: backend selection defaults to the hashed model without env vars
+ok 131 - backend selection defaults to the hashed model without env vars
+  ---
+  duration_ms: 0.4815
+  type: 'test'
+  ...
+# Subtest: backend selection switches to remote when a URL is configured
+ok 132 - backend selection switches to remote when a URL is configured
+  ---
+  duration_ms: 0.0786
+  type: 'test'
+  ...
+# Subtest: provider presets fill url and model when only the provider is set
+ok 133 - provider presets fill url and model when only the provider is set
+  ---
+  duration_ms: 0.089
+  type: 'test'
+  ...
+# Subtest: normalize returns a unit vector and tolerates zeros
+ok 134 - normalize returns a unit vector and tolerates zeros
+  ---
+  duration_ms: 0.3396
+  type: 'test'
+  ...
+# Subtest: embedRemote normalises vectors and preserves order
+ok 135 - embedRemote normalises vectors and preserves order
+  ---
+  duration_ms: 0.2242
+  type: 'test'
+  ...
+# Subtest: embedRemote rejects a permanent non-ok response without retrying
+ok 136 - embedRemote rejects a permanent non-ok response without retrying
+  ---
+  duration_ms: 0.2391
+  type: 'test'
+  ...
+# Subtest: embedRemote rejects a shape mismatch instead of returning garbage
+ok 137 - embedRemote rejects a shape mismatch instead of returning garbage
+  ---
+  duration_ms: 0.1126
+  type: 'test'
+  ...
+# Subtest: a 429 is retried with backoff and the batch eventually succeeds
+ok 138 - a 429 is retried with backoff and the batch eventually succeeds
+  ---
+  duration_ms: 1051.1157
+  type: 'test'
+  ...
+# Subtest: inputs are split into provider-sized batches
+ok 139 - inputs are split into provider-sized batches
+  ---
+  duration_ms: 7.2882
+  type: 'test'
+  ...
+# Subtest: embedRemote stops after the retry limit on persistent 5xx and calls fetch retries+1 times
+ok 140 - embedRemote stops after the retry limit on persistent 5xx and calls fetch retries+1 times
+  ---
+  duration_ms: 1017.593
+  type: 'test'
+  ...
+# Subtest: embedRemote aborts the whole call when one batch fails (no partial results)
+ok 141 - embedRemote aborts the whole call when one batch fails (no partial results)
+  ---
+  duration_ms: 0.4742
+  type: 'test'
+  ...
+# Subtest: embedRemote surfaces an AbortError from a real AbortSignal timeout
+ok 142 - embedRemote surfaces an AbortError from a real AbortSignal timeout
+  ---
+  duration_ms: 30.785
+  type: 'test'
+  ...
+# Subtest: tokenize splits CJK into bigrams and keeps latin words
+ok 143 - tokenize splits CJK into bigrams and keeps latin words
+  ---
+  duration_ms: 0.5181
+  type: 'test'
+  ...
+# Subtest: embedText is deterministic
+ok 144 - embedText is deterministic
+  ---
+  duration_ms: 0.878
+  type: 'test'
+  ...
+# Subtest: embedText returns a normalised vector of the declared dimension
+ok 145 - embedText returns a normalised vector of the declared dimension
+  ---
+  duration_ms: 0.1187
+  type: 'test'
+  ...
+# Subtest: empty text yields a zero vector instead of NaN
+ok 146 - empty text yields a zero vector instead of NaN
+  ---
+  duration_ms: 0.0979
+  type: 'test'
+  ...
+# Subtest: similar text scores higher than unrelated text
+ok 147 - similar text scores higher than unrelated text
+  ---
+  duration_ms: 0.1498
+  type: 'test'
+  ...
+# Subtest: dot of a vector with itself is 1
+ok 148 - dot of a vector with itself is 1
+  ---
+  duration_ms: 0.0758
+  type: 'test'
+  ...
+# Subtest: blob round trip preserves the vector
+ok 149 - blob round trip preserves the vector
+  ---
+  duration_ms: 0.134
+  type: 'test'
+  ...
+# Subtest: entity names are normalised at write time
+ok 150 - entity names are normalised at write time
+  ---
+  duration_ms: 68.346
+  type: 'test'
+  ...
+# Subtest: link entity is a dry run until apply=true
+ok 151 - link entity is a dry run until apply=true
+  ---
+  duration_ms: 29.8388
+  type: 'test'
+  ...
+# Subtest: link entity merges facts and edges into the canonical name
+ok 152 - link entity merges facts and edges into the canonical name
+  ---
+  duration_ms: 30.8751
+  type: 'test'
+  ...
+# Subtest: profile shows every active value of a multi-valued relation
+ok 153 - profile shows every active value of a multi-valued relation
+  ---
+  duration_ms: 28.7155
+  type: 'test'
+  ...
+# Subtest: entity classifier keeps object names and flags version/path noise
+ok 154 - entity classifier keeps object names and flags version/path noise
+  ---
+  duration_ms: 1.2094
+  type: 'test'
+  ...
+# Subtest: entity quality summary preserves every row and reports ratios
+ok 155 - entity quality summary preserves every row and reports ratios
+  ---
+  duration_ms: 0.1399
+  type: 'test'
+  ...
+# Subtest: alias resolution follows safe hops and stops on cycles
+ok 156 - alias resolution follows safe hops and stops on cycles
+  ---
+  duration_ms: 0.11
+  type: 'test'
+  ...
+# Subtest: relation registry classifies known predicates and leaves unknown names valid
+ok 157 - relation registry classifies known predicates and leaves unknown names valid
+  ---
+  duration_ms: 0.939
+  type: 'test'
+  ...
+# Subtest: relation aliases collapse historical spellings into canonical predicates
+ok 158 - relation aliases collapse historical spellings into canonical predicates
+  ---
+  duration_ms: 0.4741
+  type: 'test'
+  ...
+# Subtest: shadow extraction accepts a possessive triple and rejects headings
+ok 159 - shadow extraction accepts a possessive triple and rejects headings
+  ---
+  duration_ms: 0.4486
+  type: 'test'
+  ...
+# Subtest: fact writes keep noise out of the object graph at the write boundary
+ok 160 - fact writes keep noise out of the object graph at the write boundary
+  ---
+  duration_ms: 65.9462
+  type: 'test'
+  ...
+# Subtest: commit hashes and relation aliases stay out of the object graph at the write boundary
+ok 161 - commit hashes and relation aliases stay out of the object graph at the write boundary
+  ---
+  duration_ms: 30.1463
+  type: 'test'
+  ...
+# Subtest: link_entity rejects a noise canonical at the write boundary
+ok 162 - link_entity rejects a noise canonical at the write boundary
+  ---
+  duration_ms: 28.6406
+  type: 'test'
+  ...
+# Subtest: strict: unreadable or already-consumed request fails closed
+ok 163 - strict: unreadable or already-consumed request fails closed
+  ---
+  duration_ms: 0.7215
+  type: 'test'
+  ...
+# Subtest: strict: allowMissing still tolerates a request with no readable body
+ok 164 - strict: allowMissing still tolerates a request with no readable body
+  ---
+  duration_ms: 0.2616
+  type: 'test'
+  ...
+# Subtest: lenient default: every failure degrades to an empty object
+ok 165 - lenient default: every failure degrades to an empty object
+  ---
+  duration_ms: 1.4065
+  type: 'test'
+  ...
+# Subtest: strict: empty body is body_empty / 400
+ok 166 - strict: empty body is body_empty / 400
+  ---
+  duration_ms: 0.1881
+  type: 'test'
+  ...
+# Subtest: strict: invalid JSON is body_invalid_json / 400
+ok 167 - strict: invalid JSON is body_invalid_json / 400
+  ---
+  duration_ms: 0.1947
+  type: 'test'
+  ...
+# Subtest: strict: non-object payloads are body_invalid_object / 400
+ok 168 - strict: non-object payloads are body_invalid_object / 400
+  ---
+  duration_ms: 0.3279
+  type: 'test'
+  ...
+# Subtest: strict: oversize body is body_too_large / 413 and drains the stream
+ok 169 - strict: oversize body is body_too_large / 413 and drains the stream
+  ---
+  duration_ms: 0.1592
+  type: 'test'
+  ...
+# Subtest: strict: a stream error is body_unavailable / 400
+ok 170 - strict: a stream error is body_unavailable / 400
+  ---
+  duration_ms: 0.151
+  type: 'test'
+  ...
+# Subtest: strict: valid object resolves as-is, string chunks are buffered too
+ok 171 - strict: valid object resolves as-is, string chunks are buffered too
+  ---
+  duration_ms: 0.2212
+  type: 'test'
+  ...
+# Subtest: strict: a settled request ignores trailing data and errors
+ok 172 - strict: a settled request ignores trailing data and errors
+  ---
+  duration_ms: 0.151
+  type: 'test'
+  ...
+# Subtest: routes diagnostic: pending before mount, mounted (count 1) after, and visible in the prompt
+ok 173 - routes diagnostic: pending before mount, mounted (count 1) after, and visible in the prompt
+  ---
+  duration_ms: 31.0148
+  type: 'test'
+  ...
+# Subtest: prompt diagnostics: at / auto / chars / recall all carry real values
+ok 174 - prompt diagnostics: at / auto / chars / recall all carry real values
+  ---
+  duration_ms: 6.817
+  type: 'test'
+  ...
+# Subtest: dream timer: non-numeric and non-positive intervals are inert
+ok 175 - dream timer: non-numeric and non-positive intervals are inert
+  ---
+  duration_ms: 233.3677
+  type: 'test'
+  ...
+# Subtest: dream timer: a broken store never escapes into the host
+ok 176 - dream timer: a broken store never escapes into the host
+  ---
+  duration_ms: 130.8874
+  type: 'test'
+  ...
+# Subtest: extractEvent reads the tuple out of a transcript turn
+ok 177 - extractEvent reads the tuple out of a transcript turn
+  ---
+  duration_ms: 3.3731
+  type: 'test'
+  ...
+# Subtest: Chinese dates, relative time and cued names become an event tuple
+ok 178 - Chinese dates, relative time and cued names become an event tuple
+  ---
+  duration_ms: 2.0449
+  type: 'test'
+  ...
+# Subtest: field labels and technical words are not participants
+ok 179 - field labels and technical words are not participants
+  ---
+  duration_ms: 1.0633
+  type: 'test'
+  ...
+# Subtest: Chinese city names are captured without an administrative suffix
+ok 180 - Chinese city names are captured without an administrative suffix
+  ---
+  duration_ms: 0.128
+  type: 'test'
+  ...
+# Subtest: Chinese event-type cues are classified
+ok 181 - Chinese event-type cues are classified
+  ---
+  duration_ms: 0.2592
+  type: 'test'
+  ...
+# Subtest: dotted and slashed dates are accepted as event dates
+ok 182 - dotted and slashed dates are accepted as event dates
+  ---
+  duration_ms: 0.1677
+  type: 'test'
+  ...
+# Subtest: achievement wins over the generic "got" state-change verb
+ok 183 - achievement wins over the generic "got" state-change verb
+  ---
+  duration_ms: 0.1212
+  type: 'test'
+  ...
+# Subtest: unknown date stays unknown instead of borrowing the write clock
+ok 184 - unknown date stays unknown instead of borrowing the write clock
+  ---
+  duration_ms: 0.4315
+  type: 'test'
+  ...
+# Subtest: schema 23 creates the events table and writes one tuple per note
+ok 185 - schema 23 creates the events table and writes one tuple per note
+  ---
+  duration_ms: 38.0259
+  type: 'test'
+  ...
+# Subtest: schema 23 migrates a v22 events table and backfills relative rows
+ok 186 - schema 23 migrates a v22 events table and backfills relative rows
+  ---
+  duration_ms: 58.5212
+  type: 'test'
+  ...
+# Subtest: events mode filters by participant and event type
+ok 187 - events mode filters by participant and event type
+  ---
+  duration_ms: 25.5431
+  type: 'test'
+  ...
+# Subtest: participant facet also narrows ranked hits, and eventAt rides along
+ok 188 - participant facet also narrows ranked hits, and eventAt rides along
+  ---
+  duration_ms: 31.8306
+  type: 'test'
+  ...
+# Subtest: hydrate returns the original wording behind an event hit
+ok 189 - hydrate returns the original wording behind an event hit
+  ---
+  duration_ms: 27.7399
+  type: 'test'
+  ...
+# Subtest: hybrid hydrates event hits, fills from ranked, and caps the budget
+ok 190 - hybrid hydrates event hits, fills from ranked, and caps the budget
+  ---
+  duration_ms: 32.8085
+  type: 'test'
+  ...
+# Subtest: hybrid ranked order drives both answer context and citation order
+ok 191 - hybrid ranked order drives both answer context and citation order
+  ---
+  duration_ms: 0.1572
+  type: 'test'
+  ...
+# Subtest: participant facet is whole-name, so Ann does not match Anna
+ok 192 - participant facet is whole-name, so Ann does not match Anna
+  ---
+  duration_ms: 27.5623
+  type: 'test'
+  ...
+# Subtest: events mode accepts a bare timeRange
+ok 193 - events mode accepts a bare timeRange
+  ---
+  duration_ms: 27.9222
+  type: 'test'
+  ...
+# Subtest: event pool ranks matching rows before the date cutoff
+ok 194 - event pool ranks matching rows before the date cutoff
+  ---
+  duration_ms: 28.2014
+  type: 'test'
+  ...
+# Subtest: the default 2,000-row pool still finds an old matching event
+ok 195 - the default 2,000-row pool still finds an old matching event
+  ---
+  duration_ms: 34.3892
+  type: 'test'
+  ...
+# Subtest: rebuild replaces a stale event tuple instead of skipping it
+ok 196 - rebuild replaces a stale event tuple instead of skipping it
+  ---
+  duration_ms: 28.1823
+  type: 'test'
+  ...
+# Subtest: backfill rebuilds dropped tuples from the source rows
+ok 197 - backfill rebuilds dropped tuples from the source rows
+  ---
+  duration_ms: 27.6392
+  type: 'test'
+  ...
+# Subtest: eventAt is stored and a time window finds only that period
+ok 198 - eventAt is stored and a time window finds only that period
+  ---
+  duration_ms: 74.9787
+  type: 'test'
+  ...
+# Subtest: timeRange implies enumerate; mode=ranked still filters by event time
+ok 199 - timeRange implies enumerate; mode=ranked still filters by event time
+  ---
+  duration_ms: 32.7364
+  type: 'test'
+  ...
+# Subtest: Chinese eventAt and Chinese timeRange dates are accepted
+ok 200 - Chinese eventAt and Chinese timeRange dates are accepted
+  ---
+  duration_ms: 27.8607
+  type: 'test'
+  ...
+# Subtest: a date inside the text is used when the host supplies no eventAt
+ok 201 - a date inside the text is used when the host supplies no eventAt
+  ---
+  duration_ms: 29.1301
+  type: 'test'
+  ...
+# Subtest: invalid dates and inverted windows are rejected instead of stored
+ok 202 - invalid dates and inverted windows are rejected instead of stored
+  ---
+  duration_ms: 26.5141
+  type: 'test'
+  ...
+# Subtest: enumerate groups by source and caps items per group
+ok 203 - enumerate groups by source and caps items per group
+  ---
+  duration_ms: 29.2012
+  type: 'test'
+  ...
+# Subtest: a fact written with eventAt uses it as valid_from and is enumerable
+ok 204 - a fact written with eventAt uses it as valid_from and is enumerable
+  ---
+  duration_ms: 28.8451
+  type: 'test'
+  ...
+# Subtest: a note written twice keeps one row and the newest event time
+ok 205 - a note written twice keeps one row and the newest event time
+  ---
+  duration_ms: 27.3427
+  type: 'test'
+  ...
+# Subtest: review gate rejects noise, mismatched triples, and unapproved items
+ok 206 - review gate rejects noise, mismatched triples, and unapproved items
+  ---
+  duration_ms: 1.9319
+  type: 'test'
+  ...
+# Subtest: reviewed candidates are written to facts and edges, idempotently
+ok 207 - reviewed candidates are written to facts and edges, idempotently
+  ---
+  duration_ms: 75.6807
+  type: 'test'
+  ...
+# Subtest: a different object is blocked unless the reviewer explicitly allows invalidation
+ok 208 - a different object is blocked unless the reviewer explicitly allows invalidation
+  ---
+  duration_ms: 34.1066
+  type: 'test'
+  ...
+# Subtest: a missing note is rejected before any write
+ok 209 - a missing note is rejected before any write
+  ---
+  duration_ms: 28.6351
+  type: 'test'
+  ...
+# Subtest: a candidate below the score floor is rejected even when approved
+ok 210 - a candidate below the score floor is rejected even when approved
+  ---
+  duration_ms: 29.1184
+  type: 'test'
+  ...
+# Subtest: FR-02 a newer fact invalidates the previous one instead of deleting it
+ok 211 - FR-02 a newer fact invalidates the previous one instead of deleting it
+  ---
+  duration_ms: 65.3556
+  type: 'test'
+  ...
+# Subtest: FR-12 timeline keeps both the invalidated and the active row
+ok 212 - FR-12 timeline keeps both the invalidated and the active row
+  ---
+  duration_ms: 29.3526
+  type: 'test'
+  ...
+# Subtest: FR-12 timeline for an unknown entity is empty
+ok 213 - FR-12 timeline for an unknown entity is empty
+  ---
+  duration_ms: 27.6535
+  type: 'test'
+  ...
+# Subtest: FR-12 timeline merges facts and notes about the entity in time order
+ok 214 - FR-12 timeline merges facts and notes about the entity in time order
+  ---
+  duration_ms: 33.6613
+  type: 'test'
+  ...
+# Subtest: FR-12 timeline requires an entity
+ok 215 - FR-12 timeline requires an entity
+  ---
+  duration_ms: 28.0478
+  type: 'test'
+  ...
+# Subtest: facts are searchable by subject and by object
+ok 216 - facts are searchable by subject and by object
+  ---
+  duration_ms: 32.4217
+  type: 'test'
+  ...
+# Subtest: 删除 notes_fts 后 memory_search 退化为字面召回，结果合法且其他读路由可用
+ok 217 - 删除 notes_fts 后 memory_search 退化为字面召回，结果合法且其他读路由可用
+  ---
+  duration_ms: 82.6133
+  type: 'test'
+  ...
+# Subtest: notes_fts 被破坏为普通表后 memory_search 不抛未捕获异常
+ok 218 - notes_fts 被破坏为普通表后 memory_search 不抛未捕获异常
+  ---
+  duration_ms: 34.2186
+  type: 'test'
+  ...
+# Subtest: 删除 bigrams 与 vectors 后 memory_search 退化为纯字面召回且不崩
+ok 219 - 删除 bigrams 与 vectors 后 memory_search 退化为纯字面召回且不崩
+  ---
+  duration_ms: 34.2553
+  type: 'test'
+  ...
+# Subtest: 删除 edges 后 /graph 与 /node 仍返回合法图数据，search 的图扩展安全跳过
+ok 220 - 删除 edges 后 /graph 与 /node 仍返回合法图数据，search 的图扩展安全跳过
+  ---
+  duration_ms: 35.4995
+  type: 'test'
+  ...
+# Subtest: 第二个连接持有写锁时写入在短 busy_timeout 内受控失败，释放后恢复
+ok 221 - 第二个连接持有写锁时写入在短 busy_timeout 内受控失败，释放后恢复
+  ---
+  duration_ms: 153.0825
+  type: 'test'
+  ...
+# Subtest: 删除 semantic_vectors 后 /omni-memory/status 仍返回完整状态
+ok 222 - 删除 semantic_vectors 后 /omni-memory/status 仍返回完整状态
+  ---
+  duration_ms: 33.3107
+  type: 'test'
+  ...
+# Subtest: superseded notes leave search and the profile immediately
+ok 223 - superseded notes leave search and the profile immediately
+  ---
+  duration_ms: 79.2304
+  type: 'test'
+  ...
+# Subtest: expired facts leave search and keep their validity span
+ok 224 - expired facts leave search and keep their validity span
+  ---
+  duration_ms: 30.8864
+  type: 'test'
+  ...
+# Subtest: a project fact never invalidates a global fact
+ok 225 - a project fact never invalidates a global fact
+  ---
+  duration_ms: 29.4672
+  type: 'test'
+  ...
+# Subtest: bare HTTP search returns the global layer only
+ok 226 - bare HTTP search returns the global layer only
+  ---
+  duration_ms: 32.6091
+  type: 'test'
+  ...
+# Subtest: scope=all is rejected for writes
+ok 227 - scope=all is rejected for writes
+  ---
+  duration_ms: 27.445
+  type: 'test'
+  ...
+# Subtest: tool writes fall back to global without context and use the caller project with context
+ok 228 - tool writes fall back to global without context and use the caller project with context
+  ---
+  duration_ms: 33.3133
+  type: 'test'
+  ...
+# Subtest: forget is POST-only and requires the CSRF header
+ok 229 - forget is POST-only and requires the CSRF header
+  ---
+  duration_ms: 28.6057
+  type: 'test'
+  ...
+# Subtest: a tombstoned transcript can be captured again
+ok 230 - a tombstoned transcript can be captured again
+  ---
+  duration_ms: 29.9323
+  type: 'test'
+  ...
+# Subtest: identical transcripts in two projects are both kept
+ok 231 - identical transcripts in two projects are both kept
+  ---
+  duration_ms: 32.5362
+  type: 'test'
+  ...
+# Subtest: memory_reindex rebuilds missing vectors for the hashed backend
+ok 232 - memory_reindex rebuilds missing vectors for the hashed backend
+  ---
+  duration_ms: 31.0384
+  type: 'test'
+  ...
+# Subtest: schema v6 databases migrate to v11 without losing rows
+ok 233 - schema v6 databases migrate to v11 without losing rows
+  ---
+  duration_ms: 68.8542
+  type: 'test'
+  ...
+# Subtest: fuzz: MCP dispatcher survives arbitrary JSON-RPC values
+ok 234 - fuzz: MCP dispatcher survives arbitrary JSON-RPC values
+  ---
+  duration_ms: 8.897
+  type: 'test'
+  ...
+# Subtest: fuzz: tools/call with arbitrary names returns a contained result
+ok 235 - fuzz: tools/call with arbitrary names returns a contained result
+  ---
+  duration_ms: 1.6203
+  type: 'test'
+  ...
+# Subtest: fuzz: candidateSentences holds its output contract
+ok 236 - fuzz: candidateSentences holds its output contract
+  ---
+  duration_ms: 1.8397
+  type: 'test'
+  ...
+# Subtest: fuzz: extractCandidateTexts respects role, cap and score bounds
+ok 237 - fuzz: extractCandidateTexts respects role, cap and score bounds
+  ---
+  duration_ms: 1.6392
+  type: 'test'
+  ...
+# Subtest: check-test-results accepts a complete TAP summary
+ok 238 - check-test-results accepts a complete TAP summary
+  ---
+  duration_ms: 65.4399
+  type: 'test'
+  ...
+# Subtest: check-test-results rejects a repeated \# tests summary
+ok 239 - check-test-results rejects a repeated \# tests summary
+  ---
+  duration_ms: 58.8539
+  type: 'test'
+  ...
+# Subtest: check-test-results rejects a plan that disagrees with \# tests
+ok 240 - check-test-results rejects a plan that disagrees with \# tests
+  ---
+  duration_ms: 55.5538
+  type: 'test'
+  ...
+# Subtest: check-test-results rejects multiple plan lines
+ok 241 - check-test-results rejects multiple plan lines
+  ---
+  duration_ms: 56.4078
+  type: 'test'
+  ...
+# Subtest: check-docs refuses a TAP file with no \# tests summary
+ok 242 - check-docs refuses a TAP file with no \# tests summary
+  ---
+  duration_ms: 123.3093
+  type: 'test'
+  ...
+# Subtest: check-docs refuses a TAP run below the declared test count
+ok 243 - check-docs refuses a TAP run below the declared test count
+  ---
+  duration_ms: 124.9221
+  type: 'test'
+  ...
+# Subtest: check-docs refuses an explicit --tap path that does not exist
+ok 244 - check-docs refuses an explicit --tap path that does not exist
+  ---
+  duration_ms: 60.6452
+  type: 'test'
+  ...
+# Subtest: check-docs normal mode does not bind a fresh TAP to the archived hash
+ok 245 - check-docs normal mode does not bind a fresh TAP to the archived hash
+  ---
+  duration_ms: 133.222
+  type: 'test'
+  ...
+# Subtest: DESIGN test hook contract rejects the old wording and accepts the current one
+ok 246 - DESIGN test hook contract rejects the old wording and accepts the current one
+  ---
+  duration_ms: 0.1162
+  type: 'test'
+  ...
+# Subtest: duration evidence contract pairs the shard count with the note wording
+ok 247 - duration evidence contract pairs the shard count with the note wording
+  ---
+  duration_ms: 0.1337
+  type: 'test'
+  ...
+# Subtest: shard ledger parses every Node block and its totals
+ok 248 - shard ledger parses every Node block and its totals
+  ---
+  duration_ms: 0.6294
+  type: 'test'
+  ...
+# Subtest: shard ledger must account for the archived shard count, tests, duration, and TAP hash
+ok 249 - shard ledger must account for the archived shard count, tests, duration, and TAP hash
+  ---
+  duration_ms: 0.2983
+  type: 'test'
+  ...
+# Subtest: global budget: an oversized note cannot starve shorter rules
+ok 250 - global budget: an oversized note cannot starve shorter rules
+  ---
+  duration_ms: 136.993
+  type: 'test'
+  ...
+# Subtest: global budget: separators count, and trimmed rows are reported as omitted
+ok 251 - global budget: separators count, and trimmed rows are reported as omitted
+  ---
+  duration_ms: 75.5785
+  type: 'test'
+  ...
+# Subtest: global budget: a newest oversized note no longer drops the whole section
+ok 252 - global budget: a newest oversized note no longer drops the whole section
+  ---
+  duration_ms: 64.5928
+  type: 'test'
+  ...
+# Subtest: global budget: a short row survives beside an oversized first row when only the short row fits
+ok 253 - global budget: a short row survives beside an oversized first row when only the short row fits
+  ---
+  duration_ms: 60.515
+  type: 'test'
+  ...
+# Subtest: global budget: a section that cannot open still reports every note
+ok 254 - global budget: a section that cannot open still reports every note
+  ---
+  duration_ms: 45.632
+  type: 'test'
+  ...
+# Subtest: global budget: a pointer cannot take the room a pending short row needs
+ok 255 - global budget: a pointer cannot take the room a pending short row needs
+  ---
+  duration_ms: 64.143
+  type: 'test'
+  ...
+# Subtest: capProfileLines trims the tail, strips a stranded heading, and reports owners
+ok 256 - capProfileLines trims the tail, strips a stranded heading, and reports owners
+  ---
+  duration_ms: 0.4476
+  type: 'test'
+  ...
+# Subtest: memory_write hints when a global note is long enough to crowd others out
+ok 257 - memory_write hints when a global note is long enough to crowd others out
+  ---
+  duration_ms: 28.7258
+  type: 'test'
+  ...
+# Subtest: FR-29 the graph route turns facts into entity stars and edges
+ok 258 - FR-29 the graph route turns facts into entity stars and edges
+  ---
+  duration_ms: 65.8943
+  type: 'test'
+  ...
+# Subtest: FR-29 notes are attached to the entities they mention
+ok 259 - FR-29 notes are attached to the entities they mention
+  ---
+  duration_ms: 34.4707
+  type: 'test'
+  ...
+# Subtest: FR-29 the graph stays bounded and never returns dangling links
+ok 260 - FR-29 the graph stays bounded and never returns dangling links
+  ---
+  duration_ms: 34.8524
+  type: 'test'
+  ...
+# Subtest: FR-29 an empty memory returns an empty graph instead of failing
+ok 261 - FR-29 an empty memory returns an empty graph instead of failing
+  ---
+  duration_ms: 27.5055
+  type: 'test'
+  ...
+# Subtest: FR-29 an alias mention seeds the canonical graph node
+ok 262 - FR-29 an alias mention seeds the canonical graph node
+  ---
+  duration_ms: 35.6418
+  type: 'test'
+  ...
+# Subtest: FR-29 version strings never become entity stars
+ok 263 - FR-29 version strings never become entity stars
+  ---
+  duration_ms: 27.2785
+  type: 'test'
+  ...
+# Subtest: FR-29 the graph route is loopback only
+ok 264 - FR-29 the graph route is loopback only
+  ---
+  duration_ms: 6.0078
+  type: 'test'
+  ...
+# Subtest: FR-29 the graph keeps a global map and one map per project
+ok 265 - FR-29 the graph keeps a global map and one map per project
+  ---
+  duration_ms: 23.48
+  type: 'test'
+  ...
+# Subtest: FR-18 a neighbouring link is recalled through the graph route
+ok 266 - FR-18 a neighbouring link is recalled through the graph route
+  ---
+  duration_ms: 71.093
+  type: 'test'
+  ...
+# Subtest: FR-18 the graph route stops at the configured hop limit
+ok 267 - FR-18 the graph route stops at the configured hop limit
+  ---
+  duration_ms: 30.301
+  type: 'test'
+  ...
+# Subtest: FR-18 OMNI_DISABLE_GRAPH removes the association route
+ok 268 - FR-18 OMNI_DISABLE_GRAPH removes the association route
+  ---
+  duration_ms: 29.9998
+  type: 'test'
+  ...
+# Subtest: FR-18 a scoped link is not leaked through the graph route
+ok 269 - FR-18 a scoped link is not leaked through the graph route
+  ---
+  duration_ms: 28.5234
+  type: 'test'
+  ...
+# Subtest: invalid numeric env values fall back instead of producing NaN
+ok 270 - invalid numeric env values fall back instead of producing NaN
+  ---
+  duration_ms: 1.2915
+  type: 'test'
+  ...
+# Subtest: absolute path wording classifies the same on Windows and POSIX text
+ok 271 - absolute path wording classifies the same on Windows and POSIX text
+  ---
+  duration_ms: 0.2562
+  type: 'test'
+  ...
+# Subtest: timeGroupKey uses the local calendar day, not UTC
+ok 272 - timeGroupKey uses the local calendar day, not UTC
+  ---
+  duration_ms: 0.194
+  type: 'test'
+  ...
+# Subtest: non-finite rerank scores are ignored instead of poisoning the order
+ok 273 - non-finite rerank scores are ignored instead of poisoning the order
+  ---
+  duration_ms: 0.4372
+  type: 'test'
+  ...
+# Subtest: hashed-vector sweep deletes orphan rows and keeps the live fallback
+ok 274 - hashed-vector sweep deletes orphan rows and keeps the live fallback
+  ---
+  duration_ms: 50.2024
+  type: 'test'
+  ...
+# Subtest: GET /omni-memory/packet returns a prompt-ready profile and task hits
+ok 275 - GET /omni-memory/packet returns a prompt-ready profile and task hits
+  ---
+  duration_ms: 78.1074
+  type: 'test'
+  ...
+# Subtest: packet text mode and project scope do not leak another project
+ok 276 - packet text mode and project scope do not leak another project
+  ---
+  duration_ms: 32.9075
+  type: 'test'
+  ...
+# Subtest: GET /omni-memory/openapi.json publishes the adapter surface
+ok 277 - GET /omni-memory/openapi.json publishes the adapter surface
+  ---
+  duration_ms: 6.3167
+  type: 'test'
+  ...
+# Subtest: POST /omni-memory/tool bridges writes and reads, but rejects maintenance tools
+ok 278 - POST /omni-memory/tool bridges writes and reads, but rejects maintenance tools
+  ---
+  duration_ms: 26.2515
+  type: 'test'
+  ...
+# Subtest: multi-tenant JWT: audience selects the tenant upstream and cross-tenant claims are rejected
+ok 279 - multi-tenant JWT: audience selects the tenant upstream and cross-tenant claims are rejected
+  ---
+  duration_ms: 165.1085
+  type: 'test'
+  ...
+# Subtest: opaque OAuth token: introspection maps the token to a tenant and caches the verdict briefly
+ok 280 - opaque OAuth token: introspection maps the token to a tenant and caches the verdict briefly
+  ---
+  duration_ms: 92.2289
+  type: 'test'
+  ...
+# Subtest: tenant config rejects shared upstreams, insecure issuer URLs, and duplicate ids
+ok 281 - tenant config rejects shared upstreams, insecure issuer URLs, and duplicate ids
+  ---
+  duration_ms: 5.9107
+  type: 'test'
+  ...
+# Subtest: gateway requires a bearer token and forwards a loopback-shaped request
+ok 282 - gateway requires a bearer token and forwards a loopback-shaped request
+  ---
+  duration_ms: 97.7538
+  type: 'test'
+  ...
+# Subtest: gateway does not echo upstream connection details in a 502
+ok 283 - gateway does not echo upstream connection details in a 502
+  ---
+  duration_ms: 73.931
+  type: 'test'
+  ...
+# Subtest: ephemeral port -> health -> close -> restart on the same concrete port
+ok 284 - ephemeral port -> health -> close -> restart on the same concrete port
+  ---
+  duration_ms: 93.0283
+  type: 'test'
+  ...
+# Subtest: occupied port: second startHttpServer rejects in a controlled way, first stays healthy
+ok 285 - occupied port: second startHttpServer rejects in a controlled way, first stays healthy
+  ---
+  duration_ms: 11.5418
+  type: 'test'
+  ...
+# Subtest: HTTP /tool resolves the boot workdir project layer, same as MCP
+ok 286 - HTTP /tool resolves the boot workdir project layer, same as MCP
+  ---
+  duration_ms: 27.6562
+  type: 'test'
+  ...
+# Subtest: sequential instances share one home: A writes, closes, B recalls the data
+ok 287 - sequential instances share one home: A writes, closes, B recalls the data
+  ---
+  duration_ms: 27.487
+  type: 'test'
+  ...
+# Subtest: forged Host cannot read the export or search surfaces
+ok 288 - forged Host cannot read the export or search surfaces
+  ---
+  duration_ms: 84.3432
+  type: 'test'
+  ...
+# Subtest: export is a GET-only surface
+ok 289 - export is a GET-only surface
+  ---
+  duration_ms: 0.8875
+  type: 'test'
+  ...
+# Subtest: a request without Host is rejected at the protocol or guard layer
+ok 290 - a request without Host is rejected at the protocol or guard layer
+  ---
+  duration_ms: 1.6457
+  type: 'test'
+  ...
+# Subtest: health, metrics, rules and static pages reject non-loopback peers
+ok 291 - health, metrics, rules and static pages reject non-loopback peers
+  ---
+  duration_ms: 2.5078
+  type: 'test'
+  ...
+# Subtest: static path traversal variants are rejected without leaking project files
+ok 292 - static path traversal variants are rejected without leaking project files
+  ---
+  duration_ms: 5.7208
+  type: 'test'
+  ...
+# Subtest: non-loopback POST mutation is refused before any data change
+ok 293 - non-loopback POST mutation is refused before any data change
+  ---
+  duration_ms: 17.053
+  type: 'test'
+  ...
+# Subtest: REST write routes reject a JSON array end-to-end
+ok 294 - REST write routes reject a JSON array end-to-end
+  ---
+  duration_ms: 2.5778
+  type: 'test'
+  ...
+# Subtest: CSRF/Origin variants: only same-origin plus x-omni-csrf mutates
+ok 295 - CSRF/Origin variants: only same-origin plus x-omni-csrf mutates
+  ---
+  duration_ms: 7.1611
+  type: 'test'
+  ...
+# Subtest: forged Host cannot authenticate a matching Origin
+ok 296 - forged Host cannot authenticate a matching Origin
+  ---
+  duration_ms: 3.3971
+  type: 'test'
+  ...
+# Subtest: JSON-RPC batches reach the MCP handler as arrays
+ok 297 - JSON-RPC batches reach the MCP handler as arrays
+  ---
+  duration_ms: 2.3787
+  type: 'test'
+  ...
+# MCP batch 结果：两条请求返回两条 reply，空批与嵌套数组均拒绝
+# Subtest: mutating REST routes reject malformed JSON instead of treating it as empty
+ok 298 - mutating REST routes reject malformed JSON instead of treating it as empty
+  ---
+  duration_ms: 1.2125
+  type: 'test'
+  ...
+# Subtest: malformed and oversized bodies are contained; server stays healthy
+ok 299 - malformed and oversized bodies are contained; server stays healthy
+  ---
+  duration_ms: 11.8813
+  type: 'test'
+  ...
+# 超大 body 结果：HTTP 413，连接保持可复用
+# Subtest: http adapter: routes mount, MCP over HTTP works, panel is served
+ok 300 - http adapter: routes mount, MCP over HTTP works, panel is served
+  ---
+  duration_ms: 384.9093
+  type: 'test'
+  ...
+# Subtest: memory_ingest stores a transcript and parks pending candidates
+ok 301 - memory_ingest stores a transcript and parks pending candidates
+  ---
+  duration_ms: 69.3311
+  type: 'test'
+  ...
+# Subtest: scope=all guard is case-insensitive for transcripts
+ok 302 - scope=all guard is case-insensitive for transcripts
+  ---
+  duration_ms: 27.2939
+  type: 'test'
+  ...
+# Subtest: candidate acceptance writes a normal note with provenance
+ok 303 - candidate acceptance writes a normal note with provenance
+  ---
+  duration_ms: 34.9859
+  type: 'test'
+  ...
+# Subtest: candidate rejection leaves the transcript but keeps notes empty
+ok 304 - candidate rejection leaves the transcript but keeps notes empty
+  ---
+  duration_ms: 27.9819
+  type: 'test'
+  ...
+# Subtest: candidate visibility stays inside the selected project
+ok 305 - candidate visibility stays inside the selected project
+  ---
+  duration_ms: 29.1842
+  type: 'test'
+  ...
+# Subtest: duplicate ingest is deduped and does not duplicate the queue
+ok 306 - duplicate ingest is deduped and does not duplicate the queue
+  ---
+  duration_ms: 26.6649
+  type: 'test'
+  ...
+# Subtest: POST /omni-memory/ingest is loopback + CSRF guarded
+ok 307 - POST /omni-memory/ingest is loopback + CSRF guarded
+  ---
+  duration_ms: 28.6445
+  type: 'test'
+  ...
+# Subtest: POST /omni-memory/ingest accepts a JSON body when the host has not consumed it
+ok 308 - POST /omni-memory/ingest accepts a JSON body when the host has not consumed it
+  ---
+  duration_ms: 27.2362
+  type: 'test'
+  ...
+# Subtest: install line uses result.home and never prints undefined
+ok 309 - install line uses result.home and never prints undefined
+  ---
+  duration_ms: 0.5727
+  type: 'test'
+  ...
+# Subtest: install line falls back to plan.home when result.home is absent
+ok 310 - install line falls back to plan.home when result.home is absent
+  ---
+  duration_ms: 0.0755
+  type: 'test'
+  ...
+# Subtest: install line says so plainly when no data root can be resolved
+ok 311 - install line says so plainly when no data root can be resolved
+  ---
+  duration_ms: 0.0529
+  type: 'test'
+  ...
+# Subtest: 计划任务 never prints undefined and reports noTask as 不创建/不修改
+ok 312 - 计划任务 never prints undefined and reports noTask as 不创建/不修改
+  ---
+  duration_ms: 0.1677
+  type: 'test'
+  ...
+# Subtest: fact errors keep the four documented messages
+ok 313 - fact errors keep the four documented messages
+  ---
+  duration_ms: 61.3537
+  type: 'test'
+  ...
+# Subtest: a valid fact still writes after the message assertions
+ok 314 - a valid fact still writes after the message assertions
+  ---
+  duration_ms: 28.1919
+  type: 'test'
+  ...
+# Subtest: launcher node validation rejects application-managed runtimes
+ok 315 - launcher node validation rejects application-managed runtimes
+  ---
+  duration_ms: 0.6419
+  type: 'test'
+  ...
+# Subtest: launcher cleanup keeps the current build and removes stale artifacts by age
+ok 316 - launcher cleanup keeps the current build and removes stale artifacts by age
+  ---
+  duration_ms: 15.8967
+  type: 'test'
+  ...
+# Subtest: install-launcher stages a content-addressed binary and a sidecar config
+ok 317 - install-launcher stages a content-addressed binary and a sidecar config
+  ---
+  duration_ms: 806.4778
+  type: 'test'
+  ...
+# Subtest: install-launcher refuses a commit whose package hash disagrees with the bytes
+ok 318 - install-launcher refuses a commit whose package hash disagrees with the bytes
+  ---
+  duration_ms: 558.874
+  type: 'test'
+  ...
+# Subtest: installed package works outside the repository layout
+ok 319 - installed package works outside the repository layout
+  ---
+  duration_ms: 17617.6636
+  type: 'test'
+  ...
+# tarball: C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\omni-run-CZoFst\\omni-install-smoke-pack-ixH7Ca\\local-omni-memory-4.9.35.tgz
+# write+search OK via dynamic-import (id=1)
+# Subtest: install smoke: only path-like import errors fall back to MCP
+ok 320 - install smoke: only path-like import errors fall back to MCP
+  ---
+  duration_ms: 0.2739
+  type: 'test'
+  ...
+# Subtest: launcher resolves a deleted configured Node version through versions/current
+ok 321 - launcher resolves a deleted configured Node version through versions/current
+  ---
+  duration_ms: 73.5097
+  type: 'test'
+  ...
+# Subtest: layer audit separates object nodes from version/path noise
+ok 322 - layer audit separates object nodes from version/path noise
+  ---
+  duration_ms: 59.4951
+  type: 'test'
+  ...
+# Subtest: strict audit reports unmapped relation predicates
+ok 323 - strict audit reports unmapped relation predicates
+  ---
+  duration_ms: 58.6038
+  type: 'test'
+  ...
+# Subtest: layer audit never writes entity kinds
+ok 324 - layer audit never writes entity kinds
+  ---
+  duration_ms: 58.3496
+  type: 'test'
+  ...
+# Subtest: lifecycle matrix: search never returns superseded, tombstoned or out-of-scope notes
+ok 325 - lifecycle matrix: search never returns superseded, tombstoned or out-of-scope notes
+  ---
+  duration_ms: 91.774
+  type: 'test'
+  ...
+# Subtest: lifecycle matrix: panel pseudo-scope project spans every project, not global
+ok 326 - lifecycle matrix: panel pseudo-scope project spans every project, not global
+  ---
+  duration_ms: 39.256
+  type: 'test'
+  ...
+# Subtest: lifecycle matrix: profile excludes contested and superseded notes
+ok 327 - lifecycle matrix: profile excludes contested and superseded notes
+  ---
+  duration_ms: 35.7175
+  type: 'test'
+  ...
+# Subtest: lifecycle matrix: expired facts leave search, timeline keeps the history
+ok 328 - lifecycle matrix: expired facts leave search, timeline keeps the history
+  ---
+  duration_ms: 44.8947
+  type: 'test'
+  ...
+# Subtest: lifecycle matrix: contested facts stay out of profile and persona evidence
+ok 329 - lifecycle matrix: contested facts stay out of profile and persona evidence
+  ---
+  duration_ms: 31.1538
+  type: 'test'
+  ...
+# Subtest: lifecycle matrix: graph and node routes respect active state and scope
+ok 330 - lifecycle matrix: graph and node routes respect active state and scope
+  ---
+  duration_ms: 37.0115
+  type: 'test'
+  ...
+# Subtest: lifecycle matrix: list route hides tombstoned rows and scopes project chunks
+ok 331 - lifecycle matrix: list route hides tombstoned rows and scopes project chunks
+  ---
+  duration_ms: 38.0775
+  type: 'test'
+  ...
+# Subtest: lifecycle matrix: a re-captured transcript is searchable, the tombstone is not
+ok 332 - lifecycle matrix: a re-captured transcript is searchable, the tombstone is not
+  ---
+  duration_ms: 32.0558
+  type: 'test'
+  ...
+# Subtest: lifecycle matrix: written rows carry a resolvable scope in the database
+ok 333 - lifecycle matrix: written rows carry a resolvable scope in the database
+  ---
+  duration_ms: 36.8447
+  type: 'test'
+  ...
+# Subtest: subsetQuestions is deterministic for a fixed seed and keeps the exact size
+ok 334 - subsetQuestions is deterministic for a fixed seed and keeps the exact size
+  ---
+  duration_ms: 3.9446
+  type: 'test'
+  ...
+# Subtest: subsetQuestions keeps every category represented
+ok 335 - subsetQuestions keeps every category represented
+  ---
+  duration_ms: 1.5705
+  type: 'test'
+  ...
+# Subtest: mergeEventRankedHits switches primary order without changing membership
+ok 336 - mergeEventRankedHits switches primary order without changing membership
+  ---
+  duration_ms: 0.3529
+  type: 'test'
+  ...
+# Subtest: capAnswerHits keeps the full event budget unless explicitly capped
+ok 337 - capAnswerHits keeps the full event budget unless explicitly capped
+  ---
+  duration_ms: 0.0859
+  type: 'test'
+  ...
+# Subtest: extractiveAnswer prefers a date for "when" questions
+ok 338 - extractiveAnswer prefers a date for "when" questions
+  ---
+  duration_ms: 0.9237
+  type: 'test'
+  ...
+# Subtest: extractiveAnswer prefers a number for "how many" questions
+ok 339 - extractiveAnswer prefers a number for "how many" questions
+  ---
+  duration_ms: 0.1801
+  type: 'test'
+  ...
+# Subtest: ruleJudge accepts verbatim containment but rejects a different answer
+ok 340 - ruleJudge accepts verbatim containment but rejects a different answer
+  ---
+  duration_ms: 0.2579
+  type: 'test'
+  ...
+# Subtest: isRetryableStatus retries transient failures but not auth or balance errors
+ok 341 - isRetryableStatus retries transient failures but not auth or balance errors
+  ---
+  duration_ms: 0.0789
+  type: 'test'
+  ...
+# Subtest: withRetry backs off and gives up after the attempt budget
+ok 342 - withRetry backs off and gives up after the attempt budget
+  ---
+  duration_ms: 0.2309
+  type: 'test'
+  ...
+# Subtest: pickFinalAnswer prefers the tagged answer line, then the last line
+ok 343 - pickFinalAnswer prefers the tagged answer line, then the last line
+  ---
+  duration_ms: 0.2121
+  type: 'test'
+  ...
+# Subtest: parseSubQueries strips numbering and filler and caps the count
+ok 344 - parseSubQueries strips numbering and filler and caps the count
+  ---
+  duration_ms: 0.1553
+  type: 'test'
+  ...
+# Subtest: searchPaged pages past the 30-hit cap and drops repeats
+ok 345 - searchPaged pages past the 30-hit cap and drops repeats
+  ---
+  duration_ms: 0.2255
+  type: 'test'
+  ...
+# Subtest: stdio: a dispatch failure on a frame WITH id answers -32603 and keeps the id
+ok 346 - stdio: a dispatch failure on a frame WITH id answers -32603 and keeps the id
+  ---
+  duration_ms: 71.0284
+  type: 'test'
+  ...
+# Subtest: stdio: a dispatch failure without id logs but writes no frame
+ok 347 - stdio: a dispatch failure without id logs but writes no frame
+  ---
+  duration_ms: 62.2271
+  type: 'test'
+  ...
+# Subtest: stdio: initialize answers a real protocol frame and only frames go to stdout
+ok 348 - stdio: initialize answers a real protocol frame and only frames go to stdout
+  ---
+  duration_ms: 67.1303
+  type: 'test'
+  ...
+# Subtest: stdio: invalid JSON gets a parse error with a null id
+ok 349 - stdio: invalid JSON gets a parse error with a null id
+  ---
+  duration_ms: 58.7729
+  type: 'test'
+  ...
+# Subtest: stdio: unknown method answers -32601, notifications answer nothing
+ok 350 - stdio: unknown method answers -32601, notifications answer nothing
+  ---
+  duration_ms: 59.4708
+  type: 'test'
+  ...
+# Subtest: stdio: tools/call success and tool failure both answer in order
+ok 351 - stdio: tools/call success and tool failure both answer in order
+  ---
+  duration_ms: 61.1258
+  type: 'test'
+  ...
+# Subtest: stdio: a frame that cannot be dispatched is logged and does not hang the chain
+ok 352 - stdio: a frame that cannot be dispatched is logged and does not hang the chain
+  ---
+  duration_ms: 61.765
+  type: 'test'
+  ...
+# Subtest: stdio: SIGINT resolves closed and stop() exits cleanly
+ok 353 - stdio: SIGINT resolves closed and stop() exits cleanly
+  ---
+  duration_ms: 329.0177
+  type: 'test'
+  ...
+# Subtest: bin.mjs smoke: real entry boots, answers initialize, and keeps stderr clean
+ok 354 - bin.mjs smoke: real entry boots, answers initialize, and keeps stderr clean
+  ---
+  duration_ms: 142.8603
+  type: 'test'
+  ...
+# Subtest: MCP: id:null is a request and notifications never receive a frame
+ok 355 - MCP: id:null is a request and notifications never receive a frame
+  ---
+  duration_ms: 1.1443
+  type: 'test'
+  ...
+# Subtest: mcp adapter: handshake, tool listing, write, recall, error path
+ok 356 - mcp adapter: handshake, tool listing, write, recall, error path
+  ---
+  duration_ms: 419.7417
+  type: 'test'
+  ...
+# Subtest: mcp adapter: a stale OMNI_PROJECT_DIR never overrides the cwd project
+ok 357 - mcp adapter: a stale OMNI_PROJECT_DIR never overrides the cwd project
+  ---
+  duration_ms: 199.5397
+  type: 'test'
+  ...
+# Subtest: mcp adapter: no project identity stays global, cwd switches to the requested project
+ok 358 - mcp adapter: no project identity stays global, cwd switches to the requested project
+  ---
+  duration_ms: 217.7252
+  type: 'test'
+  ...
+# Subtest: memory quality: 120 deterministic update/conflict/scope/forget cases
+ok 359 - memory quality: 120 deterministic update/conflict/scope/forget cases
+  ---
+  duration_ms: 473.036
+  type: 'test'
+  ...
+# Subtest: a v9 database upgrades to v11 with the persona table and solution columns
+ok 360 - a v9 database upgrades to v11 with the persona table and solution columns
+  ---
+  duration_ms: 109.3887
+  type: 'test'
+  ...
+# Subtest: a database whose marker is v10 but lacks persona is repaired
+ok 361 - a database whose marker is v10 but lacks persona is repaired
+  ---
+  duration_ms: 40.8187
+  type: 'test'
+  ...
+# Subtest: a v7 database upgrades to v11 with the cardinality column and relations table
+ok 362 - a v7 database upgrades to v11 with the cardinality column and relations table
+  ---
+  duration_ms: 92.4497
+  type: 'test'
+  ...
+# Subtest: a database whose marker claims v10 but lacks the column is repaired
+ok 363 - a database whose marker claims v10 but lacks the column is repaired
+  ---
+  duration_ms: 39.8433
+  type: 'test'
+  ...
+# Subtest: D-08 a fresh database records the current schema version
+ok 364 - D-08 a fresh database records the current schema version
+  ---
+  duration_ms: 30.8158
+  type: 'test'
+  ...
+# Subtest: D-08 fresh databases already carry the scope columns
+ok 365 - D-08 fresh databases already carry the scope columns
+  ---
+  duration_ms: 28.3085
+  type: 'test'
+  ...
+# Subtest: v18 bigram index is WITHOUT ROWID and keeps two-character recall
+ok 366 - v18 bigram index is WITHOUT ROWID and keeps two-character recall
+  ---
+  duration_ms: 40.9475
+  type: 'test'
+  ...
+# Subtest: D-08 an unversioned legacy database is migrated in place
+ok 367 - D-08 an unversioned legacy database is migrated in place
+  ---
+  duration_ms: 52.4568
+  type: 'test'
+  ...
+# Subtest: D-08 v6 turns legacy manual project scopes into the global layer
+ok 368 - D-08 v6 turns legacy manual project scopes into the global layer
+  ---
+  duration_ms: 57.0519
+  type: 'test'
+  ...
+# Subtest: D-03 note and fact FTS tables are created and populated
+ok 369 - D-03 note and fact FTS tables are created and populated
+  ---
+  duration_ms: 29.7175
+  type: 'test'
+  ...
+# Subtest: D-03 backfill indexes rows that predate the FTS tables
+ok 370 - D-03 backfill indexes rows that predate the FTS tables
+  ---
+  duration_ms: 41.8682
+  type: 'test'
+  ...
+# Subtest: a real schema upgrade writes a verified pre-migration backup first
+ok 371 - a real schema upgrade writes a verified pre-migration backup first
+  ---
+  duration_ms: 43.1977
+  type: 'test'
+  ...
+# Subtest: a fresh database does not create a pointless migration backup
+ok 372 - a fresh database does not create a pointless migration backup
+  ---
+  duration_ms: 26.3254
+  type: 'test'
+  ...
+# Subtest: P0 concurrent first opens share one migration owner and keep a verified backup
+ok 373 - P0 concurrent first opens share one migration owner and keep a verified backup
+  ---
+  duration_ms: 305.4972
+  type: 'test'
+  ...
+# Subtest: P1 a backup failure blocks migration by default and only explicit degrade skips it
+ok 374 - P1 a backup failure blocks migration by default and only explicit degrade skips it
+  ---
+  duration_ms: 372.3541
+  type: 'test'
+  ...
+# Subtest: P1 shared backup pruning only removes backups of the current database
+ok 375 - P1 shared backup pruning only removes backups of the current database
+  ---
+  duration_ms: 148.774
+  type: 'test'
+  ...
+# Subtest: v17 backfills in batches, indexes the empty probe and keeps collisions distinct
+ok 376 - v17 backfills in batches, indexes the empty probe and keeps collisions distinct
+  ---
+  duration_ms: 175.3173
+  type: 'test'
+  ...
+# Subtest: min content: degenerate notes are rejected at the door
+ok 377 - min content: degenerate notes are rejected at the door
+  ---
+  duration_ms: 64.8833
+  type: 'test'
+  ...
+# Subtest: min content: amend cannot shrink a real note into junk
+ok 378 - min content: amend cannot shrink a real note into junk
+  ---
+  duration_ms: 33.9909
+  type: 'test'
+  ...
+# Subtest: min content: a pre-existing thin row cannot take a profile slot
+ok 379 - min content: a pre-existing thin row cannot take a profile slot
+  ---
+  duration_ms: 55.1052
+  type: 'test'
+  ...
+# Subtest: min content: zero-width, symbols, emoji and marks are not letters
+ok 380 - min content: zero-width, symbols, emoji and marks are not letters
+  ---
+  duration_ms: 27.8845
+  type: 'test'
+  ...
+# Subtest: min content: 59 sub-floor rows cannot crowd a real rule out (E-02)
+ok 381 - min content: 59 sub-floor rows cannot crowd a real rule out (E-02)
+  ---
+  duration_ms: 56.2133
+  type: 'test'
+  ...
+# Subtest: min content: 60 sub-floor rows cannot crowd a real rule out (E-02)
+ok 382 - min content: 60 sub-floor rows cannot crowd a real rule out (E-02)
+  ---
+  duration_ms: 56.5014
+  type: 'test'
+  ...
+# Subtest: min content: 61 sub-floor rows cannot crowd a real rule out (E-02)
+ok 383 - min content: 61 sub-floor rows cannot crowd a real rule out (E-02)
+  ---
+  duration_ms: 57.8401
+  type: 'test'
+  ...
+# Subtest: min content: 200 sub-floor rows cannot crowd a real rule out (E-02)
+ok 384 - min content: 200 sub-floor rows cannot crowd a real rule out (E-02)
+  ---
+  duration_ms: 116.6222
+  type: 'test'
+  ...
+# Subtest: min content: a fact needs both ends of its tuple
+ok 385 - min content: a fact needs both ends of its tuple
+  ---
+  duration_ms: 29.4205
+  type: 'test'
+  ...
+# Subtest: min content: forty sub-floor facts cannot empty the facts section (E-18-01)
+ok 386 - min content: forty sub-floor facts cannot empty the facts section (E-18-01)
+  ---
+  duration_ms: 46.6126
+  type: 'test'
+  ...
+# Subtest: min content: a symbol-only fact subject is rejected and not rendered
+ok 387 - min content: a symbol-only fact subject is rejected and not rendered
+  ---
+  duration_ms: 28.0063
+  type: 'test'
+  ...
+# Subtest: min content: circled numbers and roman numerals are not decimal digits
+ok 388 - min content: circled numbers and roman numerals are not decimal digits
+  ---
+  duration_ms: 25.0295
+  type: 'test'
+  ...
+# Subtest: min content: NUL is rejected on write and legacy NUL rows read as their prefix on every Node
+ok 389 - min content: NUL is rejected on write and legacy NUL rows read as their prefix on every Node
+  ---
+  duration_ms: 29.3533
+  type: 'test'
+  ...
+# Subtest: min content: candidate accept shares the floor and leaves the queue intact
+ok 390 - min content: candidate accept shares the floor and leaves the queue intact
+  ---
+  duration_ms: 27.9057
+  type: 'test'
+  ...
+# Subtest: single-valued relations still expire the previous value
+ok 391 - single-valued relations still expire the previous value
+  ---
+  duration_ms: 66.0488
+  type: 'test'
+  ...
+# Subtest: multi-valued relations keep several active values
+ok 392 - multi-valued relations keep several active values
+  ---
+  duration_ms: 33.21
+  type: 'test'
+  ...
+# Subtest: multi-valued duplicate value is deduped, not duplicated
+ok 393 - multi-valued duplicate value is deduped, not duplicated
+  ---
+  duration_ms: 28.8738
+  type: 'test'
+  ...
+# Subtest: multi-valued facts stay isolated by scope
+ok 394 - multi-valued facts stay isolated by scope
+  ---
+  duration_ms: 31.0724
+  type: 'test'
+  ...
+# Subtest: a second opener waits past the old 5s lease window instead of failing
+ok 395 - a second opener waits past the old 5s lease window instead of failing
+  ---
+  duration_ms: 6238.7448
+  type: 'test'
+  ...
+# Subtest: LICENSE is AGPL-3.0 and package metadata agrees
+ok 396 - LICENSE is AGPL-3.0 and package metadata agrees
+  ---
+  duration_ms: 1.3885
+  type: 'test'
+  ...
+# Subtest: governance and onboarding files exist
+ok 397 - governance and onboarding files exist
+  ---
+  duration_ms: 0.4787
+  type: 'test'
+  ...
+# Subtest: setup defaults to release verification and keeps a dev escape hatch
+ok 398 - setup defaults to release verification and keeps a dev escape hatch
+  ---
+  duration_ms: 0.6941
+  type: 'test'
+  ...
+# Subtest: install help documents the fail-closed release path
+ok 399 - install help documents the fail-closed release path
+  ---
+  duration_ms: 75.2626
+  type: 'test'
+  ...
+# Subtest: ADR-020 p95 budget: 10k rows < 300ms with real hits
+ok 400 - ADR-020 p95 budget: 10k rows < 300ms with real hits
+  ---
+  duration_ms: 8156.1396
+  type: 'test'
+  ...
+# 10k rows: seed=468ms p95=38.9ms max=39ms hitTotal=200 total=1391ms
+# Subtest: ADR-020 p95 budget: 100k rows < 300ms with real hits
+ok 401 - ADR-020 p95 budget: 100k rows < 300ms with real hits
+  ---
+  duration_ms: 13767.3013
+  type: 'test'
+  ...
+# 100k rows: seed=5520ms p95=66.3ms max=72.4ms hitTotal=200 total=7067ms
+# Subtest: persona refresh extracts settings from facts and notes with rules
+ok 402 - persona refresh extracts settings from facts and notes with rules
+  ---
+  duration_ms: 75.2702
+  type: 'test'
+  ...
+# Subtest: implementation notes and technical fragments are not treated as persona
+ok 403 - implementation notes and technical fragments are not treated as persona
+  ---
+  duration_ms: 32.5385
+  type: 'test'
+  ...
+# Subtest: recent user utterances are the primary evidence
+ok 404 - recent user utterances are the primary evidence
+  ---
+  duration_ms: 28.5434
+  type: 'test'
+  ...
+# Subtest: directive sentences from the user become preferences, technical ones do not
+ok 405 - directive sentences from the user become preferences, technical ones do not
+  ---
+  duration_ms: 31.8094
+  type: 'test'
+  ...
+# Subtest: persona refresh uses the host model only when explicitly requested
+ok 406 - persona refresh uses the host model only when explicitly requested
+  ---
+  duration_ms: 30.3967
+  type: 'test'
+  ...
+# Subtest: persona refresh defaults to offline rules and preserves unknown fields
+ok 407 - persona refresh defaults to offline rules and preserves unknown fields
+  ---
+  duration_ms: 28.0643
+  type: 'test'
+  ...
+# Subtest: persona refresh route needs POST and CSRF
+ok 408 - persona refresh route needs POST and CSRF
+  ---
+  duration_ms: 26.5222
+  type: 'test'
+  ...
+# Subtest: persona can be set and read through the tool
+ok 409 - persona can be set and read through the tool
+  ---
+  duration_ms: 61.3152
+  type: 'test'
+  ...
+# Subtest: persona rejects oversized values
+ok 410 - persona rejects oversized values
+  ---
+  duration_ms: 27.3056
+  type: 'test'
+  ...
+# Subtest: persona HTTP route needs POST + CSRF and round-trips the values
+ok 411 - persona HTTP route needs POST + CSRF and round-trips the values
+  ---
+  duration_ms: 26.9738
+  type: 'test'
+  ...
+# Subtest: persona is injected into the system prompt section
+ok 412 - persona is injected into the system prompt section
+  ---
+  duration_ms: 27.4154
+  type: 'test'
+  ...
+# Subtest: clearing all persona fields removes the block
+ok 413 - clearing all persona fields removes the block
+  ---
+  duration_ms: 26.6942
+  type: 'test'
+  ...
+# Subtest: product gate: a deliberately wrong evidence expectation fails
+ok 414 - product gate: a deliberately wrong evidence expectation fails
+  ---
+  duration_ms: 165.9624
+  type: 'test'
+  ...
+# Subtest: product gate: ranked filler cannot satisfy the hydrated-event assertion
+ok 415 - product gate: ranked filler cannot satisfy the hydrated-event assertion
+  ---
+  duration_ms: 158.6769
+  type: 'test'
+  ...
+# Subtest: doctor on a fresh home is warning-only and never creates a database
+ok 416 - doctor on a fresh home is warning-only and never creates a database
+  ---
+  duration_ms: 2.8928
+  type: 'test'
+  ...
+# Subtest: doctor treats a tiny main database file as a warning, not a failure
+ok 417 - doctor treats a tiny main database file as a warning, not a failure
+  ---
+  duration_ms: 11.7416
+  type: 'test'
+  ...
+# Subtest: extensionless product entry points resolve to real static files
+ok 418 - extensionless product entry points resolve to real static files
+  ---
+  duration_ms: 0.1177
+  type: 'test'
+  ...
+# Subtest: launcher dry-run plans a task without writing or creating it
+ok 419 - launcher dry-run plans a task without writing or creating it
+  ---
+  duration_ms: 381.7429
+  type: 'test'
+  ...
+# Subtest: launcher refuses to guess when the task probe is inconclusive
+ok 420 - launcher refuses to guess when the task probe is inconclusive
+  ---
+  duration_ms: 372.3462
+  type: 'test'
+  ...
+# Subtest: noTask never calls the scheduled-task probe
+ok 421 - noTask never calls the scheduled-task probe
+  ---
+  duration_ms: 185.5348
+  type: 'test'
+  ...
+# Subtest: schema 20 exposes the five derived tables and can clear one scope
+ok 422 - schema 20 exposes the five derived tables and can clear one scope
+  ---
+  duration_ms: 1.1507
+  type: 'test'
+  ...
+# Subtest: JS/TS reader extracts exports, classes, methods, docs and imports
+ok 423 - JS/TS reader extracts exports, classes, methods, docs and imports
+  ---
+  duration_ms: 1.5722
+  type: 'test'
+  ...
+# Subtest: JS reader recognizes Express, Fastify and Next.js route shapes
+ok 424 - JS reader recognizes Express, Fastify and Next.js route shapes
+  ---
+  duration_ms: 0.6627
+  type: 'test'
+  ...
+# Subtest: JS reader recognizes object-form add({ path }) routes without indexing comments
+ok 425 - JS reader recognizes object-form add({ path }) routes without indexing comments
+  ---
+  duration_ms: 0.1949
+  type: 'test'
+  ...
+# Subtest: OpenAPI JSON reader extracts operation contracts and schemas
+ok 426 - OpenAPI JSON reader extracts operation contracts and schemas
+  ---
+  duration_ms: 0.3502
+  type: 'test'
+  ...
+# Subtest: OpenAPI YAML reader extracts paths, errors and component schemas
+ok 427 - OpenAPI YAML reader extracts paths, errors and component schemas
+  ---
+  duration_ms: 0.5667
+  type: 'test'
+  ...
+# Subtest: GraphQL SDL reader turns Query/Mutation fields into API contracts
+ok 428 - GraphQL SDL reader turns Query/Mutation fields into API contracts
+  ---
+  duration_ms: 0.3918
+  type: 'test'
+  ...
+# Subtest: generic reader covers Python decorators and Go handlers
+ok 429 - generic reader covers Python decorators and Go handlers
+  ---
+  duration_ms: 0.8232
+  type: 'test'
+  ...
+# Subtest: ctags JSON stream converts to symbol rows with paths and lines
+ok 430 - ctags JSON stream converts to symbol rows with paths and lines
+  ---
+  duration_ms: 0.159
+  type: 'test'
+  ...
+# Subtest: indexProject builds modules, symbols, APIs and edges in one pass
+ok 431 - indexProject builds modules, symbols, APIs and edges in one pass
+  ---
+  duration_ms: 10.6552
+  type: 'test'
+  ...
+# Subtest: indexProject is incremental and leaves unchanged rows alone
+ok 432 - indexProject is incremental and leaves unchanged rows alone
+  ---
+  duration_ms: 12.4023
+  type: 'test'
+  ...
+# Subtest: a content change is detected even when mtime and size are preserved
+ok 433 - a content change is detected even when mtime and size are preserved
+  ---
+  duration_ms: 14.6115
+  type: 'test'
+  ...
+# Subtest: removed files are cleaned from files, symbols, APIs and edges
+ok 434 - removed files are cleaned from files, symbols, APIs and edges
+  ---
+  duration_ms: 10.9608
+  type: 'test'
+  ...
+# Subtest: full rebuild parses every file and drops old rows
+ok 435 - full rebuild parses every file and drops old rows
+  ---
+  duration_ms: 11.736
+  type: 'test'
+  ...
+# Subtest: index never stores a function body or source text
+ok 436 - index never stores a function body or source text
+  ---
+  duration_ms: 8.4494
+  type: 'test'
+  ...
+# Subtest: search returns exact symbol fields with sourceRef, line and sha
+ok 437 - search returns exact symbol fields with sourceRef, line and sha
+  ---
+  duration_ms: 9.4535
+  type: 'test'
+  ...
+# Subtest: search filters API by method and route
+ok 438 - search filters API by method and route
+  ---
+  duration_ms: 12.7442
+  type: 'test'
+  ...
+# Subtest: search clamps negative and non-numeric limits before SQL
+ok 439 - search clamps negative and non-numeric limits before SQL
+  ---
+  duration_ms: 11.4057
+  type: 'test'
+  ...
+# Subtest: context is bounded and carries sourceRef, line, sha and stale
+ok 440 - context is bounded and carries sourceRef, line, sha and stale
+  ---
+  duration_ms: 10.1395
+  type: 'test'
+  ...
+# Subtest: impact walks reverse static imports and test links
+ok 441 - impact walks reverse static imports and test links
+  ---
+  duration_ms: 9.413
+  type: 'test'
+  ...
+# Subtest: module context reports responsibility, imports and public surface
+ok 442 - module context reports responsibility, imports and public surface
+  ---
+  duration_ms: 10.6738
+  type: 'test'
+  ...
+# Subtest: monorepo manifests become separate modules
+ok 443 - monorepo manifests become separate modules
+  ---
+  duration_ms: 10.6717
+  type: 'test'
+  ...
+# Subtest: status reports stale and missing files
+ok 444 - status reports stale and missing files
+  ---
+  duration_ms: 9.1183
+  type: 'test'
+  ...
+# Subtest: resolving a symbol name returns its context
+ok 445 - resolving a symbol name returns its context
+  ---
+  duration_ms: 10.6056
+  type: 'test'
+  ...
+# Subtest: 1,000 files cold index under 30s and warm sync within the disk-relative budget
+ok 446 - 1,000 files cold index under 30s and warm sync within the disk-relative budget
+  ---
+  duration_ms: 761.2286
+  type: 'test'
+  ...
+# 1000-file cold 159ms · warm 112ms · budget 2000ms
+# Subtest: memory_context appends a bounded project packet only when a reference resolves
+ok 447 - memory_context appends a bounded project packet only when a reference resolves
+  ---
+  duration_ms: 13.24
+  type: 'test'
+  ...
+# Subtest: directory module card reports identity, responsibility, surface, relations and code slice
+ok 448 - directory module card reports identity, responsibility, surface, relations and code slice
+  ---
+  duration_ms: 9.1252
+  type: 'test'
+  ...
+# Subtest: includeCode returns an exact authoritative line slice with sha and stale marks
+ok 449 - includeCode returns an exact authoritative line slice with sha and stale marks
+  ---
+  duration_ms: 10.3645
+  type: 'test'
+  ...
+# Subtest: search normalizes camelCase and multi-word queries without losing exact-first
+ok 450 - search normalizes camelCase and multi-word queries without losing exact-first
+  ---
+  duration_ms: 9.7409
+  type: 'test'
+  ...
+# Subtest: impact accepts a directory module and returns its files and tests
+ok 451 - impact accepts a directory module and returns its files and tests
+  ---
+  duration_ms: 7.9426
+  type: 'test'
+  ...
+# Subtest: locking a stale directory module triggers one incremental sync
+ok 452 - locking a stale directory module triggers one incremental sync
+  ---
+  duration_ms: 12.1364
+  type: 'test'
+  ...
+# Subtest: a card rooted at another checkout keeps the bound index intact
+ok 453 - a card rooted at another checkout keeps the bound index intact
+  ---
+  duration_ms: 12.6135
+  type: 'test'
+  ...
+# Subtest: maxBytes is enforced in UTF-8 bytes and the slice exposes actual range and sha
+ok 454 - maxBytes is enforced in UTF-8 bytes and the slice exposes actual range and sha
+  ---
+  duration_ms: 6.6693
+  type: 'test'
+  ...
+# Subtest: directory card detects a brand-new file and mtime-only changes settle after one sync
+ok 455 - directory card detects a brand-new file and mtime-only changes settle after one sync
+  ---
+  duration_ms: 21.2199
+  type: 'test'
+  ...
+# Subtest: symbol search keeps exact names before candidate truncation in all, symbol and const modes
+ok 456 - symbol search keeps exact names before candidate truncation in all, symbol and const modes
+  ---
+  duration_ms: 7.4017
+  type: 'test'
+  ...
+# Subtest: a directory read failure preserves the existing index and reports the failed path
+ok 457 - a directory read failure preserves the existing index and reports the failed path
+  ---
+  duration_ms: 7.9544
+  type: 'test'
+  ...
+# Subtest: code refs describe only the lines visible inside the card budget and mark line-limit truncation
+ok 458 - code refs describe only the lines visible inside the card budget and mark line-limit truncation
+  ---
+  duration_ms: 6.2127
+  type: 'test'
+  ...
+# Subtest: an added import target refreshes reverse dependencies and a removal restores the package edge
+ok 459 - an added import target refreshes reverse dependencies and a removal restores the package edge
+  ---
+  duration_ms: 14.9829
+  type: 'test'
+  ...
+# Subtest: an unchanged directory card reads each target source once and ignores indexed files outside the target
+ok 460 - an unchanged directory card reads each target source once and ignores indexed files outside the target
+  ---
+  duration_ms: 9.09
+  type: 'test'
+  ...
+# Subtest: startup repair migrates rows behind an already-recorded alias
+ok 461 - startup repair migrates rows behind an already-recorded alias
+  ---
+  duration_ms: 102.5445
+  type: 'test'
+  ...
+# Subtest: literal migration moves rows behind an existing alias
+ok 462 - literal migration moves rows behind an existing alias
+  ---
+  duration_ms: 72.1421
+  type: 'test'
+  ...
+# Subtest: attachSession follows an existing alias instead of returning the legacy key
+ok 463 - attachSession follows an existing alias instead of returning the legacy key
+  ---
+  duration_ms: 44.3188
+  type: 'test'
+  ...
+# Subtest: literal migration is a no-op when source already equals target
+ok 464 - literal migration is a no-op when source already equals target
+  ---
+  duration_ms: 32.3928
+  type: 'test'
+  ...
+# Subtest: the list route reports every project layer with transcripts counted
+ok 465 - the list route reports every project layer with transcripts counted
+  ---
+  duration_ms: 85.4697
+  type: 'test'
+  ...
+# Subtest: an exact project view lists its own transcripts
+ok 466 - an exact project view lists its own transcripts
+  ---
+  duration_ms: 38.8144
+  type: 'test'
+  ...
+# Subtest: a project with transcripts and no notes still shows up
+ok 467 - a project with transcripts and no notes still shows up
+  ---
+  duration_ms: 32.266
+  type: 'test'
+  ...
+# Subtest: prompt section: persona-only context injects and records diagnostics
+ok 468 - prompt section: persona-only context injects and records diagnostics
+  ---
+  duration_ms: 36.8271
+  type: 'test'
+  ...
+# Subtest: prompt section: project scope injects the project line
+ok 469 - prompt section: project scope injects the project line
+  ---
+  duration_ms: 10.043
+  type: 'test'
+  ...
+# Subtest: prompt section: contested and superseded hits never reach the prompt
+ok 470 - prompt section: contested and superseded hits never reach the prompt
+  ---
+  duration_ms: 7.9817
+  type: 'test'
+  ...
+# Subtest: prompt section: over-budget text drops the recall block and stays under budget
+ok 471 - prompt section: over-budget text drops the recall block and stays under budget
+  ---
+  duration_ms: 7.7034
+  type: 'test'
+  ...
+# Subtest: prompt section: a broken store cannot break the host
+ok 472 - prompt section: a broken store cannot break the host
+  ---
+  duration_ms: 7.4514
+  type: 'test'
+  ...
+# Subtest: dream timer: off by default, runs under a lease when enabled, and cleans up
+ok 473 - dream timer: off by default, runs under a lease when enabled, and cleans up
+  ---
+  duration_ms: 159.0482
+  type: 'test'
+  ...
+# Subtest: FR-09 the prompt section is registered under omni-memory
+ok 474 - FR-09 the prompt section is registered under omni-memory
+  ---
+  duration_ms: 37.8305
+  type: 'test'
+  ...
+# Subtest: FR-09 an empty store injects no characters at all
+ok 475 - FR-09 an empty store injects no characters at all
+  ---
+  duration_ms: 27.7712
+  type: 'test'
+  ...
+# Subtest: FR-09 the injected text stays within the 1200 character budget
+ok 476 - FR-09 the injected text stays within the 1200 character budget
+  ---
+  duration_ms: 35.9346
+  type: 'test'
+  ...
+# Subtest: FR-10 a write invalidates the cached profile immediately
+ok 477 - FR-10 a write invalidates the cached profile immediately
+  ---
+  duration_ms: 29.8041
+  type: 'test'
+  ...
+# Subtest: FR-10 a forgotten note disappears from the injected profile
+ok 478 - FR-10 a forgotten note disappears from the injected profile
+  ---
+  duration_ms: 27.7799
+  type: 'test'
+  ...
+# Subtest: NFR-02 repeated reads reuse the cache instead of re-reading notes
+ok 479 - NFR-02 repeated reads reuse the cache instead of re-reading notes
+  ---
+  duration_ms: 27.8639
+  type: 'test'
+  ...
+# Subtest: prop: concurrent same-key writes persist without loss
+ok 480 - prop: concurrent same-key writes persist without loss
+  ---
+  duration_ms: 127.9501
+  type: 'test'
+  ...
+# Subtest: prop: concurrent feedback votes have no lost updates
+ok 481 - prop: concurrent feedback votes have no lost updates
+  ---
+  duration_ms: 109.6548
+  type: 'test'
+  ...
+# Subtest: prop: concurrent cross-scope writes stay isolated
+ok 482 - prop: concurrent cross-scope writes stay isolated
+  ---
+  duration_ms: 345.3065
+  type: 'test'
+  ...
+# Subtest: prop: mixed concurrent operations keep the store consistent
+ok 483 - prop: mixed concurrent operations keep the store consistent
+  ---
+  duration_ms: 521.9811
+  type: 'test'
+  ...
+# Subtest: prop: exact problemKey hits are ordered verified > unverified > failed
+ok 484 - prop: exact problemKey hits are ordered verified > unverified > failed
+  ---
+  duration_ms: 90.1818
+  type: 'test'
+  ...
+# Subtest: prop: exact problemKey hit outranks lexical query hits
+ok 485 - prop: exact problemKey hit outranks lexical query hits
+  ---
+  duration_ms: 116.7963
+  type: 'test'
+  ...
+# Subtest: prop: useful votes lift score and misleading votes lower it
+ok 486 - prop: useful votes lift score and misleading votes lower it
+  ---
+  duration_ms: 31.7003
+  type: 'test'
+  ...
+# Subtest: prop: status filter restricts to the requested real outcome
+ok 487 - prop: status filter restricts to the requested real outcome
+  ---
+  duration_ms: 57.5092
+  type: 'test'
+  ...
+# Subtest: prop: repeated searches return a stable order
+ok 488 - prop: repeated searches return a stable order
+  ---
+  duration_ms: 588.629
+  type: 'test'
+  ...
+# Subtest: prop: amend removes every derived index for the old note
+ok 489 - prop: amend removes every derived index for the old note
+  ---
+  duration_ms: 140.1503
+  type: 'test'
+  ...
+# Subtest: prop: tombstoned notes stay clean across store reopen
+ok 490 - prop: tombstoned notes stay clean across store reopen
+  ---
+  duration_ms: 536.5023
+  type: 'test'
+  ...
+# Subtest: prop: mixed mutations keep the store consistent
+ok 491 - prop: mixed mutations keep the store consistent
+  ---
+  duration_ms: 256.0884
+  type: 'test'
+  ...
+# Subtest: prop: project key is casing-correct per platform
+ok 492 - prop: project key is casing-correct per platform
+  ---
+  duration_ms: 39.2759
+  type: 'test'
+  ...
+# Subtest: prop: legacy key preserves casing and collapses for lowercase paths
+ok 493 - prop: legacy key preserves casing and collapses for lowercase paths
+  ---
+  duration_ms: 14.2985
+  type: 'test'
+  ...
+# Subtest: prop: migrateScopeAlias is idempotent and lossless
+ok 494 - prop: migrateScopeAlias is idempotent and lossless
+  ---
+  duration_ms: 227.6914
+  type: 'test'
+  ...
+# Subtest: prop: cyclic alias graphs terminate without hanging
+ok 495 - prop: cyclic alias graphs terminate without hanging
+  ---
+  duration_ms: 1296.4756
+  type: 'test'
+  ...
+# Subtest: prop: write -> problemKey recall returns the same row
+ok 496 - prop: write -> problemKey recall returns the same row
+  ---
+  duration_ms: 74.9218
+  type: 'test'
+  ...
+# Subtest: prop: project scope does not leak across projects
+ok 497 - prop: project scope does not leak across projects
+  ---
+  duration_ms: 33.8489
+  type: 'test'
+  ...
+# Subtest: prop: forgotten note is no longer recallable
+ok 498 - prop: forgotten note is no longer recallable
+  ---
+  duration_ms: 53.4417
+  type: 'test'
+  ...
+# Subtest: prop: arbitrary text is stored safely and invalid bounds are rejected
+ok 499 - prop: arbitrary text is stored safely and invalid bounds are rejected
+  ---
+  duration_ms: 39.1555
+  type: 'test'
+  ...
+# Subtest: schema v12 exposes recall-quality counters on notes and facts
+ok 500 - schema v12 exposes recall-quality counters on notes and facts
+  ---
+  duration_ms: 67.7117
+  type: 'test'
+  ...
+# Subtest: memory_feedback records useful and misleading signals
+ok 501 - memory_feedback records useful and misleading signals
+  ---
+  duration_ms: 30.3026
+  type: 'test'
+  ...
+# Subtest: feedback changes recall order without deleting either note
+ok 502 - feedback changes recall order without deleting either note
+  ---
+  duration_ms: 34.2734
+  type: 'test'
+  ...
+# Subtest: memory_get expands a compact hit and reports missing ids
+ok 503 - memory_get expands a compact hit and reports missing ids
+  ---
+  duration_ms: 30.106
+  type: 'test'
+  ...
+# Subtest: memory_amend creates a superseding revision and hides the old row
+ok 504 - memory_amend creates a superseding revision and hides the old row
+  ---
+  duration_ms: 29.2091
+  type: 'test'
+  ...
+# Subtest: memory_amend preserves contested, verification, source and feedback counters
+ok 505 - memory_amend preserves contested, verification, source and feedback counters
+  ---
+  duration_ms: 31.3524
+  type: 'test'
+  ...
+# Subtest: feedback and amend reject another project by default
+ok 506 - feedback and amend reject another project by default
+  ---
+  duration_ms: 27.6173
+  type: 'test'
+  ...
+# Subtest: dream routes: replace/rollback round-trip and their refusals
+ok 507 - dream routes: replace/rollback round-trip and their refusals
+  ---
+  duration_ms: 118.6379
+  type: 'test'
+  ...
+# Subtest: recovery drill: export -> fresh store import -> searchable
+ok 508 - recovery drill: export -> fresh store import -> searchable
+  ---
+  duration_ms: 165.7403
+  type: 'test'
+  ...
+# Subtest: memory_reindex bigrams rebuilds the whole CJK index in one call
+ok 509 - memory_reindex bigrams rebuilds the whole CJK index in one call
+  ---
+  duration_ms: 82.2961
+  type: 'test'
+  ...
+# Subtest: schema 25 drops the derived relation columns and keeps alias metadata
+ok 510 - schema 25 drops the derived relation columns and keeps alias metadata
+  ---
+  duration_ms: 41.2854
+  type: 'test'
+  ...
+# warning: in the working copy of 'docs/note.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'docs/note.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'docs/note.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'docs/note.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/launchers/omni-serve-7788.exe', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'docs/note.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/launchers/omni-serve-7788.exe', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'docs/note.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'docs/note.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/launchers/omni-serve-7788.exe', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'docs/note.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'docs/note.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/launchers/omni-serve-7788.exe', LF will be replaced by CRLF the next time Git touches it
+# Subtest: release delta: a git failure on merge-base is not reported as "not a descendant"
+ok 511 - release delta: a git failure on merge-base is not reported as "not a descendant"
+  ---
+  duration_ms: 834.8989
+  type: 'test'
+  ...
+# Subtest: release delta: merge-base exit 1 still means "not an ancestor"
+ok 512 - release delta: merge-base exit 1 still means "not an ancestor"
+  ---
+  duration_ms: 0.108
+  type: 'test'
+  ...
+# Subtest: install: launcher bytes come from the release commit even when HEAD is ahead
+ok 513 - install: launcher bytes come from the release commit even when HEAD is ahead
+  ---
+  duration_ms: 1077.7317
+  type: 'test'
+  ...
+# Subtest: install: a launcher hash that disagrees with the release commit is refused
+ok 514 - install: a launcher hash that disagrees with the release commit is refused
+  ---
+  duration_ms: 881.4209
+  type: 'test'
+  ...
+# Subtest: install: a package.json hash that disagrees with the release commit is refused
+ok 515 - install: a package.json hash that disagrees with the release commit is refused
+  ---
+  duration_ms: 828.6946
+  type: 'test'
+  ...
+# warning: in the working copy of 'docs/note.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'docs/note.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'docs/note.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'docs/note.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'docs/second.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'docs/note.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'docs/note.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'src/index.js', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'docs/note.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'note.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'docs/note.md', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+# Subtest: release delta: HEAD equal to the signed commit is allowed
+ok 516 - release delta: HEAD equal to the signed commit is allowed
+  ---
+  duration_ms: 574.3407
+  type: 'test'
+  ...
+# Subtest: release delta: docs-only descendants are allowed and counted
+ok 517 - release delta: docs-only descendants are allowed and counted
+  ---
+  duration_ms: 1158.9826
+  type: 'test'
+  ...
+# Subtest: release delta: a source change after the release is refused
+ok 518 - release delta: a source change after the release is refused
+  ---
+  duration_ms: 1047.2033
+  type: 'test'
+  ...
+# Subtest: release delta: renaming a doc out of docs/ is not treated as documentation
+ok 519 - release delta: renaming a doc out of docs/ is not treated as documentation
+  ---
+  duration_ms: 1027.3936
+  type: 'test'
+  ...
+# Subtest: release delta: empty commit arguments are refused instead of guessed
+ok 520 - release delta: empty commit arguments are refused instead of guessed
+  ---
+  duration_ms: 569.2916
+  type: 'test'
+  ...
+# Subtest: host guard accepts loopback names and rejects a rebinding host
+ok 521 - host guard accepts loopback names and rejects a rebinding host
+  ---
+  duration_ms: 0.5679
+  type: 'test'
+  ...
+# Subtest: host guard treats only loopback sockets as local
+ok 522 - host guard treats only loopback sockets as local
+  ---
+  duration_ms: 0.0809
+  type: 'test'
+  ...
+# Subtest: test-only daily-sync hooks need both the mode flag and a test runner
+ok 523 - test-only daily-sync hooks need both the mode flag and a test runner
+  ---
+  duration_ms: 0.0763
+  type: 'test'
+  ...
+# Subtest: plugin read routes fail closed when Host is missing
+ok 524 - plugin read routes fail closed when Host is missing
+  ---
+  duration_ms: 12.1978
+  type: 'test'
+  ...
+# Subtest: a failed cross-scope audit is logged instead of swallowed
+ok 525 - a failed cross-scope audit is logged instead of swallowed
+  ---
+  duration_ms: 0.1813
+  type: 'test'
+  ...
+# Subtest: remote provider: probe persists the dimension across a restart
+ok 526 - remote provider: probe persists the dimension across a restart
+  ---
+  duration_ms: 112.6946
+  type: 'test'
+  ...
+# Subtest: remote provider: writes queue vectors and search flushes them
+ok 527 - remote provider: writes queue vectors and search flushes them
+  ---
+  duration_ms: 36.0439
+  type: 'test'
+  ...
+# Subtest: remote provider: an unreachable endpoint degrades to lexical without hanging
+ok 528 - remote provider: an unreachable endpoint degrades to lexical without hanging
+  ---
+  duration_ms: 31.761
+  type: 'test'
+  ...
+# Subtest: rerank is disabled without a configured endpoint
+ok 529 - rerank is disabled without a configured endpoint
+  ---
+  duration_ms: 0.7646
+  type: 'test'
+  ...
+# Subtest: rerankRemote sends documents and maps provider scores by index
+ok 530 - rerankRemote sends documents and maps provider scores by index
+  ---
+  duration_ms: 0.4333
+  type: 'test'
+  ...
+# Subtest: negative rerank logits are normalized instead of silently skipped
+ok 531 - negative rerank logits are normalized instead of silently skipped
+  ---
+  duration_ms: 94.1246
+  type: 'test'
+  ...
+# Subtest: an exact problemKey hit is not buried by a reranker preference
+ok 532 - an exact problemKey hit is not buried by a reranker preference
+  ---
+  duration_ms: 35.5108
+  type: 'test'
+  ...
+# Subtest: memory_search applies the optional reranker before finalizing hits
+ok 533 - memory_search applies the optional reranker before finalizing hits
+  ---
+  duration_ms: 33.0274
+  type: 'test'
+  ...
+# Subtest: rerankRemote rejects when fetchImpl throws or the timeout aborts the signal
+ok 534 - rerankRemote rejects when fetchImpl throws or the timeout aborts the signal
+  ---
+  duration_ms: 24.5386
+  type: 'test'
+  ...
+# Subtest: memory_search falls back to the fused order when rerank times out (AbortError)
+ok 535 - memory_search falls back to the fused order when rerank times out (AbortError)
+  ---
+  duration_ms: 540.3796
+  type: 'test'
+  ...
+# Subtest: memory_search falls back to the fused order when rerank returns 500
+ok 536 - memory_search falls back to the fused order when rerank returns 500
+  ---
+  duration_ms: 35.0217
+  type: 'test'
+  ...
+# Subtest: memory_search falls back to the fused order on malformed JSON or missing results
+ok 537 - memory_search falls back to the fused order on malformed JSON or missing results
+  ---
+  duration_ms: 34.9375
+  type: 'test'
+  ...
+# Subtest: all-zero rerank scores carry no ranking signal and keep the original order
+ok 538 - all-zero rerank scores carry no ranking signal and keep the original order
+  ---
+  duration_ms: 35.983
+  type: 'test'
+  ...
+# Subtest: NFR-07 a failing capture never propagates to the caller
+ok 539 - NFR-07 a failing capture never propagates to the caller
+  ---
+  duration_ms: 38.0845
+  type: 'test'
+  ...
+# Subtest: NFR-07 the prompt section returns a string even when nothing is stored
+ok 540 - NFR-07 the prompt section returns a string even when nothing is stored
+  ---
+  duration_ms: 28.9434
+  type: 'test'
+  ...
+# Subtest: NFR-07 a search for punctuation-only input does not throw
+ok 541 - NFR-07 a search for punctuation-only input does not throw
+  ---
+  duration_ms: 28.3422
+  type: 'test'
+  ...
+# Subtest: NFR-07 the store survives repeated writes and reads in one session
+ok 542 - NFR-07 the store survives repeated writes and reads in one session
+  ---
+  duration_ms: 62.1045
+  type: 'test'
+  ...
+# Subtest: NFR-07 an unknown tool argument kind is rejected, not silently downgraded
+ok 543 - NFR-07 an unknown tool argument kind is rejected, not silently downgraded
+  ---
+  duration_ms: 28.4858
+  type: 'test'
+  ...
+# Subtest: an exact match older than the recent window is still retrievable
+ok 544 - an exact match older than the recent window is still retrievable
+  ---
+  duration_ms: 147.1851
+  type: 'test'
+  ...
+# Subtest: project scope still filters rows that the window never scanned
+ok 545 - project scope still filters rows that the window never scanned
+  ---
+  duration_ms: 95.6115
+  type: 'test'
+  ...
+# Subtest: sourceFamily strips the last path/colon segment
+ok 546 - sourceFamily strips the last path/colon segment
+  ---
+  duration_ms: 0.398
+  type: 'test'
+  ...
+# Subtest: queryTerms drops English function words that match every note
+ok 547 - queryTerms drops English function words that match every note
+  ---
+  duration_ms: 0.1765
+  type: 'test'
+  ...
+# Subtest: expandContext reorders the pool without adding or dropping rows
+ok 548 - expandContext reorders the pool without adding or dropping rows
+  ---
+  duration_ms: 0.5163
+  type: 'test'
+  ...
+# Subtest: expandContext leaves notes without a source family untouched
+ok 549 - expandContext leaves notes without a source family untouched
+  ---
+  duration_ms: 0.0772
+  type: 'test'
+  ...
+# Subtest: evaluateGate passes the recorded 4.7.0 numbers with margin
+ok 550 - evaluateGate passes the recorded 4.7.0 numbers with margin
+  ---
+  duration_ms: 0.5267
+  type: 'test'
+  ...
+# Subtest: evaluateGate fails a turn regression below 0.40
+ok 551 - evaluateGate fails a turn regression below 0.40
+  ---
+  duration_ms: 0.1197
+  type: 'test'
+  ...
+# Subtest: evaluateGate fails session nDCG below 0.55
+ok 552 - evaluateGate fails session nDCG below 0.55
+  ---
+  duration_ms: 0.0601
+  type: 'test'
+  ...
+# Subtest: gate thresholds match docs/BENCHMARKS.md §6.3
+ok 553 - gate thresholds match docs/BENCHMARKS.md §6.3
+  ---
+  duration_ms: 0.3018
+  type: 'test'
+  ...
+# Subtest: evaluateGate reports a missing granularity instead of crashing
+ok 554 - evaluateGate reports a missing granularity instead of crashing
+  ---
+  duration_ms: 0.0728
+  type: 'test'
+  ...
+# Subtest: HTTP forget and restore respect the project scope instead of global
+ok 555 - HTTP forget and restore respect the project scope instead of global
+  ---
+  duration_ms: 81.8675
+  type: 'test'
+  ...
+# Subtest: a restored note really becomes visible again after being superseded
+ok 556 - a restored note really becomes visible again after being superseded
+  ---
+  duration_ms: 31.0357
+  type: 'test'
+  ...
+# Subtest: import sanitizes verification, importance and dangling lineage
+ok 557 - import sanitizes verification, importance and dangling lineage
+  ---
+  duration_ms: 33.4707
+  type: 'test'
+  ...
+# Subtest: link_entity rewrites object facts as well as subject facts
+ok 558 - link_entity rewrites object facts as well as subject facts
+  ---
+  duration_ms: 29.6417
+  type: 'test'
+  ...
+# Subtest: readJsonBody preserves UTF-8 split across chunks
+ok 559 - readJsonBody preserves UTF-8 split across chunks
+  ---
+  duration_ms: 27.6455
+  type: 'test'
+  ...
+# Subtest: restoring a fact cannot create two active values for a single-valued relation
+ok 560 - restoring a fact cannot create two active values for a single-valued relation
+  ---
+  duration_ms: 68.4223
+  type: 'test'
+  ...
+# Subtest: restoring an old note refuses when the same text is active again
+ok 561 - restoring an old note refuses when the same text is active again
+  ---
+  duration_ms: 31.9293
+  type: 'test'
+  ...
+# Subtest: persona rejects empty and invalid bodies without clearing existing values
+ok 562 - persona rejects empty and invalid bodies without clearing existing values
+  ---
+  duration_ms: 28.1451
+  type: 'test'
+  ...
+# Subtest: persona rejects an oversized value before touching the stored profile
+ok 563 - persona rejects an oversized value before touching the stored profile
+  ---
+  duration_ms: 28.4144
+  type: 'test'
+  ...
+# Subtest: persona clears only when action=clear is explicit
+ok 564 - persona clears only when action=clear is explicit
+  ---
+  duration_ms: 28.8731
+  type: 'test'
+  ...
+# Subtest: ingest accepts a long Chinese body and rejects one over the byte cap with 413
+ok 565 - ingest accepts a long Chinese body and rejects one over the byte cap with 413
+  ---
+  duration_ms: 31.1322
+  type: 'test'
+  ...
+# Subtest: OM-20: a long cwd project key leaves the hit body and mismatch notice visible
+ok 566 - OM-20: a long cwd project key leaves the hit body and mismatch notice visible
+  ---
+  duration_ms: 84.2545
+  type: 'test'
+  ...
+# Subtest: OM-21: a nested Git checkout does not validate a parent project against the child root
+ok 567 - OM-21: a nested Git checkout does not validate a parent project against the child root
+  ---
+  duration_ms: 23.3728
+  type: 'test'
+  ...
+# Subtest: OM-22: one test process exit preserves another process run root
+ok 568 - OM-22: one test process exit preserves another process run root
+  ---
+  duration_ms: 100.457
+  type: 'test'
+  ...
+# Subtest: OM-23: default cleanup keeps unmarked projects and running owners
+ok 569 - OM-23: default cleanup keeps unmarked projects and running owners
+  ---
+  duration_ms: 13.9705
+  type: 'test'
+  ...
+# Subtest: OM-24: cleaning an old boot leaves the current store usable
+ok 570 - OM-24: cleaning an old boot leaves the current store usable
+  ---
+  duration_ms: 77.7905
+  type: 'test'
+  ...
+# Subtest: OM-25: reusing one caller home keeps B own connection alive
+ok 571 - OM-25: reusing one caller home keeps B own connection alive
+  ---
+  duration_ms: 33.7065
+  type: 'test'
+  ...
+# [omni] derived index vector: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+# [omni] derived index fts: disk full
+# Subtest: local calendar days include a local 01:00 note on both window edges
+ok 572 - local calendar days include a local 01:00 note on both window edges
+  ---
+  duration_ms: 0.9044
+  type: 'test'
+  ...
+# Subtest: local day windows survive month/year edges and reject impossible dates
+ok 573 - local day windows survive month/year edges and reject impossible dates
+  ---
+  duration_ms: 0.2907
+  type: 'test'
+  ...
+# Subtest: a malformed day key never leaks NaN into a group label
+ok 574 - a malformed day key never leaks NaN into a group label
+  ---
+  duration_ms: 0.0619
+  type: 'test'
+  ...
+# Subtest: UNC and single-segment POSIX paths count as project signals
+ok 575 - UNC and single-segment POSIX paths count as project signals
+  ---
+  duration_ms: 0.246
+  type: 'test'
+  ...
+# Subtest: derived-index failures have their own bounded status field
+ok 576 - derived-index failures have their own bounded status field
+  ---
+  duration_ms: 0.4937
+  type: 'test'
+  ...
+# Subtest: fractional environment values are bounded without integer truncation
+ok 577 - fractional environment values are bounded without integer truncation
+  ---
+  duration_ms: 0.0934
+  type: 'test'
+  ...
+# [publish] release gate: node scripts/check-docs.mjs --release
+# [publish] release gate: node scripts/check-docs.mjs --release
+# [publish] signed C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\omni-run-7mTBL5\\omni-release-order-ugp310\\omni-update-manifest-v2.json
+# [publish] release gate: node scripts/check-docs.mjs --release
+# [publish] signed C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\omni-run-7mTBL5\\omni-release-404-VL7SSP\\omni-update-manifest-v2.json
+# [publish] release gate: node scripts/check-docs.mjs --release
+# [publish] signed C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\omni-run-7mTBL5\\omni-release-asset-XAYfOR\\omni-update-manifest-v2.json
+# Subtest: 1900/2199 date edges survive UTC+8 and UTC-5 local calendars
+ok 578 - 1900/2199 date edges survive UTC+8 and UTC-5 local calendars
+  ---
+  duration_ms: 137.3237
+  type: 'test'
+  ...
+# Subtest: memory_timeline and memory_search render and filter a local 01:00 note
+ok 579 - memory_timeline and memory_search render and filter a local 01:00 note
+  ---
+  duration_ms: 147.9989
+  type: 'test'
+  ...
+# Subtest: publish-release gate failure never creates a manifest or calls GitHub, even without --skip-upload
+ok 580 - publish-release gate failure never creates a manifest or calls GitHub, even without --skip-upload
+  ---
+  duration_ms: 5.8716
+  type: 'test'
+  ...
+# Subtest: publish-release drafts first, uploads the asset, then publishes
+ok 581 - publish-release drafts first, uploads the asset, then publishes
+  ---
+  duration_ms: 16.511
+  type: 'test'
+  ...
+# Subtest: publish-release refuses a commit that differs from the evidence commit
+ok 582 - publish-release refuses a commit that differs from the evidence commit
+  ---
+  duration_ms: 3.5956
+  type: 'test'
+  ...
+# Subtest: publish-release retries a 404 release create and pins target_commitish
+ok 583 - publish-release retries a 404 release create and pins target_commitish
+  ---
+  duration_ms: 5.7569
+  type: 'test'
+  ...
+# Subtest: a failed asset upload never deletes the previous signed manifest
+ok 584 - a failed asset upload never deletes the previous signed manifest
+  ---
+  duration_ms: 4.616
+  type: 'test'
+  ...
+# Subtest: ctags input excludes languages already parsed in-process
+ok 585 - ctags input excludes languages already parsed in-process
+  ---
+  duration_ms: 0.6852
+  type: 'test'
+  ...
+# Subtest: a missing ctags binary is visible as a degraded index, not a silent empty symbol set
+ok 586 - a missing ctags binary is visible as a degraded index, not a silent empty symbol set
+  ---
+  duration_ms: 6.9448
+  type: 'test'
+  ...
+# Subtest: the generated release manifest is an allowed post-release metadata delta
+ok 587 - the generated release manifest is an allowed post-release metadata delta
+  ---
+  duration_ms: 0.16
+  type: 'test'
+  ...
+# Subtest: session and agent caches are bounded
+ok 588 - session and agent caches are bounded
+  ---
+  duration_ms: 0.2772
+  type: 'test'
+  ...
+# Subtest: backup principal keeps the domain qualifier when the OS user is bare
+ok 589 - backup principal keeps the domain qualifier when the OS user is bare
+  ---
+  duration_ms: 0.1148
+  type: 'test'
+  ...
+# Subtest: backup principal stays bare when no domain is available
+ok 590 - backup principal stays bare when no domain is available
+  ---
+  duration_ms: 0.0562
+  type: 'test'
+  ...
+# Subtest: backup principal does not double-qualify an already qualified user
+ok 591 - backup principal does not double-qualify an already qualified user
+  ---
+  duration_ms: 0.0531
+  type: 'test'
+  ...
+# Subtest: Windows backup ACL hardening survives a missing USERNAME
+ok 592 - Windows backup ACL hardening survives a missing USERNAME
+  ---
+  duration_ms: 74.9834
+  type: 'test'
+  ...
+# Subtest: npm installs do not run dependency lifecycle scripts by default
+ok 593 - npm installs do not run dependency lifecycle scripts by default
+  ---
+  duration_ms: 0.5454
+  type: 'test'
+  ...
+# Subtest: OM-07: an explicit global context never includes the startup project code packet
+ok 594 - OM-07: an explicit global context never includes the startup project code packet
+  ---
+  duration_ms: 44.7098
+  type: 'test'
+  ...
+# Subtest: OM-08: cwd resolution reuses project-root detection and falls back to global
+ok 595 - OM-08: cwd resolution reuses project-root detection and falls back to global
+  ---
+  duration_ms: 17.3563
+  type: 'test'
+  ...
+# Subtest: OM-09: a very long scope label is bounded and does not hide its visible hit
+ok 596 - OM-09: a very long scope label is bounded and does not hide its visible hit
+  ---
+  duration_ms: 19.7964
+  type: 'test'
+  ...
+# Subtest: OM-10: ranked, hybrid, events hydrate, enumerate and get all hide a legacy NUL suffix
+ok 597 - OM-10: ranked, hybrid, events hydrate, enumerate and get all hide a legacy NUL suffix
+  ---
+  duration_ms: 16.8348
+  type: 'test'
+  ...
+# Subtest: OM-12: export preserves original NUL bytes for note, fact and chunk text
+ok 598 - OM-12: export preserves original NUL bytes for note, fact and chunk text
+  ---
+  duration_ms: 97.978
+  type: 'test'
+  ...
+# Subtest: OM-13: fact fields use the public NUL prefix rule on get, enumerate, ranked and timeline
+ok 599 - OM-13: fact fields use the public NUL prefix rule on get, enumerate, ranked and timeline
+  ---
+  duration_ms: 14.3832
+  type: 'test'
+  ...
+# Subtest: OM-14: broken identity files fall back to global or the valid parent identity
+ok 600 - OM-14: broken identity files fall back to global or the valid parent identity
+  ---
+  duration_ms: 25.2355
+  type: 'test'
+  ...
+# Subtest: OM-15: context validates the requested project root, not the startup root
+ok 601 - OM-15: context validates the requested project root, not the startup root
+  ---
+  duration_ms: 21.8628
+  type: 'test'
+  ...
+# Subtest: OM-17: JSON null and non-scalar ids are not project identities
+ok 602 - OM-17: JSON null and non-scalar ids are not project identities
+  ---
+  duration_ms: 53.2063
+  type: 'test'
+  ...
+# Subtest: OM-18: a broken identity file does not block a Git-root fallback
+ok 603 - OM-18: a broken identity file does not block a Git-root fallback
+  ---
+  duration_ms: 16.4773
+  type: 'test'
+  ...
+# Subtest: OM-19: scope and a matching cwd validate the requested checkout
+ok 604 - OM-19: scope and a matching cwd validate the requested checkout
+  ---
+  duration_ms: 19.8008
+  type: 'test'
+  ...
+# Subtest: OM-16: export preserves distinct text keys for persona, relations, aliases and entities
+ok 605 - OM-16: export preserves distinct text keys for persona, relations, aliases and entities
+  ---
+  duration_ms: 119.5749
+  type: 'test'
+  ...
+# Subtest: profile facts never cross into an unknown project
+ok 606 - profile facts never cross into an unknown project
+  ---
+  duration_ms: 66.1694
+  type: 'test'
+  ...
+# Subtest: activeOnly export excludes superseded notes and expired facts
+ok 607 - activeOnly export excludes superseded notes and expired facts
+  ---
+  duration_ms: 95.8322
+  type: 'test'
+  ...
+# Subtest: import restores cardinality, relations, aliases and persona
+ok 608 - import restores cardinality, relations, aliases and persona
+  ---
+  duration_ms: 107.4161
+  type: 'test'
+  ...
+# Subtest: chunk restore returns a structured conflict instead of a UNIQUE crash
+ok 609 - chunk restore returns a structured conflict instead of a UNIQUE crash
+  ---
+  duration_ms: 29.0603
+  type: 'test'
+  ...
+# Subtest: memory_reindex hashed mode respects the row limit
+ok 610 - memory_reindex hashed mode respects the row limit
+  ---
+  duration_ms: 32.0449
+  type: 'test'
+  ...
+# Subtest: HTTP project scope searches every project but never global
+ok 611 - HTTP project scope searches every project but never global
+  ---
+  duration_ms: 31.1036
+  type: 'test'
+  ...
+# Subtest: list stats count active notes, not superseded history
+ok 612 - list stats count active notes, not superseded history
+  ---
+  duration_ms: 30.4723
+  type: 'test'
+  ...
+# Subtest: rules: writing the block twice leaves the file byte-identical
+ok 613 - rules: writing the block twice leaves the file byte-identical
+  ---
+  duration_ms: 0.6931
+  type: 'test'
+  ...
+# Subtest: rules: the block is appended after existing content, not over it
+ok 614 - rules: the block is appended after existing content, not over it
+  ---
+  duration_ms: 0.1305
+  type: 'test'
+  ...
+# Subtest: rules: an outdated block is replaced in place
+ok 615 - rules: an outdated block is replaced in place
+  ---
+  duration_ms: 0.066
+  type: 'test'
+  ...
+# Subtest: rules: unpaired managed markers fail closed instead of swallowing prose
+ok 616 - rules: unpaired managed markers fail closed instead of swallowing prose
+  ---
+  duration_ms: 0.2149
+  type: 'test'
+  ...
+# Subtest: rules: the exported text stays self-consistent
+ok 617 - rules: the exported text stays self-consistent
+  ---
+  duration_ms: 0.0569
+  type: 'test'
+  ...
+# Subtest: assertSingleTypes rejects a type array with the field path
+ok 618 - assertSingleTypes rejects a type array with the field path
+  ---
+  duration_ms: 0.5947
+  type: 'test'
+  ...
+# Subtest: assertSingleTypes walks oneOf branches, items and additionalProperties
+ok 619 - assertSingleTypes walks oneOf branches, items and additionalProperties
+  ---
+  duration_ms: 0.1146
+  type: 'test'
+  ...
+# Subtest: nullable schemas written as oneOf pass the guard
+ok 620 - nullable schemas written as oneOf pass the guard
+  ---
+  duration_ms: 0.3098
+  type: 'test'
+  ...
+# Subtest: inspectToolDefinitions reports parameters and output.schema by tool name
+ok 621 - inspectToolDefinitions reports parameters and output.schema by tool name
+  ---
+  duration_ms: 0.1631
+  type: 'test'
+  ...
+# Subtest: no shipping source file declares a JSON Schema type array
+ok 622 - no shipping source file declares a JSON Schema type array
+  ---
+  duration_ms: 30.1419
+  type: 'test'
+  ...
+# Subtest: cased workspace paths share a key on Windows and macOS, case stays significant on Linux
+ok 623 - cased workspace paths share a key on Windows and macOS, case stays significant on Linux
+  ---
+  duration_ms: 39.6742
+  type: 'test'
+  ...
+# Subtest: opening a legacy cased project merges its rows into the canonical scope
+ok 624 - opening a legacy cased project merges its rows into the canonical scope
+  ---
+  duration_ms: 39.9489
+  type: 'test'
+  ...
+# Subtest: a duplicate active chunk is tombstoned at the source, never duplicated
+ok 625 - a duplicate active chunk is tombstoned at the source, never duplicated
+  ---
+  duration_ms: 33.5913
+  type: 'test'
+  ...
+# Subtest: FR-27 project wording is written to the project layer
+ok 626 - FR-27 project wording is written to the project layer
+  ---
+  duration_ms: 76.298
+  type: 'test'
+  ...
+# Subtest: FR-27 cross-project rules go to the global layer
+ok 627 - FR-27 cross-project rules go to the global layer
+  ---
+  duration_ms: 30.2454
+  type: 'test'
+  ...
+# Subtest: FR-27 an ambiguous statement defaults to the project it was said in
+ok 628 - FR-27 an ambiguous statement defaults to the project it was said in
+  ---
+  duration_ms: 29.482
+  type: 'test'
+  ...
+# Subtest: FR-27 an explicit scope always wins
+ok 629 - FR-27 an explicit scope always wins
+  ---
+  duration_ms: 30.5598
+  type: 'test'
+  ...
+# Subtest: FR-27 without a known project everything is global
+ok 630 - FR-27 without a known project everything is global
+  ---
+  duration_ms: 27.8203
+  type: 'test'
+  ...
+# Subtest: FR-27 facts follow the same judgement
+ok 631 - FR-27 facts follow the same judgement
+  ---
+  duration_ms: 31.3999
+  type: 'test'
+  ...
+# Subtest: FR-27 search defaults to the current project instead of every layer
+ok 632 - FR-27 search defaults to the current project instead of every layer
+  ---
+  duration_ms: 36.066
+  type: 'test'
+  ...
+# Subtest: FR-27 the requested scope string is echoed back for traceability
+ok 633 - FR-27 the requested scope string is echoed back for traceability
+  ---
+  duration_ms: 31.5824
+  type: 'test'
+  ...
+# Subtest: FR-26 capture derives the project layer from the session workspace
+ok 634 - FR-26 capture derives the project layer from the session workspace
+  ---
+  duration_ms: 72.0801
+  type: 'test'
+  ...
+# Subtest: FR-26 a session without a workspace stays global
+ok 635 - FR-26 a session without a workspace stays global
+  ---
+  duration_ms: 30.9757
+  type: 'test'
+  ...
+# Subtest: FR-26 the profile shows global notes plus the current project only
+ok 636 - FR-26 the profile shows global notes plus the current project only
+  ---
+  duration_ms: 34.8258
+  type: 'test'
+  ...
+# Subtest: FR-26 project search includes the global layer but not another project
+ok 637 - FR-26 project search includes the global layer but not another project
+  ---
+  duration_ms: 40.6618
+  type: 'test'
+  ...
+# Subtest: FR-26 scope=all searches every layer
+ok 638 - FR-26 scope=all searches every layer
+  ---
+  duration_ms: 33.438
+  type: 'test'
+  ...
+# Subtest: FR-26 the list route filters layers and reports both counts
+ok 639 - FR-26 the list route filters layers and reports both counts
+  ---
+  duration_ms: 31.7149
+  type: 'test'
+  ...
+# Subtest: FR-28 an ambiguous note is re-classified by the model and moved
+ok 640 - FR-28 an ambiguous note is re-classified by the model and moved
+  ---
+  duration_ms: 334.4562
+  type: 'test'
+  ...
+# Subtest: FR-28 a high-confidence rule is not re-checked in auto mode
+ok 641 - FR-28 a high-confidence rule is not re-checked in auto mode
+  ---
+  duration_ms: 294.9894
+  type: 'test'
+  ...
+# Subtest: FR-28 an explicit scope is never overruled by the model
+ok 642 - FR-28 an explicit scope is never overruled by the model
+  ---
+  duration_ms: 297.1399
+  type: 'test'
+  ...
+# Subtest: FR-28 without a project the model is not called
+ok 643 - FR-28 without a project the model is not called
+  ---
+  duration_ms: 295.9268
+  type: 'test'
+  ...
+# Subtest: FR-28 always mode judges every write
+ok 644 - FR-28 always mode judges every write
+  ---
+  duration_ms: 294.295
+  type: 'test'
+  ...
+# Subtest: FR-28 off mode keeps the rule verdict and never calls the model
+ok 645 - FR-28 off mode keeps the rule verdict and never calls the model
+  ---
+  duration_ms: 297.4274
+  type: 'test'
+  ...
+# Subtest: FR-28 a judge failure keeps the write and the rule verdict
+ok 646 - FR-28 a judge failure keeps the write and the rule verdict
+  ---
+  duration_ms: 296.7615
+  type: 'test'
+  ...
+# Subtest: FR-28 without an llm service writes still succeed
+ok 647 - FR-28 without an llm service writes still succeed
+  ---
+  duration_ms: 149.8236
+  type: 'test'
+  ...
+# Subtest: FR-28 the status route reports the last model verdict
+ok 648 - FR-28 the status route reports the last model verdict
+  ---
+  duration_ms: 301.8412
+  type: 'test'
+  ...
+# Subtest: agent to project mapping survives a plugin reload
+ok 649 - agent to project mapping survives a plugin reload
+  ---
+  duration_ms: 92.2505
+  type: 'test'
+  ...
+# Subtest: an unknown agent still fails closed to global after reload
+ok 650 - an unknown agent still fails closed to global after reload
+  ---
+  duration_ms: 29.2821
+  type: 'test'
+  ...
+# Subtest: D-06 a scoped fact is excluded from another scope query
+ok 651 - D-06 a scoped fact is excluded from another scope query
+  ---
+  duration_ms: 70.8096
+  type: 'test'
+  ...
+# Subtest: D-06 an unscoped fact stays visible under any scope
+ok 652 - D-06 an unscoped fact stays visible under any scope
+  ---
+  duration_ms: 29.164
+  type: 'test'
+  ...
+# Subtest: D-06 a scoped episode is excluded from another scope query
+ok 653 - D-06 a scoped episode is excluded from another scope query
+  ---
+  duration_ms: 34.9647
+  type: 'test'
+  ...
+# Subtest: D-06 captured transcripts carry no scope and stay visible
+ok 654 - D-06 captured transcripts carry no scope and stay visible
+  ---
+  duration_ms: 31.3174
+  type: 'test'
+  ...
+# Subtest: notes remain isolated per scope after the change
+ok 655 - notes remain isolated per scope after the change
+  ---
+  duration_ms: 29.9118
+  type: 'test'
+  ...
+# Subtest: FR-06 CJK substring is found without spaces (bigram tokenisation)
+ok 656 - FR-06 CJK substring is found without spaces (bigram tokenisation)
+  ---
+  duration_ms: 76.2502
+  type: 'test'
+  ...
+# Subtest: FR-07 an English identifier is matched exactly
+ok 657 - FR-07 an English identifier is matched exactly
+  ---
+  duration_ms: 30.8067
+  type: 'test'
+  ...
+# Subtest: FR-08 one query spans notes, facts and transcripts
+ok 658 - FR-08 one query spans notes, facts and transcripts
+  ---
+  duration_ms: 33.2901
+  type: 'test'
+  ...
+# Subtest: identical text across layers is reported once
+ok 659 - identical text across layers is reported once
+  ---
+  duration_ms: 30.1071
+  type: 'test'
+  ...
+# Subtest: an empty query returns no hits without throwing
+ok 660 - an empty query returns no hits without throwing
+  ---
+  duration_ms: 27.7647
+  type: 'test'
+  ...
+# Subtest: hits are ordered by score descending
+ok 661 - hits are ordered by score descending
+  ---
+  duration_ms: 29.6686
+  type: 'test'
+  ...
+# Subtest: scope narrows notes when an exact scope exists
+ok 662 - scope narrows notes when an exact scope exists
+  ---
+  duration_ms: 29.3058
+  type: 'test'
+  ...
+# Subtest: limit is clamped and respected
+ok 663 - limit is clamped and respected
+  ---
+  duration_ms: 30.4682
+  type: 'test'
+  ...
+# Subtest: export/import only accept a basename inside the backup directory
+ok 664 - export/import only accept a basename inside the backup directory
+  ---
+  duration_ms: 128.7208
+  type: 'test'
+  ...
+# backup directory: C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\omni-run-m8O8zm\\omni-test-erzAi8\\memory\\backups
+# Subtest: a symlinked backup name is refused instead of followed
+ok 665 - a symlinked backup name is refused instead of followed
+  ---
+  duration_ms: 30.5582
+  type: 'test'
+  ...
+# symlink unavailable on this host: EBADF: bad file descriptor, symlink 'C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\omni-run-m8O8zm\\omni-test-KKW0vy\\linked-target.json' -> 'C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\omni-run-m8O8zm\\omni-test-KKW0vy\\memory\\backups\\link.json'
+# Subtest: by-id writes stay inside the caller project; another project is refused
+ok 666 - by-id writes stay inside the caller project; another project is refused
+  ---
+  duration_ms: 31.546
+  type: 'test'
+  ...
+# Subtest: import closes the previous active fact for the same single-valued key
+ok 667 - import closes the previous active fact for the same single-valued key
+  ---
+  duration_ms: 32.4965
+  type: 'test'
+  ...
+# Subtest: dream cites the matching turn, not the first chunk of a session
+ok 668 - dream cites the matching turn, not the first chunk of a session
+  ---
+  duration_ms: 28.5019
+  type: 'test'
+  ...
+# Subtest: test boot never inherits a caller OMNI_HOME
+ok 669 - test boot never inherits a caller OMNI_HOME
+  ---
+  duration_ms: 29.1673
+  type: 'test'
+  ...
+# boot() pinned OMNI_HOME to its own temp directory
+# Subtest: GC 失败元数据写入 meta 后与 status 一致，清空后恢复为空
+ok 670 - GC 失败元数据写入 meta 后与 status 一致，清空后恢复为空
+  ---
+  duration_ms: 71.2845
+  type: 'test'
+  ...
+# Subtest: embedding 与 semantic 的丢弃计数字段存在且初值为 0/null
+ok 671 - embedding 与 semantic 的丢弃计数字段存在且初值为 0/null
+  ---
+  duration_ms: 29.8807
+  type: 'test'
+  ...
+# Subtest: scope-alias CLI 预览不迁移，--apply 迁移并在 scope_aliases 留痕
+ok 672 - scope-alias CLI 预览不迁移，--apply 迁移并在 scope_aliases 留痕
+  ---
+  duration_ms: 464.652
+  type: 'test'
+  ...
+# Subtest: 冷却期早退后未完成的语义回填仍会恢复
+ok 673 - 冷却期早退后未完成的语义回填仍会恢复
+  ---
+  duration_ms: 1468.1148
+  type: 'test'
+  ...
+# Subtest: FR-21 a paraphrase with zero shared characters recalls the note
+ok 674 - FR-21 a paraphrase with zero shared characters recalls the note
+  ---
+  duration_ms: 98.1391
+  type: 'test'
+  ...
+# Subtest: FR-21 the same query finds nothing on the hashed backend
+ok 675 - FR-21 the same query finds nothing on the hashed backend
+  ---
+  duration_ms: 32.5665
+  type: 'test'
+  ...
+# Subtest: FR-21 the bundled local model recalls a paraphrase with zero shared characters
+ok 676 - FR-21 the bundled local model recalls a paraphrase with zero shared characters
+  ---
+  duration_ms: 274.4362
+  type: 'test'
+  ...
+# Subtest: FR-41 the background worker drains more than one semantic batch
+ok 677 - FR-41 the background worker drains more than one semantic batch
+  ---
+  duration_ms: 142.4951
+  type: 'test'
+  ...
+# Subtest: FR-41 an upgraded store backfills rows written before the model existed
+ok 678 - FR-41 an upgraded store backfills rows written before the model existed
+  ---
+  duration_ms: 1040.2945
+  type: 'test'
+  ...
+# Subtest: FR-21 the remote backend still answers when the endpoint is down
+ok 679 - FR-21 the remote backend still answers when the endpoint is down
+  ---
+  duration_ms: 35.4624
+  type: 'test'
+  ...
+# Subtest: FR-41 forgetting and amending remove stale semantic rows
+ok 680 - FR-41 forgetting and amending remove stale semantic rows
+  ---
+  duration_ms: 85.8463
+  type: 'test'
+  ...
+# Subtest: FR-41 an amend during the first flush is not swallowed by the old snapshot
+ok 681 - FR-41 an amend during the first flush is not swallowed by the old snapshot
+  ---
+  duration_ms: 73.2888
+  type: 'test'
+  ...
+# Subtest: sign-release binds a commit and the launcher bytes into a verifiable manifest
+ok 682 - sign-release binds a commit and the launcher bytes into a verifiable manifest
+  ---
+  duration_ms: 979.586
+  type: 'test'
+  ...
+# Subtest: a note can carry a normalized problem fingerprint and real solution status
+ok 683 - a note can carry a normalized problem fingerprint and real solution status
+  ---
+  duration_ms: 68.1391
+  type: 'test'
+  ...
+# Subtest: verified solutions rank above failed attempts for the same query
+ok 684 - verified solutions rank above failed attempts for the same query
+  ---
+  duration_ms: 32.7154
+  type: 'test'
+  ...
+# Subtest: status and kind filters narrow the result set without leaking other layers
+ok 685 - status and kind filters narrow the result set without leaking other layers
+  ---
+  duration_ms: 33.6413
+  type: 'test'
+  ...
+# Subtest: solution report closes the loop: success verifies, later failure downgrades
+ok 686 - solution report closes the loop: success verifies, later failure downgrades
+  ---
+  duration_ms: 28.3655
+  type: 'test'
+  ...
+# Subtest: solution report rejects unknown or inactive notes
+ok 687 - solution report rejects unknown or inactive notes
+  ---
+  duration_ms: 28.0554
+  type: 'test'
+  ...
+# Subtest: rewriting an existing note can attach experience metadata without a new row
+ok 688 - rewriting an existing note can attach experience metadata without a new row
+  ---
+  duration_ms: 27.5715
+  type: 'test'
+  ...
+# Subtest: backup export and import preserve solution fields
+ok 689 - backup export and import preserve solution fields
+  ---
+  duration_ms: 116.1262
+  type: 'test'
+  ...
+# Subtest: problem metadata is note-only
+ok 690 - problem metadata is note-only
+  ---
+  duration_ms: 25.9703
+  type: 'test'
+  ...
+# Subtest: the list route exposes solution fields for the UI
+ok 691 - the list route exposes solution fields for the UI
+  ---
+  duration_ms: 29.5166
+  type: 'test'
+  ...
+# Subtest: failed and expired attempts never enter the always-on profile
+ok 692 - failed and expired attempts never enter the always-on profile
+  ---
+  duration_ms: 29.7516
+  type: 'test'
+  ...
+# Subtest: NFR-04 committed rows survive a fresh handle on the same database
+ok 693 - NFR-04 committed rows survive a fresh handle on the same database
+  ---
+  duration_ms: 87.2684
+  type: 'test'
+  ...
+# Subtest: NFR-04 the database file lives under DSH_HOME/memory
+ok 694 - NFR-04 the database file lives under DSH_HOME/memory
+  ---
+  duration_ms: 26.5063
+  type: 'test'
+  ...
+# Subtest: NFR-06 forgetting keeps the audit row reachable by id
+ok 695 - NFR-06 forgetting keeps the audit row reachable by id
+  ---
+  duration_ms: 30.2438
+  type: 'test'
+  ...
+# Subtest: tap-evidence records the TAP byte hash so the archive can be re-verified
+ok 696 - tap-evidence records the TAP byte hash so the archive can be re-verified
+  ---
+  duration_ms: 129.1512
+  type: 'test'
+  ...
+# Subtest: tap-evidence defaults the commit label to the current HEAD and says so
+ok 697 - tap-evidence defaults the commit label to the current HEAD and says so
+  ---
+  duration_ms: 182.0697
+  type: 'test'
+  ...
+# Subtest: tap-evidence accepts an explicit commit source instead of post-editing the file
+ok 698 - tap-evidence accepts an explicit commit source instead of post-editing the file
+  ---
+  duration_ms: 62.3146
+  type: 'test'
+  ...
+# Subtest: tap-evidence keeps the plain flag when only --commit is given
+ok 699 - tap-evidence keeps the plain flag when only --commit is given
+  ---
+  duration_ms: 61.7015
+  type: 'test'
+  ...
+# Subtest: tap-evidence defaults to a single-process duration note
+ok 700 - tap-evidence defaults to a single-process duration note
+  ---
+  duration_ms: 126.5007
+  type: 'test'
+  ...
+# Subtest: tap-evidence records why a segmented duration is not a wall clock
+ok 701 - tap-evidence records why a segmented duration is not a wall clock
+  ---
+  duration_ms: 125.9603
+  type: 'test'
+  ...
+# Subtest: tap-evidence rejects a non-positive shard count
+ok 702 - tap-evidence rejects a non-positive shard count
+  ---
+  duration_ms: 123.135
+  type: 'test'
+  ...
+# Subtest: tap-evidence rejects a segmented run with the single-process default note
+ok 703 - tap-evidence rejects a segmented run with the single-process default note
+  ---
+  duration_ms: 120.1118
+  type: 'test'
+  ...
+# Subtest: tap-evidence rejects a single-process run with a segmented note
+ok 704 - tap-evidence rejects a single-process run with a segmented note
+  ---
+  duration_ms: 123.0918
+  type: 'test'
+  ...
+# Subtest: tap-evidence records an unresolved commit instead of inventing a SHA
+ok 705 - tap-evidence records an unresolved commit instead of inventing a SHA
+  ---
+  duration_ms: 118.5275
+  type: 'test'
+  ...
+# Subtest: boot cleanup closes the store and removes its sandbox
+ok 706 - boot cleanup closes the store and removes its sandbox
+  ---
+  duration_ms: 38.1482
+  type: 'test'
+  ...
+# Subtest: clean-test-temp deletes only old owned directories by default
+ok 707 - clean-test-temp deletes only old owned directories by default
+  ---
+  duration_ms: 10.9551
+  type: 'test'
+  ...
+# Subtest: all twenty-eight model tools are registered
+ok 708 - all twenty-eight model tools are registered
+  ---
+  duration_ms: 37.9769
+  type: 'test'
+  ...
+# Subtest: FR-11 profile reports the budget and store statistics
+ok 709 - FR-11 profile reports the budget and store statistics
+  ---
+  duration_ms: 30.681
+  type: 'test'
+  ...
+# Subtest: FR-13 forget tombstones a note and hides it from recall
+ok 710 - FR-13 forget tombstones a note and hides it from recall
+  ---
+  duration_ms: 37.7597
+  type: 'test'
+  ...
+# Subtest: FR-13 forgetting twice reports nothing to forget
+ok 711 - FR-13 forgetting twice reports nothing to forget
+  ---
+  duration_ms: 28.0629
+  type: 'test'
+  ...
+# Subtest: FR-13 forget rejects an unknown kind
+ok 712 - FR-13 forget rejects an unknown kind
+  ---
+  duration_ms: 27.6898
+  type: 'test'
+  ...
+# Subtest: uninstall-launcher only removes launcher-owned files and never the memory database
+ok 713 - uninstall-launcher only removes launcher-owned files and never the memory database
+  ---
+  duration_ms: 6.8347
+  type: 'test'
+  ...
+# Subtest: uninstall-launcher refuses to modify a task action outside the omni home
+ok 714 - uninstall-launcher refuses to modify a task action outside the omni home
+  ---
+  duration_ms: 0.8828
+  type: 'test'
+  ...
+# Subtest: the pinned update public key matches its documented fingerprint
+ok 715 - the pinned update public key matches its documented fingerprint
+  ---
+  duration_ms: 0.7145
+  type: 'test'
+  ...
+# Subtest: a signed manifest verifies and any field change breaks the signature
+ok 716 - a signed manifest verifies and any field change breaks the signature
+  ---
+  duration_ms: 1.5443
+  type: 'test'
+  ...
+# Subtest: unknown fields, wrong key, malformed fields and mismatched versions are rejected
+ok 717 - unknown fields, wrong key, malformed fields and mismatched versions are rejected
+  ---
+  duration_ms: 0.8692
+  type: 'test'
+  ...
+# Subtest: an old or future manifest issuedAt cannot be replayed
+ok 718 - an old or future manifest issuedAt cannot be replayed
+  ---
+  duration_ms: 0.2736
+  type: 'test'
+  ...
+# Subtest: the v1 manifest remains verifiable for old clients during bootstrap
+ok 719 - the v1 manifest remains verifiable for old clients during bootstrap
+  ---
+  duration_ms: 0.3483
+  type: 'test'
+  ...
+# Subtest: a manifest signed for another version can never be used for this release
+ok 720 - a manifest signed for another version can never be used for this release
+  ---
+  duration_ms: 0.3164
+  type: 'test'
+  ...
+# Subtest: memory_write rejects an unknown kind instead of silently writing a note
+ok 721 - memory_write rejects an unknown kind instead of silently writing a note
+  ---
+  duration_ms: 64.3978
+  type: 'test'
+  ...
+# Subtest: profile excludes imported knowledge but keeps ordinary active notes
+ok 722 - profile excludes imported knowledge but keeps ordinary active notes
+  ---
+  duration_ms: 38.6487
+  type: 'test'
+  ...
+# Subtest: search preserves full text, reports total, supports offset and explains hits
+ok 723 - search preserves full text, reports total, supports offset and explains hits
+  ---
+  duration_ms: 32.8296
+  type: 'test'
+  ...
+# Subtest: search flags a stale product version and keeps the current one unflagged
+ok 724 - search flags a stale product version and keeps the current one unflagged
+  ---
+  duration_ms: 31.4054
+  type: 'test'
+  ...
+# Subtest: HTTP search returns total and paging metadata
+ok 725 - HTTP search returns total and paging metadata
+  ---
+  duration_ms: 31.2942
+  type: 'test'
+  ...
+# Subtest: overview exposes one pending total and the coverage fields
+ok 726 - overview exposes one pending total and the coverage fields
+  ---
+  duration_ms: 30.3066
+  type: 'test'
+  ...
+# Subtest: kb-migrate moves only knowledge-source notes and is a dry run by default
+ok 727 - kb-migrate moves only knowledge-source notes and is a dry run by default
+  ---
+  duration_ms: 36.815
+  type: 'test'
+  ...
+# Subtest: remote 向量队列写满后 dropped/lastDropAt 生效，搜索可 flush
+ok 728 - remote 向量队列写满后 dropped/lastDropAt 生效，搜索可 flush
+  ---
+  duration_ms: 5983.0114
+  type: 'test'
+  ...
+# 只写不搜 4101 条耗时 5870ms
+# Subtest: writing a note stores exactly one vector row
+ok 729 - writing a note stores exactly one vector row
+  ---
+  duration_ms: 71.7242
+  type: 'test'
+  ...
+# Subtest: facts and episodes are vectorised too
+ok 730 - facts and episodes are vectorised too
+  ---
+  duration_ms: 31.7043
+  type: 'test'
+  ...
+# Subtest: legacy rows receive vectors during migration backfill
+ok 731 - legacy rows receive vectors during migration backfill
+  ---
+  duration_ms: 42.1729
+  type: 'test'
+  ...
+# Subtest: a forgotten row is excluded from the vector route
+ok 732 - a forgotten row is excluded from the vector route
+  ---
+  duration_ms: 31.1998
+  type: 'test'
+  ...
+# Subtest: hybrid hits carry both lexical and vector signals when both routes match
+ok 733 - hybrid hits carry both lexical and vector signals when both routes match
+  ---
+  duration_ms: 30.6262
+  type: 'test'
+  ...
+# Subtest: an unrelated query produces no vector-only hits
+ok 734 - an unrelated query produces no vector-only hits
+  ---
+  duration_ms: 28.4617
+  type: 'test'
+  ...
+# Subtest: the vector route respects scope
+ok 735 - the vector route respects scope
+  ---
+  duration_ms: 30.6995
+  type: 'test'
+  ...
+# Subtest: verify-release accepts a signed release and checks the bound package/launcher
+ok 736 - verify-release accepts a signed release and checks the bound package/launcher
+  ---
+  duration_ms: 13.1109
+  type: 'test'
+  ...
+# Subtest: verify-release rejects a tag that points at a different commit
+ok 737 - verify-release rejects a tag that points at a different commit
+  ---
+  duration_ms: 0.9366
+  type: 'test'
+  ...
+# Subtest: verify-release dereferences an annotated tag before comparing commits
+ok 738 - verify-release dereferences an annotated tag before comparing commits
+  ---
+  duration_ms: 0.8288
+  type: 'test'
+  ...
+# Subtest: verify-release rejects a tampered manifest even when the release endpoint is healthy
+ok 739 - verify-release rejects a tampered manifest even when the release endpoint is healthy
+  ---
+  duration_ms: 0.3902
+  type: 'test'
+  ...
+# Subtest: verify-release rejects a launcher whose bytes do not match the signed hash
+ok 740 - verify-release rejects a launcher whose bytes do not match the signed hash
+  ---
+  duration_ms: 1.0226
+  type: 'test'
+  ...
+# Subtest: verify-release compares a separately downloaded launcher and fails closed
+ok 741 - verify-release compares a separately downloaded launcher and fails closed
+  ---
+  duration_ms: 4.8399
+  type: 'test'
+  ...
+# Subtest: formatUpdateNotice stays silent unless a newer valid version is known
+ok 742 - formatUpdateNotice stays silent unless a newer valid version is known
+  ---
+  duration_ms: 0.6984
+  type: 'test'
+  ...
+# Subtest: checkForUpdate reads the contents API once and reuses the daily cache
+ok 743 - checkForUpdate reads the contents API once and reuses the daily cache
+  ---
+  duration_ms: 16.1599
+  type: 'test'
+  ...
+# Subtest: checkForUpdate falls back to raw and never throws on network failure
+ok 744 - checkForUpdate falls back to raw and never throws on network failure
+  ---
+  duration_ms: 7.364
+  type: 'test'
+  ...
+# Subtest: a cache rewritten by another process is read without a second network call
+ok 745 - a cache rewritten by another process is read without a second network call
+  ---
+  duration_ms: 5.1388
+  type: 'test'
+  ...
+# Subtest: concurrent readers share one cross-process probe lock
+ok 746 - concurrent readers share one cross-process probe lock
+  ---
+  duration_ms: 63.555
+  type: 'test'
+  ...
+# Subtest: an injected cache cannot reach the prompt and a failed probe clears stale remote data
+ok 747 - an injected cache cannot reach the prompt and a failed probe clears stale remote data
+  ---
+  duration_ms: 6.0222
+  type: 'test'
+  ...
+# Subtest: memory_context reads a cached newer version without a network probe
+ok 748 - memory_context reads a cached newer version without a network probe
+  ---
+  duration_ms: 4.1035
+  type: 'test'
+  ...
+# Subtest: version check stays off by default and runs only when explicitly enabled
+ok 749 - version check stays off by default and runs only when explicitly enabled
+  ---
+  duration_ms: 5.2439
+  type: 'test'
+  ...
+# Subtest: FR-01 writes a note and returns its id
+ok 750 - FR-01 writes a note and returns its id
+  ---
+  duration_ms: 70.7239
+  type: 'test'
+  ...
+# Subtest: FR-01 duplicate note text in the same scope is deduplicated
+ok 751 - FR-01 duplicate note text in the same scope is deduplicated
+  ---
+  duration_ms: 29.0789
+  type: 'test'
+  ...
+# Subtest: FR-01 same text in a different scope is a separate row
+ok 752 - FR-01 same text in a different scope is a separate row
+  ---
+  duration_ms: 27.4314
+  type: 'test'
+  ...
+# Subtest: FR-03 episode lands in the transcript layer
+ok 753 - FR-03 episode lands in the transcript layer
+  ---
+  duration_ms: 28.3832
+  type: 'test'
+  ...
+# Subtest: INV-01 identical episode text is stored once
+ok 754 - INV-01 identical episode text is stored once
+  ---
+  duration_ms: 27.3785
+  type: 'test'
+  ...
+# Subtest: memory_write rejects an empty text
+ok 755 - memory_write rejects an empty text
+  ---
+  duration_ms: 27.5357
+  type: 'test'
+  ...
+# Subtest: memory_write rejects a fact without a subject
+ok 756 - memory_write rejects a fact without a subject
+  ---
+  duration_ms: 26.6979
+  type: 'test'
+  ...
+1..756
+# tests 756
+# suites 0
+# pass 756
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 589366.9957
