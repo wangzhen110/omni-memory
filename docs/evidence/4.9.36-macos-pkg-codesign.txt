@@ -1,0 +1,19 @@
+Executable=/Users/runner/work/omni-memory/omni-memory/dist/OmniMemory-4.9.36-macos-arm64.pkg
+Identifier=OmniMemory-4.9.36-macos-arm64
+Format=generic
+CodeDirectory v=20100 size=174 flags=0x2(adhoc) hashes=1+2 location=embedded
+Hash type=sha256 size=32
+CandidateCDHash sha1=d610c03523a7e7eea60f3691898e1966dfe6bbf2
+CandidateCDHashFull sha1=d610c03523a7e7eea60f3691898e1966dfe6bbf2
+CandidateCDHash sha256=01a4c8f3efcc3f178b12c95775a52430fe71b432
+CandidateCDHashFull sha256=01a4c8f3efcc3f178b12c95775a52430fe71b432c2def52a20f588902a5405d7
+Hash choices=sha1,sha256
+CMSDigest=dd4add25a829eb92abb303d1b711198fe68e1d649be3cf04ae46ecdb44e00a23
+CMSDigestType=2
+Page size=none
+CDHash=01a4c8f3efcc3f178b12c95775a52430fe71b432
+Signature=adhoc
+Info.plist=not bound
+TeamIdentifier=not set
+Sealed Resources=none
+Internal requirements count=0 size=12

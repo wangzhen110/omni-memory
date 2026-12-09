@@ -1,0 +1,17 @@
+﻿{
+    "schema":  1,
+    "file":  "OmniMemory-4.9.36-setup.exe",
+    "version":  "4.9.36",
+    "sha256":  "e2fe810798c5c024c3ade08038a03307f134c12a2737496ee0a2c4432dd23ab4",
+    "bytes":  40112960,
+    "signed":  true,
+    "status":  "UnknownError",
+    "signer":  "CN=Omni Memory Self-Signed Test, O=Omni Memory, C=CN",
+    "thumbprint":  "5E9709354EC066582B4A3D81BF81511ADBCF9CA9",
+    "capturedAt":  "2026-12-09T08:55:53.2376385Z",
+    "statusMessage":  "A certificate chain processed, but terminated in a root certificate which is not trusted by the trust provider",
+    "verifiedStatus":  "Valid",
+    "verifiedStatusMessage":  "Signature verified.",
+    "certificate":  "OmniMemory-test-codesign.cer",
+    "certificateSha256":  "168b4c100e93afdd943d1494377c09f60327a62e5ee3ef23301ce9e7ed5a1063"
+}

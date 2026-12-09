@@ -1,0 +1,6 @@
+gpg: Signature made Wed 09 Dec 2026 04:55:00 PM +08
+gpg:                using RSA key 5C09FFC6BD2F41F3D7067FF788EBB1E8DA3B4E88
+gpg: Good signature from "Omni Memory Build <build@omni-memory.invalid>" [unknown]
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+Primary key fingerprint: 5C09 FFC6 BD2F 41F3 D706  7FF7 88EB B1E8 DA3B 4E88
