@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 387 次提交；更新记录自身的提交不计入列表。
+> 共 389 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,8 @@
 
 ## 2026-12-09
 
+- 12:39:47 `07e9f203` — docs: record 4.9.35 remediation and release notes — [提交](https://github.com/wangzhen110/omni-memory/commit/07e9f2031b2ea3175fda1030130899eeb16e2f6d)
+- 12:39:19 `687d2f19` — test: archive 4.9.35 TAP evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/687d2f19370e0a6417160f23945171d46b2621dd)
 - 12:26:01 `e6501a75` — 4.9.35: canonical relation edges, commit noise, restore guard — [提交](https://github.com/wangzhen110/omni-memory/commit/e6501a75e4e45b8cac12ee6b5434aa8fd4280afd)
 - 09:50:30 `d29f99c1` — docs: record 4.9.34 final release and CI — [提交](https://github.com/wangzhen110/omni-memory/commit/d29f99c11f4f290b13b50df771624c472ead4bab)
 - 09:31:21 `2070e189` — docs: refresh 4.9.34 update log — [提交](https://github.com/wangzhen110/omni-memory/commit/2070e189daad4472ba78881e8342ae4d6e5f455b)
