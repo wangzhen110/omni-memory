@@ -39,13 +39,16 @@ v24 曾把后五列写进 `relations`，但它们全部由关系名和一条正�
 | 主机 | 2 | 7788运行启动器、主机名 |
 | 凭据 | 2 | 微信小游戏 AppID、qaReset令牌 |
 | 属性 | 13 | CLI作用域、默认检索模式、检索闸门阈值 |
+| 关联 | 8 | 指向、依赖、包含、使用等对象关系 |
+
+合计 6 个 canonical、37 条历史写法。生产库当前 29 个活跃写法命中 5 个 canonical，「关联」组 8 条尚无命中；这是死配置，不是错误映射，审计会显式列出。
 
 版本标签还会被模式匹配：`4.9.33 Release` 与裸 `4.9.33` 都归入「版本」，后续发版不需要改别名文件。未知名称原样保留，不会被强行归类。
 
-`npm run audit:layers` 报的是「谓词数 / canonical 数 / 未映射数」，不再拿「已分类 %」冒充归一化：
+`npm run audit:layers` 同时报定义数、命中数与零命中名单，不再拿「已分类 %」或单一 canonical 数冒充归一化：
 
 ```text
-- 谓词归一：29 个写法 → 5 个 canonical；29 个历史写法已映射，0 个未映射
+- 谓词归一：定义 6 个 canonical，命中 5 个，零命中 1 个（关联）；29 个写法中 29 个历史写法已映射，0 个未映射
 - 版本：8 个写法
 - 位置：4 个写法
 ```
@@ -57,7 +60,7 @@ npm run classify:relations          # dry-run，列出关系名、canonical、�
 npm run classify:relations -- --apply
 ```
 
-脚本只 upsert `relations(name, cardinality, aliases, updated_at)`，不写派生列，不重写 `facts` 或 `edges`，也不改已有 `cardinality`。schema 24 升 25 时迁移会删除 v24 的五个派生列。
+脚本只 upsert `relations(name, cardinality, aliases, updated_at)`，不写派生列，不重写 `facts` 或 `edges`，也不改已有 `cardinality`。每一行都写入 canonical，包括 canonical 自身，因此 `aliases IS NULL` 只表示“尚未归一”，不再表示“已是 canonical”。4.9.34 已在生产库执行一次 `--apply`，29/29 行非空。schema 24 升 25 时迁移会删除 v24 的五个派生列。
 
 ## 对象类型与噪声
 

@@ -34,3 +34,17 @@ test('fact writes keep noise out of the object graph at the write boundary', asy
   assert.ok(!names.includes('4.9.99'), 'version strings must not become entities');
   assert.ok(!names.includes('每次任务都要先查记忆。'), 'instruction sentences must not become entities');
 });
+
+test('link_entity rejects a noise canonical at the write boundary', async () => {
+  const app = await boot();
+  await assert.rejects(
+    () => app.call('memory_link_entity', { alias: '随便', canonical: '4.9.99', apply: true }),
+    /not a stable entity/,
+  );
+  const db = new DatabaseSync(path.join(app.home, 'memory', 'omni.db'));
+  const names = db.prepare('SELECT name FROM entities ORDER BY name').all().map(row => String(row.name));
+  const aliases = Number(db.prepare('SELECT COUNT(*) AS n FROM entity_aliases').get().n);
+  db.close();
+  assert.ok(!names.includes('4.9.99'), 'link_entity must not create a version entity');
+  assert.equal(aliases, 0, 'rejected link_entity must not write an alias row');
+});

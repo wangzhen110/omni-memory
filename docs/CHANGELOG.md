@@ -2,6 +2,21 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.34] — 2026-12-09
+
+### 修复
+- **受控删除与脏工作树门禁（M18）**：`check-docs --release` 新增三条断言：不得有受控删除、`docs` 不得有未提交变更、不得有任何 tracked 变更；`sourcePaths` 提升为模块常量。4.9.33 遗留的 106 个历史文档删除已作为 #13 收口提交，工作树恢复干净。
+- **关系别名落库（M19）**：`apply-relation-schema.mjs` 改为所有关系行写入 canonical，包括 canonical 自身；生产库 29/29 `relations.aliases` 非空，「关联」组仍为零命中并显式报告。保留 `relations` 表：它承载 durable predicate、cardinality 与审计输入，整体退休的收益低于迁移风险。
+- **`link_entity` 噪声守卫（M20）**：`linkEntity()` 在写 `entities` 与 `entity_aliases` 前调用 `isNoiseEntity(canonical)`，拒绝版本号、路径、URL、指令句等非稳定实体；新增回归断言被拒后不产生实体或别名行。
+- **关系审计三口径（M21）**：`summarizeRelationSchema()` 同时输出 `canonicalTotal`（定义数）、`canonicalHitTotal`（命中数）、`zeroHitCanonicals`（零命中名单）；`layer-audit` 渲染与缺口文本同步。当前定义 6、命中 5、零命中「关联」。
+- **flag 证据源码断言（M22）**：`commitShaSource === 'flag'` 时，`check-docs` 额外断言 source commit 到 evidence commit 的源码路径 diff 为空，避免命令行声明的提交号失去可验证性。
+- **生产快照时间戳（M23 记录）**：4.9.34 证据 JSON 的生产库快照增加 `capturedAt`，并记录 facts/edges/entities/relations 的实测值；不改运行逻辑。
+
+### 验证
+- 定向回归：关系 schema、实体质量、实体写入过滤、层审计 15/15 通过。
+- 全量 TAP 与双 Node 结果见 `docs/evidence/4.9.34-tap.txt` 与完成报告。
+- 生产库：schema 25，relations 29，aliases 29/29 非空，cardinality 29×single，facts 77（open 31），edges 77（open 30）。
+
 ## [4.9.33] — 2026-12-08
 
 ### 修复
@@ -10,14 +25,14 @@
 - **争议降权移到最终排序（M12）**：`contested` 的 0.7 系数从融合前的词法分量移到 `finalizeHits()`，纯词法、RRF 融合与 rerank 路径统一在最终分上生效。
 - **实体写入端过滤（M17）**：事实写入 `insertFact()` 在写 `entities` 前调用 `isNoiseEntity()`，版本号、路径、URL 和指令句不再新增为图节点；读路径过滤保留为历史行兜底。
 - **schema 25 删除派生列（M10/M16）**：`relations` 的 `direction/subject_kind/object_kind/validity/description` 是关系名的纯函数，schema 25 整列删除；`MIGRATIONS[24]` 保留为历史步骤，v25 负责删除，修复块不再重复建列。`describeRelation()` 仍是唯一分类源。
-- **谓词别名与审计指标（M11）**：新增 `lib/relation-aliases.json`，把生产库 29 个写法收敛为 5 个 canonical 谓词；`relations.aliases` 只存 durable canonical，`apply-relation-schema.mjs` 不再写派生列，默认 dry-run。版本标签支持 `4.9.x Release` 与裸版本号模式，后续发版无需改别名文件。
+- **谓词别名与审计指标（M11）**：新增 `lib/relation-aliases.json`，定义 6 个 canonical 谓词、37 条历史写法；生产库 29 个活跃写法命中 5 个 canonical，「关联」组 8 条为零命中。`relations.aliases` 只存 durable canonical，`apply-relation-schema.mjs` 默认 dry-run。版本标签支持 `4.9.x Release` 与裸版本号模式，后续发版无需改别名文件。
 - **证据目录忽略（M15）**：`.gitignore` 增加 `docs/evidence/**/dist/`、`docs/evidence/**/_temp/`、`*.pkg`，58 MB macOS 安装包与机器本地临时 JSON 不再进入工作树。
 - **安装器哈希顺序**：Windows 构建脚本在 Authenticode 签名后重算 `.sha256` 与 `signature.json`，避免签名追加字节后交付哈希与文件不符。
 
 ### 验证
 - 新增网关 502 脱敏与实体写入端过滤两条回归；定向 21 条通过。
 - 全量 TAP 752/752；`relation-schema-migration` 验证 schema 25 不再保留派生列。
-- 关系审计：生产库 29 个谓词 → 5 个 canonical，0 个未映射；「版本」仍为最大簇（8 个写法）。
+- 关系审计：生产库 29 个谓词命中 5 个 canonical，0 个未映射；「版本」仍为最大簇（8 个写法），「关联」组 8 条零命中。
 
 ## [4.9.32] — 2026-12-08
 

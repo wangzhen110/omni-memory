@@ -13,7 +13,7 @@
  */
 
 import { openStore } from '../lib/store.mjs';
-import { describeRelation } from '../lib/relation-schema.mjs';
+import { describeRelation, RELATION_CANONICALS } from '../lib/relation-schema.mjs';
 
 const apply = process.argv.includes('--apply');
 const s = openStore();
@@ -39,7 +39,10 @@ const upsert = s.db.prepare(`
 s.db.exec('BEGIN IMMEDIATE');
 try {
   for (const item of items) {
-    upsert.run(item.name, item.aliased ? item.canonical : null, Date.now());
+    // Every row records its canonical target, including a canonical spelling
+    // that maps to itself. A NULL here means "not normalized yet", not "this
+    // row is already canonical".
+    upsert.run(item.name, item.canonical, Date.now());
   }
   s.db.exec('COMMIT');
 } catch (error) {
@@ -49,6 +52,9 @@ try {
 console.log(JSON.stringify({
   apply: true,
   total: items.length,
-  canonicalTotal: new Set(items.map(item => item.canonical)).size,
+  canonicalDefinedTotal: RELATION_CANONICALS.length,
+  canonicalHitTotal: RELATION_CANONICALS.filter(canonical => items.some(item => item.canonical === canonical)).length,
+  zeroHitCanonicals: RELATION_CANONICALS.filter(canonical => !items.some(item => item.canonical === canonical)),
+  aliasesWritten: items.length,
   aliased: items.filter(item => item.aliased).length,
 }, null, 2));

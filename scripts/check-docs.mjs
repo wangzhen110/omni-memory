@@ -15,6 +15,10 @@ import { durationNoteMatchesShardCount, parseShardLedger, shardLedgerMatchesEvid
 import { GIT } from '../lib/git-bin.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
+const SOURCE_PATHS = [
+  'package.json', 'package-lock.json', 'index.js', 'client.js', 'lib', 'test', 'scripts',
+  'hosts', 'models', 'locale', 'cordis.patch.yml', 'icon.svg', 'Dockerfile', '.github', '.omni-project',
+];
 const releaseGate = process.argv.includes('--release') || process.env.OMNI_RELEASE_GATE === '1';
 const tapArg = process.argv.indexOf('--tap');
 const tapArgValue = tapArg >= 0 ? process.argv[tapArg + 1] : undefined;
@@ -338,6 +342,16 @@ if (!existsSync(path.join(root, evidenceFile))) {
     } catch { evidenceHistory = []; }
     check('TAP evidence file was created once and never rewritten', evidenceHistory.length === 1,
       `${evidenceFile} must have exactly one commit in its history, found ${evidenceHistory.length}`);
+    if (evidence.commitShaSource === 'flag' && evidence.commitSha && evidenceHistory[0]) {
+      let flagged = '';
+      try {
+        flagged = execFileSync(GIT, ['diff', '--name-only', `${evidence.commitSha}..${evidenceHistory[0]}`, '--', ...SOURCE_PATHS], {
+          cwd: root, encoding: 'utf8', timeout: 30_000,
+        }).trim();
+      } catch { flagged = 'git diff failed'; }
+      check('flag evidence has no source changes before its evidence commit', flagged === '',
+        `source changed between ${evidence.commitSha} and ${evidenceHistory[0]}: ${flagged.split('\n').slice(0, 8).join(', ')}`);
+    }
   }
   let head = null;
   try {
@@ -348,6 +362,17 @@ if (!existsSync(path.join(root, evidenceFile))) {
       'git rev-parse HEAD failed; an evidence commit cannot be checked from a source archive');
   }
   if (releaseGate && head) {
+    for (const [label, args, failure] of [
+      ['release worktree has no tracked changes', ['status', '--porcelain', '--untracked-files=no'], 'tracked changes'],
+      ['release worktree has no deleted tracked files', ['ls-files', '-d'], 'deleted tracked files'],
+      ['release worktree has no docs changes', ['status', '--porcelain', '--', 'docs'], 'docs changes'],
+    ]) {
+      let dirty = '';
+      try {
+        dirty = execFileSync(GIT, args, { cwd: root, encoding: 'utf8', timeout: 30_000 }).trim();
+      } catch { dirty = 'git command failed'; }
+      check(label, dirty === '', `${failure}: ${dirty.split('\n').slice(0, 8).join(', ')}`);
+    }
     check('TAP evidence names a commit', Boolean(evidence.commitSha), `${evidenceFile}.commitSha is missing`);
     if (evidence.commitSha) {
       let ancestor = false;
@@ -360,20 +385,16 @@ if (!existsSync(path.join(root, evidenceFile))) {
       check('TAP evidence commit is an ancestor of HEAD', ancestor,
         `${evidenceFile}.commitSha=${evidence.commitSha} is not an ancestor of ${head}`);
       if (ancestor) {
-        const sourcePaths = [
-          'package.json', 'package-lock.json', 'index.js', 'client.js', 'lib', 'test', 'scripts',
-          'hosts', 'models', 'locale', 'cordis.patch.yml', 'icon.svg', 'Dockerfile', '.github', '.omni-project',
-        ];
         let changed = '';
         try {
-          changed = execFileSync(GIT, ['diff', '--name-only', `${evidence.commitSha}..${head}`, '--', ...sourcePaths], {
+          changed = execFileSync(GIT, ['diff', '--name-only', `${evidence.commitSha}..${head}`, '--', ...SOURCE_PATHS], {
             cwd: root, encoding: 'utf8', timeout: 30_000,
           }).trim();
         } catch { changed = 'git diff failed'; }
         check('no source changed after the TAP evidence commit', changed === '', `source changed after evidence: ${changed.split('\n').slice(0, 8).join(', ')}`);
         let worktree = '';
         try {
-          worktree = execFileSync(GIT, ['status', '--porcelain', '--', ...sourcePaths], {
+          worktree = execFileSync(GIT, ['status', '--porcelain', '--', ...SOURCE_PATHS], {
             cwd: root, encoding: 'utf8', timeout: 30_000,
           }).trim();
         } catch { worktree = 'git status failed'; }

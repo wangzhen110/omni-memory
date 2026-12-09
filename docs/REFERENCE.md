@@ -440,7 +440,7 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 参数：`entity` 必填、`scope` 可选。返回该实体的有效区间事实与提及它的笔记。
 
 ### 5.9 memory_link_entity
-参数：`alias` 必填、`canonical` 必填、`apply` boolean（默认 false 演练）。把别名下的 facts/edges 并入规范名。
+参数：`alias` 必填、`canonical` 必填、`apply` boolean（默认 false 演练）。把别名下的 facts/edges 并入规范名。`canonical` 必须是非噪声稳定实体；版本号、路径、URL、指令句等会被拒绝，且不写入 `entities` 或 `entity_aliases`。
 
 ### 5.10 memory_forget
 参数：`kind`（`note|fact|chunk`）、`id`，均必填。墓碑化，可恢复。返回 `forgotten`；不存在或已墓碑时返回 `forgotten:false` 与 `reason`，与 `memory_restore` 的失败形状一致。

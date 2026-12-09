@@ -59,7 +59,9 @@ test('relation aliases collapse historical spellings into canonical predicates',
   assert.equal(describeRelation('state').canonical, 'state', 'unknown names stay themselves');
   const summary = summarizeRelationSchema(['当前发布版本', 'version', '仓库', '主机名', 'mystery predicate']);
   assert.equal(summary.total, 5);
-  assert.equal(summary.canonicalTotal, 4);
+  assert.equal(summary.canonicalTotal, 6);
+  assert.equal(summary.canonicalHitTotal, 3);
+  assert.deepEqual(summary.zeroHitCanonicals, ['凭据', '属性', '关联']);
   assert.equal(summary.aliasCount, 4);
   assert.equal(summary.unmapped, 1);
 });
