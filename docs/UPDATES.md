@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 391 次提交；更新记录自身的提交不计入列表。
+> 共 392 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,7 @@
 
 ## 2026-12-09
 
+- 16:33:38 `1e747d8a` — fix: close M26 M27 M29 in 4.9.36 — [提交](https://github.com/wangzhen110/omni-memory/commit/1e747d8a00231633e2de6a74a50ba48d43d28bf3)
 - 12:55:58 `66d585ea` — chore: sign 4.9.35 update manifest — [提交](https://github.com/wangzhen110/omni-memory/commit/66d585ea7c0a32ea0ae43bc0882c082e9cefe268)
 - 12:55:58 `3700b1b9` — docs: add 4.9.35 release summary — [提交](https://github.com/wangzhen110/omni-memory/commit/3700b1b95768e969fd5a90481775287fe1685b58)
 - 12:39:47 `07e9f203` — docs: record 4.9.35 remediation and release notes — [提交](https://github.com/wangzhen110/omni-memory/commit/07e9f2031b2ea3175fda1030130899eeb16e2f6d)
