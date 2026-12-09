@@ -49,7 +49,7 @@ Node 22 全量：756 tests / 756 pass / 0 fail / 0 cancelled / 0 skipped，`dura
 - 关系回填：`total=31`、`aliasesWritten=31`、`aliased=31`、`canonicalDefinedTotal=6`、`canonicalHitTotal=5`、`zeroHitCanonicals=["关联"]`。
 - 当前计数：facts 80（open 32）、edges 80（open 32）、entities 69、relations 31；`relations.aliases` 非空 31/31；edges 不同 `rel` 31；facts 不同 `relation` 31。
 - `audit:layers --strict` 生产库 exit 0：31 个写法中 31 个已映射，0 个未映射。
-- strict 失败夹具：生产库副本插入「未登记谓词」后 exit 1，输出 `strict: relation predicates are not canonical: 1 unmapped of 32`，夹具已删除。
+- strict 失败夹具：生产库副本插入「未登记谓词」后 exit 1，输出 `strict: relation predicates are not canonical: 1 unmapped`；副本只复制主库文件、未带 WAL，分母随快照为 30。夹具已删除。
 - `b7c2a138...` 实体行仍在 rowid 168；本版未删除历史行，分类器现在判 commit 噪声，读路径过滤。
 
 ## 门禁
