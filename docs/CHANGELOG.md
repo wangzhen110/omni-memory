@@ -8,6 +8,7 @@
 - **恢复查重口径（M26）**：`planImportEdges` 同时匹配历史写法与 canonical，并在计划内按 canonical 三元组去重；旧快照恢复不会再因为库内已有 canonical 行而重复建边。
 - **commit 误伤（M27）**：40 位全号保持宽匹配；7–39 位缩写必须含数字、大小写混合，或为 `deadbeef` 占位符；`defaced`、`effaced`、`acceded` 不再被判为 commit/noise。
 - **库内归一指标（M29）**：`audit:layers` 分开报告字典覆盖率与 `edges.rel` 的实际 canonical 行数、历史别名行数、未登记行数；`--strict` 对未登记边谓词非零退出。
+- **检索版本比较读放大（验证期）**：`finalizeHits` 原来每命中一次就重读 `package.json`；改为每个结果集读一次当前版本。云主机网络盘上 p95 从约 700ms 回到约 20ms，避免检索延迟被文件系统放大。
 
 ### 验证
 - 定向回归 26/26；Node 24 与 Node 22 全量各 758/758；云主机 Node 22.23.4 结果见完成报告。
