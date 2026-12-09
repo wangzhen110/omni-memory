@@ -2,12 +2,22 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 377 次提交；更新记录自身的提交不计入列表。
+> 共 384 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
 - [3.9.0 完成报告](./COMPLETION-2026-11-21.md)
 - [3.9.1 完成报告](./COMPLETION-2026-11-21.md)
+
+## 2026-12-09
+
+- 09:31:16 `97c47759` — docs: add 4.9.34 release summary — [提交](https://github.com/wangzhen110/omni-memory/commit/97c4775929618cfd17614038d1e1493d098c7e36)
+- 09:29:24 `d76f8d24` — chore: sign 4.9.34 update manifest — [提交](https://github.com/wangzhen110/omni-memory/commit/d76f8d248be17e1ad547e60de76802eba47a02e9)
+- 09:29:07 `3a8e5ab3` — docs: record 4.9.34 dual-node and VM results — [提交](https://github.com/wangzhen110/omni-memory/commit/3a8e5ab31c6756fba92849c0347a0d1fe829f910)
+- 09:16:50 `515c2ac0` — docs: 4.9.34 TAP evidence and completion — [提交](https://github.com/wangzhen110/omni-memory/commit/515c2ac0f76c36556b5f5015fe16a6b5fb7a82af)
+- 09:11:07 `ac41c97a` — fix: close 4.9.34 review M18-M22 — [提交](https://github.com/wangzhen110/omni-memory/commit/ac41c97ab0dd56e48038962f6b589cdf40bb0520)
+- 08:59:04 `210bb119` — chore: record 4.9.33 update manifest — [提交](https://github.com/wangzhen110/omni-memory/commit/210bb1197086f17563ac786179ec8de766de69f3)
+- 08:59:01 `59cbc3de` — docs: retire superseded completion and review archives — [提交](https://github.com/wangzhen110/omni-memory/commit/59cbc3de5beb71b2d4daaa7f0663b533d0f53452)
 
 ## 2026-12-08
 
