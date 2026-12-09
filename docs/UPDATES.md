@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 395 次提交；更新记录自身的提交不计入列表。
+> 共 398 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,9 @@
 
 ## 2026-12-09
 
+- 17:16:19 `f5025ac3` — docs: add 4.9.36 completion report — [提交](https://github.com/wangzhen110/omni-memory/commit/f5025ac3b4e0681dd80acfec0ac7c3154878603b)
+- 17:15:53 `07a7358c` — test: archive 4.9.36 TAP evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/07a7358cc8e14ef0904bec8283434bb59d671c5e)
+- 16:50:41 `2b2fd5e1` — docs: log 4.9.36 final source commits — [提交](https://github.com/wangzhen110/omni-memory/commit/2b2fd5e17d0d1b9d2e4f4eb5a2615ef85ec9c561)
 - 16:50:31 `8271e17f` — docs: tidy 4.9.36 closure trailing newline — [提交](https://github.com/wangzhen110/omni-memory/commit/8271e17f4ffde4759581ca2991a835005971fcd3)
 - 16:50:13 `8e050257` — perf: read current version once per search result set — [提交](https://github.com/wangzhen110/omni-memory/commit/8e050257fe60374a6a69734a1cbceaa5f6a7c6b8)
 - 16:34:02 `151a9573` — docs: log 4.9.36 source commit — [提交](https://github.com/wangzhen110/omni-memory/commit/151a957380bf9b7a4722f5c9c1a7e0a952963a0d)
