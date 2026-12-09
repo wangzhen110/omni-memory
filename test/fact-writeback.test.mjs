@@ -71,7 +71,7 @@ test('reviewed candidates are written to facts and edges, idempotently', async (
     assert.equal(row.source, `shadow-review:${noteId}`);
     assert.equal(row.scope, 'global');
     const edge = app.mod.openStore().db.prepare(`
-      SELECT id FROM edges WHERE src = '全息记忆' AND rel = '当前版本' AND dst = '4.9.32' AND valid_to IS NULL
+      SELECT id FROM edges WHERE src = '全息记忆' AND rel = '版本' AND dst = '4.9.32' AND valid_to IS NULL
     `).get();
     assert.ok(edge, 'promotion must create the graph edge too');
 

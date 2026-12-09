@@ -7,7 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { auditLayers, renderLayerAudit } from '../lib/layer-audit.mjs';
+import { auditLayers, auditStrictViolations, renderLayerAudit } from '../lib/layer-audit.mjs';
 
 function withAuditDb(fn) {
   const home = mkdtempSync(path.join(tmpdir(), 'omni-layer-audit-'));
@@ -68,6 +68,19 @@ test('layer audit separates object nodes from version/path noise', () => {
     assert.match(renderLayerAudit(report), /谓词归一：定义 6 个 canonical，命中 1 个，零命中 5 个/);
     assert.equal(report.shadow.candidates, 1);
     assert.match(renderLayerAudit(report), /L3 对象与关系/);
+  });
+});
+
+test('strict audit reports unmapped relation predicates', () => {
+  withAuditDb(dbPath => {
+    const db = new DatabaseSync(dbPath);
+    db.prepare("INSERT INTO edges(id, src, rel, dst, valid_from, valid_to, scope) VALUES (2, '全息记忆', '未登记谓词', '值', 1, NULL, 'proj:x')").run();
+    db.close();
+    const report = auditLayers({ dbPath, sampleLimit: 5 });
+    assert.equal(report.relation.unmapped, 1);
+    const violations = auditStrictViolations(report);
+    assert.equal(violations.length, 1);
+    assert.match(violations[0], /not canonical/);
   });
 });
 

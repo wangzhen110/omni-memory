@@ -13,7 +13,7 @@
 
 import { writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { auditLayers, defaultDbPath, renderLayerAudit } from '../lib/layer-audit.mjs';
+import { auditLayers, auditStrictViolations, defaultDbPath, renderLayerAudit } from '../lib/layer-audit.mjs';
 
 function argValue(name) {
   const index = process.argv.indexOf(name);
@@ -25,7 +25,7 @@ function argValue(name) {
 
 function main() {
   if (process.argv.includes('--help') || process.argv.includes('-h')) {
-    console.log('usage: node scripts/audit-layers.mjs [--db <path>] [--json] [--out <file>] [--sample <n>]');
+    console.log('usage: node scripts/audit-layers.mjs [--db <path>] [--json] [--out <file>] [--sample <n>] [--strict]');
     return;
   }
   const dbPath = argValue('--db') ?? defaultDbPath();
@@ -41,6 +41,13 @@ function main() {
     console.log(`wrote ${target}`);
   } else {
     process.stdout.write(output);
+  }
+  if (process.argv.includes('--strict')) {
+    const violations = auditStrictViolations(report);
+    if (violations.length) {
+      for (const violation of violations) console.error(`strict: ${violation}`);
+      process.exitCode = 1;
+    }
   }
 }
 

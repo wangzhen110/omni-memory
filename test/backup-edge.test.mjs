@@ -86,6 +86,35 @@ test('import rejects a snapshot written by a newer version and leaves the store 
   assert.deepEqual(tableCounts(target.home), before, '版本检查在任何写入之前发生');
 });
 
+test('import drops noise entities, aliases and edges at the restore boundary', async (t) => {
+  const { snapshot } = await exportedSeed(t, 'EdgeNoise 基准');
+  const target = await bootIsolated(t);
+  const commit = 'b7c2a13884f15b6f240578043e11f2436e0ee259';
+  const file = writeSnapshot(target.home, 'noise-entities.json', {
+    ...snapshot,
+    entities: [...(snapshot.entities ?? []), commit],
+    entityAliases: [
+      ...(snapshot.entityAliases ?? snapshot.aliases ?? []),
+      { alias: '坏别名', canonical: commit, updated_at: 1 },
+    ],
+    edges: [
+      ...(snapshot.edges ?? []),
+      { src: '全息记忆', rel: '最终main', dst: commit, valid_from: 1, scope: 'global' },
+    ],
+  });
+
+  await target.call('memory_import', { path: path.basename(file), dryRun: false });
+  const db = dbOf(target.home);
+  const entities = db.prepare('SELECT name FROM entities').all().map(row => String(row.name));
+  const aliases = db.prepare('SELECT alias, canonical FROM entity_aliases').all();
+  const edges = db.prepare('SELECT dst FROM edges').all().map(row => String(row.dst));
+  db.close();
+
+  assert.ok(!entities.includes(commit), 'restore must not reinsert a commit hash as an entity');
+  assert.ok(!aliases.some(row => row.canonical === commit), 'restore must not reinsert an alias to noise');
+  assert.ok(!edges.includes(commit), 'restore must not reinsert an edge to a noise endpoint');
+});
+
 test('import fails cleanly on truncated or malformed JSON without partial writes', async (t) => {
   const { app: sourceApp, file: validFile } = await exportedSeed(t, 'EdgeTrunc 基准');
   const target = await bootIsolated(t);

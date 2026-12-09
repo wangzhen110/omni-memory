@@ -2,6 +2,17 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.35] — 2026-12-09
+
+### 修复
+- **关系谓词写入归一（M24）**：新增 `最终main`、`最新Release` 两条历史写法（共 39 条）；`edges.rel` 在写入点归一为 canonical，`facts.relation` 保留用户原写法；图检索按别名组回查事实，恢复与失效路径同时兼容历史写法与 canonical。`audit:layers --strict` 在仍有未映射谓词时非零退出，把归一从一次性回填变成写入期不变量。
+- **提交号噪声分类（M25）**：`entity-quality` 新增 7–40 位十六进制 commit 规则，`kind=commit`、`noise=true`；Release id 的纯数字规则优先级不变。`b7c2a138...` 这类提交号不再进入图谱种子。
+- **备份恢复噪声守卫（M20 残留）**：`/restore` 在实体、别名、边计划与插入点过滤噪声，避免一次恢复把历史噪声实体和噪声边原样带回。
+
+### 验证
+- schema 保持 25，无迁移；生产库关系回填 31/31，`audit:layers --strict` 0 未映射。
+- 全量 TAP 与双 Node 结果见 `docs/evidence/4.9.35-tap.txt` 与完成报告。
+
 ## [4.9.34] — 2026-12-09
 
 ### 修复

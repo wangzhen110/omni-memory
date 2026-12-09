@@ -15,6 +15,10 @@ test('entity classifier keeps object names and flags version/path noise', () => 
   assert.equal(classifyEntity('D:\\xiangmu\\全息记忆').kind, 'path');
   assert.equal(classifyEntity('true').kind, 'boolean');
   assert.equal(classifyEntity('每次任务都要先查记忆。').kind, 'instruction');
+  assert.equal(classifyEntity('b7c2a13884f15b6f240578043e11f2436e0ee259').kind, 'commit');
+  assert.equal(classifyEntity('b7c2a13884f15b6f240578043e11f2436e0ee259').noise, true);
+  assert.equal(classifyEntity('deadbeef').kind, 'commit');
+  assert.equal(classifyEntity('473166884').kind, 'release', 'numeric release ids keep their own kind');
 });
 
 test('entity quality summary preserves every row and reports ratios', () => {
@@ -55,6 +59,8 @@ test('relation aliases collapse historical spellings into canonical predicates',
   assert.equal(describeRelation('4.9.33 Release').canonical, '版本', 'future release labels map without editing the alias file');
   assert.equal(describeRelation('4.9.33').canonical, '版本', 'bare version labels map to the same predicate');
   assert.equal(describeRelation('仓库').canonical, '位置');
+  assert.equal(describeRelation('最终main').canonical, '位置');
+  assert.equal(describeRelation('最新Release').canonical, '版本');
   assert.equal(describeRelation('7788运行启动器').canonical, '主机');
   assert.equal(describeRelation('state').canonical, 'state', 'unknown names stay themselves');
   const summary = summarizeRelationSchema(['当前发布版本', 'version', '仓库', '主机名', 'mystery predicate']);

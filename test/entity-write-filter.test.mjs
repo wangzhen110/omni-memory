@@ -35,6 +35,28 @@ test('fact writes keep noise out of the object graph at the write boundary', asy
   assert.ok(!names.includes('每次任务都要先查记忆。'), 'instruction sentences must not become entities');
 });
 
+test('commit hashes and relation aliases stay out of the object graph at the write boundary', async () => {
+  const app = await boot();
+  const commit = 'b7c2a13884f15b6f240578043e11f2436e0ee259';
+  await app.call('memory_write', {
+    kind: 'fact',
+    subject: '全息记忆',
+    relation: '最终main',
+    object: commit,
+    text: `全息记忆的最终main是 ${commit}`,
+  });
+
+  const db = new DatabaseSync(path.join(app.home, 'memory', 'omni.db'));
+  const names = db.prepare('SELECT name FROM entities ORDER BY name').all().map(row => String(row.name));
+  const fact = db.prepare('SELECT relation FROM facts ORDER BY id DESC LIMIT 1').get();
+  const edge = db.prepare('SELECT rel FROM edges ORDER BY id DESC LIMIT 1').get();
+  db.close();
+
+  assert.ok(!names.includes(commit), 'commit hashes must not become entities');
+  assert.equal(fact.relation, '最终main', 'the fact keeps the user spelling');
+  assert.equal(edge.rel, '位置', 'the graph edge stores the canonical predicate');
+});
+
 test('link_entity rejects a noise canonical at the write boundary', async () => {
   const app = await boot();
   await assert.rejects(
