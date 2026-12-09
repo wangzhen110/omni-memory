@@ -32,6 +32,8 @@ single-process TAP run; not a sum of shards
 
 定向回归：`entity-quality`、`layer-audit`、`entity-write-filter`、`entity-alias`、`relation-schema-migration` 共 15/15 通过，新增 `link_entity` 拒绝噪声 canonical 回归。
 
+Node 22 全量：753 tests / 753 pass / 0 fail / 0 cancelled / 0 skipped，`duration_ms 528564.4013`。云主机 Node 22.23.4 全量：753 tests / 746 pass / 0 fail / 7 skipped，`duration_ms 125057.429115`；7 条为平台限定（Windows launcher 3 条、LoCoMo 数据 2 条、大小写路径 1 条、Windows ACL 1 条）。云主机使用归档证据复跑 `check-docs --release --tap docs/evidence/4.9.34-tap.txt`，exit 0。
+
 ## 生产库
 
 只读快照 `capturedAt=2026-12-09T09:11:14+08:00`：schema 25；facts 77（open 31）；edges 77（open 30）；entities 68；entity_aliases 9；relations 29；`relations.aliases` 非空 29/29；cardinality 29×single。备份：`C:\Users\Administrator\.dsh\memory\backups\omni-before-4.9.34-relations-20261209.db`。
