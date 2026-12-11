@@ -1,6 +1,6 @@
 # 关系与对象 schema
 
-`facts` / `edges` 只记录 `subject`、`relation`、`object`，这不足以区分“版本谓词”和“文件路径”。4.9.31 起，`relations` 从单纯的基数表扩展为关系契约表；4.9.33 起，契约不再落库为派生列。
+`facts` / `edges` 只记录 `subject`、`relation`、`object`，这不足以区分“版本谓词”和“文件路径”。4.9.31 起，`relations` 从单纯的基数表扩展为关系契约表；4.9.33 起，契约不再落库为派生列；4.9.37 起，canonical 谓词持久化到事实与边，并有活动三元组唯一索引兜底。
 
 | 字段 | 来源 | 含义 |
 |---|---|---|
@@ -64,13 +64,15 @@ npm run classify:relations          # dry-run，列出关系名、canonical、�
 npm run classify:relations -- --apply
 ```
 
-脚本只 upsert `relations(name, cardinality, aliases, updated_at)`，不写派生列，不重写 `facts` 或 `edges`，也不改已有 `cardinality`。每一行都写入 canonical，包括 canonical 自身，因此 `aliases IS NULL` 只表示“尚未归一”，不再表示“已是 canonical”。4.9.35 已在生产库执行一次 `--apply`，31/31 行非空。schema 24 升 25 时迁移会删除 v24 的五个派生列。
+脚本只 upsert `relations(name, cardinality, aliases, updated_at)`，不写派生列，不重写 `facts` 或 `edges`。4.9.37 起额外补 6 个 canonical 行，并对历史/自定义行保留原有 cardinality，不再把用户设置的 `multi` 覆盖成 `single`。每一行都写入 canonical，包括 canonical 自身，因此 `aliases IS NULL` 只表示“尚未归一”，不再表示“已是 canonical”。4.9.35 已在生产库执行一次 `--apply`，31/31 行非空；4.9.37 后为 37 行（31 历史/自定义 + 6 canonical）。schema 24 升 25 时迁移会删除 v24 的五个派生列。
+
+4.9.37 起，`facts.relation_canonical` 与 `edges.rel_canonical` 由写入与迁移回填；`版本` 组按 canonical single 处理，`位置`/`属性`/`主机`/`凭据`/`关联` 为类别组、按 multi 处理。活动 canonical 三元组由 `facts_active_canonical_triple` 与 `edges_active_canonical_triple` 两个部分唯一索引兜底；迁移只关闭活动重复，已关闭的历史有效期区间保留。若后续审计再提出“所有 canonical 都按 single”，应以本节裁决为准：那会误关 `代码位置`、`仓库`、`接口手册`、`项目身份文件`、`最终main` 等合法位置事实，以及不同属性事实。
 
 4.9.35 起，新的 `edges.rel` 在写入点归一为 canonical，`facts.relation` 仍保留用户原写法；图检索按别名组回查事实，恢复与失效路径同时兼容历史写法与 canonical。4.9.36 起，恢复计划同时按历史写法与 canonical 查重，并在计划内按 canonical 三元组去重，避免旧快照带回重复边。`npm run audit:layers -- --strict` 在仍有未登记谓词时非零退出，把“归一”从一次性回填变成写入期不变量。
 
 ## 对象类型与噪声
 
-`entities.kind` 由 `npm run classify:entities -- --apply` 写入，只用于审计；读路径用 `lib/entity-quality.mjs` 的分类结果过滤图谱种子。版本号、Release id、Git commit hash、URL、路径、长句仍保留在 `entities` 里，不删历史事实。4.9.36 起，40 位 commit 全号仍宽匹配；7–39 位缩写必须含数字、大小写混合，或为约定的 `deadbeef` 占位符，避免 `defaced`/`effaced`/`acceded` 这类十六进制形态英文词被误判为噪声。
+`entities.kind` 由 `npm run classify:entities -- --apply` 写入，只用于审计；读路径用 `lib/entity-quality.mjs` 的分类结果过滤图谱种子。版本号、Release id、Git commit hash、URL、路径、长句仍保留在 `entities` 里，不删历史事实。4.9.37 起，7–11 位纯字母十六进制缩写归入 commit，并用 `defaced`、`effaced`、`acceded`、`cabbaged` 小排除表挡住真实英文词；更长缩写仍要求含数字或大小写混合。
 
 ## 边界
 

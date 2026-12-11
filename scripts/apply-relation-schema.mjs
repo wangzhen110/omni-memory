@@ -13,16 +13,39 @@
  */
 
 import { openStore } from '../lib/store.mjs';
-import { describeRelation, RELATION_CANONICALS } from '../lib/relation-schema.mjs';
+import { describeRelation, RELATION_CANONICALS, RELATION_CANONICAL_CARDINALITIES } from '../lib/relation-schema.mjs';
 
 const apply = process.argv.includes('--apply');
 const s = openStore();
 
 const names = new Set();
-for (const row of s.db.prepare('SELECT name FROM relations').all()) names.add(String(row.name));
+const existingCardinality = new Map();
+for (const row of s.db.prepare('SELECT name, cardinality FROM relations').all()) {
+  names.add(String(row.name));
+  existingCardinality.set(String(row.name), row.cardinality === 'multi' ? 'multi' : 'single');
+}
 for (const row of s.db.prepare('SELECT DISTINCT relation AS name FROM facts WHERE deleted_at IS NULL').all()) names.add(String(row.name));
 for (const row of s.db.prepare('SELECT DISTINCT rel AS name FROM edges WHERE valid_to IS NULL').all()) names.add(String(row.name));
-const items = [...names].filter(Boolean).map(describeRelation).filter(item => item.name);
+const byName = new Map();
+for (const name of names) {
+  if (!name) continue;
+  const item = describeRelation(name);
+  if (item.name) byName.set(item.name, { ...item, cardinality: RELATION_CANONICAL_CARDINALITIES[item.name] ?? existingCardinality.get(item.name) ?? 'single' });
+}
+// The registry needs a row for each canonical predicate itself, not only for
+// historical spellings. Without it `关系 版本 的 cardinality` has no row and a
+// single-valued write can only enforce the exact alias that was used.
+for (const canonical of RELATION_CANONICALS) {
+  const existing = byName.get(canonical);
+  byName.set(canonical, {
+    ...(existing ?? describeRelation(canonical)),
+    name: canonical,
+    canonical,
+    aliased: false,
+    cardinality: RELATION_CANONICAL_CARDINALITIES[canonical] === 'multi' ? 'multi' : 'single',
+  });
+}
+const items = [...byName.values()];
 
 if (!apply) {
   console.log(JSON.stringify({ apply: false, total: items.length, items }, null, 2));
@@ -31,8 +54,9 @@ if (!apply) {
 
 const upsert = s.db.prepare(`
   INSERT INTO relations(name, cardinality, aliases, updated_at)
-  VALUES (?, 'single', ?, ?)
+  VALUES (?, ?, ?, ?)
   ON CONFLICT(name) DO UPDATE SET
+    cardinality = excluded.cardinality,
     aliases = COALESCE(excluded.aliases, relations.aliases),
     updated_at = excluded.updated_at
 `);
@@ -42,7 +66,7 @@ try {
     // Every row records its canonical target, including a canonical spelling
     // that maps to itself. A NULL here means "not normalized yet", not "this
     // row is already canonical".
-    upsert.run(item.name, item.canonical, Date.now());
+    upsert.run(item.name, item.cardinality, item.canonical, Date.now());
   }
   s.db.exec('COMMIT');
 } catch (error) {
@@ -52,6 +76,7 @@ try {
 console.log(JSON.stringify({
   apply: true,
   total: items.length,
+  canonicalRegistryRows: RELATION_CANONICALS.length,
   canonicalDefinedTotal: RELATION_CANONICALS.length,
   canonicalHitTotal: RELATION_CANONICALS.filter(canonical => items.some(item => item.canonical === canonical)).length,
   zeroHitCanonicals: RELATION_CANONICALS.filter(canonical => !items.some(item => item.canonical === canonical)),

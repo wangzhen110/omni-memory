@@ -1,6 +1,19 @@
-# 项目缺口收口记录（2026-12-08 / 4.9.32）
+# 项目缺口收口记录（2026-12-11 / 4.9.37）
 
 本页只记录项目内可执行的缺口。4.9.32 已关闭全部 A/B 工程缺口与 L2/L3 能力缺口；仍缺外部证据的三项单列在文末，不用项目自测代替。
+
+## 4.9.37 第十二轮审查整改（2026-12-11）
+
+针对 4.9.36 复核报告（累计 56 条、新增 M30–M34）的处理：
+
+| 项 | 4.9.37 结果 | 状态 | 证据 |
+|---|---|---|---|
+| M30 facts/edges 无唯一约束 | schema 26 回填 canonical 列并建 active canonical 三元组部分唯一索引；写入/导入/恢复/合并按 canonical 去重；只关闭活动重复，保留历史区间 | **已关闭** | `lib/store.mjs`、`test/review-4.9.37.test.mjs` |
+| M31 relations 无 canonical 行 | 补 6 个 canonical 行，保留 31 个历史/自定义行；canonical 行承载类别 cardinality | **已关闭（补行，不收缩）** | `scripts/apply-relation-schema.mjs`、`test/relation-schema-migration.test.mjs` |
+| M32 single cardinality 未执行 | `版本` 跨别名单值；`位置`/`属性`/`主机`/`凭据`/`关联` 按 multi 保留不同对象 | **已关闭（部分采纳报告口径）** | `lib/relation-schema.mjs`、`test/review-4.9.37.test.mjs` |
+| M33 commit 白名单过窄 | 7–11 位纯字母十六进制归 commit，排除 4 个真实英文词；更长缩写仍要求含数字或大小写混合 | **已关闭** | `lib/entity-quality.mjs`、`test/entity-quality.test.mjs` |
+| M34 open 33/32 差异 | fact 84 `valid_to` 与 fact 85 `valid_from` 相等，确认是单值关闭，不是采集误差 | **已解释，关闭** | `dist/probe-r12-out.json`、完成报告 |
+| 存量 #8/#13/#15/#16/#18/M8 | 仍按原裁决缓做；不冒充已修 | **继续观察** | 审查报告总表 |
 
 ## 4.9.33 第八轮审查整改（2026-12-08）
 

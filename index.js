@@ -41,7 +41,7 @@ export { readJsonBody };
 
 configureStore(resolveHome());
 
-import { queryTerms, scopeClause, writeScopeForTool, auditCrossScope, rank, canonicalEntity, linkEntity, relationCardinality, setRelationCardinality, SOLUTION_STATUSES, normalizeProblemKey, solutionStatusOf, solutionFields, feedbackFields, searchProblemKey, textBlock, dreamRun, dreamProposals, dreamReplace, dreamRollback, buildSearchResult, markContradictions, lastSearchProfile, runSearch, enumerateByTime } from './lib/search.mjs';
+import { queryTerms, scopeClause, writeScopeForTool, auditCrossScope, rank, canonicalEntity, linkEntity, relationCardinality, relationGroupCardinality, setRelationCardinality, SOLUTION_STATUSES, normalizeProblemKey, solutionStatusOf, solutionFields, feedbackFields, searchProblemKey, textBlock, dreamRun, dreamProposals, dreamReplace, dreamRollback, buildSearchResult, markContradictions, lastSearchProfile, runSearch, enumerateByTime } from './lib/search.mjs';
 export * from './lib/search.mjs';
 import { bindSearchRuntime } from './lib/search.mjs';
 import { personaGet, personaSet, personaRefresh, maybeRefreshPersona, personaLines, buildProfileText, PACKET_BUDGET, buildMemoryPacket, HOST_OPENAPI, cachedProfile, invalidateProfile, resetProfileCache } from './lib/profile.mjs';
@@ -384,7 +384,7 @@ export function attachSession(sessionId, cwd) {
   return project;
 }
 bindStoreRuntime({
-  scopeClause, relationCardinality, normalizeProblemKey, projectForScope, invalidateProfile,
+  scopeClause, relationCardinality, relationGroupCardinality, normalizeProblemKey, projectForScope, invalidateProfile,
 });
 
 bindSearchRuntime({ invalidateProfile });
@@ -415,7 +415,7 @@ bindToolRuntime({
   importBackup, insertChunk, invalidateProfile, json, linkEntity, localToolDefinitions, markContradictions,
   maybeRefreshPersona, newScopeFlag, normalizeProblemKey, normalizeScopeInput, now, openStore, pendingVectors,
   personaGet, personaRefresh, personaSet, prepareCached, queryTerms, rank, reindexBigrams, reindexRow,
-  reindexSemantic, relationCardinality, resolveProjectKey, restoreMemory, runSearch, scopeClause,
+  reindexSemantic, relationCardinality, relationGroupCardinality, resolveProjectKey, restoreMemory, runSearch, scopeClause,
   searchProblemKey, setRelationCardinality, solutionFields, solutionStatusOf, textBlock, transaction,
   writeScopeForTool, parseEventAt, inferEventAt, normalizeTimeRange, enumerateByTime,
   getHostCtx: () => hostCtx,

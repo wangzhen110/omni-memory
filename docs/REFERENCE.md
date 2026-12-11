@@ -1,6 +1,6 @@
 # 全息记忆 · 机理与接口参考
 
-> 版本 4.9.33 · 更新日期 2026-12-08 · 依据源码与真实 schema v25 核对
+> 版本 4.9.37 · 更新日期 2026-12-11 · 依据源码与真实 schema v26 核对
 >
 > **给 AI 的用法**：这份文档按「先原理、后接口、最后剧本」组织。第一次接触时读第 1、2、9 章即可开工；要精确调用某个工具，直接跳到第 9 章对应小节。若这份文档已同步进记忆库（`omni memory:sync`），也可以先用 `memory_search` 搜"全息记忆 接口"定位。
 
@@ -196,7 +196,7 @@ DSH 外（MCP 等）：没有注入点，改为 `memory_context` 显式调用，
 
 ---
 
-## 3. 数据模型（schema v20，实测）
+## 3. 数据模型（schema v26，实测）
 
 共 13 张业务表 + 5 张代码索引派生表（不含 FTS 影子表）。字段按真实 `PRAGMA table_info` 导出。
 
@@ -216,16 +216,20 @@ DSH 外（MCP 等）：没有注入点，改为 `memory_context` 显式调用，
 `scope` 为 NOT NULL，因此项目查询不把 NULL 当 global；`facts` / `chunks` / `edges` 的历史列允许 NULL，只有这些旧行按 `global` 兼容可见。这个口径由 `scopeClause(..., nulls)` 显式表达，不靠查询条件隐式决定。
 
 ### 3.4 facts（事实）
-`id`(pk), `subject`, `relation`, `object`, `text`, `valid_from`, `valid_to`, `recorded_at`, `confidence`, `source`, `contested`, `deleted_at`, `scope`, `cardinality`
+`id`(pk), `subject`, `relation`, `object`, `text`, `valid_from`, `valid_to`, `recorded_at`, `confidence`, `source`, `contested`, `deleted_at`, `scope`, `cardinality`, `relation_canonical`
+
+`relation` 保留用户原写法，`relation_canonical` 是 `canonicalRelationName(relation)` 的持久化结果。部分唯一索引 `facts_active_canonical_triple(subject, relation_canonical, object, IFNULL(scope,'global')) WHERE valid_to IS NULL AND deleted_at IS NULL` 保证活动 canonical 三元组不重复；已关闭的历史区间不受约束。
 
 ### 3.5 entities / edges（实体图）
 - `entities`: `id`, `name`, `kind`
-- `edges`: `id`, `src`, `rel`, `dst`, `valid_from`, `valid_to`, `scope`, `source`
+- `edges`: `id`, `src`, `rel`, `dst`, `valid_from`, `valid_to`, `scope`, `source`, `rel_canonical`
 
-`edges` 由 `facts` 派生，事实失效时对应边同步失效。
+`edges` 由 `facts` 派生，事实失效时对应边同步失效。`rel_canonical` 与 facts 同口径；`edges_active_canonical_triple(src, rel_canonical, dst, IFNULL(scope,'global')) WHERE valid_to IS NULL` 防止活动重复边。
 
 ### 3.6 relations（关系基数登记）
 `name`(pk), `cardinality`, `aliases`, `updated_at`
+
+4.9.37 起除历史写法与用户自定义行外，另有 6 个 canonical 行：`版本`、`位置`、`主机`、`凭据`、`属性`、`关联`。`版本` 为 single，其余类别组为 multi；具体历史谓词行仍保留自己的 cardinality，跨别名写入由 `relationGroupCardinality()` 读取 canonical 行。
 
 ### 3.7 entity_aliases（实体别名）
 `alias`(pk), `canonical`, `updated_at`
@@ -248,7 +252,7 @@ DSH 外（MCP 等）：没有注入点，改为 `memory_context` 显式调用，
 ### 3.13 scope_aliases（项目键别名）
 `alias`(pk), `canonical`, `created_at`，索引 `scope_aliases_canonical(canonical)`。记录旧的项目 scope 键到 canonical 键的映射；只用于跨平台路径大小写归一与显式运维迁移，不改变笔记的可见性规则。`canonical` 本身仍遵循 `proj:<basename>#<hash>` 格式。
 
-### 3.14 代码索引派生表（schema v20，可重建）
+### 3.14 代码索引派生表（schema v20 起，可重建）
 五张表都以 `scope` 为第一列，按项目层隔离；都是派生缓存，源码是权威。
 
 - `code_files`：`scope`, `path`, `lang`, `module`, `bytes`, `loc`, `mtime_ms`, `sha256`, `git_commit`, `indexed_at`；主键 `(scope, path)`，索引 `(scope, module)`、`(lang)`。不存源码正文。

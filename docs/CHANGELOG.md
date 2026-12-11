@@ -2,6 +2,19 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.37] — 2026-12-11
+
+### 修复
+- **活动 canonical 三元组唯一（M30）**：schema 26 为 `facts.relation_canonical`、`edges.rel_canonical` 回填并建立 active 部分唯一索引；写入、导入、恢复、实体合并与删除路径统一按 canonical 三元组去重。只关闭活动重复，保留已关闭的历史有效期区间。
+- **canonical 关系登记（M31）**：`relations` 保留 31 个历史/自定义行，新增 `版本`、`位置`、`主机`、`凭据`、`属性`、`关联` 6 个 canonical 行；`apply-relation-schema` 不再覆盖用户自定义关系的 cardinality。
+- **跨别名单值（M32）**：`版本` 组按 canonical single 失效旧值，`当前发布版本` 与 `当前版本` 不再同时 open；`位置`/`属性`/`关联` 等类别组按 multi 保留不同对象，具体谓词自身仍可 single。
+- **commit 短缩写（M33）**：7–11 位纯字母十六进制归入 commit，排除 `defaced`、`effaced`、`acceded`、`cabbaged` 等真实英文词；更长缩写仍要求含数字或大小写混合。
+- **M34 记录**：fact 84 的 `valid_to` 与 fact 85 的 `valid_from` 相等，确认是同一 raw relation 的单值关闭，不是采集误差。
+
+### 验证
+- 新增 schema 26、跨别名 single、类别组 multi、实体合并冲突与用户 cardinality 保留回归；全量 TAP 与双 Node 结果见 `docs/evidence/4.9.37-tap.txt` 与完成报告。
+- schema 从 25 升到 26；隔离生产库演练 active facts/edges 32→24，历史行保留。
+
 ## [4.9.36] — 2026-12-09
 
 ### 修复

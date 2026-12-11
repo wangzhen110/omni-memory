@@ -184,7 +184,7 @@ test('OM-16: export preserves distinct text keys for persona, relations, aliases
 
   const file = backupPathOf(source, 'om16.json');
   const sourcePersona = sourceDb.prepare('SELECT hex(key) AS k, value FROM persona ORDER BY key').all();
-  const sourceRelations = sourceDb.prepare('SELECT hex(name) AS k, aliases FROM relations ORDER BY name').all();
+  const sourceRelations = sourceDb.prepare("SELECT hex(name) AS k, aliases FROM relations WHERE instr(name, char(0)) > 0 ORDER BY name").all();
   const sourceAliases = sourceDb.prepare('SELECT hex(alias) AS k, canonical FROM entity_aliases ORDER BY alias').all();
   const sourceEntities = sourceDb.prepare('SELECT hex(name) AS k FROM entities ORDER BY name').all();
   assert.deepEqual(sourcePersona.map(row => row.k.toLowerCase()).sort(), [hexOf(one), hexOf(two)].sort());
@@ -223,13 +223,13 @@ test('OM-16: export preserves distinct text keys for persona, relations, aliases
     const shared = copyBackup(source, target, 'om16.json');
     const applied = await target.call('memory_import', { path: path.basename(shared), dryRun: false });
     assert.equal(applied.value.persona, 2);
-    assert.equal(applied.value.relations, 2);
+    assert.equal(applied.value.relations, 8, '6 canonical rows plus the two fixture relations');
     assert.equal(applied.value.entityAliases, 2);
     const persona = targetDb.prepare('SELECT hex(key) AS k, value FROM persona ORDER BY key').all();
     assert.equal(persona.length, 2, 'the restored store must keep both persona rows');
     assert.deepEqual(persona.map(row => row.k.toLowerCase()).sort(), [hexOf(one), hexOf(two)].sort());
     assert.deepEqual(persona.map(row => row.value).sort(), ['Value One', 'Value Two']);
-    const relations = targetDb.prepare('SELECT hex(name) AS k, aliases FROM relations ORDER BY name').all();
+    const relations = targetDb.prepare("SELECT hex(name) AS k, aliases FROM relations WHERE instr(name, char(0)) > 0 ORDER BY name").all();
     assert.deepEqual(relations.map(row => row.k.toLowerCase()).sort(), [hexOf(`${one}rel`), hexOf(`${two}rel`)].sort());
     assert.equal(relations.find(row => row.k.toLowerCase() === hexOf(`${one}rel`)).aliases, null);
     assert.equal(relations.find(row => row.k.toLowerCase() === hexOf(`${two}rel`)).aliases, '');
