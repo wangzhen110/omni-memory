@@ -1,0 +1,84 @@
+{
+  "ok": true,
+  "version": "4.9.37",
+  "autoRecall": true,
+  "lastInjection": {
+    "at": 0,
+    "chars": 0,
+    "recall": 0,
+    "auto": false
+  },
+  "routes": {
+    "status": "registered",
+    "count": 26,
+    "failed": 0,
+    "errors": [],
+    "at": 1796978431690,
+    "error": null
+  },
+  "aliasRepair": {
+    "skipped": true,
+    "version": "1",
+    "checked": 0,
+    "migrated": 0,
+    "failed": []
+  },
+  "aliasMigration": {
+    "migrated": false,
+    "canonical": "proj:全息记忆#30534c",
+    "merged": [
+      {
+        "from": "proj:全息记忆#deff23",
+        "to": "proj:全息记忆#30534c",
+        "migrated": false
+      },
+      {
+        "from": "proj:omni-install-4.9.30#73847a",
+        "to": "proj:全息记忆#30534c",
+        "migrated": false
+      }
+    ],
+    "candidates": [
+      "proj:全息记忆#deff23",
+      "proj:omni-install-4.9.30#73847a"
+    ]
+  },
+  "lastSearch": null,
+  "lastJudge": null,
+  "embedding": {
+    "kind": "hashed",
+    "dim": 512,
+    "pending": 0,
+    "dropped": 0,
+    "lastDropAt": null
+  },
+  "semantic": {
+    "enabled": true,
+    "reason": "",
+    "kind": "local",
+    "model": "bge-small-zh-v1.5",
+    "dim": 512,
+    "signature": "local:bge-small-zh-v1.5:int8:512",
+    "pending": 0,
+    "indexed": 2483,
+    "dropped": 0,
+    "lastDropAt": null,
+    "failureCount": 0,
+    "retryAt": null,
+    "running": false,
+    "backfillDone": true,
+    "lastError": "",
+    "derivedLastError": "",
+    "derivedFailureCount": 0,
+    "derivedLastFailureAt": null,
+    "gcError": "",
+    "gcFailedAt": null
+  },
+  "stats": {
+    "notes": 2459,
+    "facts": 24,
+    "chunks": 2,
+    "contested": 200,
+    "verified": 0
+  }
+}
