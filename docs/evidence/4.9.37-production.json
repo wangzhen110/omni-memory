@@ -1,6 +1,6 @@
 {
   "version": "4.9.37",
-  "generatedAt": "2026-12-11T08:41:06.968Z",
+  "generatedAt": "2026-12-11T08:50:02.840Z",
   "dbPath": "C:\\Users\\Administrator\\.dsh\\memory\\omni.db",
   "dbBytes": 54693888,
   "schemaVersion": 26,
@@ -13,21 +13,21 @@
     "schemaVersionBeforeMigration": "25"
   },
   "counts": {
-    "notes": 2508,
-    "notesActive": 2457,
-    "facts": 85,
+    "notes": 2510,
+    "notesActive": 2459,
+    "facts": 88,
     "factsActive": 24,
     "candidates": 1,
     "candidatesPending": 1,
-    "events": 2458,
+    "events": 2460,
     "entities": 69,
     "aliases": 9,
     "relations": 37,
-    "edges": 85,
+    "edges": 88,
     "edgesActive": 24,
-    "vectors": 2545,
+    "vectors": 2549,
     "semanticVectors": 2483,
-    "bigrams": 269703,
+    "bigrams": 269789,
     "codeSymbols": 2581,
     "codeEdges": 2405,
     "contestedNotes": 200
@@ -45,11 +45,11 @@
     ],
     "aliasCount": 31,
     "unmapped": 0,
-    "edgeTotal": 85,
-    "edgeCanonicalRows": 5,
+    "edgeTotal": 88,
+    "edgeCanonicalRows": 8,
     "edgeAliasRows": 80,
     "edgeUnknownRows": 0,
-    "edgeCanonicalRatio": 0.0588,
+    "edgeCanonicalRatio": 0.0909,
     "byCategory": {
       "location": 6,
       "attribute": 13,
@@ -609,13 +609,14 @@
   ],
   "versionActiveRows": [
     {
-      "id": 83,
+      "id": 88,
       "subject": "全息记忆",
-      "relation": "最新Release",
+      "relation": "当前发布版本",
       "relation_canonical": "版本",
-      "object": "v4.9.36 https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.36",
-      "valid_from": 1796809066071,
+      "object": "4.9.37",
+      "valid_from": 1796978703255,
       "valid_to": null,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     }
   ],
@@ -628,6 +629,7 @@
       "object": "3.11.8（tag v3.11.8，Release 455102960，最终提交 263d797，实现提交 d066aea）",
       "valid_from": 1795418997230,
       "valid_to": 1795569434154,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -638,6 +640,7 @@
       "object": "4.2.0",
       "valid_from": 1795569434154,
       "valid_to": 1795571271888,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -648,6 +651,7 @@
       "object": "4.2.1",
       "valid_from": 1795571271888,
       "valid_to": 1795572728394,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -658,6 +662,7 @@
       "object": "4.3.0",
       "valid_from": 1795572728394,
       "valid_to": 1795574333676,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -668,6 +673,7 @@
       "object": "4.3.1",
       "valid_from": 1795574333676,
       "valid_to": 1795575589509,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -678,6 +684,7 @@
       "object": "4.3.2",
       "valid_from": 1795575589509,
       "valid_to": 1795846270104,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -688,6 +695,7 @@
       "object": "4.6.21",
       "valid_from": 1795846270104,
       "valid_to": 1795848636600,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -698,6 +706,7 @@
       "object": "4.6.22",
       "valid_from": 1795848636600,
       "valid_to": 1796616506636,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -708,6 +717,7 @@
       "object": "4.7.0（tag v4.7.0 / Release 461427034 / 发布提交 f6fb21a9 / 604 tests 全绿 / turn recall 0.5114 / session recall 0.7279 / QA 基线 accuracy 0.1189）",
       "valid_from": 1795857289941,
       "valid_to": 1795938802953,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -718,6 +728,7 @@
       "object": "4.7.1",
       "valid_from": 1795938802953,
       "valid_to": 1795946792225,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -728,6 +739,7 @@
       "object": "4.7.2",
       "valid_from": 1795946792225,
       "valid_to": 1796704727179,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -738,6 +750,7 @@
       "object": "4.7.3",
       "valid_from": 1795957943753,
       "valid_to": 1796782039615,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -748,6 +761,7 @@
       "object": "4.8.0（schema 21 / 616 tests / 时间区间检索）",
       "valid_from": 1795964566944,
       "valid_to": 1795965650691,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -758,6 +772,7 @@
       "object": "4.8.1（schema 21 / 621 tests / 修复 DSH schema 类型数组）",
       "valid_from": 1795965650691,
       "valid_to": 1796978433362,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -768,6 +783,7 @@
       "object": "4.9.0（schema 22，2026-11-30 发布）",
       "valid_from": 1795996800000,
       "valid_to": 1796366320327,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -778,6 +794,7 @@
       "object": "4.9.20",
       "valid_from": 1796366320327,
       "valid_to": 1796371078805,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -788,6 +805,7 @@
       "object": "4.9.21",
       "valid_from": 1796371078805,
       "valid_to": 1796613669629,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -798,6 +816,7 @@
       "object": "4.9.22（代码 5c316d5，tag v4.9.22，Release 471766885）",
       "valid_from": 1796613669629,
       "valid_to": 1796978433362,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -808,6 +827,7 @@
       "object": "4.9.23（tag v4.9.23，Release 471792170）",
       "valid_from": 1796572800000,
       "valid_to": 1796625724504,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -818,6 +838,7 @@
       "object": "4.9.25",
       "valid_from": 1796625724504,
       "valid_to": 1796630779919,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -828,6 +849,7 @@
       "object": "4.9.26",
       "valid_from": 1796630779919,
       "valid_to": 1796649889117,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -838,6 +860,7 @@
       "object": "4.9.27",
       "valid_from": 1796649889117,
       "valid_to": 1796691042800,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -848,6 +871,7 @@
       "object": "4.9.28",
       "valid_from": 1796691042800,
       "valid_to": 1796695459351,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -858,6 +882,7 @@
       "object": "4.9.29",
       "valid_from": 1796695459351,
       "valid_to": 1796698416226,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -868,6 +893,7 @@
       "object": "473134204",
       "valid_from": 1796695459490,
       "valid_to": 1796978433361,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -878,6 +904,7 @@
       "object": "4.9.30",
       "valid_from": 1796698416226,
       "valid_to": 1796704727179,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -888,6 +915,7 @@
       "object": "473166884",
       "valid_from": 1796698416390,
       "valid_to": 1796978433361,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -898,6 +926,7 @@
       "object": "4.9.31",
       "valid_from": 1796704727179,
       "valid_to": 1796707314126,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -908,6 +937,7 @@
       "object": "4.9.32",
       "valid_from": 1796707314126,
       "valid_to": 1796720023821,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -918,6 +948,7 @@
       "object": "4.9.33",
       "valid_from": 1796720023821,
       "valid_to": 1796809065791,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -928,6 +959,7 @@
       "object": "4.9.34",
       "valid_from": 1796782039615,
       "valid_to": 1796809065938,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -938,6 +970,7 @@
       "object": "v4.9.34 https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.34",
       "valid_from": 1796782039769,
       "valid_to": 1796809066071,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -948,6 +981,7 @@
       "object": "4.9.36",
       "valid_from": 1796809065791,
       "valid_to": 1796978433361,
+      "deleted_at": null,
       "scope": "proj:全息记忆#30534c"
     },
     {
@@ -958,6 +992,40 @@
       "object": "4.9.36",
       "valid_from": 1796809065938,
       "valid_to": 1796978433361,
+      "deleted_at": null,
+      "scope": "proj:全息记忆#30534c"
+    },
+    {
+      "id": 83,
+      "subject": "全息记忆",
+      "relation": "最新Release",
+      "relation_canonical": "版本",
+      "object": "v4.9.36 https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.36",
+      "valid_from": 1796809066071,
+      "valid_to": 1796978688053,
+      "deleted_at": null,
+      "scope": "proj:全息记忆#30534c"
+    },
+    {
+      "id": 86,
+      "subject": "全息记忆",
+      "relation": "当前发布版本",
+      "relation_canonical": "版本",
+      "object": "4.9.37",
+      "valid_from": 1796978688053,
+      "valid_to": 1796978688310,
+      "deleted_at": null,
+      "scope": "proj:全息记忆#30534c"
+    },
+    {
+      "id": 87,
+      "subject": "全息记忆",
+      "relation": "最新Release",
+      "relation_canonical": "版本",
+      "object": "v4.9.37 https://github.com/wangzhen110/omni-memory/releases/tag/v4.9.37",
+      "valid_from": 1796978688310,
+      "valid_to": null,
+      "deleted_at": 1796978703118,
       "scope": "proj:全息记忆#30534c"
     }
   ],
@@ -1048,7 +1116,7 @@
     }
   ],
   "notes": [
-    "facts 85 and edges 85 are retained in full; only active rows dropped from 32 to 24 by closing duplicate canonical triples.",
+    "facts 88 and edges 88 are retained in full; migration closed 8 duplicate canonical rows and writeback appended 3 version rows, so active stays at 24.",
     "The only active canonical duplicates before migration were fact/edge 81 and 82; both are now closed at 1796976400450.",
     "Version aliases are one single-valued group; location/attribute categories intentionally retain distinct active objects."
   ]
