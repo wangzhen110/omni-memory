@@ -2,12 +2,16 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 400 次提交；更新记录自身的提交不计入列表。
+> 共 401 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
 - [3.9.0 完成报告](./COMPLETION-2026-11-21.md)
 - [3.9.1 完成报告](./COMPLETION-2026-11-21.md)
+
+## 2026-12-11
+
+- 16:29:35 `6624bcc6` — fix: persist canonical relation triples and close 4.9.37 review findings — [提交](https://github.com/wangzhen110/omni-memory/commit/6624bcc6f25033213607887cf8e0903b2b3bf9ff)
 
 ## 2026-12-09
 
