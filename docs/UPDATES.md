@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 401 次提交；更新记录自身的提交不计入列表。
+> 共 403 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,8 @@
 
 ## 2026-12-11
 
+- 16:42:39 `11dc2be4` — docs: add 4.9.37 completion report and production evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/11dc2be4d73cfab320842ea6f5c8825e4f98aa3c)
+- 16:41:57 `0f340848` — test: archive 4.9.37 TAP evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/0f340848a3d84d1a7d30041874df3ff42f6bad1d)
 - 16:29:35 `6624bcc6` — fix: persist canonical relation triples and close 4.9.37 review findings — [提交](https://github.com/wangzhen110/omni-memory/commit/6624bcc6f25033213607887cf8e0903b2b3bf9ff)
 
 ## 2026-12-09
