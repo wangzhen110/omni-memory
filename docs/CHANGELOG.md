@@ -2,6 +2,18 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.9.38] — 2026-12-12
+
+### 修复
+- **恢复计划层 active 过滤（M35）**：`planImportNotes`、`planImportFacts`、`planImportEdges` 的查重与插入侧统一；note 补 `deleted_at IS NULL`，fact 改用 `relation_canonical` 并带 `valid_to IS NULL AND deleted_at IS NULL`，edge 补 `valid_to IS NULL`。关闭过的事实、边和 tombstone note 现在能从备份恢复为 active，同一备份重复恢复不复制历史行。
+- **导入实际写入计数（M36）**：`insertSnapshotFacts` 等插入函数返回实际插入数，`mergeSnapshot` 在 apply 后用实际计数覆盖计划数；别名同 canonical 对象不再回报 `{facts: 1}` 而实际写入 0。
+
+### 文档
+- **版本事实写回约定（M37）**：`版本` 保持 single canonical；发版只写一条 `当前发布版本` fact，Release URL/id/资产/证据写 note，不把 `最新Release` 塞进版本组。约定固化到 `docs/RELEASE-CHECKLIST.md` 与 `docs/RELATION-SCHEMA.md`。
+
+### 验证
+- 新增 `test/review-4.9.38.test.mjs` 5 例；修复前 5/5 失败，修复后 5/5 通过。全量与三平台结果见 `docs/evidence/4.9.38*` 与完成报告。
+
 ## [4.9.37] — 2026-12-11
 
 ### 修复

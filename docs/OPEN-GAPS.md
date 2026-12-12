@@ -1,6 +1,17 @@
-# 项目缺口收口记录（2026-12-11 / 4.9.37）
+# 项目缺口收口记录（2026-12-12 / 4.9.38）
 
 本页只记录项目内可执行的缺口。4.9.32 已关闭全部 A/B 工程缺口与 L2/L3 能力缺口；仍缺外部证据的三项单列在文末，不用项目自测代替。
+
+## 4.9.38 第十三轮审查整改（2026-12-12）
+
+针对 4.9.37 复核报告（累计 59 条、新增 M35–M37）的处理：
+
+| 项 | 4.9.38 结果 | 状态 | 证据 |
+|---|---|---|---|
+| M35 恢复计划层只看行是否存在 | notes 补 `deleted_at IS NULL`；facts 改 canonical 并补 `valid_to IS NULL AND deleted_at IS NULL`；edges 补 `valid_to IS NULL`；关闭过的 fact/edge/note 可从快照恢复为 active | **已关闭（P1）** | `lib/store.mjs`、`test/review-4.9.38.test.mjs` |
+| M36 导入回报计划数 | 插入函数返回实际写入数，apply 覆盖 stats；别名同 canonical 对象 dry-run/apply 均为 0 | **已关闭（P3）** | `lib/store.mjs`、`test/review-4.9.38.test.mjs` |
+| M37 版本组 single 无法共存版本号与 URL | 不改 schema；只写一条 `当前发布版本` fact，URL/id/资产/证据写 note；约定进发版清单与关系 schema | **已关闭（流程收口，非 schema 变更）** | `docs/RELEASE-CHECKLIST.md`、`docs/RELATION-SCHEMA.md`、`docs/REVIEW-CLOSURE-4.9.38-2026-12-12.md` |
+| 存量 #8/#13/#15/#16/#18/M8 | 仍按原裁决缓做；不冒充已修 | **继续观察** | 审查报告总表 |
 
 ## 4.9.37 第十二轮审查整改（2026-12-11）
 

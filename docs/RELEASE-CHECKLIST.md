@@ -62,3 +62,12 @@ npm run setup
 - 加上“此后 main 只追加了 `<...>` 这些 docs 提交，`git diff <sha>..<当前 HEAD> -- lib/ test/ scripts/ package.json package-lock.json` 为空”
 
 写“最终远端 main `<sha>`”“最终 HEAD `<sha>` 上 check 通过”算不合格：这条清单一删模板，报告自己又写回去，就会在下一笔 docs 提交后立即过期。4.6.19、4.6.20、4.6.21 已经连续三次栽在同一句话上。
+
+## 6 发版记忆回写：版本事实只写一条
+
+`版本` 是 single canonical，`当前发布版本`、`当前版本`、`最新Release` 共用一个 active 对象槽位。发版回写按下面执行：
+
+- 只写一条 active 版本事实：`全息记忆 · 当前发布版本 · <版本>`。
+- Release URL、Release id、资产清单和测试证据写进 note（例如 `release-<版本>` / `release-<版本>-final`），不要另写 `最新Release` fact。否则后写的 URL fact 会关闭版本号 fact，或者自己被 `forget`，最终只剩一半信息。
+- 若确实需要把 URL 变成可检索 fact，先给 URL 建立独立 canonical 类别并补审计与检索回归；不要塞进 `版本` 组（M37，4.9.38 裁决）。
+
