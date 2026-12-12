@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 406 次提交；更新记录自身的提交不计入列表。
+> 共 407 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,7 @@
 
 ## 2026-12-12
 
+- 16:52:47 `1fa11f8d` — docs: add 4.9.38 evidence and completion report — [提交](https://github.com/wangzhen110/omni-memory/commit/1fa11f8d85de45fcfd851f7a21964bb197ca9979)
 - 16:30:23 `c0c34661` — fix: restore closed rows and report actual import counts (4.9.38) — [提交](https://github.com/wangzhen110/omni-memory/commit/c0c34661c1060828385fed8b849ad58da0dd1e30)
 
 ## 2026-12-11
