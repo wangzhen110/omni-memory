@@ -2,7 +2,7 @@
 
 > 本文件由 `npm run update-log` 从 git 历史自动生成，按时间倒序记录每一次提交。
 > 版本摘要见 [CHANGELOG](CHANGELOG.md)，版本报告见下方“版本报告”。
-> 共 409 次提交；更新记录自身的提交不计入列表。
+> 共 410 次提交；更新记录自身的提交不计入列表。
 
 ## 版本报告
 
@@ -11,6 +11,7 @@
 
 ## 2026-12-16
 
+- 09:56:20 `7ddf911a` — docs: record 4.12.0 release verification evidence — [提交](https://github.com/wangzhen110/omni-memory/commit/7ddf911a85f0058aa8de26a596fe7ba4faa3b573)
 - 09:51:55 `de227152` — docs: add 4.12.0 evidence and completion report — [提交](https://github.com/wangzhen110/omni-memory/commit/de22715248c860ed60a313b2bee6687c9b7e368a)
 - 09:24:02 `44811362` — feat(4.12.0): schema 27 code-bound memory, trace, skill cards, task handoff, annotations and review panel — [提交](https://github.com/wangzhen110/omni-memory/commit/44811362b3bc4cb37a0eb79b9393836c5bf9fb38)
 
