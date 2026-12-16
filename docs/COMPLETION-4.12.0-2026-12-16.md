@@ -1,0 +1,76 @@
+# 全息记忆 4.12.0 完成报告
+
+日期：2026-12-16
+源码提交：`44811362b3bc4cb37a0eb79b9393836c5bf9fb38`
+
+本版一次性收口《全息记忆 - 项目调整方案 - 2026-12-16.md》的 4.10.0（A1–A6）、4.11.0（B1–B4）、4.12.0（C1–C2）三批改进，不拆三个 tag。
+
+## 一、结论
+
+方案 A/B/C 全部落地：schema 27、记忆绑代码（memory_refs.bound_sha / staleRefs）、context trace、50 题 judge 评测双轨、文档 INDEX 与口径收口、Skill 经验卡（subtype/struct）、memory_task 交接、工具 annotations/riskLevel、面板修订/待复核。无占位符、无静默降级；观察期 D 按 2027-02-04～2027-03-10 记录，见 `docs/观察记录.md`。
+
+## 二、代码改动
+
+- A1/A2：`lib/store.mjs` schema 27（`memory_refs`、`task_states`、bound_sha、allowlist）；`lib/memory-refs.mjs`、`scripts/memory-refs.mjs`；写入绑定 commit 与文件哈希，检索标记 `staleRefs`。
+- A3：`hosts/shared/context-tool.mjs` 返回 trace（命中的记忆、技能前缀、stale 标记、activeTaskSection）；只读调用不创建数据库（先 `existsSync(DB_FILE)` 再 `openStore`）。
+- A4：`scripts/eval-qa-judge.mjs`、`docs/eval/questions-50.jsonl`、`docs/eval/judge-prompt-v1.txt`、`docs/PUBLIC-QA.md`。
+- A5：`docs/INDEX.md`、`docs/SKILL-FORMAT.md`；DESIGN 4.12.0 增 FR-76..79；REFERENCE/COMPARISON/OPEN-GAPS/README/MCP README/CHANGELOG 口径对齐 29 内核 / 31 MCP / schema 27 / 793 测试。
+- A6：`docs/观察记录.md` 观察期模板。
+- B1：Skill 经验卡（subtype/struct 校验与检索字段，CLI/HTTP/MCP 透传）。
+- B2：`memory_task`（task start/update/get，`task_states` 持久化；CLI `task start|update|get`，REST `/tool task`）。
+- B3：`TOOL_META` annotations/riskLevel，MCP `tools/list` 透传 annotations，`hosts/shared/rules.mjs` 同步。
+- B4：`hosts/cli.mjs` 写/搜 subtype/struct；`/list?review=1` 候选上限 1000。
+- C1：`hosts/http/web/panel.html`、`app.js`、`style.css` 修订弹窗、待复核筛选、badge，非 active 不显示修订。
+- 4.10–4.12 测试新增 8 个文件 21 条；修正 `test/review-4.11-skill.test.mjs` amend 保留 subtype/struct 断言。
+
+## 三、全维度审查（每阶段）
+
+- 简洁性：新逻辑集中在 `memory-refs.mjs` 与 `tool-definitions.mjs`；`activeTaskSection` 用动态 import + `existsSync` 提前返回，避免无谓打开数据库；无重复路由，三批合并一次发布。
+- 安全性：annotations/riskLevel 只做元数据与提示，不改变鉴权边界；`review=1` 候选有 1000 上限；SQL 全参数化；面板非 active 不显示修订。
+- 可执行性：Node 22 全量 793/793、golden bench、QA 均通过；schema 迁移有回归测试；只读 context 不再遗留 SQLite 句柄。
+
+## 四、Node 22 全量（Windows 本机）
+
+```text
+793 tests / 793 pass / 0 fail / 0 cancelled / 0 skipped
+# duration_ms 550576.7636
+single-process TAP run; not a sum of shards
+# 10k rows: seed=653ms p95=11.2ms max=11.6ms hitTotal=200 total=966ms
+# 100k rows: seed=8411ms p95=41.5ms max=42.5ms hitTotal=200 total=9423ms
+# 1000-file cold 341ms · warm 555ms · budget 2000ms
+```
+
+- TAP：`docs/evidence/4.12.0-tap.txt`，185,090 bytes，sha256 `5d3e462fcd507bd71c8e0b568baa665974cdf679ebea640d13a66cfe0af0b759`。
+- 证据 JSON：`docs/evidence/4.12.0.json`，`commitSha=4481136`，`capturedAt=2026-12-16T01:33:20.202Z`，Node `v22.23.2`。
+- `npm run bench:golden`：`full_semanticFirst_withHashedFallback` hits 24/24、recall 1、mrr 0.958、pass true。
+- `npm run qa`：QA PASS，golden-retrieval 1591ms，quality-suite 684ms，failures 0。
+
+## 五、Node 24 全量（Windows 本机）
+
+```text
+793 tests / 793 pass / 0 fail / 0 cancelled / 0 skipped
+# duration_ms 617285.0913
+single-process TAP run; not a sum of shards
+# 10k rows: seed=520ms p95=8.1ms max=8.3ms hitTotal=200 total=765ms
+# 100k rows: seed=5339ms p95=22.2ms max=22.5ms hitTotal=200 total=5952ms
+# 1000-file cold 236ms · warm 195ms · budget 2000ms
+```
+
+- TAP：`docs/evidence/4.12.0-tap-node24.txt`，165,599 bytes，sha256 `2f668f5fdb1a20a0a1ed2f2538ab9ee3721cfa669c5d02b51fb36ba0df804d60`，Node `v24.24.0`（便携版，从 nodejs.org 下载）。
+- 与 Node22 同为 793/793，0 fail。双 Node 全量通过后再运行 `npm run check` 与发布。
+
+## 六、门禁
+
+待跑。
+
+## 七、云主机
+
+待同步。
+
+## 八、生产库与 7788
+
+待验证。
+
+## 九、发布
+
+待发布。
