@@ -1,0 +1,214 @@
+
+> @local/omni-memory@4.12.0 release:publish
+> node scripts/publish-release.mjs --version 4.12.0 --commit 44811362b3bc4cb37a0eb79b9393836c5bf9fb38 --notes-file docs/RELEASE-NOTES-4.12.0.md
+
+[publish] release gate: node scripts/check-docs.mjs --release
+ok   package version equals DESIGN
+ok   README badge test count
+ok   README test count line
+ok   README npm test hint
+ok   DESIGN test reliability
+ok   README ADR count
+ok   DESIGN route list
+ok   README tool count
+ok   README MCP tool count
+ok   MCP README tool count
+ok   MCP README route count
+ok   DESIGN core tool count
+ok   CHANGELOG has current version
+ok   TAP summary is complete
+ok   TAP covers every declared test
+ok   README rules channels share RULES_TEXT
+ok   HOST-ADAPTERS rules channels share RULES_TEXT
+ok   REFERENCE rules channels share RULES_TEXT
+ok   MCP README rules channels share RULES_TEXT
+ok   README drops the never-drift claim
+ok   REFERENCE documents REST /search limit
+ok   REFERENCE assigns persona clear to HTTP only
+ok   docs/INDEX.md exists
+ok   docs/INDEX.md lists 全息记忆 · 产品目标、方向与调整计划
+ok   docs/INDEX.md lists 全息记忆 · 方向与调整计划复核裁决
+ok   docs/INDEX.md lists 全息记忆 · 项目调整方案（详细执行版）
+ok   docs/INDEX.md lists 两个 AI 产品经理知识库的全景梳理，以及对全息记忆的启发
+ok   no retired OMNI_TEST_KEY_FILE name
+ok   test public key file variable is documented
+ok   OpenAPI path count is consistent
+ok   DESIGN test hook matches child-only contract
+ok   AGENTS.md local links resolve
+ok   ATTRIBUTION.md local links resolve
+ok   CODE_OF_CONDUCT.md local links resolve
+ok   CONTRIBUTING.md local links resolve
+ok   GOVERNANCE.md local links resolve
+ok   LICENSING.md local links resolve
+ok   README.md local links resolve
+ok   SECURITY.md local links resolve
+ok   docs/ACCURACY-4.9.1-2026-12-01.md local links resolve
+ok   docs/ADR/001-storage.md local links resolve
+ok   docs/ADR/002-no-hard-delete.md local links resolve
+ok   docs/ADR/003-capture-path.md local links resolve
+ok   docs/ADR/004-injection.md local links resolve
+ok   docs/ADR/005-ui-seat.md local links resolve
+ok   docs/ADR/006-retrieval-order.md local links resolve
+ok   docs/ADR/007-embedding-backend.md local links resolve
+ok   docs/ADR/008-pluggable-embedding.md local links resolve
+ok   docs/ADR/009-graph-and-contradiction.md local links resolve
+ok   docs/ADR/010-dreaming.md local links resolve
+ok   docs/ADR/011-retention-and-i18n.md local links resolve
+ok   docs/ADR/012-auto-recall-and-footer.md local links resolve
+ok   docs/ADR/013-scope-layers.md local links resolve
+ok   docs/ADR/014-scope-judgement.md local links resolve
+ok   docs/ADR/015-model-scope-judge.md local links resolve
+ok   docs/ADR/016-star-map.md local links resolve
+ok   docs/ADR/017-http-security-and-review-fixes.md local links resolve
+ok   docs/ADR/018-regression-guardrails.md local links resolve
+ok   docs/ADR/019-backup-restore.md local links resolve
+ok   docs/ADR/020-bounded-retrieval.md local links resolve
+ok   docs/ADR/021-dream-manual-confirmation.md local links resolve
+ok   docs/ADR/022-process-auth-and-encryption.md local links resolve
+ok   docs/ADR/023-multi-valued-relations.md local links resolve
+ok   docs/ADR/024-entity-aliases.md local links resolve
+ok   docs/ADR/025-remote-embedding-and-ann.md local links resolve
+ok   docs/ADR/026-persona-settings.md local links resolve
+ok   docs/ADR/027-problem-experience.md local links resolve
+ok   docs/ADR/028-multi-process-concurrency.md local links resolve
+ok   docs/ADR/029-bundled-semantic.md local links resolve
+ok   docs/ADR/030-semantic-lifecycle.md local links resolve
+ok   docs/ADR/031-project-scope-alias.md local links resolve
+ok   docs/ADR/032-project-code-index.md local links resolve
+ok   docs/AUDIT-CHECKLIST.md local links resolve
+ok   docs/BENCH-3.11.0-2026-11-22.md local links resolve
+ok   docs/BENCHMARKS.md local links resolve
+ok   docs/C-CLOSURE-PLAYBOOK.md local links resolve
+ok   docs/CHANGELOG.md local links resolve
+ok   docs/COMPARISON.md local links resolve
+ok   docs/COMPLETION-2026-11-21.md local links resolve
+ok   docs/COMPLETION-4.12.0-2026-12-16.md local links resolve
+ok   docs/COMPLETION-4.9.33-2026-12-08.md local links resolve
+ok   docs/COMPLETION-4.9.34-2026-12-09.md local links resolve
+ok   docs/COMPLETION-4.9.35-2026-12-09.md local links resolve
+ok   docs/COMPLETION-4.9.36-2026-12-09.md local links resolve
+ok   docs/COMPLETION-4.9.37-2026-12-11.md local links resolve
+ok   docs/COMPLETION-4.9.38-2026-12-12.md local links resolve
+ok   docs/DESIGN.md local links resolve
+ok   docs/DOCKER.md local links resolve
+ok   docs/EVENT-INDEX-PLAN.md local links resolve
+ok   docs/EVENT-OPTIMIZATION-4.9.1-2026-12-01.md local links resolve
+ok   docs/FIX-3.10.2-DSH-STARTUP-AND-SCOPE.md local links resolve
+ok   docs/FTS5.md local links resolve
+ok   docs/HOST-ADAPTERS.md local links resolve
+ok   docs/HTTP-REMOTE.md local links resolve
+ok   docs/INDEX.md local links resolve
+ok   docs/INSTALL-POSIX.md local links resolve
+ok   docs/INSTALL-RELEASE.md local links resolve
+ok   docs/LINUX.md local links resolve
+ok   docs/MATURITY-ASSESSMENT-2026-11-21.md local links resolve
+ok   docs/OPEN-GAPS.md local links resolve
+ok   docs/OPEN-SOURCE-LAUNCH-PLAN.md local links resolve
+ok   docs/PLAN-REMAINING-2026-11-25.md local links resolve
+ok   docs/PROPERTY-TESTING-ROLLOUT-2026-11-21.md local links resolve
+ok   docs/PUBLIC-QA.md local links resolve
+ok   docs/QUICKSTART.md local links resolve
+ok   docs/RECTIFY-CHECK-2026-11-21.md local links resolve
+ok   docs/REFERENCE.md local links resolve
+ok   docs/RELATION-SCHEMA.md local links resolve
+ok   docs/RELEASE-CHECKLIST.md local links resolve
+ok   docs/RELEASE-NOTES-4.12.0.md local links resolve
+ok   docs/RELEASE-NOTES-4.9.21.md local links resolve
+ok   docs/RELEASE-NOTES-4.9.22.md local links resolve
+ok   docs/RELEASE-NOTES-4.9.23.md local links resolve
+ok   docs/RELEASE-NOTES-4.9.24.md local links resolve
+ok   docs/RELEASE-NOTES-4.9.25.md local links resolve
+ok   docs/RELEASE-NOTES-4.9.26.md local links resolve
+ok   docs/RELEASE-NOTES-4.9.27.md local links resolve
+ok   docs/RELEASE-NOTES-4.9.28.md local links resolve
+ok   docs/RELEASE-NOTES-4.9.29.md local links resolve
+ok   docs/RELEASE-NOTES-4.9.30.md local links resolve
+ok   docs/RELEASE-NOTES-4.9.31.md local links resolve
+ok   docs/RELEASE-NOTES-4.9.32.md local links resolve
+ok   docs/RELEASE-NOTES-4.9.33.md local links resolve
+ok   docs/RELEASE-NOTES-4.9.34.md local links resolve
+ok   docs/RELEASE-NOTES-4.9.35.md local links resolve
+ok   docs/RELEASE-NOTES-4.9.36.md local links resolve
+ok   docs/RELEASE-NOTES-4.9.37.md local links resolve
+ok   docs/RELEASE-NOTES-4.9.38.md local links resolve
+ok   docs/REMEDIATION-3.11.0-2026-11-22.md local links resolve
+ok   docs/REMEDIATION-3.11.1-2026-11-22.md local links resolve
+ok   docs/REMEDIATION-BACKLOG.md local links resolve
+ok   docs/RESEARCH-CODE-MEMORY-2026-12-03.md local links resolve
+ok   docs/SILENT-LAUNCHER.md local links resolve
+ok   docs/SKILL-FORMAT.md local links resolve
+ok   docs/TEMPORAL-RECALL-V2.md local links resolve
+ok   docs/THREAT-MODEL.md local links resolve
+ok   docs/TIME-SCOPED-RECALL.md local links resolve
+ok   docs/UPDATE-SIGNING.md local links resolve
+ok   docs/UPDATES.md local links resolve
+ok   docs/VERIFY-RELEASE.md local links resolve
+ok   docs/evidence/4.9.31-layer-audit.md local links resolve
+ok   docs/evidence/README.md local links resolve
+ok   docs/experiment-cat2-321-2026-11-30.md local links resolve
+ok   docs/experiment-cat2-time-expand-2026-11-30.md local links resolve
+ok   docs/experiment-event-index-2026-11-30.md local links resolve
+ok   docs/全息记忆-4.9.32-发版汇总-2026-12-08.md local links resolve
+ok   docs/全息记忆-4.9.33-发版汇总-2026-12-08.md local links resolve
+ok   docs/全息记忆-4.9.34-发版汇总-2026-12-09.md local links resolve
+ok   docs/全息记忆-4.9.35-发版汇总-2026-12-09.md local links resolve
+ok   docs/全息记忆-4.9.36-发版汇总-2026-12-09.md local links resolve
+ok   docs/全息记忆-4.9.37-发版汇总-2026-12-11.md local links resolve
+ok   docs/全息记忆-三层对照复核-2026-12-08.md local links resolve
+ok   docs/全息记忆-产品方向与调整计划-2026-12-16.md local links resolve
+ok   docs/全息记忆-方向计划复核裁决-2026-12-16.md local links resolve
+ok   docs/全息记忆-项目调整方案-2026-12-16.md local links resolve
+ok   docs/研究-AI产品经理知识库全景与启发-2026-12-15.md local links resolve
+ok   docs/观察记录.md local links resolve
+ok   hosts/mcp/README.md local links resolve
+ok   models/bge-small-zh-v1.5/MODEL-CARD.md local links resolve
+ok   completion report quotes archived TAP evidence
+ok   TAP evidence shard count matches its duration note
+ok   TAP shard ledger accounts for every segment
+ok   archived TAP evidence matches the TAP on disk
+ok   TAP evidence file is committed and unchanged
+ok   TAP evidence file was created once and never rewritten
+ok   release worktree has no tracked changes
+ok   release worktree has no deleted tracked files
+ok   release worktree has no docs changes
+ok   TAP evidence names a commit
+ok   TAP evidence commit is an ancestor of HEAD
+ok   no source changed after the TAP evidence commit
+ok   release worktree has no source changes
+ok   stdio and HTTP initialize use RULES_TEXT
+ok   TAP run has no failures
+
+793 tests (TAP), 29 core tools / 31 MCP tools, 26 routes, 15 OpenAPI paths, 32 ADRs, version 4.12.0
+documentation is consistent
+[publish] signed D:\xiangmu\全息记忆\omni-update-manifest-v2.json
+{
+  "ok": true,
+  "gate": true,
+  "signed": {
+    "ok": true,
+    "manifest": "D:\\xiangmu\\全息记忆\\omni-update-manifest-v2.json",
+    "schema": "omni-update-manifest-v2",
+    "version": "4.12.0",
+    "commit": "44811362b3bc4cb37a0eb79b9393836c5bf9fb38",
+    "tag": "v4.12.0",
+    "packageJsonSha256": "627096f18ce5e999c46aee3cec19aab4fa77049fb9b56733c078ef76d2d9bd4c",
+    "launcherSha256": "39710f857a1b2c7e60421be0ae7acece2b1f73e632b229fd4fe80f0c3e635e38",
+    "signatureBytes": 64
+  },
+  "localTag": {
+    "created": true,
+    "tag": "v4.12.0",
+    "commit": "44811362b3bc4cb37a0eb79b9393836c5bf9fb38"
+  },
+  "release": {
+    "id": 484146165,
+    "tag": "v4.12.0",
+    "url": "https://github.com/wangzhen110/omni-memory/releases/tag/v4.12.0",
+    "draft": false
+  },
+  "uploaded": {
+    "id": 888147888,
+    "name": "omni-update-manifest-v2.json",
+    "size": 632
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "repo": "wangzhen110/omni-memory",
+  "tag": "v4.12.0",
+  "releaseUrl": "https://github.com/wangzhen110/omni-memory/releases/tag/v4.12.0",
+  "manifestAsset": "omni-update-manifest-v2.json",
+  "schema": "omni-update-manifest-v2",
+  "version": "4.12.0",
+  "commit": "44811362b3bc4cb37a0eb79b9393836c5bf9fb38",
+  "tagCommit": "44811362b3bc4cb37a0eb79b9393836c5bf9fb38",
+  "keyId": "omni-ed25519-2026-01",
+  "keyFingerprint": "76:f3:5c:2d:c5:d6:f7:7e:a8:4d:9b:03:26:c0:7f:fc:d5:94:70:50:8c:bf:c4:41:75:a5:59:c1:67:a9:10:f1",
+  "packageJsonSha256": "627096f18ce5e999c46aee3cec19aab4fa77049fb9b56733c078ef76d2d9bd4c",
+  "launcherSha256": "39710f857a1b2c7e60421be0ae7acece2b1f73e632b229fd4fe80f0c3e635e38",
+  "launcher": {
+    "path": "scripts/launchers/omni-serve-7788.exe",
+    "sha256": "39710f857a1b2c7e60421be0ae7acece2b1f73e632b229fd4fe80f0c3e635e38",
+    "bytes": 17408
+  },
+  "localLauncher": null,
+  "issuedAt": "2026-12-16T01:54:37.182Z"
+}
