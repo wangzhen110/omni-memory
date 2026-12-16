@@ -108,6 +108,7 @@ export function createProtocol({ host, toolContext = {}, serverInfo, instruction
             name: def.name,
             description: def.description ?? '',
             inputSchema: def.parameters ?? { type: 'object', properties: {} },
+            ...(def.annotations ? { annotations: def.annotations } : {}),
           })),
         });
 

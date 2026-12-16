@@ -1,8 +1,8 @@
 # 全息记忆（Omni Memory）
 
-> **让 AI 不再失忆的本地长期记忆底稿。** 换模型、换宿主、重启之后，记忆还在：转录留底，笔记可校验，事实会失效，星图把关系连起来。
+> **本地上下文编译器 + 记忆治理层。** 让 AI 不再失忆的本地长期记忆底稿。换模型、换宿主、重启之后，记忆还在：转录留底，笔记可校验，事实会失效，星图把关系连起来。
 
-[![tests](https://img.shields.io/badge/tests-772%2F772-brightgreen)](#测试与指标)
+[![tests](https://img.shields.io/badge/tests-793%2F793-brightgreen)](#测试与指标)
 [![node](https://img.shields.io/badge/node-%3E%3D22.13-8de1ff)](#本地安装开发者)
 [![license](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
@@ -12,7 +12,7 @@
 
 **它不是聊天记录导出，也不是把上下文窗口调大。** 它把「原文」「结论」「事实」「关系」分成四层：原文只增不改，笔记带来源可校验，事实有有效期，关系进星图；检索时四路召回，只把相关的那一小段送回模型。
 
-**完整机理与接口参考**：[`docs/REFERENCE.md`](docs/REFERENCE.md) —— schema、写入与检索机理、30 个 MCP 工具（28 个内核工具 + `memory_context` / `memory_rules` 适配工具）、26 条路由、MCP 协议面、CLI、环境变量、AI 调用剧本。执行 `npm run memory:sync` 可把整本手册拆成笔记写进记忆库，之后用 `memory_search` 就能直接检索到。
+**完整机理与接口参考**：[`docs/REFERENCE.md`](docs/REFERENCE.md) —— schema 27、写入与检索机理、31 个 MCP 工具（29 个内核工具 + `memory_context` / `memory_rules` 适配工具）、26 条路由、MCP 协议面、CLI、环境变量、AI 调用剧本。执行 `npm run memory:sync` 可把整本手册拆成笔记写进记忆库，之后用 `memory_search` 就能直接检索到。
 
 ## 5 分钟跑起来
 
@@ -83,6 +83,11 @@ npm run serve
 - **活跃视图**：列表/搜索默认只显示活跃记忆；历史（被替代、已删除、已失效）通过面板「审计」查看并可单条**恢复**
 - **备份/导出/导入**：`memory_export` 导出可移植 JSON（含墓碑与待审候选），`memory_import` 合并导入（默认 dry-run），`memory_restore` 复活单条；CLI 对应 `omni export` / `omni import`，恢复默认预览，`--apply` 才落盘
 - **多客户端并发**：同一台机器上多个 AI 客户端各起一个服务进程，共用一个 `omni.db`；写入等待而不是报锁错，去重与事实失效在写锁内完成，迁移/索引重建/做梦由全机唯一的租约持有者执行（见 [ADR-028](docs/ADR/028-multi-process-concurrency.md)）
+- **记忆-代码绑定（4.10.0）**：note 写入/修订时自动抽取当前项目索引中真实存在的相对路径与符号名写入 `memory_refs`；读取时实时校验，源码变更或删除会在命中上标 `staleRefs` / `源码已变` 并默认乘 0.85 降权（`OMNI_STALE_PENALTY` 可调，0 只关降权）；面板待复核视图可筛选争议或过期绑定并直接修订。
+- **编译追踪与任务包（4.10.0 / 4.11.0）**：`memory_context` 传 `trace:true` 返回 `compileTrace`（预算用量、命中理由、丢弃数）；`memory_task` 提供 `start/update/get` 任务包，跨会话换 AI 时自动注入 `## 当前任务` 摘要（≤240 字），无任务时上下文逐字节不变。
+- **Skill 经验卡（4.11.0）**：不新增工具，`memory_write` 用 `subtype:'skill'` + 结构化 `struct`（触发条件、步骤、边界、反例、验证）经严格校验落库，`memory_search` 可按 subtype 过滤，复用仍走 `memory_solution_report`；格式见 [`docs/SKILL-FORMAT.md`](docs/SKILL-FORMAT.md)。
+- **工具注解（4.11.0）**：31 个工具统一带 MCP `annotations`（只读/破坏性/幂等/开放世界）与 `riskLevel`（L0/L1/L2），MCP `tools/list` 原样透传。
+- **评测双轨（4.10.0）**：`docs/eval/questions-50.jsonl` 固定 50 题，`scripts/eval-qa-judge.mjs` 走 OpenAI 兼容 judge；未配置环境变量时 exit 2 不造分，自建基线只写进 `docs/PUBLIC-QA.md`。
 - **隐私**：全部数据在本地 SQLite（`$OMNI_HOME/memory/omni.db`，未设置时回退 `$DSH_HOME`），HTTP 只监听 loopback；写操作只接受 POST 并校验 Origin/CSRF 头
 
 ## 项目代码索引
@@ -145,7 +150,7 @@ node hosts/cli.mjs search "2018 面试" --mode events --participants Jon
 
 ```bash
 cd /path/to/omni-memory
-npm test          # 772 个用例，TAP 真值汇总
+npm test          # 793 个用例，TAP 真值汇总
 npm run check     # 语法、文档计数与模型资产完整性校验
 npm run verify    # npm test + npm run check，发布前真值门
 ```
@@ -297,7 +302,7 @@ node hosts/cli.mjs context --query "当前任务"   # 给 hooks 拼上下文用
 
 ## 测试与指标
 
-- 自动化用例：**772 / 772 通过**（TAP 真值汇总，`npm run verify` 拒绝失败/取消的测试；Node 22 与 Node 24 各跑全量）
+- 自动化用例：**793 / 793 通过**（TAP 真值汇总，`npm run verify` 拒绝失败/取消的测试；Node 22 与 Node 24 各跑全量）
 - 检索延迟（本机复核，**3.12.1/3.12.2 数据**；Node 22.23.2；标准 bench 已改为 global scope 并断言真实命中）：10,000 行 p95 ≈ **2.4ms**；100,000 行 ≈ 2.4ms；1,000,000 行 ≈ 6.0ms；1M + 5 万向量 + 100 万 bigram ≈ **129.8ms**（固定旧边界 226.9ms；3.12.1 自适应收紧窗口/采样，3.12.2 修正为按可召回行数判定，见 ADR-020）
 - 3.11.x 发布基准（`bench/release.mjs`，隔离临时库，无向量压力，5 次中位数，DSH 后台运行）：100k 写入 **4.4–4.6ms** / `/list` 96.4–99.1ms / `/overview` 187.2–193.0ms / 检索 2.8–3.2ms / 稳态打开 10.6ms；1M 写入 **4.6ms** / `/list` 966.4–976.2ms / `/overview` 2026–2136ms / 检索 2.8–2.9ms / 稳态打开 46.5ms。高负载复跑会慢 1.1–2.3 倍，文档给区间；1M 面板全库统计超出 300ms 交互预算，检索与写入不受影响。原始值、迁移与机器信息见 [发布基准](docs/BENCH-3.11.0-2026-11-22.md)
 - 3.12.0 新增：100k 短笔记 10M 字符检索 p95 **6.9ms**；10k 长笔记 10M 字符 p95 **27.4ms**；120 条确定性质量用例 **120/120**；LoCoMo session 粒度 evidence recall@10 **0.7134**（检索层，不是官方 QA）。完整方法与边界见 [基准与质量实测](docs/BENCHMARKS.md)。

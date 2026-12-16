@@ -40,13 +40,13 @@ test('http adapter: routes mount, MCP over HTTP works, panel is served', async (
 
     const health = await (await fetch(`${url}/health`)).json();
     assert.equal(health.ok, true);
-    assert.equal(health.tools, 30, '28 plugin tools plus memory_context and memory_rules');
+    assert.equal(health.tools, 31, '29 plugin tools plus memory_context and memory_rules');
     assert.equal(health.routes ?? server.routes, 26);
 
     const metrics = await (await fetch(`${url}/metrics`)).json();
     assert.equal(metrics.ok, true);
     assert.equal(metrics.version, 'test');
-    assert.equal(metrics.tools, 30);
+    assert.equal(metrics.tools, 31);
     assert.equal(metrics.routes, 26);
     assert.ok(metrics.uptimeSeconds >= 0);
     assert.ok(metrics.requests >= 2, 'health and metrics are counted');

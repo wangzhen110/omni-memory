@@ -188,6 +188,18 @@ check('REFERENCE assigns persona clear to HTTP only',
   reference.includes('仅 HTTP 管理面') && reference.includes('MCP 工具不支持 clear'),
   'REFERENCE must mark persona clear as HTTP-only and absent from MCP');
 
+// Documentation index and the 4.10 planning set must stay discoverable.
+const docIndex = existsSync(path.join(root, 'docs', 'INDEX.md')) ? read('docs/INDEX.md') : '';
+check('docs/INDEX.md exists', Boolean(docIndex), 'docs/INDEX.md is missing');
+for (const title of [
+  '全息记忆 · 产品目标、方向与调整计划',
+  '全息记忆 · 方向与调整计划复核裁决',
+  '全息记忆 · 项目调整方案（详细执行版）',
+  '两个 AI 产品经理知识库的全景梳理，以及对全息记忆的启发',
+]) {
+  check(`docs/INDEX.md lists ${title}`, docIndex.includes(title), `docs/INDEX.md misses "${title}"`);
+}
+
 check('no retired OMNI_TEST_KEY_FILE name',
   ![readme, design, changelog, reference, hostAdapters, mcpReadme].some(doc => doc.includes('OMNI_TEST_KEY_FILE')),
   'a doc still uses the retired OMNI_TEST_KEY_FILE variable');

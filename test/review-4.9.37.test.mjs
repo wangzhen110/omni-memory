@@ -54,7 +54,7 @@ test('schema 25 to 26 migration closes duplicate canonical rows without deleting
     await again.call('memory_profile');
     const check = new DatabaseSync(path.join(home, 'memory', 'omni.db'));
     try {
-      assert.equal(check.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get()?.value, '26');
+      assert.equal(check.prepare("SELECT value FROM meta WHERE key = 'schema_version'").get()?.value, '27');
       const facts = check.prepare('SELECT id, relation_canonical, valid_to FROM facts ORDER BY id').all();
       assert.equal(facts.length, 2);
       assert.equal(facts.filter(row => row.valid_to === null).length, 1);

@@ -31,6 +31,24 @@ const SCOPE_LABEL_LIMIT = 180;
 const SCOPE_SOURCE_LIMIT = 260;
 const OMITTED = '…';
 const FOOTER = '以上内容可能过时。涉及删除、覆盖、外部发送等不可逆动作前，先 memory_search 复核。';
+const TRACE_REASONS = new Set(['problem-key', 'lexical', 'semantic', 'graph', 'event', 'profile', 'code', 'stale', 'contested']);
+
+/** Map the existing hit fields to one fixed trace reason; no new scoring logic. */
+function hitReason(hit) {
+  let reason = null;
+  if (hit.exactProblem) reason = 'problem-key';
+  else {
+    const via = String(hit.via ?? '');
+    if (via === 'lexical') reason = 'lexical';
+    else if (via === 'semantic' || via === 'vector') reason = 'semantic';
+    else if (via === 'graph') reason = 'graph';
+    else if (via === 'event') reason = 'event';
+    else if (hit.contested) reason = 'contested';
+    else if (hit.staleRefs?.length) reason = 'stale';
+    else reason = 'lexical';
+  }
+  return TRACE_REASONS.has(reason) ? reason : 'lexical';
+}
 
 function clipText(value, budget) {
   const text = String(value ?? '');
@@ -54,7 +72,11 @@ function hitLine(hit) {
   const flag = hit.contested ? ' · contested' : '';
   const status = hit.solutionStatus && hit.solutionStatus !== 'unverified' ? ` · ${hit.solutionStatus}` : '';
   const text = beforeNul(hit.text).replace(/\s+/gu, ' ').slice(0, HIT_TEXT_LIMIT);
-  return `- [${hit.kind}#${hit.id}] ${text}${layer}${status}${flag}`;
+  const stale = hit.staleRefs?.length ? ' · 源码已变' : '';
+  const skill = hit.subtype === 'skill' && hit.kind === 'note'
+    ? `【技能】${beforeNul(hit.trigger ?? '').replace(/\s+/gu, ' ').slice(0, 60)} `
+    : '';
+  return `- [${hit.kind}#${hit.id}] ${skill}${text}${layer}${status}${flag}${stale}`;
 }
 
 function hitSection(hits, budget) {
@@ -106,14 +128,14 @@ function scopeLabel(value, budget = SCOPE_LABEL_LIMIT) {
   return `${text.slice(0, headLength)}${OMITTED}${text.slice(-tailLength)}`;
 }
 
+/** Return hit lines that actually survived assembly and the final hard clip. */
+function visibleHitsIn(text, hits) {
+  return hits.filter(hit => hit && text.includes(`- [${hit.kind}#${hit.id}]`));
+}
+
 /** Count hit lines that actually survived assembly and the final hard clip. */
 function visibleHitCount(text, hits) {
-  let count = 0;
-  for (const hit of hits) {
-    if (!hit) continue;
-    if (text.includes(`- [${hit.kind}#${hit.id}]`)) count += 1;
-  }
-  return count;
+  return visibleHitsIn(text, hits).length;
 }
 
 function sourceLabel(source) {
@@ -188,6 +210,34 @@ async function resolveScope(args, toolContext) {
   return { scope, source, root, mismatch };
 }
 
+/** Active task handoff for this scope, capped at 240 chars including heading. */
+async function activeTaskSection(scope) {
+  try {
+    const { openStore, DB_FILE } = await import('../../index.js');
+    // A read-only context call must not create a fresh database just to look
+    // for tasks; without a database there cannot be an active task.
+    if (!existsSync(DB_FILE)) return '';
+    const db = openStore().db;
+    const row = scope === 'global'
+      ? db.prepare("SELECT * FROM task_states WHERE status = 'active' AND scope = 'global' ORDER BY updated_at DESC, created_at DESC LIMIT 1").get()
+      : db.prepare("SELECT * FROM task_states WHERE status = 'active' AND (scope = ? OR scope = 'global') ORDER BY CASE WHEN scope = ? THEN 0 ELSE 1 END, updated_at DESC, created_at DESC LIMIT 1").get(scope, scope);
+    if (!row) return '';
+    let subtasks = [];
+    let decisions = [];
+    try { subtasks = JSON.parse(String(row.subtasks_json ?? '[]')); } catch { /* ignore malformed */ }
+    try { decisions = JSON.parse(String(row.decisions_json ?? '[]')); } catch { /* ignore malformed */ }
+    if (!Array.isArray(subtasks)) subtasks = [];
+    if (!Array.isArray(decisions)) decisions = [];
+    const done = subtasks.filter(item => item?.status === 'completed').length;
+    const parts = [`标题：${row.title}`, `进度 ${done}/${subtasks.length}`];
+    if (row.next_action) parts.push(`下一步：${row.next_action}`);
+    if (decisions.length) parts.push(`最近决策：${decisions[decisions.length - 1]}`);
+    return section('当前任务', parts.join('，'), 240);
+  } catch {
+    return '';
+  }
+}
+
 export function makeContextTool(host) {
   const run = async (name, args, toolContext) => {
     const def = host.tools.get(name);
@@ -202,6 +252,8 @@ export function makeContextTool(host) {
   return {
     name: 'memory_context',
     description: 'Call this first, before any other memory tool: returns the standing user profile, the project scope it resolved, and the stored memories most relevant to the current task in one shot.',
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    riskLevel: 'L0',
 
     parameters: {
       type: 'object',
@@ -224,6 +276,10 @@ export function makeContextTool(host) {
           type: 'boolean',
           description: 'Set false to skip the bundled semantic model for this call; CLI uses false by default unless --semantic is passed.',
         },
+        trace: {
+          type: 'boolean',
+          description: 'Return a compact compile trace explaining why each visible hit was included and how the budget was used. Default false.',
+        },
       },
     },
 
@@ -236,14 +292,29 @@ export function makeContextTool(host) {
           hitsFound: { type: 'number', description: 'Hits returned by memory_search before the context budget was applied.' },
           scope: { type: 'string' },
           scopeSource: { type: 'string' },
-          project: { oneOf: [{ type: 'object', additionalProperties: true }, { type: 'null' }] },
-          update: { oneOf: [{ type: 'object', additionalProperties: true }, { type: 'null' }] },
+          project: { oneOf: [{ type: 'object', properties: {}, additionalProperties: true }, { type: 'null' }] },
+          update: { oneOf: [{ type: 'object', properties: {}, additionalProperties: true }, { type: 'null' }] },
+          compileTrace: {
+            oneOf: [
+              {
+                type: 'object',
+                properties: {
+                  budget: { type: 'object', properties: { total: { type: 'number' }, used: { type: 'number' } } },
+                  included: { type: 'array', items: { type: 'object', properties: { kind: { type: 'string' }, id: { type: 'number' }, reason: { type: 'string' } } } },
+                  droppedCount: { type: 'number' },
+                  compileMs: { type: 'number' },
+                },
+              },
+              { type: 'null' },
+            ],
+          },
         },
       },
       render: (_args, value) => [{ type: 'text', text: value.text }],
     },
 
     async execute(args = {}, toolContext = {}) {
+      const startedAt = Date.now();
       const limit = Math.min(10, Math.max(1, Number.isFinite(args.limit) ? Number(args.limit) : 5));
       const query = String(args.query ?? '').trim();
       const { scope, source: scopeSource, root: scopeRoot, mismatch: scopeMismatch } = await resolveScope(args, toolContext);
@@ -279,8 +350,9 @@ export function makeContextTool(host) {
       const hasProject = Boolean(project?.ok && projectText && /^## 项目代码索引/m.test(projectText));
 
       const scopeSection = `## 记忆范围\n- ${scopeLabel(scope)} · 来源：${scopeLabel(scopeSource, SCOPE_SOURCE_LIMIT)}`;
+      const taskSection = await activeTaskSection(scope);
       const noticeSection = notice ? clipText(notice, 240) : '';
-      const available = CONTEXT_BUDGET - FOOTER.length - scopeSection.length - noticeSection.length - 20;
+      const available = CONTEXT_BUDGET - FOOTER.length - scopeSection.length - taskSection.length - noticeSection.length - 20;
       let hitBudget = hits.length ? Math.min(640, Math.max(240, Math.floor(available * 0.40))) : 0;
       let projectBudget = hasProject ? Math.min(420, Math.max(160, Math.floor(available * 0.22))) : 0;
       let personaBudget = personaText ? Math.min(320, Math.max(120, Math.floor(available * 0.16))) : 0;
@@ -306,16 +378,18 @@ export function makeContextTool(host) {
       const parts = [
         noticeSection,
         scopeSection,
+        taskSection,
         personaSection,
         profileSection,
         hitsSection.text,
         projectSection,
       ].filter(Boolean);
 
-      if (!personaSection && !profileSection && !hitsSection.text && !projectSection && !noticeSection) {
+      if (!personaSection && !profileSection && !hitsSection.text && !projectSection && !noticeSection && !taskSection) {
         const empty = `${scopeSection}\n\n长期记忆为空。这是第一次使用：先正常干活，值得留下的结论再用 memory_write 写入。`;
-        return {
-          text: clipText(empty, CONTEXT_BUDGET),
+        const emptyText = clipText(empty, CONTEXT_BUDGET);
+        const emptyResult = {
+          text: emptyText,
           hits: 0,
           hitsFound: 0,
           scope,
@@ -328,6 +402,15 @@ export function makeContextTool(host) {
             source: version.source,
           } : null,
         };
+        if (args.trace === true) {
+          emptyResult.compileTrace = {
+            budget: { total: CONTEXT_BUDGET, used: emptyText.length },
+            included: [],
+            droppedCount: 0,
+            compileMs: Math.max(0, Date.now() - startedAt),
+          };
+        }
+        return emptyResult;
       }
 
       parts.push(FOOTER);
@@ -348,7 +431,7 @@ export function makeContextTool(host) {
         }
       }
 
-      return {
+      const result = {
         text,
         hits: visibleHits,
         hitsFound: hits.length,
@@ -367,6 +450,16 @@ export function makeContextTool(host) {
           source: version.source,
         } : null,
       };
+      if (args.trace === true) {
+        const visible = visibleHitsIn(text, hits).slice(0, 10);
+        result.compileTrace = {
+          budget: { total: CONTEXT_BUDGET, used: text.length },
+          included: visible.map(hit => ({ kind: hit.kind, id: Number(hit.id), reason: hitReason(hit) })),
+          droppedCount: Math.max(0, hits.length - visible.length),
+          compileMs: Math.max(0, Date.now() - startedAt),
+        };
+      }
+      return result;
     },
   };
 }

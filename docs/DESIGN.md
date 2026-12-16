@@ -2,8 +2,8 @@
 
 | 项 | 值 |
 |---|---|
-| 文档版本 | 4.9.38 |
-| 插件版本 | 4.9.38 |
+| 文档版本 | 4.12.0 |
+| 插件版本 | 4.12.0 |
 | 状态 | 已评审（本文为开发与验收的**唯一依据**） |
 | 目标平台 | DSH 0.2.2-rc.3 原生插件（Desktop，Windows 11，Node 22.23.4，`engines >=22.13`）；MCP / HTTP / OpenAPI / CLI 宿主通用 |
 | 最后更新 | 2026-12-11 |
@@ -111,6 +111,12 @@
 | FR-71 | 模块记忆卡与按需代码切片 | `project_context` 对 `module:` / `dir:` / `code:` / 路径 / 符号 / route 输出固定段位：新鲜度、身份、负责、入口与公开面、代码位置、关系（imports / imported by / tests）、变更影响、历史与原因、怎么改；`includeCode`、`startLine`、`endLine`、`maxLines`、`maxBytes` 从已索引源码按行读取切片，带行号、`sha`、`actualSha`、`stale`、`truncated`、`totalLines`、`bytes`；`maxBytes` 按 UTF-8 源字节计（选中行内容 + 行间换行，不含显示行号前缀），超限可截断行内内容并返回确定范围；卡片预算截断时 ref 只描述实际可见行（`startLine`/`endLine`/`bytes`/`visibleLines`），请求范围另放 `selectedStartLine`/`selectedEndLine`/`selectedBytes`，`truncated` 合并源码与展示截断；预算连围栏都放不下时输出短提示，不留未闭合 Markdown；路径必须真实位于项目根内，源码不写入 SQLite | ✅ 已实现（4.9.15，4.9.16 收紧字节与公开字段，4.9.17 修正展示范围；`lib/project-index.mjs`、`lib/tool-definitions.mjs`、`lib/read-routes.mjs`、`hosts/cli.mjs`；专项 39 项） |
 | FR-72 | 项目检索归一化与模块锁定增量 | 查询同时归一化 camelCase / snake_case / kebab-case 并按 token OR 取候选，精确符号 > 路径/模块 > 签名 > 摘要，同文件非精确符号最多 3 条；`kind=symbol` 返回符号集合，具体类型过滤保留；精确/限定名称在候选截断前优先；`dir:` 同时参与检索、上下文与影响面；模块锁定时若发现 stale 或目录新增文件先做一次增量同步；同 scope 不同检出读取目录卡时保留已绑定索引，不自动改索引根；sha 未变但 mtime/bytes 变化只更新索引戳；索引扫描只读可索引扩展名并跳过隐藏/生成目录 | ✅ 已实现（4.9.15，4.9.16/4.9.17 修跨检出、新增文件、时间戳、精确召回；`lib/project-index.mjs`、`lib/project-adapters/js.mjs`；4.9.17 基准 577 files / 1,755 symbols / 34 APIs / 1,057 edges / 313ms；20 题 top1 100%、MRR 1.000、p95 27ms） |
 | FR-73 | 索引扫描与读卡可靠性 | 目录/文件扫描遇到 `EACCES` 等非 `ENOENT` 错误时 `indexProject` 返回 `ok:false`、`scanComplete:false`、`scanErrors`，在清空 scope 前退出，现有索引一行不删；目录卡自动同步遇到不完整扫描时跳过同步、保留原索引并在卡顶列出失败路径；文件集合新增/删除时，对未改但含 import 的文件重解析依赖，新增 import 目标后 `projectImpact` 能立即看到反向依赖；未变目录卡同一路径一次调用只读一次正文，且不读取目标目录外已索引文件 | ✅ 已实现（4.9.17；`lib/project-index.mjs`、`hosts/cli.mjs`、`lib/read-routes.mjs`；专项覆盖目录读失败、卡片预算可见范围、新增/删除 import 目标、读放大） |
+| FR-74 | `memory_context` 精简编译追踪 | 参数 `trace` 默认 false；仅 `trace:true` 时额外返回 `compileTrace: {budget:{total,used}, included:[{kind,id,reason}], droppedCount, compileMs}`；`included` 只列最终可见命中（≤10，与 `hits` 一致），`reason` 只取 `problem-key/lexical/semantic/graph/event/profile/code/stale/contested`（精确 problemKey 优先，其余看 `via` 再落到 contested/stale）；不回传正文、不缓存 trace；默认调用输出与 4.9.38 字段一致 | ✅ 已实现（4.10.0；`hosts/shared/context-tool.mjs`；`test/review-4.10-trace.test.mjs`） |
+| FR-75 | 记忆-代码引用绑定与过期标注 | schema 27：note 写入/修订时抽取当前项目索引中真实存在的相对路径与符号名（各 ≤10，总 ≤20）写入 `memory_refs(owner_kind='note', owner_id, scope, ref_type, ref_key, bound_sha, bound_at, last_checked_at)`，唯一键 `(owner_kind, owner_id, ref_type, ref_key)`；读取命中时按当前 `code_files`/`code_symbols` 的 sha 实时校验，返回最多 3 条 `staleRefs[{refType,refKey,reason}]`（`file-changed`/`file-missing`/`symbol-missing`），分数乘 `OMNI_STALE_PENALTY`（默认 0.85，0 关闭降权但保留标记）；`memory_search`/`memory_get`/列表接口/`memory_context` 命中行显示 `源码已变`；无索引或 global 不绑不报错；amend 生成新 revision 重新绑定并保留旧行引用；`/omni-memory/list?review=1` 筛选 contested 或 stale（候选上限 1000）；`scripts/memory-refs.mjs --backfill` 默认 dry-run | ✅ 已实现（4.10.0；`lib/memory-refs.mjs`、`scripts/memory-refs.mjs`、`lib/store.mjs`、`lib/search.mjs`、`lib/tool-definitions.mjs`、`lib/read-routes.mjs`、`hosts/shared/context-tool.mjs`；`test/review-4.10-refs.test.mjs`、`test/review-4.10-context.test.mjs`） |
+| FR-76 | Skill 经验卡（零新工具） | `memory_write` 支持 `kind:'note'` 且 `subtype:'skill'` + `struct`；严格校验 `trigger`（非空 ≤200 字）、`steps`（1–10 条非空）、`boundaries`/`whenNot`/`tests` 条数与序列化总长 ≤8000 字符，非法直接报错不入库；落 `notes.subtype/struct_json`；`memory_get` 返回解析后的 `subtype`/`struct`；`memory_search` 支持 `subtype:'skill'` 精确过滤，命中带 `subtype` 与 `trigger`，普通 note 不因关键词被误收；`memory_context` 技能行前缀 `【技能】` + 截断 60 字的 trigger；复用回写走既有 `memory_solution_report`；amend 新 revision 保留 `subtype/struct_json` | ✅ 已实现（4.11.0；`lib/tool-definitions.mjs`、`lib/search.mjs`、`hosts/shared/context-tool.mjs`、`hosts/cli.mjs`；`docs/SKILL-FORMAT.md`；`test/review-4.11-skill.test.mjs`） |
+| FR-77 | 跨会话任务包 memory_task | 新增第 29 个内核工具（`tools/list` 共 31 个）`memory_task`，支持 `action:start|update|get`；`taskId` 形如 `task:<时间戳>:<随机>`；`scope` 默认当前项目、拒绝 `all`、可显式 `global`；`start` 校验标题与子任务（`description` 必填，状态 `pending|in_progress|completed|blocked`），`update` 局部更新且 `subtasks` 按 id 增量合并、`decisions/blockers` 追加去重，`get` 只读当前可见 scope（不接受 `all`）；`task_states` 持久化；`memory_context` 对当前 scope/global 的 active 最近任务注入 `## 当前任务`（≤240 字，在 `available` 预算内扣除），无 active 任务时输出与 4.9.38 逐字节一致；HTTP 工具白名单、OpenAPI 描述名单、CLI `omni task start|update|get` 同步登记 | ✅ 已实现（4.11.0；`lib/tool-definitions.mjs`、`lib/store.mjs`、`lib/profile.mjs`、`hosts/shared/context-tool.mjs`、`hosts/cli.mjs`；`test/review-4.11-task.test.mjs`、`test/tools.test.mjs`） |
+| FR-78 | 工具注解与风险分级 | 全部 31 个 MCP 工具带 `annotations{readOnlyHint,destructiveHint,idempotentHint,openWorldHint:false}` 与 `riskLevel`（L0 只读/L1 可逆写入/L2 破坏性或含写操作）；本地 29 工具由 `TOOL_META` 统一注入，`memory_context`/`memory_rules` 显式 L0；MCP `tools/list` 透传 `annotations`；`memory_candidate` 因包含 `accept/reject` 写操作定为 L2 非只读 | ✅ 已实现（4.11.0；`lib/tool-definitions.mjs`、`hosts/shared/rules.mjs`、`hosts/mcp/server.mjs`；`test/review-4.11-annotations.test.mjs`） |
+| FR-79 | 面板修订与待复核 | 面板列表/搜索显示 `技能` 与 `源码已变（N 处）` 徽章；active 且未 superseded 的 note 可打开修订弹窗，经 `POST /omni-memory/tool` 调 `memory_amend`（要求 `x-omni-csrf:1` 与同源），失败展示服务端错误详情，成功刷新；`/omni-memory/list?review=1` 只返回 `contested=1` 或 `staleRefs` 非空的 note（候选上限 1000）；前端加载列表传 `review=1`，无 query 时仅 notes，有 query 时按 note 且 contested/staleRefs 过滤；修订保留 `subtype/struct_json` | ✅ 已实现（4.12.0；`hosts/http/web/panel.html`、`hosts/http/web/app.js`、`hosts/http/web/style.css`、`lib/read-routes.mjs`、`lib/tool-definitions.mjs`；`test/review-4.12-panel.test.mjs`） |
 
 ### 1.2 非功能需求
 
@@ -125,7 +131,7 @@
 | NFR-07 | 失败隔离 | 任一子系统（FTS/路由/注入）失效不得导致会话不可用 | 满足（全部 try/catch + 可选降级） |
 | NFR-08 | 隐私 | 所有数据仅存本机 `$DSH_HOME/memory/omni.db`；HTTP 仅 loopback，且浏览器跨站写请求被 Origin 校验拦截；默认不上传 | 部分满足：数据库未加密，loopback HTTP 仍依赖本机进程边界，未做进程级鉴权（ADR-017）。内置本地语义在进程内推理，不联网；显式配置 `OMNI_EMBED_URL`/远程 `OMNI_EMBED_PROVIDER` 会外发嵌入文本，配置 `OMNI_RERANK_*` 会外发查询与候选正文，均需用户自行选择可信端点 |
 | NFR-09 | 可卸载 | 卸载插件后不残留运行中的监听；数据文件保留由用户决定 | 满足（3.11.8 起提供 `install-launcher.mjs` / `uninstall-launcher.mjs`，卸载任务与监听，默认保留数据） |
-| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 772/772（100%，TAP 真值门） |
+| NFR-10 | 测试可靠性 | 自动化测试通过率 ≥95% | 793/793（100%，TAP 真值门） |
 | NFR-11 | 界面本地化 | 中英词典注册，切换语言无需重载插件 | 已实现（词典 + 订阅重渲染） |
 | NFR-12 | 多进程并发 | 同机 N 个宿主进程共用一个库，同时读写不丢数据、不报锁错 | 全量用例含 6 进程并发用例；写入等待上限 5s（ADR-028） |
 | NFR-13 | 测试临时目录可回收 | `npm test` 结束后不遗留 `omni*` 临时沙箱；异常退出的目录可按运行归属回收，历史无标记目录只预览 | 已实现（4.9.13；每进程独占 `omni-run-*` 根 + 标记 + 存活判定；自动清理只删已退出自有沙箱，`--include-legacy` 显式确认才处理历史目录；Node 22/24 全量前后 `omni*` 均为 0） |
@@ -204,7 +210,7 @@ DSH Host 进程
 │   ├── capture       session/event → chunks
 │   ├── recall        agent/inbox/claimed → 异步预取 top-3（TTL 120s）
 │   ├── retrieval     分词 / FTS / bigram / hashed 或远程向量 / 本地语义 / 图游走 / RRF
-│   ├── tools         28 个插件工具（write/ingest/candidate/consolidate/search/solution_report/profile/timeline/forget/dream/dream_proposals/dream_replace/dream_rollback/compact/reindex/export/import/restore/link_entity/persona/get/feedback/amend/project_sync/project_search/project_context/project_status/project_impact）
+│   ├── tools         29 个插件工具（write/ingest/candidate/consolidate/search/solution_report/profile/timeline/forget/dream/dream_proposals/dream_replace/dream_rollback/compact/reindex/export/import/restore/link_entity/persona/get/feedback/amend/task/project_sync/project_search/project_context/project_status/project_impact）
 │   ├── prompt        systemPrompt.section：画像 + 召回段（同步读缓存）
 │   └── routes        26 条 loopback HTTP（list/overview/search/graph/node/forget/restore/export/status/persona/persona/refresh/dream/proposals/dream/replace/dream/rollback/packet/openapi.json/tool/ingest/candidates/candidate/consolidate/project/status/project/search/project/context/project/impact/project/sync）
 ├── 本插件 Client 半边（client.js，~1500 行）
@@ -234,12 +240,14 @@ capture ──────────────────┘（只写）
 
 ```sql
 chunks(id PK, ts, session_id, role, text, hash, scope, source, importance, deleted_at)
-notes(id PK, ts, scope, text, importance, source, revision, superseded_by, contested, deleted_at, problem_key, solution_status, solution_verified_at, reuse_count, last_used_at)
+notes(id PK, ts, scope, text, importance, source, revision, superseded_by, contested, deleted_at, problem_key, solution_status, solution_verified_at, reuse_count, last_used_at, subtype, struct_json)
 facts(id PK, subject, relation, object, text, recorded_at, valid_from, valid_to, confidence, scope, source, contested, deleted_at)
 entities(id PK, name UNIQUE, kind)
 edges(id PK, src, rel, dst, scope, valid_from, valid_to, source)
 vectors(id PK, kind, owner_id, dim, vec)
 bigrams(id PK, layer, owner_id, gram)
+memory_refs(id PK, owner_kind, owner_id, scope, ref_type, ref_key, bound_sha, bound_at, last_checked_at)
+task_states(task_id PK, scope, title, goal, baseline_commit, subtasks_json, decisions_json, blockers_json, next_action, status, created_at, updated_at)
 meta(key PK, value)
 chunks_fts / notes_fts / facts_fts  -- FTS5，trigram 优先
   notes_fts 为 external-content（content='notes'），正文不存副本，trigger 同步
@@ -260,7 +268,7 @@ chunks_fts / notes_fts / facts_fts  -- FTS5，trigram 优先
 ### 4.3 迁移策略
 
 `meta.schema_version` 记录整数版本；启动时按序执行 `MIGRATIONS[n]`。
-**当前版本 26**。v7 移除全局 `chunks.hash` 唯一索引，改为按 `(hash, scope)` 的部分唯一索引；为 `edges` 补 `scope`、为 `facts` 补 `recorded_at`；新增 `bigrams` 索引表；并回填旧数据的 scope 与 bigram。v11 为 notes 增加故障经验字段，旧行保持为空/NULL，按 unverified 读取。v12 为 notes/facts 增加召回反馈计数（`recall_count`、`last_recall_at`、`useful_count`、`misleading_count`），旧行从 0 起算。v13 新增 `note_candidates`（会话自动捕获的待审候选），带 `status/scope/hash` 索引，旧库补表不丢数据。v14 新增 `semantic_vectors`（按 `(kind, owner_id, model)` 隔离本地语义向量），旧库补表，语义索引由后台回填。v15 新增 `scope_aliases`，用于跨平台路径大小写归一时记录旧项目键到 canonical 键的映射；迁移由 `ensureProjectAlias` 在打开工作区时执行。v16 为检索热路径补 `notes(scope, superseded_by, ts)`、`facts(subject, relation, scope, valid_to)`、`chunks(scope, deleted_at, ts)` 等索引；旧库启动时幂等补齐，不改变数据。v17 为 notes 增加 `text_hash` 与 `(scope, text_hash)` 索引，写入去重、导入与 restore 先走哈希候选、再比对原文；旧库启动时按 1000 行/批回填 NULL，并用 `notes_text_hash_missing(id) WHERE text_hash IS NULL` 部分索引让稳态缺失探针保持 O(1)。新增列/索引必须写迁移，禁止直接改 `CREATE TABLE` 语句（新库与老库必须收敛到同一结构）。v18 把 `bigrams` 改为 `WITHOUT ROWID`，主键 `(gram, layer, owner_id)` 直接服务两字中文查询，另保留 `bigrams_owner(layer, owner_id, gram)` 供删除路径；旧表原先把同一份 gram 存在 hidden rowid、复合主键索引和二级索引三处。v19 把 `notes_fts` 改为 external-content 索引（`content='notes'`、`content_rowid='id'`），不再另存 `notes_fts_content` 正文副本；索引由 6 个 trigger 在插入、修改、supersede、tombstone、恢复、物理删除时同步，重建时只写入 active 行。v20 新增项目代码索引五表；v21 为 notes/chunks 增加事件时间；v22 新增事件元组表；v23 为相对时间短语增加解析后的日历日；v24 为关系表补方向、主体/对象类型、有效期与说明，分类仍由 `lib/relation-schema.mjs` 统一提供。v25 删除 v24 的五个派生列：它们是关系名的纯函数，持久化只会形成无版本号的陈旧缓存；只保留 `relations.aliases` 作为 durable 谓词归一，分类由 `describeRelation()` 现算。v26 为 `facts.relation_canonical`、`edges.rel_canonical` 回填 canonical 谓词，补 6 个 canonical relation 行，并按 canonical 三元组建立 active 部分唯一索引；迁移只关闭活动重复，已关闭的历史有效期区间原样保留。
+**当前版本 27**。v7 移除全局 `chunks.hash` 唯一索引，改为按 `(hash, scope)` 的部分唯一索引；为 `edges` 补 `scope`、为 `facts` 补 `recorded_at`；新增 `bigrams` 索引表；并回填旧数据的 scope 与 bigram。v11 为 notes 增加故障经验字段，旧行保持为空/NULL，按 unverified 读取。v12 为 notes/facts 增加召回反馈计数（`recall_count`、`last_recall_at`、`useful_count`、`misleading_count`），旧行从 0 起算。v13 新增 `note_candidates`（会话自动捕获的待审候选），带 `status/scope/hash` 索引，旧库补表不丢数据。v14 新增 `semantic_vectors`（按 `(kind, owner_id, model)` 隔离本地语义向量），旧库补表，语义索引由后台回填。v15 新增 `scope_aliases`，用于跨平台路径大小写归一时记录旧项目键到 canonical 键的映射；迁移由 `ensureProjectAlias` 在打开工作区时执行。v16 为检索热路径补 `notes(scope, superseded_by, ts)`、`facts(subject, relation, scope, valid_to)`、`chunks(scope, deleted_at, ts)` 等索引；旧库启动时幂等补齐，不改变数据。v17 为 notes 增加 `text_hash` 与 `(scope, text_hash)` 索引，写入去重、导入与 restore 先走哈希候选、再比对原文；旧库启动时按 1000 行/批回填 NULL，并用 `notes_text_hash_missing(id) WHERE text_hash IS NULL` 部分索引让稳态缺失探针保持 O(1)。新增列/索引必须写迁移，禁止直接改 `CREATE TABLE` 语句（新库与老库必须收敛到同一结构）。v18 把 `bigrams` 改为 `WITHOUT ROWID`，主键 `(gram, layer, owner_id)` 直接服务两字中文查询，另保留 `bigrams_owner(layer, owner_id, gram)` 供删除路径；旧表原先把同一份 gram 存在 hidden rowid、复合主键索引和二级索引三处。v19 把 `notes_fts` 改为 external-content 索引（`content='notes'`、`content_rowid='id'`），不再另存 `notes_fts_content` 正文副本；索引由 6 个 trigger 在插入、修改、supersede、tombstone、恢复、物理删除时同步，重建时只写入 active 行。v20 新增项目代码索引五表；v21 为 notes/chunks 增加事件时间；v22 新增事件元组表；v23 为相对时间短语增加解析后的日历日；v24 为关系表补方向、主体/对象类型、有效期与说明，分类仍由 `lib/relation-schema.mjs` 统一提供。v25 删除 v24 的五个派生列：它们是关系名的纯函数，持久化只会形成无版本号的陈旧缓存；只保留 `relations.aliases` 作为 durable 谓词归一，分类由 `describeRelation()` 现算。v26 为 `facts.relation_canonical`、`edges.rel_canonical` 回填 canonical 谓词，补 6 个 canonical relation 行，并按 canonical 三元组建立 active 部分唯一索引；迁移只关闭活动重复，已关闭的历史有效期区间原样保留。
 
 4.9.35 不新增 schema：`edges.rel` 在写入点归一为 canonical，`facts.relation` 保留用户原写法；图检索按别名组回查事实，恢复与失效同时兼容历史写法与 canonical。`relations` 表继续保留 durable predicate 与 cardinality，不把 31 个具体谓词压成 6 个概念，避免改变单值失效语义。
 
@@ -269,6 +277,8 @@ chunks_fts / notes_fts / facts_fts  -- FTS5，trigram 优先
 4.9.37 新增 schema 26：把 canonical 谓词从“查询时归一”推进到“持久化 + 唯一约束”。`版本` 是真正的同义谓词组，跨别名按 single 处理；`位置`、`属性`、`主机`、`凭据`、`关联` 是类别组，按 multi 处理，具体谓词自身仍可 single。迁移与写入只关闭活动重复，不删除历史有效期区间；`relations` 仍保留 31 个历史/自定义行并新增 6 个 canonical 行，共 37 行。
 
 4.9.38 修正恢复计划层：notes/facts/edges 的查重与插入层统一到 active 口径，facts 使用 `relation_canonical` 并过滤 `valid_to`/`deleted_at`，关闭过的行可以从备份恢复为 active；`memory_import` 的 apply 返回实际写入数。`版本` 仍为 single canonical，发版只写一条 `当前发布版本` 事实，Release URL 由 note 承载（M35–M37）。
+
+4.10.0 新增 schema 27（一次迁移备齐 4.10 与 4.11 的结构，只加不删）：`notes` 增加 `subtype`、`struct_json`（旧行 NULL，4.11 使用）；新增 `memory_refs`（含 `bound_sha` 记录绑定时的文件/符号文件 sha，`memory_refs_unique(owner_kind, owner_id, ref_type, ref_key)` 与 `memory_refs_scope(scope, ref_type, ref_key)` 两个索引）；新增 `task_states`（`task_states_scope_status(scope, status, updated_at)` 索引，4.11 使用）。迁移幂等，repair 段对 marker 已为 27 的库补建缺失列/表。
 
 | 版本 | 变更 | 迁移动作 |
 |---|---|---|
@@ -329,7 +339,7 @@ chunks_fts / notes_fts / facts_fts  -- FTS5，trigram 优先
 | `memory_dream_rollback` | `noteId` | `{restored, replacementId?}` | 仅回滚 `dream:` 来源的替代 |
 | `memory_compact` | `keepChunks`(默认 5000，下限 50), `apply`(默认 false) | `{total, excess, tombstoned, applied}` | 无；只做墓碑，不物理删除 |
 
-命中项结构：`{kind, id, ts, text, source, score}`，fact 额外含 `subject/relation/object/validFrom/validTo/contested`；note 额外含 `problemKey/solutionStatus/reuseCount/lastUsedAt/verifiedAt/verification/evidence`。
+命中项结构：`{kind, id, ts, text, source, score}`，fact 额外含 `subject/relation/object/validFrom/validTo/contested`；note 额外含 `problemKey/solutionStatus/reuseCount/lastUsedAt/verifiedAt/verification/evidence`，4.10.0 起绑定的代码已变时含 `staleRefs`（最多 3 条，仅非空时出现）。
 
 ### 5.2 HTTP（仅 loopback，非本机 403）
 
@@ -801,6 +811,15 @@ score = 0.6 × 文本分 + 0.2 × 权重分 + 0.2 × 时效分 + 经验状态分
 - **M9 记录不扩权**：云主机 10k p95 首跑 458.6ms > 300ms、未改代码重跑通过，保留为环境负载风险注记。继续使用 ADR-020 的单次 p95 预算，不改三次取中位数，避免改变既有预算语义与跨版本可比性；该失败模式写进完成报告与证据 README，不再静默重跑。
 - **测试口径**：`test/gates-4.6.4.test.mjs` 新增 2 条（账目解析、账目与归档四要素匹配/拒绝）；TAP 总数从 727 增至 729，Linux 上 7 条 skip 不变。
 
+### 6.39 4.10–4.12 项目调整（4.12.0）
+
+- **范围**：一次收口方案里的 A（schema 27 / 记忆绑代码 / trace / 双轨评测 / 文档 INDEX）、B（Skill 经验卡 / memory_task / 工具注解）、C（面板修订与待复核）；不新增路由，工具 30→31，schema 26→27。
+- **schema 27 增量**：`notes.subtype`、`notes.struct_json`、`memory_refs`、`task_states` 四组；只加不删，旧库迁移幂等，旧行 NULL 无行为变化；仅在 note 写入/修订时绑 `memory_refs`，其他 owner 暂不绑。
+- **安全与边界**：trace 不返回正文、不缓存；Skill 严格校验（条数、非空、序列化 ≤8000）且只接受 `kind:'note'`；`memory_task` 拒绝 `all` 跨写，读取按可见 scope；面板修订复用既有 CSRF/Origin 校验且保留 skill 结构；`memory_refs` 路径/符号只取项目根内已索引项，失败 best-effort 不影响写入；stale 降权可设 0 关闭但标记保留。
+- **预算与零回归**：`## 当前任务` 与 stale 短标计入 `available` 预算并受 1800 硬截断约束；无 active 任务时 context 输出逐字节不变；`trace` 默认关闭时返回字段与 4.9.38 一致。
+- **评测纪律**：50 题固定集与 judge prompt 入库；`eval-qa-judge.mjs` 未配 `OMNI_EVAL_*` 时 exit 2 且不写结果，结果只存题号/分数/理由摘要，不存上下文正文；自建基线不冒充官方成绩。
+- **观察期**：`docs/观察记录.md` 人工记录 4 个指标（换会话少翻旧对话次数、记忆定位问题耗时、旧记忆误导次数、skill 复用次数），不建遥测表；2/4–3/10 只修 bug，不加功能。
+
 ## 7. 运行时可观测性
 
 | 信号 | 位置 | 用途 |
@@ -881,6 +900,12 @@ score = 0.6 × 文本分 + 0.2 × 权重分 + 0.2 × 时效分 + 经验状态分
 | FR-46 | `test/open-source.test.mjs`、`test/verify-release.test.mjs` | AGPL/治理文件存在、setup 默认 fail-closed 验签、demo/qa 入口、发布清单签名与篡改拒绝 |
 | FR-47 | `test/project-index.test.mjs`、`test/tools.test.mjs`、`test/api.test.mjs` | 五表 schema、JS/TS/OpenAPI/GraphQL/generic/ctags、增量/删除/sha 漂移、search/context/impact、monorepo、1,000 文件性能 |
 | FR-71/72/73 | `test/project-index.test.mjs`、`test/tools.test.mjs`、`test/api.test.mjs` | 模块卡与代码切片、归一化检索、精确优先、跨检出根保护、新增文件与时间戳收敛、目录读失败不写库、卡片预算可见范围、新增/删除 import 目标重算、未变目录卡单次读 |
+| FR-74 | `test/review-4.10-trace.test.mjs` | 默认不返回 `compileTrace`；`trace:true` 时 `included` 与 `hits` 一致且顺序稳定、`budget.used===text.length`、预算压缩时 `droppedCount` 正确、reason 只取固定枚举 |
+| FR-75 | `test/review-4.10-refs.test.mjs`、`test/review-4.10-context.test.mjs` | schema 27 建表幂等；文件/符号绑定与改文件→stale 降权、改回恢复；缺文件/缺符号 reason；global/未建索引不绑；A/B 项目隔离；`OMNI_STALE_PENALTY=0` 保留标记；context ≤1800 且标“源码已变”；amend 重绑且旧行保留 |
+| FR-76 | `test/review-4.11-skill.test.mjs` | 非法 skill 结构拒绝且不入库；合法卡落 subtype/struct；`subtype:'skill'` 过滤排除关键词诱饵；`memory_get` 返回解析 struct；context 标 `【技能】` 且 trigger 截断 60 字；`memory_solution_report` 复用成功；amend 保留 subtype/struct |
+| FR-77 | `test/review-4.11-task.test.mjs` | start/update/get 全链路与子任务/决策/阻塞增量合并；context 注入 `## 当前任务` ≤1800 预算、scope 隔离；无 active 任务输出与基线逐字节一致 |
+| FR-78 | `test/review-4.11-annotations.test.mjs` | 全部工具带 annotations 与 riskLevel 且只读/破坏性/幂等标记符合分类；MCP `tools/list` 透传；`memory_candidate` 为 L2 非只读 |
+| FR-79 | `test/review-4.12-panel.test.mjs` | 面板 CSRF 保护下 amend 端到端生成 revision 并写审计；`review=1` 返回 contested/stale 笔记且文件改回后 stale 标记消失；列表/搜索显示技能徽章 |
 | FR-48 | `test/http-security.test.mjs`、`test/http-lifecycle.test.mjs`、`test/remediation-4.6.1.test.mjs`、`test/check-test-results`（脚本）、`test/project-index.test.mjs`、`test/daily-sync-cli.test.mjs` | 伪造/缺失 Host 读 `/export`/`/search`/`/status` 403、POST `/export` 405、HTTP `/tool` 写项目层且默认搜索可见、显式 global 不可见、负数/超大/非数 limit 钳制、审计失败告警、测试钩子二道门、TAP 真值门 |
 | FR-49 | `test/event-index.test.mjs`、`test/event-time.test.mjs` | schema 23 建表与 `resolved_at` 回填、写入即派生事件、参与人/类型过滤、整名精确匹配、`ranked` 命中回传 `eventAt`/`anchorAt`/`resolvedAt`/`participants`、`hybrid` 事件回填 + ranked 补足 + 预算封顶 + owner 去重、裸 `timeRange`、相对时间保真与显式位移、中文日期/相对时间、候选池相关度优先、删除后回填重建 |
 | FR-38 | `test/ingest.test.mjs`、`test/capture-rules.test.mjs` | ingest 候选、接受/拒绝、隔离、去重、hook 解析 |

@@ -34,7 +34,7 @@ const USAGE = `全息记忆 · omni
                不给 --file 时，自动查找 CLAUDE.md / AGENTS.md / .cursorrules
   omni context [--query <文本>] [--scope <层级>] [--limit <n>] [--semantic] [--dir <目录>]
                输出画像与相关记忆，适合给 hooks 拼接上下文；默认词法+哈希向量
-  omni search  <关键词> [--scope <层级>] [--limit <n>] [--offset <n>] [--mode ranked|enumerate|events|hybrid] [--participants a,b] [--event-types action,social] [--hydrate] [--json] [--rerank] [--semantic] [--dir <目录>]
+  omni search  <关键词> [--scope <层级>] [--limit <n>] [--offset <n>] [--kind note|fact|chunk] [--subtype skill] [--mode ranked|enumerate|events|hybrid] [--participants a,b] [--event-types action,social] [--hydrate] [--json] [--rerank] [--semantic] [--dir <目录>]
                文本模式显示分数、命中理由与候选总数；--json 输出完整命中对象
                默认不加载 37.5MiB 语义模型；--semantic 或 OMNI_CLI_SEMANTIC=1 开启
   omni ingest  (--text <文本> | --stdin | --file <路径>) [--role user|assistant|system|tool]
@@ -51,8 +51,13 @@ const USAGE = `全息记忆 · omni
                [--problem-key <指纹>] [--status verified|unverified|failed|expired]
                [--evidence <证据>] [--subject <实体> --relation <关系> --object <值>]
                [--cardinality single|multi] [--contradicts <id,id>]
+               [--subtype skill --struct <JSON>]
   omni feedback --kind note|fact --id <id> --rating useful|misleading [--dir <目录>] [--scope <层级>]
                记录一次真实召回反馈；这是 quality 排序的闭环信号
+  omni task    start|update|get [--task-id <id>] [--title <标题>] [--goal <目标>] [--next-action <下一步>]
+               [--subtasks <JSON数组>] [--decisions <JSON数组|逗号分隔>] [--blockers <JSON数组|逗号分隔>]
+               [--status active|paused|done|abandoned] [--scope <层级>] [--dir <目录>]
+               跨会话任务连续性包；start 返回 taskId，update 增量合并，get 恢复全貌
   omni report  --id <笔记id> --outcome success|failed|expired [--evidence <证据>]
                记录方案的真实结果；success 标 verified，failed/expired 留死路
   omni forget  --kind note|fact|chunk --id <行id> [--scope <层级>]
@@ -425,6 +430,16 @@ async function commandWrite() {
   if (flags.object) args.object = String(flags.object);
   if (flags.cardinality) args.cardinality = String(flags.cardinality);
   if (flags.contradicts) args.contradicts = String(flags.contradicts).split(',').map(Number).filter(Boolean);
+  if (flags.subtype) args.subtype = String(flags.subtype);
+  if (flags.struct) {
+    try {
+      args.struct = JSON.parse(String(flags.struct));
+    } catch {
+      log('--struct 需要合法 JSON 对象');
+      process.exitCode = 2;
+      return;
+    }
+  }
 
   const booted = await boot();
   try {
@@ -535,6 +550,51 @@ async function commandImport() {
   }
 }
 
+async function commandTask() {
+  const action = String(positional[0] ?? flags.action ?? '').trim().toLowerCase();
+  if (!['start', 'update', 'get'].includes(action)) {
+    log('需要动作：start|update|get');
+    process.exitCode = 2;
+    return;
+  }
+  const args = { action };
+  const taskId = flags['task-id'] ?? flags.taskId;
+  if (taskId !== undefined && taskId !== true) args.taskId = String(taskId);
+  if (flags.title !== undefined && flags.title !== true) args.title = String(flags.title);
+  if (flags.goal !== undefined && flags.goal !== true) args.goal = String(flags.goal);
+  if (flags['baseline-commit'] !== undefined && flags['baseline-commit'] !== true) args.baselineCommit = String(flags['baseline-commit']);
+  if (flags['next-action'] !== undefined && flags['next-action'] !== true) args.nextAction = String(flags['next-action']);
+  if (flags.status !== undefined && flags.status !== true) args.status = String(flags.status);
+  if (flags.scope !== undefined && flags.scope !== true) args.scope = String(flags.scope);
+  const parseList = (raw, label) => {
+    if (raw === undefined || raw === true) return undefined;
+    const text = String(raw).trim();
+    if (text.startsWith('[')) return JSON.parse(text);
+    return text.split(',').map(item => item.trim()).filter(Boolean);
+  };
+  try {
+    if (flags.subtasks !== undefined) {
+      if (flags.subtasks === true) throw new Error('--subtasks requires a JSON array');
+      args.subtasks = JSON.parse(String(flags.subtasks));
+    }
+    const decisions = parseList(flags.decisions, 'decisions');
+    if (decisions !== undefined) args.decisions = decisions;
+    const blockers = parseList(flags.blockers, 'blockers');
+    if (blockers !== undefined) args.blockers = blockers;
+  } catch (error) {
+    log(`参数解析失败：${error?.message ?? error}`);
+    process.exitCode = 2;
+    return;
+  }
+  const booted = await boot();
+  try {
+    const value = await callToolSafe(booted, 'memory_task', args);
+    process.stdout.write(JSON.stringify(value, null, 2) + '\n');
+  } finally {
+    booted.host.dispose();
+  }
+}
+
 async function commandSearch() {
   const query = String(flags.query ?? positional.join(' ')).trim();
   const problemKey = String(flags['problem-key'] ?? '').trim();
@@ -552,6 +612,7 @@ async function commandSearch() {
     if (problemKey) args.problemKey = problemKey;
     if (flags.status) args.status = String(flags.status);
     if (flags.kind) args.kind = String(flags.kind);
+    if (flags.subtype) args.subtype = String(flags.subtype);
     if (flags.mode) args.mode = String(flags.mode);
     if (flags.participants) {
       args.participants = String(flags.participants).split(',').map(name => name.trim()).filter(Boolean);
@@ -872,6 +933,9 @@ try {
     break;
   case 'report':
     await commandReport();
+    break;
+  case 'task':
+    await commandTask();
     break;
   case 'feedback':
     await commandFeedback();

@@ -32,6 +32,7 @@
         <option value="global">仅全局层</option>
       </select>
       <label class="switch"><input type="checkbox" id="audit"> 审计视图</label>
+      <label class="switch"><input type="checkbox" id="review"> 待复核</label>
     </div>
     <div class="list" id="list"></div>
   </section>
@@ -46,6 +47,20 @@
     <div class="rules" id="rules">加载中…</div>
   </section>
 </main>
+
+<div class="modal-backdrop" id="amend-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="amend-title">
+    <h2 id="amend-title">修订记忆</h2>
+    <p class="hint" id="amend-target"></p>
+    <textarea id="amend-text" rows="8" maxlength="4000" placeholder="完整的新内容（旧版本会被标记为已替代，不会删除）"></textarea>
+    <input type="text" id="amend-reason" maxlength="200" placeholder="修订原因（可选）">
+    <div class="modal-error" id="amend-error" hidden></div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="amend-cancel">取消</button>
+      <button type="button" class="btn primary" id="amend-save">保存修订</button>
+    </div>
+  </div>
+</div>
 
 <script src="/app.js"></script>
 </body>

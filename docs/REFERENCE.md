@@ -369,11 +369,11 @@ MCP 无法写客户端系统提示，所以规则分五条入口送进宿主。s
 
 ---
 
-## 5. 工具参考（28 个内核工具）
+## 5. 工具参考（29 个内核工具）
 
-MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rules`；因此真实 `tools/list` 返回 **30 个 MCP 工具**，而插件内核本身是 28 个工具（23 个 `memory_*` + 5 个 `project_*`）。
+MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rules`；因此真实 `tools/list` 返回 **31 个 MCP 工具**，而插件内核本身是 29 个工具（24 个 `memory_*` + 5 个 `project_*`）。
 
-所有工具都是"失败即报错、成功即返回值"；MCP 侧错误统一转成 `isError: true` 的文本块。
+所有工具都是"失败即报错、成功即返回值"；MCP 侧错误统一转成 `isError: true` 的文本块。全部 31 个工具都带 `annotations{readOnlyHint,destructiveHint,idempotentHint,openWorldHint:false}` 与 `riskLevel`（`L0` 只读 / `L1` 可逆写入 / `L2` 破坏性或含写操作），`tools/list` 原样透传 `annotations`。`memory_candidate` 因含 `accept/reject` 写操作按实际副作用归为 `L2` 非只读（不是只读查询）。
 
 ### 5.1 memory_context（建议每次会话第一个调）
 参数：
@@ -381,8 +381,10 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 - `scope` string，可选；省略则用启动时识别的项目层 + global；`all` 表示跨项目只读。`global` / `all` 不会追加启动项目的代码索引包。
 - `cwd` string，可选；按本次工作目录解析项目层。只接受存在且为目录的路径，并复用项目根探测：向上找 `.omni-project` / `.omni/project.json`，允许 `.git` 根回退；普通目录、文件和不存在的路径回退 global，来源标为 `cwd 未识别项目，回退 global`。宿主从项目 A 切到 B 时传当前目录即可，不必重启 MCP 进程。
 - `limit` number，默认 5，最大 10。
+- `semantic` boolean，可选；false 跳过内置语义模型，只用词面 + 哈希向量。
+- `trace` boolean，默认 false。为 true 时额外返回 `compileTrace`，说明每条可见命中的主理由与预算使用，不改变 `text`；默认调用不返回该键。
 
-返回：`text`（记忆范围 + 用户设定 + 常驻画像 + 相关记忆 + 风险提示；发现云端新版本时，`text` 顶部先出现 `## 版本提醒（需用户确认）`），`hits`（**最终文本中实际可见的命中条数**，由组装并截断后的文本重新计算），`hitsFound`（截断前召回条数），`scope` / `scopeSource`（本次实际使用的项目层及识别来源），`project`（代码索引包；`global` / `all` 或没有具体项目时为 `null`），`update`（有更新时为 `{localVersion, remoteVersion, checkedAt, source}`，否则 `null`）。`text` 总长不超过 1800 字符；范围标签最多展示 180 字符（保留项目名前缀与 `#hash` 尾部，超出标省略）；画像、命中与代码索引各有预算，命中不会被长画像或超长 scope 挤掉，放不下的部分会带省略标记。
+返回：`text`（记忆范围 + 用户设定 + 常驻画像 + 相关记忆 + 风险提示；发现云端新版本时，`text` 顶部先出现 `## 版本提醒（需用户确认）`），`hits`（**最终文本中实际可见的命中条数**，由组装并截断后的文本重新计算），`hitsFound`（截断前召回条数），`scope` / `scopeSource`（本次实际使用的项目层及识别来源），`project`（代码索引包；`global` / `all` 或没有具体项目时为 `null`），`update`（有更新时为 `{localVersion, remoteVersion, checkedAt, source}`，否则 `null`）。`trace:true` 时还有 `compileTrace: {budget:{total:1800,used:text.length}, included:[{kind,id,reason}], droppedCount, compileMs}`：`included` 只列最终可见命中（最多 10，与 `hits` 一致），`reason` 只取 `problem-key/lexical/semantic/graph/event/profile/code/stale/contested`；`droppedCount = hitsFound - hits`。`text` 总长不超过 1800 字符；范围标签最多展示 180 字符（保留项目名前缀与 `#hash` 尾部，超出标省略）；画像、命中与代码索引各有预算，命中不会被长画像或超长 scope 挤掉，放不下的部分会带省略标记。
 
 版本检查在读取时自动触发：成功缓存 30 分钟，失败缓存 5 分钟，Contents API 与 raw 回退共享 2.5 秒总预算；并发读取用进程间单飞锁只发一次请求；GitHub 不可达不会阻塞记忆读取。它只负责告诉模型，不自动改代码、不重启服务；是否更新由用户决定，用户确认后才运行 `scripts/daily-sync.mjs --apply`。
 
@@ -397,7 +399,7 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 - `importance` number，0..1，默认 0.35；越界或非数字直接报错
 - `source` string，可选，如 `session:xxx#3` 或文件路径
 - fact 专用：`subject`（必填且至少 1 个内容字符）、`relation`（必填且至少 1 个内容字符，默认 `is`）、`object`（必填且至少 1 个内容字符，或由非空 `text` 派生）、`cardinality`（`single|multi`）。报错文案按代码分支逐字列：`subject` 为空报 `subject is required for kind=fact`，`subject` 有值但没有内容字符（如 `★★`）报 `subject is required for kind=fact (it must contain a letter or digit)`；`relation` 为空或无内容字符报 `relation is required for kind=fact`；`object` 为空或无内容字符报 `object is required for kind=fact (pass object or a non-empty text)`。不会落一条渲染成 `- 实体 · is：` 的空事实（4.6.18 起；subject 的内容字符校验与文案 4.6.19 对齐）
-- note 专用：`contradicts`（number[]，旧笔记 id；无法解析的 id 会出现在 `contradictsIgnored`）、`problemKey`、`solutionStatus`（`verified|unverified|failed|expired`）、`evidence`
+- note 专用：`contradicts`（number[]，旧笔记 id；无法解析的 id 会出现在 `contradictsIgnored`）、`problemKey`、`solutionStatus`（`verified|unverified|failed|expired`）、`evidence`、`subtype`（可选，目前只支持 `skill`）、`struct`（`subtype:'skill'` 时必填，严格校验：`trigger` 非空 ≤200 字、`steps` 1–10 条非空、`boundaries` 0–10 非空、`whenNot` ≤10、`tests` ≤20，序列化后 ≤8000 字符；非法直接报错不入库）。Skill 经验卡复用既有 `memory_write` / `memory_get` / `memory_search` / `memory_solution_report`，不新增工具；格式与真实示例见 [`SKILL-FORMAT.md`](SKILL-FORMAT.md)
 - `eventAt` string，可选（4.8.0 起）：**这事发生的日期**，不是写入日期。接受 `2023-05-08`、`8 May, 2023`、`May 8, 2023`、`1970`、epoch ms；无法解析的值直接报错，不静默丢弃。不传时从正文里的日期头推断（`… on 8 May, 2023 …`），推断不出就留空。`kind=fact` 时同时作为 `valid_from`。导入旧会话必须传，否则整批记忆会被当成“今天刚发生”，recency 加分会把它们排到前面。
 
 返回：`id`、`kind`、`scope`、`scopeReason`、`deduped`、`contradictsIgnored`（如有）、`scopeNew`（如有）。
@@ -408,6 +410,7 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 - `problemKey` string，精确问题指纹
 - `status` string，`all|verified|unverified|failed|expired`，默认 all
 - `kind` string，`all|note|fact|chunk`，默认 all
+- `subtype` string，可选（4.11.0 起）：按笔记子类型过滤，例如 `skill` 只返回 Skill 经验卡，关键词相同的普通 note 不会混入；命中项带 `subtype`，skill 额外带 `trigger`
 - `limit` number，默认 8，1..30；非数字或越界直接报错，不再静默返回空结果。`enumerate` 模式下它是**每组条数上限**；`hybrid` 模式未显式传 `limit` 时默认 **22**（已验证的 cat2 预算），显式传值仍以调用方为准
 - `offset` number，默认 0，0..100；`ranked` 模式下跳过前面已排序的候选，`enumerate` 模式下跳过前面的分组
 - `cwd` string，可选；按工作目录解析项目层，CLI `--dir` 用它
@@ -420,7 +423,7 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 - `groupBy` string，可选（4.8.0 起，`enumerate` 专用）：`source`（默认，按会话/文档分段）|`day`|`month`；超过 `limit` 的会话拆成 `…:D1 (2/3)` 分段而不是丢尾巴
 - `expand` boolean，可选，默认 false；开启后对同一 `source` 家族的已命中行做加分重排（对话/章节类语料在 4.7.0 实测 turn recall@10 0.4575 → 0.5218），只重排、不新增行，强度可用 `OMNI_SEARCH_EXPAND_BOOST` 调整（默认 0.3）
 
-返回：`total`、`returned`、`offset`、`truncated`、`scope`、`problemKey`、`mode`、`hits[]`（含完整的 `text`、`snippet`、`matchedTerms`、`score`、`why`、`recencyBoost`、可选 `staleVersion`，以及 kind/id/scope/contested/solutionStatus）。`ranked` 命中还会带 `eventAt`（真实事件日）、`anchorAt`（相对时间的说话日锚点）、`resolvedAt`（折算后的事件日）、`participants`、`eventWhat`、`eventType`（4.9.0 起，事件层有该行时）。`enumerate` 模式返回 `mode:'enumerate'`、`timeRange`、`groupCount` 与 `groups[]`（每组 `key`/`label`/`count`/`hits[]`），`limit` 是每组条数上限，`offset` 翻分组。`events` 模式返回 `mode:'events'`、`hits[]`（`date`/`eventAt`/`anchorAt`/`resolvedAt`/`what`/`participants`/`mentions`/`where`/`eventType`/`ownerKind`/`ownerId`/`source`），`total` 为命中事件数；`date` 与 `eventAt` 都优先返回 `resolved_at`，没有折算值时才退回锚点。传 `hydrate:true` 时每条再带 `text`（owner 原文）与 `hydrated`。`hybrid` 模式同样返回 `mode:'hybrid'`、`eventHits`、`hydratedEventHits`，事件命中带 `text` 与 `hydrated:true`，ranked 命中按 owner 身份去重后补足；先取事件优先的预算成员，再按 ranked 排名排序，事件 owner 继承 ranked 排名、事件-only 后置；每条 hit 另带 `citationRank`（1-based，完整候选集排名），顶层 `citationOrder` 是当前窗口按 `citationRank` 升序的 hit key（`ownerKind#ownerId` 或 `kind#id`），与 `hits` 同序（4.9.6）。文本不再按 400 字硬截；`ranked` 分页用 `offset`，`truncated` 表示当前页之后还有候选。命中排序会给近期笔记很小的时间加权，并把带旧产品版本号的结论标记为 `staleVersion`、轻微降权；旧结论仍可检索，但不会盖过当前版本。时间加权依据的是 `COALESCE(resolved_at, when_at, ts)`，所以三年前的旧事不会被当成陈旧的今天。4.9.8 起 `ranked`、`hybrid`、`events(hydrate:true)`、`enumerate`、`memory_get`、`memory_timeline` 与 HTTP 节点详情都按第一个 NUL 前的可见前缀返回；`memory_export` / `memory_import` 和磁盘原始字节保留完整 NUL 后缀。
+返回：`total`、`returned`、`offset`、`truncated`、`scope`、`problemKey`、`mode`、`hits[]`（含完整的 `text`、`snippet`、`matchedTerms`、`score`、`why`、`recencyBoost`、可选 `staleVersion`，以及 kind/id/scope/contested/solutionStatus）。`ranked` 命中还会带 `eventAt`（真实事件日）、`anchorAt`（相对时间的说话日锚点）、`resolvedAt`（折算后的事件日）、`participants`、`eventWhat`、`eventType`（4.9.0 起，事件层有该行时）。`enumerate` 模式返回 `mode:'enumerate'`、`timeRange`、`groupCount` 与 `groups[]`（每组 `key`/`label`/`count`/`hits[]`），`limit` 是每组条数上限，`offset` 翻分组。`events` 模式返回 `mode:'events'`、`hits[]`（`date`/`eventAt`/`anchorAt`/`resolvedAt`/`what`/`participants`/`mentions`/`where`/`eventType`/`ownerKind`/`ownerId`/`source`），`total` 为命中事件数；`date` 与 `eventAt` 都优先返回 `resolved_at`，没有折算值时才退回锚点。传 `hydrate:true` 时每条再带 `text`（owner 原文）与 `hydrated`。`hybrid` 模式同样返回 `mode:'hybrid'`、`eventHits`、`hydratedEventHits`，事件命中带 `text` 与 `hydrated:true`，ranked 命中按 owner 身份去重后补足；先取事件优先的预算成员，再按 ranked 排名排序，事件 owner 继承 ranked 排名、事件-only 后置；每条 hit 另带 `citationRank`（1-based，完整候选集排名），顶层 `citationOrder` 是当前窗口按 `citationRank` 升序的 hit key（`ownerKind#ownerId` 或 `kind#id`），与 `hits` 同序（4.9.6）。文本不再按 400 字硬截；`ranked` 分页用 `offset`，`truncated` 表示当前页之后还有候选。命中排序会给近期笔记很小的时间加权，并把带旧产品版本号的结论标记为 `staleVersion`、轻微降权；旧结论仍可检索，但不会盖过当前版本。4.10.0 起 note 命中若绑定的代码文件/符号已变化或缺失，会带 `staleRefs:[{refType,refKey,reason}]`（最多 3 条，原因 `file-changed`/`file-missing`/`symbol-missing`），最终分乘 `OMNI_STALE_PENALTY`（默认 0.85；设 0 只关闭降权，标记仍保留），`why` 含 `stale-ref`；未 stale 时不返回该字段。`memory_get` 的 note 同样返回 `staleRefs`（仅非空时）。时间加权依据的是 `COALESCE(resolved_at, when_at, ts)`，所以三年前的旧事不会被当成陈旧的今天。4.9.8 起 `ranked`、`hybrid`、`events(hydrate:true)`、`enumerate`、`memory_get`、`memory_timeline` 与 HTTP 节点详情都按第一个 NUL 前的可见前缀返回；`memory_export` / `memory_import` 和磁盘原始字节保留完整 NUL 后缀。
 
 ### 5.5 memory_solution_report
 参数：
@@ -480,40 +483,52 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 参数：`kind`（`note|fact`）、`id`、`rating`（`useful|misleading`），均必填。写入召回质量投票；`memory_search` 命中项返回 `usefulCount`、`misleadingCount`、`feedbackCount`、`lastFeedbackAt`、`quality`，排序使用 Bayesian 平滑后的反馈分。
 
 ### 5.21 memory_get
-参数：`items`（最多 20 个 `{kind,id}`）、`scope` 可选。渐进披露：`memory_search` 只给片段，命中后用本工具取完整正文与全部审计字段。默认当前项目层 + global；跨全部项目需显式 `scope=all`。
+参数：`items`（最多 20 个 `{kind,id}`）、`scope` 可选。渐进披露：`memory_search` 只给片段，命中后用本工具取完整正文与全部审计字段。默认当前项目层 + global；跨全部项目需显式 `scope=all`。note 绑定代码且源码已变/缺失时返回 `staleRefs`（仅非空时）；Skill 笔记额外返回 `subtype` 与解析后的 `struct`。
 
 ### 5.22 memory_amend
-参数：`id`（note）、`text`（新正文），可选 `reason`、`scope`（`all` 用于显式跨项目）。默认仅当前项目 + global。生成新 revision，旧行 `superseded_by` 指向新行并保留；搜索只返回新行，`memory_get` 取不到旧行。修订透传 `contested`、`verification`、反馈计数与原始 `source`；`reason` 以 `[amend]` 追加进 `evidence`。
+参数：`id`（note）、`text`（新正文），可选 `reason`、`scope`（`all` 用于显式跨项目）。默认仅当前项目 + global。生成新 revision，旧行 `superseded_by` 指向新行并保留；搜索只返回新行，`memory_get` 取不到旧行。修订透传 `contested`、`verification`、反馈计数与原始 `source`；修订 Skill 笔记时保留原 `subtype/struct_json`，并按新正文重新绑定 `memory_refs`；`reason` 以 `[amend]` 追加进 `evidence`。
 
-### 5.23 memory_ingest
+### 5.23 memory_task
+
+参数：
+- `action` string，必填：`start|update|get`
+- `taskId` string，`update/get` 必填；`start` 自动生成 `task:<时间戳>:<随机>` 并返回
+- `title` string，`start` 必填；`scope` 可选，默认当前项目层，拒绝 `all`，可显式 `global`
+- `goal` string（≤4000 字）、`baselineCommit` string、`subtasks` [{id, description, status?, commit?, notes?}]（`start` 校验标题与子任务；子任务状态 `pending|in_progress|completed|blocked`）；`update` 局部更新，`subtasks` 按 id 增量合并（已有 id 覆盖传入字段，新 id 追加），`decisions`/`blockers` 追加去重
+- `nextAction` string，可选：给接手者的下一步
+- `status` string，可选：`active|paused|done|abandoned`（`start` 固定从 `active` 开始）
+
+作用：跨会话任务包。换模型/换会话后先 `get` 或让 `memory_context` 自动注入：当前 scope 或 global 中最近更新的 active 任务会以 `## 当前任务` 摘要出现在上下文里（标题 + 状态 + 下一步，≤240 字符，计入 1800 预算）；无 active 任务时上下文输出与基线逐字节一致。`get` 只读当前可见 scope（项目 + global），不接受跨项目 `all`。返回扁平完整任务对象（含 `taskId/title/status/scope/goal/baselineCommit/subtasks/decisions/blockers/nextAction/createdAt/updatedAt`）。HTTP 工具白名单、OpenAPI 描述名单与 CLI `omni task start|update|get` 同步可用。
+
+### 5.24 memory_ingest
 参数：`text` 必填；可选 `role`（user/assistant/system/tool/note）、`scope`、`sessionId`、`source`、`cwd`、`importance`、`extract`（默认 true）。
 作用：把一条对话轮次写入 chunks，并按 `lib/capture-rules.mjs` 的确定性规则抽取最多 3 条 pending 候选。`scope=all` 拒写；正文超过 4000 字截断；候选绝不直接成为 note。返回 `{id,deduped,scope,sessionId,chars,truncated,candidates[]}`。
 
-### 5.24 memory_candidate
+### 5.25 memory_candidate
 参数：`action`（`list|accept|reject`）、`id`（accept/reject 必填）、`status`（list；默认 pending）、`scope`、`cwd`、`limit`、`reason`。
 作用：候选审阅。`accept` 才写入正式 note（`source: chunk:<id> · candidate:<id>`，自动去重）；`reject` 只标记并保留原因。默认当前项目 + global，跨项目需 `scope=all`。
 
-### 5.25 memory_consolidate
+### 5.26 memory_consolidate
 参数：`problemKey` 必填；`scope`、`minNotes`（2..10，默认 2）、`apply`（默认 false）。
 作用：同一 `problemKey` + 同一精确 scope 的活跃笔记压成一条来源链摘要；默认 dry-run。`apply` 时按 `[已验证]/[未验证]/[失败尝试]/[已过期]` 分组，旧行只写 `superseded_by`，不删除；反馈计数汇总到摘要。`scope=all/project` 被拒绝。
 
-### 5.26 project_sync
+### 5.27 project_sync
 参数：`root`（项目目录；默认宿主工作目录，别名 `cwd`）、`scope`（默认由 root 解析）、`full`（默认 false；true 清空该 scope 后全量重扫）、`ctags`（默认 true；false 跳过 ctags 增强）、`gitCommit`（可选，给扫描文件打 commit sha）。
 作用：为一个 checkout 建立可增量重建的代码索引。返回 `{ok, root, scope, files, parsed, unchanged, touched, reimported, removed, symbols, apis, modules, edges, scanComplete, scanErrors, durationMs}`。扫描不完整（目录/文件 `EACCES` 等非 `ENOENT` 错误）时返回 `{ok:false, error:'project scan incomplete; index left unchanged', scanComplete:false, scanErrors}`，在清空 scope 前退出，现有索引保持不变。只存路径、行号、签名、API 契约、短摘要与 sha256，不存源码正文。
 
-### 5.27 project_search
+### 5.28 project_search
 参数：`query`（符号/模块/路径/路由/API 名）、`scope`、`root`（用于计算 stale）、`kind`（all/symbol/api/module/file 或 function/class/const 等；`symbol` 表示全部符号类型）、`path`（路径子串）、`module`、`method`、`limit`（每类上限 80，下限 1；负数/非数回退默认，超大值钳到 80）。
 作用：精确优先查询派生索引，支持 camelCase / snake_case / kebab-case 归一化与多词 OR。返回 `modules[]`、`symbols[]`、`apis[]`、`files[]`，每个结果带 `path`、`line`、`sha`、`stale`、`sourceRef`；精确/前缀名称在 SQL 候选截断前优先，精确符号、路径/模块、签名、摘要按层级加权，同文件非精确符号最多 3 条。需要“为什么/历史/坑”时回 `memory_search`。
 
-### 5.28 project_context
+### 5.29 project_context
 参数：`ref` 必填（`module:key`、`dir:路径`、`code:path#Lx`、`spec:...`、路径、符号名或 HTTP route）、`scope`、`root`、`budget`（默认 1800，最大 8000）、`includeCode`（默认 false）、`startLine`、`endLine`、`maxLines`（默认 120，最大 400）、`maxBytes`（默认 32768，最小 256，最大 131072）、`sync`（默认 true；锁定模块时若发现 stale 或新增文件先增量同步一次）。
 作用：输出模块记忆卡，固定包含新鲜度、身份、负责、入口与公开面、代码位置、关系（imports / imported by / tests）、变更影响、历史与原因、怎么改；`dir:` 聚合同目录文件与导出符号。`includeCode` 从源码按行读回带行号、`sha`、`actualSha`、`stale`、`truncated`、`totalLines`、`bytes` 的代码切片；`maxBytes` 按 UTF-8 源字节计（选中行内容 + 行间换行，不含显示行号前缀），超限可截断行内内容。代码 ref 的 `startLine`/`endLine`/`bytes`/`visibleLines` 只描述卡片预算内实际可见的行，`selectedStartLine`/`selectedEndLine`/`selectedBytes` 保留请求范围；`truncated` 是源码截断与展示截断的并集；无可见行时 `endLine=startLine-1`、`bytes=0`、`visibleLines=0`。源码不写入数据库。`root` 与已登记索引根不一致时返回 `rootMismatch:true`，保留原索引并提示，不自动改索引根；新鲜度按请求根计算，索引与代码读取仍用已绑定根；显式 `project sync --root` 才切换。仅 mtime/bytes 变化而 sha 未变时只更新索引时间戳（`touched`），下一次不再重复同步。自动同步扫描不完整时返回 `syncError:{ok:false, error, scanErrors}`，跳过 `indexProject` 并在卡片顶部列出失败路径；原索引保留。同一路径在一次调用内只读一次正文，目标目录外已索引文件不读。
 
-### 5.29 project_status
+### 5.30 project_status
 参数：`scope`、`root`（默认索引领取的 root）。
 作用：返回 `{ok, scope, root, counts{files,modules,symbols,apis,edges}, stale, missing, indexedAt}`。stale/missing 由当前文件与索引记录对比得出，不是列。
 
-### 5.30 project_impact
+### 5.31 project_impact
 参数：`ref` 必填（`module:key`、`dir:路径`、路径、符号名或 HTTP route）、`scope`、`root`、`depth`（反向 import 深度，默认 4，最大 8）。
 作用：改它会波及谁。返回 `{ok, targets, files, modules, importers, tests, stale}`；走反向静态 import BFS，并附模块 tests 边与直接 import 的测试文件；`dir:` 会展开目录内所有文件再聚合。第一版只覆盖静态 import/tests，不是运行时调用图。
 
@@ -527,7 +542,7 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 
 | 路径 | 方法 | 参数 | 说明 |
 |---|---|---|---|
-| `/list` | GET | `limit` `offset` `scope` `audit` | 记忆列表 + 统计 + 项目目录；`audit=1` 含墓碑与被替代 |
+| `/list` | GET | `limit` `offset` `scope` `audit` `review` | 记忆列表 + 统计 + 项目目录；`audit=1` 含墓碑与被替代；`review=1` 只返回 contested 或代码绑定已过期（`staleRefs` 非空）的 note，候选上限 1000；行带 `subtype`/`staleRefs` |
 | `/overview` | GET | `range`（`4w`/`6w`/`12w`/`26w`，默认 `12w`）`scope` | 网页概览用真实聚合：`version` / `stats` / `health` / `series` / `daily` / `projects` / `profile` / `activity` / `graph`；不返回全文 |
 | `/graph` | GET | `scope` | 星图：`nodes[]`、`links[]`（`source/target/rel`）、`scopes[]` |
 | `/node` | GET | `node` `scope` | 单实体详情与关联事实 |
@@ -542,7 +557,7 @@ MCP / HTTP 适配器在启动时会额外注册 `memory_context` 与 `memory_rul
 | `/search` | GET | `q` `limit`（默认 30，上限 60，越界静默钳制）`scope` | 混合检索 |
 | `/packet` | GET | `q` `scope` `cwd` `limit` `budget` `format` | 无 MCP 宿主的可注入记忆包；`cwd` 先走 `resolveProjectKey()`（3.10.2 起），`format=text` 直接输出纯文本；有云端新版本时 `text` 顶部带版本提醒，JSON 含 `update` |
 | `/openapi.json` | GET | — | HTTP adapter 的 OpenAPI 3.0 描述（15 条 path，含 project/*） |
-| `/tool` | POST | body `name` `arguments`；header `x-omni-csrf: 1` | 受限工具桥：write/search/solution_report/feedback/get/amend/profile/timeline；省略 `arguments.scope` 时继承服务启动的项目层，显式 `scope` 优先 |
+| `/tool` | POST | body `name` `arguments`；header `x-omni-csrf: 1` | 受限工具桥：write/search/solution_report/feedback/get/amend/profile/timeline/task；省略 `arguments.scope` 时继承服务启动的项目层，显式 `scope` 优先 |
 | `/ingest` | POST | `text` 必填；`role` `scope` `cwd` `sessionId` `source` `importance` `extract`；body 上限 64KB（长中文走 JSON body，不塞 URL） | 写转录 + 抽取 pending 候选；超限返回 413 |
 | `/candidates` | GET | `status` `scope` `cwd` `limit` | 列出候选 |
 | `/candidate` | POST | `id` `action` `scope` `cwd` `reason` | 接受/拒绝候选 |
@@ -627,15 +642,20 @@ rules    [--file <路径>]... [--write] [--create]
 context  [--dir <项目>] [--query <文本> | --stdin] [--scope <层级>] [--limit <n>]
          --stdin 读钩子传入的 JSON，取其中的 prompt / user_prompt / text
          输出纯文本上下文，供 SessionStart / UserPromptSubmit 钩子拼接
-search   <关键词> | --problem-key <指纹>  [--dir <项目>] [--scope] [--status] [--kind]
+search   <关键词> | --problem-key <指纹>  [--dir <项目>] [--scope] [--status] [--kind] [--subtype skill]
          [--limit] [--offset] [--json] [--semantic]
          输出 matched N / showing M、分数、why、snippet；--json 返回 total/returned/offset/truncated
          默认词法 + hashed 向量；--semantic 才加载本地语义模型
 write    --kind note|fact|episode (--text <文本> | --stdin | --file <路径>)
          [--dir <项目>] [--scope] [--importance] [--source]
          [--problem-key] [--status] [--evidence]
+         [--subtype skill --struct <JSON>]
          [--subject --relation --object] [--cardinality] [--contradicts <id,id>]
          给 --dir 且没给 --scope 时强制项目层；全局规则显式 --scope global
+search   ... [--subtype skill]    # 只返回 Skill 经验卡
+task     start  --title <标题> [--goal <目标>] [--baseline-commit <sha>] [--dir <项目>] [--scope]
+         update --task-id <taskId> [--status active|paused|done|abandoned] [--next-action <文本>] [--subtasks <JSON数组>] [--decisions <JSON数组|逗号分隔>] [--blockers <JSON数组|逗号分隔>]
+         get    --task-id <taskId> [--dir <项目>] [--scope]     # 输出 JSON
 report   --id <笔记id> --outcome success|failed|expired [--evidence <证据>]
 feedback --kind note|fact --id <id> --rating useful|misleading [--dir <项目>] [--scope]
          记录一次真实召回反馈；quality 排序的闭环信号

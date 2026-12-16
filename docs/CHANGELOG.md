@@ -2,6 +2,27 @@
 
 格式遵循 Keep a Changelog；版本遵循语义化。可靠性 = `npm test` 通过率。
 
+## [4.12.0] — 2026-12-16
+
+本版一次收口《全息记忆 - 项目调整方案 - 2026-12-16.md》的 4.10.0 / 4.11.0 / 4.12.0 三批改进；不新增 HTTP 路由，MCP 工具 30→31，schema 26→27。
+
+### 新增
+- **记忆-代码引用绑定（A1/A2）**：schema 27 新增 `memory_refs` 与 `notes.subtype/struct_json`、`task_states`。note 写入/修订时绑定当前项目索引中真实存在的相对路径与符号（各 ≤10、总 ≤20，记 `bound_sha`）；读取实时校验，源码变更/缺失返回 `staleRefs`（最多 3 条）并默认乘 0.85 降权（`OMNI_STALE_PENALTY` 可调，0 只关降权），`memory_search`/`memory_get`/列表/`memory_context` 标 `源码已变`；`scripts/memory-refs.mjs --backfill` 默认 dry-run。
+- **编译追踪（A3）**：`memory_context` 新增 `trace` 参数，默认 false；`trace:true` 额外返回 `compileTrace`（预算总量/已用、最终可见命中及理由枚举、丢弃数、耗时），不含正文、不缓存。
+- **50 题 judge 双轨评测（A4）**：`docs/eval/questions-50.jsonl`（40 产品门 + 10 自用）、`docs/eval/judge-prompt-v1.txt`、`scripts/eval-qa-judge.mjs`（OpenAI 兼容）；未配置 `OMNI_EVAL_API_URL/API_KEY/MODEL` 时 exit 2 且不写文件，结果只存题号/分数/理由摘要。
+- **Skill 经验卡（B1）**：零新工具；`memory_write` 支持 `subtype:'skill'` + 严格校验的 `struct`（trigger ≤200 字、steps 1–10、boundaries/whenNot/tests 条数上限、序列化 ≤8000 字符），非法拒绝不入库；`memory_search` 支持 `subtype` 过滤并带 `trigger`，`memory_get` 返回解析后的 `struct`，`memory_context` 技能行前缀 `【技能】`，复用走 `memory_solution_report`；amend 保留结构；格式见 `docs/SKILL-FORMAT.md`。
+- **任务包 memory_task（B2）**：新增第 29 个内核工具 `memory_task`（`start|update|get`），支持 `goal/subtasks/decisions/blockers/nextAction/status`，`update` 局部更新且子任务按 id 增量合并、决策/阻塞追加去重；`memory_context` 自动注入最近 active 任务 `## 当前任务`（≤240 字、计入 1800 预算），无任务时输出与 4.9.38 逐字节一致；HTTP 白名单、OpenAPI 描述、CLI `omni task` 同步登记。
+- **工具注解与风险分级（B3）**：全部 31 个工具带 `annotations{readOnlyHint,destructiveHint,idempotentHint,openWorldHint:false}` 与 `riskLevel` L0/L1/L2，MCP `tools/list` 透传；`memory_candidate` 因含写操作归 L2 非只读。
+- **面板修订与待复核（C1）**：面板新增修订弹窗（经 CSRF 保护的 `/omni-memory/tool` 调 `memory_amend`）、`技能` 与 `源码已变（N 处）` 徽章；`/omni-memory/list?review=1` 只返回 contested 或 stale 绑定的 note（候选上限 1000）。
+
+### 文档
+- 新增 `docs/INDEX.md`、`docs/SKILL-FORMAT.md`、`docs/观察记录.md`；`scripts/check-docs.mjs` 增加 INDEX 与规划标题检查。
+- `docs/PUBLIC-QA.md` 改双轨口径（自建 50 题 judge 与既有检索指标分开，未配置不造分）；`docs/COMPARISON.md`、`README.md`、`hosts/mcp/README.md` 工具/计数口径同步为 31 工具、schema 27、793 测试；DESIGN 新增 FR-74～FR-79 与测试映射。
+- `docs/OPEN-GAPS.md` 记录 A/B/C 收口与待观察项。
+
+### 验证
+- 新增 `review-4.10-refs`、`review-4.10-context`、`review-4.10-trace`、`eval-judge`、`review-4.11-skill`、`review-4.11-task`、`review-4.11-annotations`、`review-4.12-panel` 共 8 个定向测试文件，声明用例总数 793；全量 TAP 与双 Node 结果见 `docs/evidence/4.12.0*` 与完成报告。
+
 ## [4.9.38] — 2026-12-12
 
 ### 修复

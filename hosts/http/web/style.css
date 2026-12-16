@@ -107,6 +107,74 @@ input[type="search"]:focus, select:focus { border-color: var(--accent); }
 .row.fact .kind { color: var(--fact); }
 .row.chunk .kind { color: var(--chunk); }
 
+.row .meta .badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 11px;
+}
+.row .meta .badge.stale { color: #ffb86b; border-color: #6b4a22; background: #241a0e; }
+.row .meta .badge.skill { color: var(--accent); border-color: var(--accent-soft); background: var(--accent-soft); }
+.row .meta .amend-btn {
+  margin-left: auto;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 8px;
+  padding: 2px 10px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.row .meta .amend-btn:hover { color: var(--text); border-color: var(--accent); }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(4, 6, 10, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.modal-backdrop[hidden] { display: none; }
+.modal {
+  width: min(640px, 100%);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.modal h2 { margin: 0; font-size: 16px; color: var(--accent); }
+.modal textarea, .modal input[type="text"] {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+  resize: vertical;
+}
+.modal textarea:focus, .modal input[type="text"]:focus { outline: none; border-color: var(--accent); }
+.modal-error { color: #ff8a8a; font-size: 13px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.btn {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  border-radius: 10px;
+  padding: 7px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+.btn.primary { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.btn:disabled { opacity: 0.6; cursor: wait; }
+
 .empty { color: var(--muted); padding: 40px 0; text-align: center; }
 
 .canvas-wrap {

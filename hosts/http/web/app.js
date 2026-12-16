@@ -1,5 +1,6 @@
 /* 全息记忆 · 独立面板
- * 只读展示：列表 / 搜索 / 星图 / 规则。写入仍走 MCP 工具或 POST 路由。
+ * 展示与修订：列表 / 搜索 / 星图 / 规则 / 修订弹窗（memory_amend 经 CSRF 保护的工具桥）。
+ * 其他写入仍走 MCP 工具或 POST 路由。
  *
  * 星图页是独立的 WebGL 记忆星系（star-map.html），本面板用 iframe 接入，
  * 它直接读取 /omni-memory/graph 与 /omni-memory/node，不再维护第二套 2D 投影。
@@ -11,6 +12,7 @@ const state = {
   query: '',
   scope: 'all',
   audit: false,
+  review: false,
 };
 
 const $ = id => document.getElementById(id);
@@ -31,7 +33,14 @@ starFrame?.addEventListener('load', () => setStarFrameVisible(state.tab === 'map
 
 async function api(path, options) {
   const response = await fetch(path, options);
-  if (!response.ok) throw new Error(`${path} → ${response.status}`);
+  if (!response.ok) {
+    let detail = '';
+    try {
+      const data = await response.json();
+      if (data?.error) detail = `：${data.error}`;
+    } catch { /* non-JSON error body */ }
+    throw new Error(`${path} → ${response.status}${detail}`);
+  }
   return response.json();
 }
 
@@ -80,6 +89,15 @@ function rowFor(item) {
   if (item.superseded_by) bits.push(`被 #${item.superseded_by} 替代`);
   if (item.valid_to) bits.push('已失效');
   for (const bit of bits) meta.append(el('span', null, bit));
+  if (item.subtype === 'skill') meta.append(el('span', 'badge skill', '技能'));
+  const staleCount = Array.isArray(item.staleRefs) ? item.staleRefs.length : 0;
+  if (staleCount) meta.append(el('span', 'badge stale', `源码已变（${staleCount} 处）`));
+  if (item.kind === 'note' && item.id != null && !item.superseded_by && !item.deleted_at) {
+    const amend = el('button', 'amend-btn', '修订');
+    amend.type = 'button';
+    amend.addEventListener('click', () => openAmendModal(item));
+    meta.append(amend);
+  }
 
   body.append(meta);
   row.append(body);
@@ -93,6 +111,7 @@ async function loadList() {
   try {
     const params = new URLSearchParams({ limit: '60', scope: state.scope });
     if (state.audit) params.set('audit', '1');
+    if (state.review) params.set('review', '1');
 
     let items = [];
     if (state.query.trim()) {
@@ -100,19 +119,81 @@ async function loadList() {
       if (state.scope !== 'all') search.set('scope', state.scope);
       const result = await api(`/omni-memory/search?${search}`);
       items = result.hits ?? [];
+      if (state.review) {
+        items = items.filter(item => item.kind === 'note'
+          && (item.contested || (Array.isArray(item.staleRefs) && item.staleRefs.length)));
+      }
     } else {
       const result = await api(`/omni-memory/list?${params}`);
-      items = [...(result.notes ?? []), ...(result.facts ?? []), ...(result.chunks ?? [])];
+      items = state.review
+        ? [...(result.notes ?? [])]
+        : [...(result.notes ?? []), ...(result.facts ?? []), ...(result.chunks ?? [])];
     }
 
     box.replaceChildren();
     if (!items.length) {
-      box.append(el('div', 'empty', state.query ? '没有匹配的记忆' : '还没有任何记忆'));
+      const emptyText = state.review
+        ? '没有待复核的记忆'
+        : (state.query ? '没有匹配的记忆' : '还没有任何记忆');
+      box.append(el('div', 'empty', emptyText));
       return;
     }
     for (const item of items) box.append(rowFor(item));
   } catch (err) {
     box.replaceChildren(el('div', 'empty', `读取失败：${err.message}`));
+  }
+}
+
+/* ---------- 修订弹窗 ---------- */
+
+let amendTarget = null;
+
+function openAmendModal(item) {
+  amendTarget = item;
+  $('amend-target').textContent = `#${item.id} · ${item.scope ?? ''}`;
+  $('amend-text').value = String(item.text ?? '');
+  $('amend-reason').value = '';
+  const errorBox = $('amend-error');
+  errorBox.hidden = true;
+  errorBox.textContent = '';
+  $('amend-modal').hidden = false;
+  $('amend-text').focus();
+}
+
+function closeAmendModal() {
+  amendTarget = null;
+  $('amend-modal').hidden = true;
+}
+
+async function submitAmend() {
+  if (!amendTarget) return;
+  const text = $('amend-text').value.trim();
+  const reason = $('amend-reason').value.trim();
+  const errorBox = $('amend-error');
+  const save = $('amend-save');
+  errorBox.hidden = true;
+  if (!text) {
+    errorBox.textContent = '内容不能为空';
+    errorBox.hidden = false;
+    return;
+  }
+  save.disabled = true;
+  try {
+    const args = { id: Number(amendTarget.id), text };
+    if (reason) args.reason = reason;
+    const result = await api('/omni-memory/tool', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-omni-csrf': '1' },
+      body: JSON.stringify({ name: 'memory_amend', arguments: args }),
+    });
+    if (!result?.ok) throw new Error(result?.error || '修订失败');
+    closeAmendModal();
+    await loadList();
+  } catch (err) {
+    errorBox.textContent = `修订失败：${err.message}`;
+    errorBox.hidden = false;
+  } finally {
+    save.disabled = false;
   }
 }
 
@@ -161,6 +242,11 @@ $('q').addEventListener('input', event => {
 
 $('scope').addEventListener('change', event => { state.scope = event.target.value; loadList(); });
 $('audit').addEventListener('change', event => { state.audit = event.target.checked; loadList(); });
+$('review').addEventListener('change', event => { state.review = event.target.checked; loadList(); });
+$('amend-cancel').addEventListener('click', closeAmendModal);
+$('amend-save').addEventListener('click', submitAmend);
+$('amend-modal').addEventListener('click', event => { if (event.target === $('amend-modal')) closeAmendModal(); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('amend-modal').hidden) closeAmendModal(); });
 
 // `/hub` search submits `?q=`; show the same query in the panel instead of
 // dropping it on arrival. The input listener handles later edits.
@@ -177,6 +263,6 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) load
 const requestedTab = new URLSearchParams(location.search).get('tab') ?? location.hash.replace('#', '');
 activateTab(['list', 'map', 'rules'].includes(requestedTab) ? requestedTab : 'list');
 
-// Debug handle: the panel is read-only and local, and this makes the star map
-// testable from a headless browser without a test-only build.
-window.__omni = { state, activateTab };
+// Debug handle: the panel is local, and this makes the list/star map/amend
+// dialog testable from a headless browser without a test-only build.
+window.__omni = { state, activateTab, openAmendModal, closeAmendModal };

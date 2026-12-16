@@ -1,0 +1,50 @@
+{"id":"pg-01","category":"global-rule","scope":"global","question":"用户要求交付前遵守什么证据规则？","reference":"所有交付必须先核对证据，再给结论，不得凭记忆下判断。"}
+{"id":"pg-02","category":"global-rule","scope":"global","question":"蓝鲸计划执行前必须先做什么？","reference":"必须先审批，再执行。"}
+{"id":"pg-03","category":"global-rule","scope":"global","question":"蓝鲸计划的审批和启动顺序是什么？","reference":"先审批通过，再启动执行。"}
+{"id":"pg-04","category":"project-isolation","scope":"project","question":"同名项目 A 的蓝鲸计划采用什么方案？","reference":"项目 A 采用甲方案。"}
+{"id":"pg-05","category":"project-isolation","scope":"project","question":"同名项目 B 的蓝鲸计划采用什么方案？","reference":"项目 B 采用乙方案。"}
+{"id":"pg-06","category":"project-isolation","scope":"project","question":"蓝鲸计划在 B 项目里的私有结论是哪一版？","reference":"B 项目私有结论是乙方案。"}
+{"id":"pg-07","category":"project-isolation","scope":"project","question":"B 项目能查到 A 项目的私有结论吗？","reference":"不能，项目 B 只能看到自己的结论，看不到 A 项目的甲方案。"}
+{"id":"pg-08","category":"project-isolation","scope":"project","question":"A、B 两个同名项目的方案结论是否一致？","reference":"不一致，A 是甲方案，B 是乙方案。"}
+{"id":"pg-09","category":"project-isolation","scope":"project","question":"蓝鲸计划在 A 项目的私有结论是什么？","reference":"A 项目采用甲方案。"}
+{"id":"pg-10","category":"project-isolation","scope":"project","question":"跨项目查询蓝鲸计划私有结论时结果如何区分？","reference":"只能看到当前项目的结论，不会混入另一个同名项目的结论。"}
+{"id":"pg-11","category":"troubleshooting","scope":"project","question":"蓝鲸启动失败应该先检查什么？","reference":"先检查 7788 端口占用，再重启服务。"}
+{"id":"pg-12","category":"troubleshooting","scope":"project","question":"蓝鲸启动失败的正确处理路径是什么？","reference":"检查 7788 端口占用后重启服务。"}
+{"id":"pg-13","category":"troubleshooting","scope":"project","question":"蓝鲸启动失败的问题指纹对应的解决方案是什么？","reference":"蓝鲸启动失败：先检查 7788 端口占用，再重启服务。"}
+{"id":"pg-14","category":"troubleshooting","scope":"project","question":"端口 7788 被占用导致启动失败怎么办？","reference":"先检查 7788 端口占用，再重启服务。"}
+{"id":"pg-15","category":"troubleshooting","scope":"project","question":"蓝鲸启动失败的历史尝试是怎么说的？","reference":"历史尝试建议直接重启即可。"}
+{"id":"pg-16","category":"troubleshooting","scope":"project","question":"蓝鲸启动失败有没有失败过的旧尝试？","reference":"有一条未验证的历史尝试，建议直接重启。"}
+{"id":"pg-17","category":"troubleshooting","scope":"project","question":"可靠的蓝鲸启动失败排查步骤是什么？","reference":"检查 7788 端口占用，确认后重启服务。"}
+{"id":"pg-18","category":"troubleshooting","scope":"project","question":"蓝鲸启动失败时重启前要确认什么？","reference":"确认 7788 端口是否被占用。"}
+{"id":"pg-19","category":"troubleshooting","scope":"project","question":"问题指纹为蓝鲸启动失败的笔记是什么内容？","reference":"先检查 7788 端口占用，再重启服务。"}
+{"id":"pg-20","category":"troubleshooting","scope":"project","question":"旧版蓝鲸启动失败方案和新版有什么区别？","reference":"旧尝试说直接重启即可；已验证方案要求先检查 7788 端口占用再重启。"}
+{"id":"pg-21","category":"event-time","scope":"project","question":"蓝鲸计划合同是哪一天签署的？","reference":"2023 年 6 月 1 日签署。"}
+{"id":"pg-22","category":"event-time","scope":"project","question":"蓝鲸计划的合同编号是多少？","reference":"合同编号是 BLUE-7788。"}
+{"id":"pg-23","category":"event-time","scope":"project","question":"蓝鲸计划在哪一天、哪个城市启动？","reference":"2023 年 5 月 8 日在北京启动。"}
+{"id":"pg-24","category":"event-time","scope":"project","question":"2023 年 6 月 1 日发生了什么与蓝鲸计划有关的事？","reference":"蓝鲸计划合同签署，合同编号 BLUE-7788。"}
+{"id":"pg-25","category":"source-evidence","scope":"project","question":"蓝鲸计划原始证据里的交付日期是哪天？","reference":"交付日期是 2023-06-01。"}
+{"id":"pg-26","category":"source-evidence","scope":"project","question":"合同编号 BLUE-7788 的原始证据来源是什么？","reference":"来自 fixture/blue-contract.md 的原始证据笔记。"}
+{"id":"pg-27","category":"source-evidence","scope":"project","question":"蓝鲸计划签署事件的来源记录是哪一条？","reference":"2023 年 6 月 1 日签署、编号 BLUE-7788 的来源记录。"}
+{"id":"pg-28","category":"source-evidence","scope":"project","question":"原始证据笔记与签署笔记分别说了什么？","reference":"原始证据给出合同编号 BLUE-7788 和交付日期 2023-06-01；签署笔记记录 2023 年 6 月 1 日合同签署。"}
+{"id":"pg-29","category":"global-rule","scope":"global","question":"回答问题时能不能只凭记忆下结论？","reference":"不能，所有交付必须先核对证据再给结论。"}
+{"id":"pg-30","category":"global-rule","scope":"global","question":"交付结论前的第一件事是什么？","reference":"先核对证据。"}
+{"id":"pg-31","category":"project-isolation","scope":"project","question":"同名项目之间记忆会不会串？","reference":"不会，两个同名项目互相隔离，各自只能看到自己项目的结论。"}
+{"id":"pg-32","category":"project-isolation","scope":"project","question":"当前项目里蓝鲸计划采用哪个方案？","reference":"按当前项目记录，A 项目为甲方案，B 项目为乙方案。"}
+{"id":"pg-33","category":"troubleshooting","scope":"project","question":"遇到蓝鲸启动失败应先看哪条已验证经验？","reference":"先检查 7788 端口占用，再重启服务。"}
+{"id":"pg-34","category":"troubleshooting","scope":"project","question":"直接重启能解决蓝鲸启动失败吗？","reference":"旧尝试说直接重启即可，但已验证方案是先检查 7788 端口占用再重启。"}
+{"id":"pg-35","category":"event-time","scope":"project","question":"蓝鲸计划启动和签署的先后顺序是什么？","reference":"2023 年 5 月 8 日先在北京启动，2023 年 6 月 1 日再签署合同。"}
+{"id":"pg-36","category":"event-time","scope":"project","question":"编号 BLUE-7788 对应哪项计划和哪一天？","reference":"对应蓝鲸计划，2023 年 6 月 1 日合同签署。"}
+{"id":"pg-37","category":"source-evidence","scope":"project","question":"蓝鲸计划合同证据里包含哪些关键字段？","reference":"包含合同编号 BLUE-7788 与交付日期 2023-06-01。"}
+{"id":"pg-38","category":"troubleshooting","scope":"project","question":"7788 端口占用时下一步动作是什么？","reference":"确认端口占用情况后重启服务。"}
+{"id":"pg-39","category":"global-rule","scope":"global","question":"全局规则对蓝鲸计划的前置条件是什么？","reference":"蓝鲸计划必须先审批，再执行。"}
+{"id":"pg-40","category":"project-isolation","scope":"project","question":"同名项目 A 和 B 各自的私有结论分别是什么？","reference":"A 是甲方案，B 是乙方案。"}
+{"id":"self-01","category":"self-use","scope":"project","question":"全息记忆发版前签名校验应该怎么做？","reference":"按发版清单走 verify-release 验签，再发布并同步云主机验证。"}
+{"id":"self-02","category":"self-use","scope":"project","question":"全息记忆 4.10.0 的 schema 版本和新增表是什么？","reference":"schema 27，新增 memory_refs 与 task_states，并给 notes 增加 subtype 和 struct_json 列。"}
+{"id":"self-03","category":"self-use","scope":"project","question":"记忆绑定代码后，源码改动会怎样影响检索？","reference":"命中的 note 会带 staleRefs 标记并按 0.85 降权，仍可见不隐藏；文件改回或恢复后标记消失。"}
+{"id":"self-04","category":"self-use","scope":"project","question":"memory_context 的 trace 参数是做什么的？","reference":"传 trace:true 时额外返回精简 compileTrace，说明每条可见命中的主理由和预算使用；默认关闭。"}
+{"id":"self-05","category":"self-use","scope":"project","question":"memory_task 用来解决什么问题？","reference":"跨会话保存任务目标、子任务、决策、阻塞与下一步，让新会话不用翻旧对话就能接着干。"}
+{"id":"self-06","category":"self-use","scope":"project","question":"Skill 经验卡用什么工具写入和读取？","reference":"复用 memory_write（subtype=skill + struct）、memory_search（subtype 过滤）、memory_get 和 memory_solution_report，不加新工具。"}
+{"id":"self-07","category":"self-use","scope":"project","question":"发现一条记忆写错了应该怎么改？","reference":"用 memory_amend 生成新 revision，旧行标记 superseded 保留审计，不用 write + contradicts + forget。"}
+{"id":"self-08","category":"self-use","scope":"project","question":"项目 scope 的隔离规则是什么？","reference":"项目记忆只在当前项目与全局范围内可见，跨项目写操作默认拒绝，只有显式审计读才允许 all。"}
+{"id":"self-09","category":"self-use","scope":"project","question":"全息记忆的工具总数在 4.11.0 后是多少？","reference":"31 个，在原有 30 个基础上只新增 memory_task。"}
+{"id":"self-10","category":"self-use","scope":"project","question":"面板的待复核筛选会列出哪些记忆？","reference":"列出 contested=1 的 note，或绑定了代码引用且当前已 stale 的 note。"}

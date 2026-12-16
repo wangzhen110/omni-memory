@@ -11,9 +11,9 @@
 `index.js` 里的记忆内核本身不认识宿主，只通过 `apply(ctx)` 用到 4 个必选宿主接口。`hosts/shared/headless.mjs` 把这几个接口实现成一个最小上下文，于是同一份内核不用改一行，就能以 MCP 服务的形式启动。
 
 **能用的**
-- 全部 28 个内核工具（23 个 `memory_*` + 5 个 `project_*`），参数与返回和 DSH 内完全一致（同一份定义，不是复制品）
-- `memory_context`：一次调用返回用户设定 + 常驻画像 + 与本任务相关的记忆
-- `memory_rules`：返回工作规则，给不读 resources 的客户端兜底（以上合计 30 个 MCP 工具）
+- 全部 29 个内核工具（24 个 `memory_*` + 5 个 `project_*`），参数与返回和 DSH 内完全一致（同一份定义，不是复制品）
+- `memory_context`：一次调用返回用户设定 + 常驻画像 + 与本任务相关的记忆（可选 `trace:true` 看预算与命中理由）
+- `memory_rules`：返回工作规则，给不读 resources 的客户端兜底（以上合计 31 个 MCP 工具；全部带 `annotations` 与 `riskLevel`）
 - 项目代码索引：`project_sync` / `project_search` / `project_context` / `project_status` / `project_impact` 查询模块、符号、API 契约与反向影响面
 - 项目分层：按 `OMNI_PROJECT_DIR`（默认进程工作目录）推导 `proj:<名>#<哈希>`，与 DSH 在同一目录下用的是同一层
 - 数据共享：默认指向 `$DSH_HOME/memory/omni.db`，DSH 里存的东西，MCP 客户端直接能搜到；反过来也一样

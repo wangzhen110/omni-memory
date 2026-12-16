@@ -65,6 +65,8 @@ export function makeRulesTool() {
   return {
     name: 'memory_rules',
     description: 'Return the working rules for this memory service. Read them once per session when the client does not surface server instructions or resources.',
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    riskLevel: 'L0',
     parameters: { type: 'object', additionalProperties: false, properties: {} },
     output: {
       schema: { type: 'object', properties: { text: { type: 'string' } } },

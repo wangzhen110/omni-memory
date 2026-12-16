@@ -9,7 +9,7 @@ import { closeStore, openStore, SCHEMA_VERSION } from '../lib/store.mjs';
 test('schema 26 keeps alias metadata and adds canonical relation rows', async () => {
   const app = await boot({ semantic: false });
   try {
-    assert.equal(SCHEMA_VERSION, 26);
+    assert.equal(SCHEMA_VERSION, 27);
     const s = openStore();
     const columns = s.db.prepare('PRAGMA table_info(relations)').all().map(row => row.name);
     for (const name of ['cardinality', 'aliases', 'updated_at']) {

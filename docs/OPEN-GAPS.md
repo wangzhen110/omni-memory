@@ -1,6 +1,25 @@
-# 项目缺口收口记录（2026-12-12 / 4.9.38）
+# 项目缺口收口记录（2026-12-16 / 4.12.0）
 
-本页只记录项目内可执行的缺口。4.9.32 已关闭全部 A/B 工程缺口与 L2/L3 能力缺口；仍缺外部证据的三项单列在文末，不用项目自测代替。
+本页只记录项目内可执行的缺口。4.10–4.12 按《全息记忆 - 项目调整方案 - 2026-12-16.md》完成 A/B/C 三批改进，未新增路由，工具 30→31，schema 26→27。
+
+## 4.10–4.12 项目调整收口（2026-12-16）
+
+| 项 | 结果 | 状态 | 证据 |
+|---|---|---|---|
+| schema 27（A1） | `notes.subtype/struct_json`、`memory_refs`、`task_states` 四组只加不删；旧库迁移幂等 | **已关闭** | `lib/store.mjs`、`test/review-4.10-refs.test.mjs` |
+| 记忆绑代码（A2） | note 写入/修订绑定已索引文件与符号，读取实时校验并标 `staleRefs`/`源码已变`，默认 0.85 降权；回填脚本默认 dry-run；面板待复核筛选 | **已关闭** | `lib/memory-refs.mjs`、`scripts/memory-refs.mjs`、`test/review-4.10-refs.test.mjs`、`test/review-4.10-context.test.mjs` |
+| 编译追踪（A3） | `memory_context` 传 `trace:true` 返回 `compileTrace`，不返回正文、不缓存，默认输出不变 | **已关闭** | `hosts/shared/context-tool.mjs`、`test/review-4.10-trace.test.mjs` |
+| 50 题 judge（A4） | 固定 50 题与 prompt 入库；未配 `OMNI_EVAL_*` 时 exit 2 不写文件；只在 PUBLIC-QA 作自建基线 | **脚本已关闭；正式基线待配置 judge 后跑** | `scripts/eval-qa-judge.mjs`、`docs/eval/`、`test/eval-judge.test.mjs` |
+| 文档口径（A5） | 新增 `INDEX.md`，`check-docs` 校验索引与规划标题；PUBLIC-QA 双轨、COMPARISON 31 工具/schema 27、README 定位与计数同步 | **已关闭** | `docs/INDEX.md`、`scripts/check-docs.mjs` |
+| Skill 经验卡（B1） | `memory_write` `subtype:'skill'` + 严格 `struct` 校验，不新增工具；search 可按 subtype 过滤，context 标 `【技能】`，amend 保留结构 | **已关闭** | `lib/tool-definitions.mjs`、`lib/search.mjs`、`docs/SKILL-FORMAT.md`、`test/review-4.11-skill.test.mjs` |
+| 任务包（B2） | 新增第 29 个内核工具 `memory_task`（start/update/get），context 自动注入 `## 当前任务`（≤240 字），无任务时逐字节不变 | **已关闭** | `lib/tool-definitions.mjs`、`lib/store.mjs`、`hosts/shared/context-tool.mjs`、`test/review-4.11-task.test.mjs` |
+| 工具注解（B3） | 31 个工具带 `annotations` 与 `riskLevel` L0/L1/L2，MCP 透传；`memory_candidate` 因含写操作归 L2 非只读 | **已关闭** | `lib/tool-definitions.mjs`、`hosts/mcp/server.mjs`、`test/review-4.11-annotations.test.mjs` |
+| 面板修订/待复核（C1） | 面板修订弹窗走 CSRF 工具桥，列表/搜索显示技能与 `源码已变` 徽章，`review=1` 筛争议或过期绑定 | **已关闭** | `hosts/http/web/panel.html`、`app.js`、`lib/read-routes.mjs`、`test/review-4.12-panel.test.mjs` |
+| 观察期（D） | `docs/观察记录.md` 人工记 4 个数，不建遥测表；2/4–3/10 只修 bug | **进行中（待自然日观察）** | `docs/观察记录.md` |
+
+### 本页其余历史记录（4.9.38 及以前）
+
+本页以下记录保留 4.9.38 及以前的收口结论，不改写历史。
 
 ## 4.9.38 第十三轮审查整改（2026-12-12）
 
@@ -80,6 +99,7 @@
 |---|---|---|---|
 | LoCoMo 官方评分 | 1982 题；官方 `evaluation.py` 原文件运行；overall F1 `0.0808`；category 1/2/3/4/5 F1 分别为 `0.0344/0.2688/0.0316/0.0729/0.0` | **已跑出官方评分（extractive 基线）**；不是 LLM 生成，也不是官方排行榜提交 | `docs/evidence/4.9.32-locomo-official.json`、`docs/evidence/4.9.32-locomo-official.txt` |
 | LongMemEval 官方检索指标 | 500 题、K=50；官方 `print_retrieval_metrics.py`：`recall_all@5=0.8574`、`ndcg_any@5=0.9979`、`recall_all@10=0.9553`、`ndcg_any@10=0.9979`；内部 `recallAnyAtK=0.998`、`mrr=0.998` | **已跑出官方检索指标**；未跑官方 GPT-4o QA `evaluate_qa.py`，不能写成 QA accuracy | `docs/evidence/4.9.32-longmemeval-official.txt`、`docs/evidence/4.9.32-longmemeval.json` |
+| 自建 50 题回答评测（4.10.0） | 题集 `docs/eval/questions-50.jsonl`、prompt `judge-prompt-v1.txt`、脚本 `scripts/eval-qa-judge.mjs` 与 stub 测试已就绪；未配置 `OMNI_EVAL_API_URL/KEY/MODEL` 时退出码 2，不写分数 | **待配置 judge**（不冒充已跑） | `docs/eval/`、`scripts/eval-qa-judge.mjs`、`test/eval-judge.test.mjs`、`docs/PUBLIC-QA.md` |
 | macOS 真机验收 | GitHub Actions `macos-15` arm64：`installer -pkg` 安装成功；`doctor` 5 ok / 3 warn / 0 fail；HTTP `/health` 返回 4.9.32；MCP initialize 返回 `omni-memory` | **已关闭（CI 真机）**；`pkgutil` no signature、`codesign` ad-hoc，不是 Developer ID/公证 | `docs/evidence/macos-4.9.32/_temp/`、`docs/evidence/macos-4.9.32/status.json` |
 | 独立安全审计 | OpenSSF Scorecard v2.6.0 成功；CodeQL security-extended、Semgrep `p/ci`、Trivy HIGH/CRITICAL、`npm audit` 成功；main 分支保护启用 | **已关闭（第三方自动化审计）**；不是独立人类/第三方安全团队报告 | `docs/evidence/scorecard/scorecard.sarif`、`docs/evidence/security/` |
 
