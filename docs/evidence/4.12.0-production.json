@@ -1,0 +1,64 @@
+{
+  "checkedAt": "2026-12-16T02:02:55.875Z",
+  "db": "C:\\Users\\Administrator\\.dsh\\memory\\omni.db",
+  "integrity_check": "ok",
+  "schema_version": "27",
+  "tables_new": {
+    "memory_refs": 0,
+    "task_states": 0
+  },
+  "notes_columns": {
+    "subtype": true,
+    "struct_json": true
+  },
+  "counts": {
+    "notes": 2518,
+    "facts": 91,
+    "edges": 91,
+    "relations": 37,
+    "entities": 69,
+    "chunks": 2,
+    "note_candidates": 1
+  },
+  "active_version_facts": [
+    {
+      "id": 91,
+      "subject": "全息记忆",
+      "relation": "当前发布版本",
+      "object": "4.12.0",
+      "valid_to": null
+    }
+  ],
+  "closed_version_facts": [
+    {
+      "id": 90,
+      "object": "4.9.38",
+      "valid_to": 1797386568146
+    },
+    {
+      "id": 88,
+      "object": "4.9.37",
+      "valid_to": 1797066698327
+    },
+    {
+      "id": 86,
+      "object": "4.9.37",
+      "valid_to": 1796978688310
+    }
+  ],
+  "release_note": {
+    "id": 2518,
+    "scope": "proj:全息记忆#30534c",
+    "problem_key": "release-4.12.0",
+    "solution_status": "verified",
+    "text_len": 119,
+    "subtype": null
+  },
+  "active_version_alias_facts": [
+    {
+      "id": 91,
+      "relation": "当前发布版本",
+      "object": "4.12.0"
+    }
+  ]
+}

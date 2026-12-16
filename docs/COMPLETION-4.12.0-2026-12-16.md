@@ -61,16 +61,32 @@ single-process TAP run; not a sum of shards
 
 ## 六、门禁
 
-待跑。
+- `npm run check` 在 `403d08cbe0852f29fb7ae9c04bfd7163f68351ea` 上 exit 0（793 tests、29 core tools / 31 MCP tools、26 routes、15 OpenAPI paths、32 ADRs、version 4.12.0）。
+- `npm run check:release` 在 `99c8c76bbcb577f1ff24d5dfec65f0a2c02af20a` 上 exit 0；证据文件已提交、字节一致、历史只有一个提交；证据提交 `4481136` 后源码路径无变更。
+- 此后 main 只追加了 docs / manifest / evidence 提交与 `docs/UPDATES.md` 更新，`git diff 44811362b3bc4cb37a0eb79b9393836c5bf9fb38..当前 HEAD -- lib/ test/ scripts/ package.json package-lock.json` 为空。
+- `npm run bench:golden` pass true；`npm run qa` QA PASS；`npm run update-log` 已更新到 410+ commits。
 
 ## 七、云主机
 
-待同步。
+- 云主机 `/home/user/omni-memory-vm` 已 `git fetch origin main` + `git reset --hard origin/main` 到 `HEAD=403d08cbe0852f29fb7ae9c04bfd7163f68351ea`（Node v22.23.4）。
+- `npm test` exit 0：793 tests / 786 pass / 0 fail / 0 cancelled / 7 skipped，`# duration_ms 123112.635959`；TAP 182,565 bytes，sha256 `3fd9b3402a9bf309ffc823808291de1b23a2bb28136b852fd92d2011672a9a19`。7 条 skip 为平台限定，0 fail。
+- `npm run check` exit 0（retrieval-gate SKIP：未拉取公共基准，不是失败）；`git status --porcelain` 空。
+- 证据：`docs/evidence/4.12.0-vm.txt`。
 
 ## 八、生产库与 7788
 
-待验证。
+- 安装：`npm run setup` 首次因默认 node 指向 LOCALAPPDATA 下沙箱运行时被 doctor 拒绝；改用独立 Node `D:\Tools\node-v24.24.0-win-x64\node.exe`（v24.24.0）后安装通过，doctor 0 错误 0 警告，7788 健康 `v4.12.0`、31 tools、26 routes、0 failed。
+- 迁移前备份：`C:\Users\Administrator\.dsh\memory\backups\pre-migrate-v26-to-v27-61bc522c-2026-12-16T01-17-13-307Z-p16716-18868b4b.db`（52,359,168 bytes，schema 26）。
+- 只读验证：`integrity_check=ok`，`meta.schema_version=27`，`memory_refs` 与 `task_states` 表存在，`notes.subtype` / `notes.struct_json` 列存在；`memory_refs=0`、`task_states=0`。
+- 生产回写：fact 91 `全息记忆 · 当前发布版本 · 4.12.0`（关闭 fact 90 = 4.9.38，valid_to=1797386568146，当前唯一 active 版本事实）；note 2518 `release-4.12.0`，`solutionStatus=verified`，scope `proj:全息记忆#30534c`。
+- 回写后计数：notes 2518、facts 91、edges 91、relations 37、entities 69、chunks 2、note_candidates 1；无 `最新Release` 等另一条 active 版本别名事实。
+- 7788 项目层搜索 `4.12.0`：total 15、returned 5，首条 note#2518，另含 note#2493/#2517/#2516/#2515。
+- 证据：`docs/evidence/4.12.0-production.json`、`docs/evidence/4.12.0-7788-status.json`、`docs/evidence/4.12.0-7788-search.json`、`docs/evidence/4.12.0-setup.txt`。
+- 隔离冒烟（临时 `OMNI_HOME`，不污染生产库）：Skill 经验卡写入返回 `subtype:"skill"`，`search --subtype skill` 命中 1 条带 trigger；`memory_task` start/update/get 返回 taskId 且子任务状态合并正确。
 
 ## 九、发布
 
-待发布。
+- tag `v4.12.0` → `44811362b3bc4cb37a0eb79b9393836c5bf9fb38`；GitHub Release id `484146165`，`https://github.com/wangzhen110/omni-memory/releases/tag/v4.12.0`，`draft=false`，资产 `omni-update-manifest-v2.json`（id `888147888`，632 bytes）。
+- `verify-release --tag v4.12.0 --json` 返回 `ok:true`，keyId `omni-ed25519-2026-01`，tagCommit `44811362b3bc4cb37a0eb79b9393836c5bf9fb38`，packageJsonSha256 `627096f18ce5e999c46aee3cec19aab4fa77049fb9b56733c078ef76d2d9bd4c`。
+- `npm run setup --require-release` 验签通过并安装发布提交 `44811362...`；本地仓库 `omni-update-manifest-v2.json` 已同步签名清单并提交。
+- 证据：`docs/evidence/4.12.0-release-api.json`、`docs/evidence/4.12.0-verify-release.json`、`docs/evidence/4.12.0-release-publish.txt`。
